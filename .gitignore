@@ -1,0 +1,62 @@
+# Unreal generated directories
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# IDE-generated files
+.vs/
+.idea/
+.vscode/
+*.VC.db
+*.VC.opendb
+*.suo
+*.opensdf
+*.sdf
+*.sln
+*.slnx
+*.xcodeproj
+*.xcworkspace
+
+# Generated build products inside plugins
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Operating-system and editor noise
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.temp
+*.log
+
+# Python-generated caches for local scripts
+__pycache__/
+*.py[cod]
+
+# Separately shared original art; do not upload it to the team repository.
+/ArtSource/
+
+# Local release/audit copies and generated archives.
+/dist/
+/Packages/
+/Releases/
+*.zip
+*.7z
+*.rar
+/Build/**/FileOpenOrder/
+
+# Local-only development notes and scripting caches.
+/Docs/AGENT_HANDOFF_CURRENT.md
+.pytest_cache/
+.mypy_cache/
+
+# Local environment variables and credentials.
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+*.keystore
