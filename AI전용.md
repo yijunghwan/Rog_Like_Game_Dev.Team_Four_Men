@@ -88,6 +88,8 @@ Action_RogueLike/
 
 - `Can Execute Item Skill`은 BP에서 오버라이드하는 **사전 조건 조회 함수**다. 탄약·대상·자체 조건을 검사만 한다. 비용 차감, 효과 적용, 타이머 시작을 넣지 않는다.
 - `Execute Item Skill`에 도달한 스킬은 공통 거래를 통과한 상태다. 같은 스킬의 액션을 다시 `Try Start Action`으로 시작하거나 DA의 마나·스태미나 비용을 다시 차감하지 않는다.
+- DA의 Skill Definitions → Apply Cooldown Reduction은 기본 true, Scale With Attack Speed는 기본 false다. 쿨타임은 기본초 → 공속 비례(100 / 최종 AttackSpeed) → 쿨감 스탯 → 최소초 순서로 계산한다. 두 적용 여부는 독립적이고 사용 요청의 사전 검증에서 계산해 승인 시 기록한다. 진행 중 쿨타임은 스탯 변경으로 재계산하지 않는다. World/Player 그룹·쿨타임 검사·Modify/Reset Skill Cooldown은 유지한다.
+- Calculate Skill Cooldown은 동일 공식을 쓰는 순수 계산 노드다. Success를 확인하고 계산 결과 초를 사용한다. Set Item Skill Cooldown은 아이템 Self + 로컬 Skill Id로 현재 쿨타임을 정확한 초로 다시 시작하고 UI Total/Remaining을 갱신한다. 공속·쿨감·최소초를 다시 적용하지 않고 0은 준비 상태다. 다음 사용의 DA/CDO를 바꾸지 않으며 비용·액션 시작/종료도 처리하지 않는다. 실제 Loadout에 스킬이 등록된 뒤 호출해야 하므로 Execute Item Skill에서 쓸 수 있지만 On Item Registered 내부의 스킬 등록 전 호출은 실패할 수 있다.
 - 탄약 등 DA 공통 자원 비용이 아닌 콘텐츠 자원은 실행 시 별도로 처리하고 성공 여부를 확인한다.
 - 전달된 Action Handle을 해당 실행의 종료·타이머·효과에 사용한다. 동시에 가능한 여러 실행의 핸들을 전역 변수 하나로 덮어쓰지 않는다.
 - 정상 완료와 콘텐츠 내부 실패 출구 모두 액션이 남지 않게 처리한다. 즉시 실행 스킬도 필요한 작업 후 끝낸다. 실행 이후 콘텐츠 실패가 자동 비용·쿨타임 환불을 의미하지 않는다.

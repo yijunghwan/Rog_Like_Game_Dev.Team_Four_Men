@@ -2,6 +2,7 @@
 
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARStatsComponent.h"
+#include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Components/ARStaggerComponent.h"
 #include "Foundation/Components/ARStatusEffectComponent.h"
 #include "Foundation/Core/ARLogChannels.h"
@@ -99,6 +100,14 @@ bool UARLoadoutItemInstance::CanExecuteItemSkill_Implementation(FName SkillId, F
 {
 	FailureTag = FGameplayTag();
 	return bRegistered;
+}
+
+bool UARLoadoutItemInstance::SetItemSkillCooldown(FName SkillId, float CooldownSeconds)
+{
+	AARPlayerCharacter* Owner = ItemOwner.Get();
+	if (!bRegistered || bUnregistering || !IsValid(Owner) || Owner->IsActorBeingDestroyed()) return false;
+	UARLoadoutComponent* Loadout = Owner->GetLoadoutComponent();
+	return Loadout && Loadout->SetItemSkillCooldown(this, SkillId, CooldownSeconds);
 }
 
 FARStatModifierHandle UARLoadoutItemInstance::ApplyItemStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess)

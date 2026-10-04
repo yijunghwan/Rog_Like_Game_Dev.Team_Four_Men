@@ -630,6 +630,52 @@ def update_delivery_reduction_references():
         '<p>'+link('../common/OBJECT_STAT_GUIDE_KO.html','전체 스탯 참고서')+' · '+link('../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#reduction','피해 감소 공식')+'</p>')
     save(url,text)
 
+def update_cooldown_reduction_references():
+    """Document shared calculation, independent DA policies and local runtime replacement."""
+    url='nsh/ITEM_ASSET_CREATION_GUIDE_KO.html'
+    text=(GUIDES/url).read_text(encoding='utf-8')
+    text=text.replace('0 이상. 캐릭터 쿨다운 감소율을 반영합니다.',
+        '0 이상. Apply Cooldown Reduction이 켜져 있으면 캐릭터 쿨다운 감소율을 반영합니다.')
+    text=text.replace('최종 쿨다운은 <code>Max(Minimum Cooldown, Base Cooldown × (1 - 쿨다운감소율/100))</code>입니다.',
+        '최종 쿨다운의 하한입니다. 쿨감 적용: <code>Max(Minimum Cooldown, Base Cooldown × (1 - 쿨다운감소율/100))</code>. 쿨감 제외: <code>Max(Minimum Cooldown, Base Cooldown)</code>.')
+    if '<code>Apply Cooldown Reduction</code></td>' not in text:
+        row='<tr><td><code>Apply Cooldown Reduction</code></td><td>쿨타임 감소 스탯 적용 여부</td><td>기본 켜짐(true)으로 기존 스킬 동작을 유지합니다. 끄면 이 스킬 시작 시 CooldownReduction 스탯만 무시합니다. 최소 쿨다운·Cooldown Time Group·수동 Modify/Reset Skill Cooldown은 유지됩니다. 진행 중 쿨다운은 스탯 변화로 자동 재계산하지 않습니다.</td></tr>'
+        text=text.replace('      <tr><td><code>Minimum Cooldown</code>', '      '+row+'\n      <tr><td><code>Minimum Cooldown</code>',1)
+    if '<code>Scale With Attack Speed</code></td>' not in text:
+        row='<tr><td><code>Scale With Attack Speed</code></td><td>공속 비례 쿨타임</td><td>기본 꺼짐(false). 켜면 Base Cooldown × 100 / 최종 AttackSpeed로 계산한 뒤, Apply Cooldown Reduction 설정과 최소 쿨타임을 적용합니다. 공속100=1배, 공속200=쿨타임 절반. 진행 중인 쿨타임은 공속 변화로 재계산하지 않습니다.</td></tr>'
+        text=text.replace('      <tr><td><code>Minimum Cooldown</code>', '      '+row+'\n      <tr><td><code>Minimum Cooldown</code>',1)
+    for previous in [
+        '최종 쿨다운의 하한입니다. 쿨감 적용: <code>Max(Minimum Cooldown, Base Cooldown × (1 - 쿨다운감소율/100))</code>. 쿨감 제외: <code>Max(Minimum Cooldown, Base Cooldown)</code>.',
+        '0 이상. 최종 쿨다운의 하한입니다. 쿨감 적용: <code>Max(Minimum Cooldown, Base Cooldown × (1 - 쿨다운감소율/100))</code>. 쿨감 제외: <code>Max(Minimum Cooldown, Base Cooldown)</code>.'
+    ]:
+        text=text.replace(previous,'최종 쿨다운의 하한입니다. 기본초 → 공속 비례(체크 시) → 쿨감 스탯(체크 시) 순서로 계산한 후, 마지막에 <code>Max(Minimum Cooldown, 계산된 초)</code>를 적용합니다.')
+    save(url,text)
+    url='nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html'
+    text=(GUIDES/url).read_text(encoding='utf-8')
+    text=upsert_reference(text,'cooldown-policy','쿨타임 · 공속 비례 계산과 런타임 재설정',
+        '<p>아이템 DA → Skill Definitions → 해당 스킬에서 <code>Apply Cooldown Reduction</code>(기본 켜짐)과 <code>Scale With Attack Speed</code>(기본 꺼짐)를 독립적으로 선택합니다. 기존 스킬은 공속을 적용하지 않는 기존 쿨감 계산을 유지합니다.</p>'+
+        '<pre>기본 쿨타임 초\n→ 공속 비례가 켜져 있으면 × 100 / 최종 AttackSpeed\n→ 쿨감 적용이 켜져 있으면 × (1 − 최종 CooldownReduction / 100)\n→ 마지막에 max(최소 쿨타임, 계산된 초)</pre>'+
+        '<p>예: 기본2초·공속200·쿨감30%·최소0초일 때 둘 다 끔=2초, 쿨감만=1.4초, 공속만=1초, 둘 다 켬=0.7초입니다. 공속100=1배, 최종 공속 최소1과 쿨감 상한(Stats Component 기본40%)은 기존 스탯 규칙을 따릅니다.</p>'+
+        note('사용 요청 사전 검증에서 계산을 확정하고 승인 시 Execute Item Skill 전에 기록합니다. 이미 도는 쿨타임은 공속·쿨감 스탯 변화로 자동 재계산하지 않고 다음 사용부터 반영합니다. 잘못된 시간 또는 표현 범위를 넘는 계산은 비용·액션 생성 전에 거부합니다. DA/CDO를 실행 상태 저장소로 변경하지 않습니다.')+
+        node('cooldown-calculate','Calculate Skill Cooldown','지정한 대상의 현재 최종 스탯으로 시간을 계산만 하는 순수 조회 노드입니다. DA 자동 계산도 이 함수를 사용합니다.',
+            pins([('Target','스탯을 읽을 Actor. 아이템 런타임에서는 Get Item Owner의 Return Value를 연결합니다. 두 옵션 모두 꺼져 있으면 Target 없이 상수 시간을 계산할 수 있습니다.'),
+                  ('Base Cooldown / Minimum Cooldown','기본 초와 최종 하한 초. 0 이상이어야 합니다.'),
+                  ('Scale With Attack Speed','기본 False. True이면 기준초 × 100 / 최종 공속.'),
+                  ('Apply Cooldown Reduction','기본 True. 공속 단계 뒤 최종 쿨감 스탯을 반영합니다.'),
+                  ('Return Value / Success','계산된 초와 성공 여부. 잘못된 대상·없는 Stats(사용 시)·음수/NaN/무한대 시간·결과 범위 초과는 Success=False, 결과0. 정상0초와 구별하려면 반드시 Success를 확인합니다.')])+
+            note('계산만 하므로 스킬 사용·비용 소비·현재 쿨타임·타이머는 변경하지 않습니다. 순수 노드는 다시 평가될 수 있으므로 실행에서 한 번 확정할 값은 변수에 보관하세요.'),'조회')+
+        node('cooldown-set','Set Item Skill Cooldown','이 아이템의 로컬 Skill Id에 현재 쿨타임을 정확한 초로 다시 시작합니다. 이미 계산된 값을 넣으므로 공속·쿨감·최소초를 다시 적용하지 않습니다.',
+            pins([('Target','UARLoadoutItemInstance 런타임 BP에서는 Self. 무기·유물에 공통 사용합니다.'),
+                  ('Skill Id','이 인스턴스에 등록된 스킬의 이름. 같은 이름의 다른 아이템 스킬과 다른 자체 스킬은 바꾸지 않습니다.'),
+                  ('Cooldown Seconds','지금부터 대기할 정확한 초. Calculate Skill Cooldown 결과를 연결할 수 있습니다. 0은 준비 상태. 음수·NaN·무한대는 실패합니다.'),
+                  ('Return Value','성공 bool. 없는/빈 Skill Id, 해제된 아이템, 파괴 중 소유자, 잘못된 시간은 False이며 기존 값은 유지합니다.')])+
+            note('UI Total과 Remaining을 함께 갱신하고 해당 스킬의 Cooldown Time Group을 그대로 사용합니다. 다음 사용의 DA 기본값이나 비용·액션 시작/종료는 바꾸지 않습니다. 0으로 설정해도 기존 액션이 남아 있으면 새 입력이 차단될 수 있습니다. 스킬 등록 전 On Item Registered에서 호출하면 실패할 수 있으므로 Execute Item Skill 등 등록 완료 후 사용하세요. 아이템 해제 시 해당 스킬 기록이 제거됩니다.'),'호출')+
+        '<p>연결: <code>Get Item Owner → Calculate Skill Cooldown → Success 검사 → Set Item Skill Cooldown(Self, 해당 Skill Id, 계산된 초)</code>. 시간·계산 정책은 콘텐츠에서 선택합니다.</p>'+
+        pins([('Modify / Reset Skill Cooldown','기존 등록 핸들 노드도 유지합니다. Modify는 현재 남은 시간 증감, Reset은 즉시 초기화, Set Item Skill Cooldown은 현재 시간을 정확히 교체합니다. 모두 다음 사용의 기본 쿨타임을 영구 변경하는 기능이 아닙니다.'),
+              ('Cooldown Time Group','World/Player 시간 그룹은 계산 정책과 별개입니다. 계산은 초를 반환하고 진행 속도는 그룹을 따릅니다. 액션·아이템 타이머·선딜·애니메이션은 DA 체크만으로 자동 공속 보정하지 않습니다.')])+
+        '<p>'+link('ITEM_ASSET_CREATION_GUIDE_KO.html#skills','DA 스킬 설정')+' · '+link('../common/OBJECT_STAT_GUIDE_KO.html','쿨감 스탯·상한 참고')+'</p>')
+    save(url,text)
+
 def main():
     build_controls()
     build_cc()
@@ -645,6 +691,7 @@ def main():
     simplify_damage()
     update_input_critical_cc_references()
     update_delivery_reduction_references()
+    update_cooldown_reduction_references()
     from update_time_group_guides import update
     update_timer_references()
     update()

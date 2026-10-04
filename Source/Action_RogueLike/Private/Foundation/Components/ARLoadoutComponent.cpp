@@ -5,6 +5,7 @@
 #include "Foundation/Components/ARManaComponent.h"
 #include "Foundation/Components/ARStaminaComponent.h"
 #include "Foundation/Components/ARStatsComponent.h"
+#include "Foundation/Blueprint/ARStatsBlueprintLibrary.h"
 #include "Foundation/Core/ARGameplayTags.h"
 #include "Foundation/Core/ARLogChannels.h"
 #include "Foundation/Items/ARItemDefinition.h"
@@ -353,6 +354,7 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 	float ReservedMana = 0.0f;
 	float ReservedStamina = 0.0f;
 	TArray<FARRegisteredSkillRecord*> Accepted;
+	TMap<FGuid, float> CalculatedCooldowns;
 	int32 Start = 0;
 	while (Start < Candidates.Num())
 	{
@@ -385,6 +387,17 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 				break;
 			}
 			GroupMana += Skill->Definition.ResourceCost.Mana;
+			bool bCooldownValid = false;
+			const float Cooldown = UARStatsBlueprintLibrary::CalculateSkillCooldown(PlayerOwner,
+				Skill->Definition.BaseCooldown, Skill->Definition.MinimumCooldown, bCooldownValid,
+				Skill->Definition.bScaleWithAttackSpeed, Skill->Definition.bApplyCooldownReduction);
+			if (!bCooldownValid)
+			{
+				Status.Result = EARRequestResult::InvalidDefinition;
+				bGroupValid = false;
+				break;
+			}
+			CalculatedCooldowns.Add(Skill->Handle.Id, Cooldown);
 			GroupStamina += Skill->Definition.ResourceCost.Stamina;
 		}
 		if (bGroupValid && (!ManaComponent || ManaComponent->GetCurrent() + KINDA_SMALL_NUMBER < ReservedMana + GroupMana))
@@ -456,13 +469,12 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 
 	FARActiveSkillGroupRecord& Group = ActiveSkillGroups.Add(GroupHandle.Id);
 	Group.ActionHandles = StartedHandles;
-	const float CooldownReduction = StatsComponent ? StatsComponent->GetFinalStat(EARStatType::CooldownReduction) : 0.0f;
 	TArray<FARActiveItemSkillExecution> ExecutionsToDispatch;
 	ExecutionsToDispatch.Reserve(Accepted.Num());
 	for (int32 Index = 0; Index < Accepted.Num(); ++Index)
 	{
 		FARRegisteredSkillRecord* Skill = Accepted[Index];
-		Skill->CooldownTotal = FMath::Max(Skill->Definition.MinimumCooldown, Skill->Definition.BaseCooldown * (1.0f - FMath::Clamp(CooldownReduction, 0.0f, 100.0f) / 100.0f));
+		Skill->CooldownTotal = CalculatedCooldowns.FindChecked(Skill->Handle.Id);
 		Skill->CooldownEndsAt = GetNow(Skill->Definition.CooldownTimeGroup) + Skill->CooldownTotal;
 		FARActiveItemSkillExecution& Execution = ExecutionsToDispatch.AddDefaulted_GetRef();
 		Execution.Instance = Skill->Instance;
@@ -560,6 +572,24 @@ bool UARLoadoutComponent::ModifySkillCooldown(FARRegisteredSkillHandle Handle, f
 	const double Now = GetNow(Skill->Definition.CooldownTimeGroup);
 	Skill->CooldownEndsAt = FMath::Max(Now, Skill->CooldownEndsAt + DeltaSeconds);
 	NewRemaining = static_cast<float>(Skill->CooldownEndsAt - Now);
+	OnRegisteredSkillsChanged.Broadcast();
+	return true;
+}
+
+bool UARLoadoutComponent::SetItemSkillCooldown(const UARLoadoutItemInstance* Instance, FName SkillId, float CooldownSeconds)
+{
+	if (bEndingPlay || !IsValid(Instance) || !Instance->IsRegistered() || !IsValid(PlayerOwner)
+		|| PlayerOwner->IsActorBeingDestroyed() || Instance->GetItemOwner() != PlayerOwner || SkillId.IsNone()
+		|| !FMath::IsFinite(CooldownSeconds) || CooldownSeconds < 0.0f) return false;
+	FARRegisteredSkillRecord* Skill = RegisteredSkills.FindByPredicate([Instance, SkillId](const FARRegisteredSkillRecord& Candidate)
+	{
+		return Candidate.Instance == Instance && Candidate.Definition.SkillId == SkillId;
+	});
+	if (!Skill) return false;
+	const double EndsAt = GetNow(Skill->Definition.CooldownTimeGroup) + CooldownSeconds;
+	if (!FMath::IsFinite(EndsAt)) return false;
+	Skill->CooldownTotal = CooldownSeconds;
+	Skill->CooldownEndsAt = EndsAt;
 	OnRegisteredSkillsChanged.Broadcast();
 	return true;
 }

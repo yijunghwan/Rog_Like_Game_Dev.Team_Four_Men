@@ -233,6 +233,9 @@ PIN.update({
     'ActionRequest':'스킬 실행 시 시작할 액션의 취소·이동 차단·소유 설정.',
     'ResourceCost':'스킬·행동에서 소비할 현재 마나와 스태미나 비용.',
     'BaseCooldown':'스킬 기본 쿨다운(초). 쿨다운 감소를 적용하기 전 값.',
+    'bApplyCooldownReduction':'기본 True. 이 스킬 시작 시 소유자의 CooldownReduction 스탯을 반영합니다. False이면 그 스탯만 무시하며 최소 쿨다운·시간 그룹·수동 쿨다운 조작은 유지됩니다. 진행 중 쿨다운은 스탯 변화로 재계산하지 않습니다.',
+    'bScaleWithAttackSpeed':'기본 False. True이면 기본 쿨타임에 100 / 최종 AttackSpeed를 곱한 뒤 쿨감 스탯과 최소 쿨타임을 적용합니다. 공속100=1배. 진행 중 쿨타임은 공속 변화로 재계산하지 않습니다.',
+    'CooldownSeconds':'새로 시작할 정확한 쿨타임 초. 0이면 준비 상태이며 음수·NaN·무한대는 실패합니다. 공속·쿨감·최소 쿨타임을 다시 적용하지 않고 DA의 다음 사용 설정도 변경하지 않습니다.',
     'MinimumCooldown':'쿨다운 감소를 적용해도 내려가지 않을 최소 쿨다운(초).',
     'CooldownRemaining':'재사용까지 남은 시간(초).', 'CooldownTotal':'이번에 적용한 전체 쿨다운 시간(초).',
     'CancelRules':'기본 이동·구르기·경직·기절 중 어떤 사유에 이 액션을 취소할지 선택합니다.',
@@ -345,6 +348,8 @@ PIN.update({
 })
 
 PURPOSE_EXTRA = {
+    'CalculateSkillCooldown':'Target의 현재 최종 스탯으로 쿨타임 초를 계산만 합니다. 공속 비례 → 쿨감 스탯 → 최소 쿨타임 순서로 적용하며 실제 쿨타임·자원을 바꾸지 않습니다. DA 자동 계산도 같은 함수를 사용합니다.',
+    'SetItemSkillCooldown':'Target 아이템 인스턴스의 로컬 Skill Id에만 현재 쿨타임을 정확한 초로 다시 시작합니다. UI Total/Remaining을 함께 갱신하며 같은 이름의 다른 아이템 스킬은 건드리지 않습니다. 다음 사용의 기본 설정은 유지합니다.',
     'ReleaseSkillInput':'승인된 Skill Group의 아직 활성인 원래 실행에 입력 해제 알림을 한 번 전달합니다. 새로운 스킬 요청·비용 소비·자동 End Action은 없습니다. 플레이어 기본 입력 바인딩은 Completed에서 자동 호출합니다.',
     'CancelSkillInput':'승인된 Skill Group의 아직 활성인 원래 실행에 입력 취소를 한 번 전달한 뒤 남아 있는 액션을 Manual로 취소합니다. 플레이어 기본 바인딩은 Canceled에서 자동 호출합니다.',
     'ReceiveItemSkillInputReleased':'실행을 승인받은 입력이 Completed가 되었을 때 받습니다. Skill Id와 원래 Action Handle로 차징 해제 등의 콘텐츠를 처리하고, 정상 완료에서 End Action 합니다. 비용과 쿨타임을 다시 소비하지 않습니다.',
@@ -560,6 +565,7 @@ def render_node(n,structs):
     related=next((url for key,url in reversed(list(RELATED.items())) if key in n['category'] or key in n['owner']),None)
     if n['name']=='SetGroupedActionTimerByEvent':related='../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#managed-timers'
     if n['name']=='SetGroupedItemTimerByEvent':related='../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#managed-timers'
+    if n['name'] in ['CalculateSkillCooldown','SetItemSkillCooldown']:related='../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html#cooldown-policy'
     links='<a href="'+e(related)+'">관련 제작 가이드</a> · ' if related else ''
     source=os.path.relpath(ROOT/n['source'],OUT.parent).replace('\\','/')
     technical='<details class="declaration"><summary>개발자용 선언·원본 보기</summary><p><a href="'+e(source)+'">'+e(n['source'])+'</a> · 줄 '+str(n['line'])+'</p><pre>'+e(n['signature'] or n['name'])+'</pre></details>'

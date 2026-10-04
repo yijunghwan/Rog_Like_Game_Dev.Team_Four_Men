@@ -45,6 +45,7 @@
 #include "Foundation/Items/ARItemInstance.h"
 #include "Foundation/Items/ARConsumableInstance.h"
 #include "Foundation/Items/ARLoadoutItemInstance.h"
+#include "Foundation/Time/ARTimeSubsystem.h"
 #include "Foundation/Interaction/ARItemPickupActors.h"
 #include "Foundation/Interfaces/ARCombatTargetInterface.h"
 #include "Foundation/Status/ARStatusEffectDefinition.h"
@@ -1495,6 +1496,236 @@ bool FARSkillTagFreeCooldownTest::RunTest(const FString& Parameters)
 		Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
 	TestEqual(TEXT("Second successful use spends its cost"), Player->GetManaComponent()->GetCurrent(), 80.0f);
 	Player->GetActionComponent()->CancelAllActions();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARSkillCooldownReductionOptOutTest,
+	"AR.Foundation.Items.SkillCooldownReductionOptOut",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARSkillCooldownReductionOptOutTest::RunTest(const FString& Parameters)
+{
+	TestTrue(TEXT("New/default skill definitions preserve cooldown reduction"), FARSkillDefinition().bApplyCooldownReduction);
+	for (const EARTimeGroup TimeGroup : { EARTimeGroup::World, EARTimeGroup::Player })
+	{
+		ARFoundationTests::FScopedTestWorld Scope;
+		AARPlayerCharacter* Player = Scope.World->SpawnActor<AARPlayerCharacter>();
+		if (!TestNotNull(TEXT("Player spawned"), Player)) return false;
+		ARFoundationTests::BeginPlayerSkillSystems(Player);
+		UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+		UARStatsComponent* Stats = Player->GetStatsComponent();
+		Stats->SetBaseStat(EARStatType::CooldownReduction, 30.0f);
+		UARItemDefinition* Definition = ARFoundationTests::MakeItem(
+			ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARSkillDefinition Skill = ARFoundationTests::MakeSkill(TEXT("Reduced"), ARGameplayTags::Input_Skill_Primary, 0, 0.0f);
+		Skill.BaseCooldown = 10.0f;
+		Skill.CooldownTimeGroup = TimeGroup;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("Fixed");
+		Skill.bApplyCooldownReduction = false;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("ReducedFloor");
+		Skill.bApplyCooldownReduction = true;
+		Skill.MinimumCooldown = 8.0f;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("FixedFloor");
+		Skill.bApplyCooldownReduction = false;
+		Skill.MinimumCooldown = 12.0f;
+		Definition->SkillDefinitions.Add(Skill);
+		const FARLoadoutAcquisitionResult Acquisition = Loadout->BeginLoadoutAcquisition(Definition);
+		TestTrue(TEXT("Mixed cooldown policies form a valid definition"), Acquisition.Status.IsSuccess());
+		FARRequestStatus Status;
+		if (!TestNotNull(TEXT("Mixed policy item registers"), Loadout->CommitLoadoutAcquisition(Acquisition.Token, Status))) return false;
+		FARSkillGroupHandle Group;
+		TestTrue(TEXT("The same-priority mixed group starts"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
+		auto CheckCooldowns = [this, Loadout](float ReducedSeconds)
+		{
+			const TArray<FARRegisteredSkillUIData> UI = Loadout->GetRegisteredSkillUIData();
+			TestEqual(TEXT("All four skill cooldowns are exposed"), UI.Num(), 4);
+			for (const FARRegisteredSkillUIData& Entry : UI)
+			{
+				const float Expected = Entry.SkillId == TEXT("Reduced") ? ReducedSeconds
+					: Entry.SkillId == TEXT("Fixed") ? 10.0f
+					: Entry.SkillId == TEXT("ReducedFloor") ? 8.0f : 12.0f;
+				TestEqual(*FString::Printf(TEXT("%s records the correct total cooldown"), *Entry.SkillId.ToString()), Entry.CooldownTotal, Expected);
+				bool bReady = false;
+				float Remaining = 0.0f, Total = 0.0f, Ratio = 0.0f;
+				TestTrue(TEXT("Cooldown state resolves by registered handle"), Loadout->GetSkillCooldownState(Entry.RegisteredHandle, bReady, Remaining, Total, Ratio));
+				TestTrue(TEXT("A positive cooldown starts not ready"), !bReady && FMath::IsNearlyEqual(Remaining, Expected, 0.01f));
+			}
+		};
+		CheckCooldowns(7.0f);
+		Stats->SetBaseStat(EARStatType::CooldownReduction, 40.0f);
+		CheckCooldowns(7.0f); // No retroactive recalculation of running cooldowns.
+		Player->GetActionComponent()->CancelAllActions();
+		TestEqual(TEXT("An exempt skill still has an ordinary cooldown gate"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).Result, EARRequestResult::Cooldown);
+		for (const FARRegisteredSkillUIData& Entry : Loadout->GetRegisteredSkillUIData())
+		{
+			TestTrue(TEXT("Reset works for both cooldown policies"), Loadout->ResetSkillCooldown(Entry.RegisteredHandle));
+		}
+		TestTrue(TEXT("The next use takes the new reduction stat"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
+		CheckCooldowns(6.0f);
+		for (const FARRegisteredSkillUIData& Entry : Loadout->GetRegisteredSkillUIData())
+		{
+			if (Entry.SkillId != TEXT("Fixed")) continue;
+			float Remaining = 0.0f;
+			TestTrue(TEXT("Stat exemption does not disable explicit cooldown adjustment"), Loadout->ModifySkillCooldown(Entry.RegisteredHandle, -2.0f, Remaining));
+			TestTrue(TEXT("Manual reduction still subtracts two seconds"), FMath::IsNearlyEqual(Remaining, 8.0f, 0.01f));
+		}
+		Player->GetActionComponent()->CancelAllActions();
+		Player->Destroy();
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARSkillCooldownCalculationTest,
+	"AR.Foundation.Items.SkillCooldownCalculation",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARSkillCooldownCalculationTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld Scope;
+	AARPlayerCharacter* Player = Scope.World->SpawnActor<AARPlayerCharacter>();
+	if (!TestNotNull(TEXT("Player exists"), Player)) return false;
+	ARFoundationTests::BeginPlayerSkillSystems(Player);
+	UARStatsComponent* Stats = Player->GetStatsComponent();
+	Stats->SetBaseStat(EARStatType::AttackSpeed, 200.0f);
+	Stats->SetBaseStat(EARStatType::CooldownReduction, 30.0f);
+	TestFalse(TEXT("Old definitions do not opt into attack-speed scaling"), FARSkillDefinition().bScaleWithAttackSpeed);
+	bool Success = false;
+	for (const bool Scale : { false, true })
+	{
+		for (const bool Reduce : { false, true })
+		{
+			const float Seconds = UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, 0.0f, Success, Scale, Reduce);
+			TestTrue(TEXT("All independent policy combinations calculate"), Success);
+			const float Expected = (Scale ? 5.0f : 10.0f) * (Reduce ? 0.7f : 1.0f);
+			TestTrue(TEXT("Speed scaling precedes cooldown reduction"), FMath::IsNearlyEqual(Seconds, Expected, 0.0001f));
+		}
+	}
+	TestEqual(TEXT("Minimum applies after both reductions"), UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, 8.0f, Success, true, true), 8.0f);
+	TestTrue(TEXT("A floor-clamped calculation succeeds"), Success);
+	TestEqual(TEXT("Zero base still respects a positive minimum"), UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 0.0f, 2.0f, Success, true, true), 2.0f);
+	Stats->SetBaseStat(EARStatType::CooldownReduction, 100.0f);
+	TestTrue(TEXT("The final stat honors its existing 40 percent cap"), FMath::IsNearlyEqual(UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, 0.0f, Success, true, true), 3.0f, 0.0001f));
+	Stats->SetBaseStat(EARStatType::AttackSpeed, 0.0f);
+	TestEqual(TEXT("Final attack-speed minimum avoids division by zero"), UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 2.0f, 0.0f, Success, true, false), 200.0f);
+	TestEqual(TEXT("Constant calculation needs no target stats"), UARStatsBlueprintLibrary::CalculateSkillCooldown(nullptr, 10.0f, 12.0f, Success, false, false), 12.0f);
+	TestTrue(TEXT("Both policies disabled can calculate a constant"), Success);
+	UARStatsBlueprintLibrary::CalculateSkillCooldown(nullptr, 10.0f, 0.0f, Success);
+	TestFalse(TEXT("Missing target rejects a stat-dependent calculation"), Success);
+	for (const float Invalid : { -1.0f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity() })
+	{
+		TestEqual(TEXT("Invalid base returns a neutral failure output"), UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, Invalid, 0.0f, Success), 0.0f);
+		TestFalse(TEXT("Invalid base fails"), Success);
+		UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, Invalid, Success);
+		TestFalse(TEXT("Invalid minimum fails"), Success);
+	}
+	UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, MAX_flt, 0.0f, Success, true, false);
+	TestFalse(TEXT("Unrepresentable scaled time is rejected"), Success);
+	TestTrue(TEXT("Calculation does not register or modify any skill"), Player->GetLoadoutComponent()->GetRegisteredSkillUIData().IsEmpty());
+	UARItemDefinition* OverflowDefinition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+	FARSkillDefinition OverflowSkill = ARFoundationTests::MakeSkill(TEXT("Overflow"), ARGameplayTags::Input_Skill_Primary, 0, 5.0f);
+	OverflowSkill.BaseCooldown = MAX_flt;
+	OverflowSkill.bScaleWithAttackSpeed = true;
+	OverflowSkill.bApplyCooldownReduction = false;
+	OverflowDefinition->SkillDefinitions.Add(OverflowSkill);
+	UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+	const FARLoadoutAcquisitionResult Acquisition = Loadout->BeginLoadoutAcquisition(OverflowDefinition);
+	FARRequestStatus Status;
+	if (!TestNotNull(TEXT("Finite definition registers before dynamic overflow check"), Loadout->CommitLoadoutAcquisition(Acquisition.Token, Status))) return false;
+	const float ManaBefore = Player->GetManaComponent()->GetCurrent();
+	FARSkillGroupHandle Group;
+	TestEqual(TEXT("Unrepresentable cooldown rejects automatic execution"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).Result, EARRequestResult::InvalidDefinition);
+	TestEqual(TEXT("Invalid time is rejected before cost consumption"), Player->GetManaComponent()->GetCurrent(), ManaBefore);
+	TestFalse(TEXT("Invalid time starts no active skill group"), Group.Id.IsValid());
+	TestEqual(TEXT("Invalid time records no cooldown"), Loadout->GetRegisteredSkillUIData()[0].CooldownTotal, 0.0f);
+	Player->Destroy();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARAttackSpeedSkillCooldownTest,
+	"AR.Foundation.Items.AttackSpeedSkillCooldown",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARAttackSpeedSkillCooldownTest::RunTest(const FString& Parameters)
+{
+	for (const EARTimeGroup TimeGroup : { EARTimeGroup::World, EARTimeGroup::Player })
+	{
+		ARFoundationTests::FScopedTestWorld Scope;
+		AARPlayerCharacter* Player = Scope.World->SpawnActor<AARPlayerCharacter>();
+		if (!TestNotNull(TEXT("Player exists"), Player)) return false;
+		ARFoundationTests::BeginPlayerSkillSystems(Player);
+		UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+		UARStatsComponent* Stats = Player->GetStatsComponent();
+		Stats->SetBaseStat(EARStatType::AttackSpeed, 200.0f);
+		Stats->SetBaseStat(EARStatType::CooldownReduction, 30.0f);
+		UARItemDefinition* Definition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARSkillDefinition Skill = ARFoundationTests::MakeSkill(TEXT("Default"), ARGameplayTags::Input_Skill_Primary, 0, 1.0f);
+		Skill.BaseCooldown = 10.0f;
+		Skill.CooldownTimeGroup = TimeGroup;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("SpeedOnly"); Skill.bScaleWithAttackSpeed = true; Skill.bApplyCooldownReduction = false;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("Both"); Skill.bApplyCooldownReduction = true;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("Floor"); Skill.MinimumCooldown = 4.0f;
+		Definition->SkillDefinitions.Add(Skill);
+		FARRequestStatus Status;
+		const FARLoadoutAcquisitionResult Acquisition = Loadout->BeginLoadoutAcquisition(Definition);
+		UARLoadoutItemInstance* First = Loadout->CommitLoadoutAcquisition(Acquisition.Token, Status);
+		if (!TestNotNull(TEXT("First item registers"), First)) return false;
+		UARItemDefinition* OtherDefinition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+		OtherDefinition->SkillDefinitions.Add(ARFoundationTests::MakeSkill(TEXT("Both"), ARGameplayTags::Input_Skill_1, 0, 0.0f));
+		const FARLoadoutAcquisitionResult OtherAcquisition = Loadout->BeginLoadoutAcquisition(OtherDefinition);
+		UARLoadoutItemInstance* Other = Loadout->CommitLoadoutAcquisition(OtherAcquisition.Token, Status);
+		if (!TestNotNull(TEXT("Other item shares a local skill name safely"), Other)) return false;
+		FARSkillGroupHandle Group;
+		TestTrue(TEXT("DA policies execute together"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
+		auto View = [Loadout](UARLoadoutItemInstance* Item, FName Id)
+		{
+			for (const FARRegisteredSkillUIData& Entry : Loadout->GetRegisteredSkillUIData())
+				if (Entry.ItemInstanceId == Item->GetInstanceId() && Entry.SkillId == Id) return Entry;
+			return FARRegisteredSkillUIData();
+		};
+		TestEqual(TEXT("Default stays on the old reduction-only formula"), View(First, TEXT("Default")).CooldownTotal, 7.0f);
+		TestEqual(TEXT("Speed-only halves the base time"), View(First, TEXT("SpeedOnly")).CooldownTotal, 5.0f);
+		bool Success = false;
+		const float Calculated = UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, 0.0f, Success, true, true);
+		TestEqual(TEXT("DA uses exactly the runtime calculation result"), View(First, TEXT("Both")).CooldownTotal, Calculated);
+		TestEqual(TEXT("Minimum is last"), View(First, TEXT("Floor")).CooldownTotal, 4.0f);
+		TestEqual(TEXT("Calculation and use cost are separate"), Player->GetManaComponent()->GetCurrent(), 96.0f);
+		Stats->SetBaseStat(EARStatType::AttackSpeed, 400.0f);
+		TestEqual(TEXT("Running cooldown is not recalculated when speed changes"), View(First, TEXT("Both")).CooldownTotal, Calculated);
+		TestTrue(TEXT("Own local skill cooldown can be replaced"), First->SetItemSkillCooldown(TEXT("Both"), 2.0f));
+		TestEqual(TEXT("Replacement does not reapply stats or the floor"), View(First, TEXT("Both")).CooldownRemaining, 2.0f);
+		TestEqual(TEXT("Replacement updates the UI total too"), View(First, TEXT("Both")).CooldownTotal, 2.0f);
+		TestEqual(TEXT("The other item's matching SkillId is untouched"), View(Other, TEXT("Both")).CooldownTotal, 0.0f);
+		TestEqual(TEXT("Other own skill is untouched"), View(First, TEXT("Floor")).CooldownTotal, 4.0f);
+		for (const float Invalid : { -1.0f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity() })
+			TestFalse(TEXT("Invalid manual seconds are rejected"), First->SetItemSkillCooldown(TEXT("Both"), Invalid));
+		TestFalse(TEXT("Unknown SkillId fails"), First->SetItemSkillCooldown(TEXT("Unknown"), 1.0f));
+		TestFalse(TEXT("Empty SkillId fails"), First->SetItemSkillCooldown(NAME_None, 1.0f));
+		TestEqual(TEXT("Failed edits leave existing cooldown intact"), View(First, TEXT("Both")).CooldownRemaining, 2.0f);
+		UARTimeSubsystem* Clock = Scope.World->GetSubsystem<UARTimeSubsystem>();
+		Clock->SetTimeGroupRate(EARTimeGroup::Player, 0.5f);
+		ARFoundationTests::AdvanceWorld(Scope.World, 0.25f);
+		const float ExpectedRemaining = TimeGroup == EARTimeGroup::Player ? 1.875f : 1.75f;
+		TestTrue(TEXT("Replacement follows the skill's existing World/Player clock"), FMath::IsNearlyEqual(View(First, TEXT("Both")).CooldownRemaining, ExpectedRemaining, 0.01f));
+		Clock->SetTimeGroupRate(EARTimeGroup::Player, 1.0f);
+		TestTrue(TEXT("Zero replacement readies the skill"), First->SetItemSkillCooldown(TEXT("Both"), 0.0f));
+		TestTrue(TEXT("Zero state is visible to the UI"), View(First, TEXT("Both")).bReady);
+		Player->GetActionComponent()->CancelAllActions();
+		for (const FARRegisteredSkillUIData& Entry : Loadout->GetRegisteredSkillUIData()) Loadout->ResetSkillCooldown(Entry.RegisteredHandle);
+		TestTrue(TEXT("Next use still follows the DA rather than manual override"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
+		TestEqual(TEXT("Next use captures new attack speed"), View(First, TEXT("SpeedOnly")).CooldownTotal, 2.5f);
+		Player->GetActionComponent()->CancelAllActions();
+		FARLoadoutDropRequest Drop;
+		TestTrue(TEXT("Discard removes the owning skill records"), Loadout->DiscardLoadoutItem(First->GetInstanceId(), Drop, Status));
+		TestFalse(TEXT("Detached item can no longer change a cooldown"), First->SetItemSkillCooldown(TEXT("Both"), 1.0f));
+		Player->Destroy();
+		TestFalse(TEXT("Owner teardown rejects edits on another instance"), Other->SetItemSkillCooldown(TEXT("Both"), 1.0f));
+	}
 	return true;
 }
 

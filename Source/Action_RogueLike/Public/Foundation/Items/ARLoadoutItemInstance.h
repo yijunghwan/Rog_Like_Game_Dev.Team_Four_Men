@@ -51,6 +51,10 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item|Skill", meta=(DisplayName="On Item Skill Cancelled"))
 	void ReceiveItemSkillCancelled(FName SkillId, FARActionHandle ActionHandle, EARActionCancelReason Reason);
 
+	/** Restart this instance's registered skill cooldown with exact seconds (0 readies it). No stat/floor recalculation or change to future uses. */
+	UFUNCTION(BlueprintCallable, Category="AR|Item|Skill|Cooldown")
+	bool SetItemSkillCooldown(FName SkillId, float CooldownSeconds);
+
 	UFUNCTION(BlueprintCallable, Category="AR|Item")
 	FARStatModifierHandle ApplyItemStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess);
 
