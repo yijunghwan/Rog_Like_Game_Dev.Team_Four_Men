@@ -11,6 +11,11 @@ class ACTION_ROGUELIKE_API UARStatsBlueprintLibrary : public UBlueprintFunctionL
 	GENERATED_BODY()
 
 public:
+	/** Read current final stats; calculate seconds without starting/modifying any cooldown. Invalid target/stats (when used) or invalid time returns 0 and Success=false. */
+	UFUNCTION(BlueprintPure, Category="AR|Stats|Cooldown")
+	static float CalculateSkillCooldown(AActor* Target, float BaseCooldown, float MinimumCooldown, bool& bSuccess,
+		bool bScaleWithAttackSpeed = false, bool bApplyCooldownReduction = true);
+
 	/** Permanent Flat changes the base value without recording a modifier. On success its Return Value is intentionally an invalid handle: check Success, not handle validity. Duration/Source/HUD/tenacity/stack group are ignored in that mode; Stack Only and guarantees are rejected. Money is player-only; insufficient base balance rejects a deduction. */
 	UFUNCTION(BlueprintCallable, Category="AR|Stats") static FARStatModifierHandle ApplyStatModifier(AActor* Target, const FARStatModifierSpec& Spec, bool& bSuccess);
 	UFUNCTION(BlueprintCallable, Category="AR|Stats") static bool RemoveStatModifier(AActor* Target, FARStatModifierHandle Handle);

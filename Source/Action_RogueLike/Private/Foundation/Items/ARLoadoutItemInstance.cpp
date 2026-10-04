@@ -2,6 +2,7 @@
 
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARStatsComponent.h"
+#include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Components/ARStaggerComponent.h"
 #include "Foundation/Components/ARStatusEffectComponent.h"
 #include "Foundation/Core/ARLogChannels.h"
@@ -64,6 +65,17 @@ void UARLoadoutItemInstance::UnregisterItem(EARItemRemovalReason Reason)
 	}
 	TGuardValue<bool> UnregisterGuard(bUnregistering, true);
 	bRegistered = false; // Prevent recursive unregister/new effects/timers during cleanup callbacks.
+	// Late EndPlay may be routed during GC. Never run gameplay/BP callbacks or
+	// traverse other objects once this instance has entered destruction.
+	if (IsUnreachable() || HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed))
+	{
+		OwnTimerHandles.Reset();
+		OwnModifierHandles.Reset();
+		OwnSuperArmorHandles.Reset();
+		OwnCCImmunityHandles.Reset();
+		UIStates.Reset();
+		return;
+	}
 	ARLifetimeTimer::Clear(GetWorld(), OwnTimerHandles);
 	const UARStatsComponent::FScopedNotifications Notifications(ItemOwner.IsValid() ? ItemOwner->GetStatsComponent() : nullptr);
 	ReceiveItemUnregistered(Reason);
@@ -99,6 +111,14 @@ bool UARLoadoutItemInstance::CanExecuteItemSkill_Implementation(FName SkillId, F
 {
 	FailureTag = FGameplayTag();
 	return bRegistered;
+}
+
+bool UARLoadoutItemInstance::SetItemSkillCooldown(FName SkillId, float CooldownSeconds)
+{
+	AARPlayerCharacter* Owner = ItemOwner.Get();
+	if (!bRegistered || bUnregistering || !IsValid(Owner) || Owner->IsActorBeingDestroyed()) return false;
+	UARLoadoutComponent* Loadout = Owner->GetLoadoutComponent();
+	return Loadout && Loadout->SetItemSkillCooldown(this, SkillId, CooldownSeconds);
 }
 
 FARStatModifierHandle UARLoadoutItemInstance::ApplyItemStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess)

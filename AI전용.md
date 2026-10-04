@@ -88,6 +88,8 @@ Action_RogueLike/
 
 - `Can Execute Item Skill`은 BP에서 오버라이드하는 **사전 조건 조회 함수**다. 탄약·대상·자체 조건을 검사만 한다. 비용 차감, 효과 적용, 타이머 시작을 넣지 않는다.
 - `Execute Item Skill`에 도달한 스킬은 공통 거래를 통과한 상태다. 같은 스킬의 액션을 다시 `Try Start Action`으로 시작하거나 DA의 마나·스태미나 비용을 다시 차감하지 않는다.
+- DA의 Skill Definitions → Apply Cooldown Reduction은 기본 true, Scale With Attack Speed는 기본 false다. 쿨타임은 기본초 → 공속 비례(100 / 최종 AttackSpeed) → 쿨감 스탯 → 최소초 순서로 계산한다. 두 적용 여부는 독립적이고 사용 요청의 사전 검증에서 계산해 승인 시 기록한다. 진행 중 쿨타임은 스탯 변경으로 재계산하지 않는다. World/Player 그룹·쿨타임 검사·Modify/Reset Skill Cooldown은 유지한다.
+- Calculate Skill Cooldown은 동일 공식을 쓰는 순수 계산 노드다. Success를 확인하고 계산 결과 초를 사용한다. Set Item Skill Cooldown은 아이템 Self + 로컬 Skill Id로 현재 쿨타임을 정확한 초로 다시 시작하고 UI Total/Remaining을 갱신한다. 공속·쿨감·최소초를 다시 적용하지 않고 0은 준비 상태다. 다음 사용의 DA/CDO를 바꾸지 않으며 비용·액션 시작/종료도 처리하지 않는다. 실제 Loadout에 스킬이 등록된 뒤 호출해야 하므로 Execute Item Skill에서 쓸 수 있지만 On Item Registered 내부의 스킬 등록 전 호출은 실패할 수 있다.
 - 탄약 등 DA 공통 자원 비용이 아닌 콘텐츠 자원은 실행 시 별도로 처리하고 성공 여부를 확인한다.
 - 전달된 Action Handle을 해당 실행의 종료·타이머·효과에 사용한다. 동시에 가능한 여러 실행의 핸들을 전역 변수 하나로 덮어쓰지 않는다.
 - 정상 완료와 콘텐츠 내부 실패 출구 모두 액션이 남지 않게 처리한다. 즉시 실행 스킬도 필요한 작업 후 끝낸다. 실행 이후 콘텐츠 실패가 자동 비용·쿨타임 환불을 의미하지 않는다.
@@ -175,6 +177,8 @@ Action_RogueLike/
 - 공격 범위·Overlap·Trace·투사체 이동과 외형은 Blueprint 콘텐츠가 만든다. 피해 해결은 **Apply Combat Damage / Apply Damage Over Time** 공통 경로를 사용한다.
 - Attacker·Target·피해 이름·속성·단타/DOT·계수 등 핀의 의미와 계산 순서는 피해 가이드를 따른다. 일반 엔진 Apply Damage로 프로젝트 공식을 우회하지 않는다.
 - 피해 요청의 `Guaranteed Critical`은 기본 false다. Can Crit=true일 때 요청별 확정 치명타를 적용하고 공격자 스탯은 변경하지 않는다. Can Crit=false가 우선이며 회피·무적·피해 이름 제한을 우회하지 않는다. DOT는 성공한 각 틱에 적용하고 갱신 정의 비교에도 포함된다.
+- 받는 피해 감소는 전체 × 전달 방식(DirectDamageReduction 또는 DamageOverTimeReduction) × 속성의 잔여 배율을 곱한다. 새 두 스탯은 기본 0이고 저장 번호 48/49를 사용하며 표시 순서만 피해 감소 그룹에 배치한다. Flat 50은 50% 감소, Independent Damage Reduction도 지원한다. 실제 DOT 틱은 대상의 현재 감소값을 다시 읽고 빠른 Direct 반복을 DOT로 바꾸지 않는다. 공허는 기존처럼 모든 감소를 우회한다.
+- 받는 피해 증가는 전체 + 전달 방식(DirectDamageTakenIncrease 또는 DamageOverTimeTakenIncrease) + 속성을 합산한다. 두 새 스탯은 기본 0, 저장 번호 50/51이며 표시 위치만 전체 증가 다음이다. Flat 50은 50%p 증가이고 일반 보정·Permanent Flat을 지원하되 Independent Damage Reduction은 지원하지 않는다. 직접/DOT 중 하나만 적용하며 실제 DOT 틱은 현재 대상 값을 읽는다. 공허와 Apply Amplification=false 요청은 받는 피해 증가를 생략한다.
 - 경직·그로기는 HP 피해와 별개다. 직접 피해 반환값을 **Apply Stagger And Groggy Damage From Result**의 Damage Result에 연결할 수 있다. 이 노드는 성공 적용 결과만 처리하며, 같은 결과를 여러 번 전달하는 중복 호출까지 막아주지는 않는다.
 - DOT의 경직·그로기 설정은 DOT Spec을 확인한다. 이미 자동 처리하는 경로와 수동 적용을 동시에 연결해 중복시키지 않는다.
 - 같은 Damage Name 제한은 기본 0.2초이며 요청에서 기간·무시 옵션을 정할 수 있다. 실제 제한 키와 예외는 현재 피해 가이드·구현을 확인한다. 이 기능이 공격 범위 내 모든 개별 효과를 자동으로 중복 방지한다고 확대 해석하지 않는다.
@@ -234,6 +238,7 @@ python Scripts/validate_development_guides.py --js-json
 python Scripts/test_enemy_details_guide.py
 python Scripts/test_controls_guide.py
 python Scripts/test_timer_guide_references.py
+python Scripts/test_damage_delivery_reduction_guides.py
 node Scripts/test_node_search_guide.js
 node Scripts/test_guide_controls.js
 git diff --check
@@ -245,12 +250,14 @@ git diff --check
 
 아래는 **2026-10-04 진단 시점**의 기록이다. 담당자의 요청과 현황을 확인하고 해결되었다면 기록을 갱신한다. 새로운 콘텐츠 제작 요청을 이 문제들 전체의 수정 요청으로 확대하지 않는다.
 
-1. **비에디터 Development 게임 빌드가 실패했다.** `ARCrowdControlTests.cpp`와 `ARFoundationComponentTests.cpp`가 에디터 전용 `UFunction::GetMetaData`를 게임 대상에서도 컴파일한다. 에디터 전용 검사의 빌드 조건/배치를 수정해야 한다. Editor 빌드 성공은 게임 빌드 성공의 증명이 아니다.
-2. **기존 테스트 후 강제 GC에서 충돌을 재현했다.** `AR.Foundation.Items.ActiveRelicSlotInput` 종료 후 GC하면 이전 테스트 세계의 도달 불가능한 아이템에 `ReceiveItemUnregistered`가 호출되어 assertion이 발생한다. 테스트 fixture의 종료 처리와 GC 중 알림 안전성을 조사해야 한다. 정상적인 Actor 생명주기로 구성한 독립 검사는 30회 통과했으며 일반 플레이에서 동일 장애가 발생하는지는 미확정이다.
+1. **비에디터 Development 게임 빌드 실패 — 후속 수정·재검증 완료.** `ARCrowdControlTests.cpp`와 `ARFoundationComponentTests.cpp`는 EditorContext 검사이며 에디터 전용 `UFunction::GetMetaData`를 사용하므로 `WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR`에서만 컴파일한다. UE 5.8.2 Development Editor와 Development 게임 대상을 각각 빌드해 성공했다. Shipping·패키징 성공을 추정하지 않는다.
+2. **기존 테스트 후 강제 GC 충돌 — 재현 경로 수정·재검증 완료.** 도달 불가능하거나 파괴 중인 아이템에는 해제/취소/UI 콜백을 호출하지 않는다. 정상 아이템 해제와 소유자 파괴에서는 기존 정리·알림을 유지한다. 테스트 fixture는 세계를 해제하기 전에 시작된 컴포넌트/액터를 정리한다. `AR.Foundation.Items.GarbageCollectionLifetime`은 장착 상태 GC·정상 해제·소유자 파괴·세계만 종료 후 GC를 30회 반복한다. AR 전체 81건 성공, 최초 `ActiveRelicSlotInput` 종료 후 강제 GC도 성공했다. 모든 실제 플레이 종료 경로의 무결성을 보장하는 결과는 아니다.
 3. **기본 조작 설명과 현재 기본 IMC에 차이가 있다.** 검사한 IMC의 9건은 WASD, Space, F, E/R, 좌클릭이다. I/Escape/1/2/3/Shift/Q/X/우클릭은 해당 기본 목록에서는 미연결이고 ConsumableSlotActions는 비어 있었다. 다른 프로필이나 BP 개별 입력까지 전부 조사한 결과는 아니다. 계획과 구현 완료를 혼동하지 않는다.
 4. 최종 패키지 실행·Shipping·다른 PC·장시간 플레이는 미검증이다. 네트워크 대응이나 모든 물리·음향·애니메이션의 독립 Player 시간도 보장하지 않는다.
 
 당일 확인된 범위는 기존 AR 테스트 68건, BP 10개·아이템 정의 2개의 검증, 가이드 HTML 21개의 정적 검증, Windows 쿠킹, 화면 없는 600프레임 실행 등이다. 건수는 앞으로 달라지므로 다음에는 최신 결과로 보고한다. '전체 시스템 무결함' 또는 '배포 준비 완료'라는 의미가 아니다.
+
+후속 빌드·GC 수정 보고서는 `Saved/Automation/GameBuildAndGcFixFinal/index.json`, 게임 빌드 로그는 `Saved/Logs/BuildGameGcFixFinal.log`, 최초 충돌 절차 재검증은 `Saved/Logs/SystemGCAuditFixed.log`다. BP·DA·피해 내림 규칙·쿨타임 조작 동작은 이 수정에서 변경하지 않았다. 작업 브랜치의 수정이며 main 반영·버전 확정·푸시는 별도 요청을 따른다.
 
 ## 12. 작업 완료 보고
 

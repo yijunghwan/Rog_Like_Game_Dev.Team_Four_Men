@@ -94,6 +94,10 @@ struct ACTION_ROGUELIKE_API FARSkillDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cost") FARResourceCost ResourceCost;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cooldown", meta=(ClampMin="0.0")) float BaseCooldown = 0.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cooldown", meta=(ClampMin="0.0")) float MinimumCooldown = 0.0f;
+	/** Apply the owner's CooldownReduction stat when this skill starts. True preserves existing assets. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cooldown") bool bApplyCooldownReduction = true;
+	/** Divide base cooldown by final AttackSpeed / 100 before cooldown reduction and the minimum floor. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cooldown") bool bScaleWithAttackSpeed = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cooldown") EARTimeGroup CooldownTimeGroup = EARTimeGroup::World;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Action") FARActionRequest ActionRequest;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display") FText SkillDisplayName;

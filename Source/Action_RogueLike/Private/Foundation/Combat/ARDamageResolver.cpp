@@ -72,10 +72,11 @@ FARCombatDamageResult FARDamageResolver::Resolve(
 		}
 		if (Request.bApplyAmplification)
 		{
-			const float TotalDamageTakenIncrease = Defense.OverallDamageTakenIncrease + Defense.AttributeDamageTakenIncrease;
+			const float TotalDamageTakenIncrease = Defense.OverallDamageTakenIncrease + Defense.DeliveryDamageTakenIncrease + Defense.AttributeDamageTakenIncrease;
 			Damage *= FMath::Max(0.0f, 1.0f + TotalDamageTakenIncrease / 100.0f);
 		}
 		Damage *= Defense.OverallRemainingDamageMultiplier;
+		Damage *= Defense.DeliveryRemainingDamageMultiplier;
 		Damage *= Defense.AttributeRemainingDamageMultiplier;
 	}
 

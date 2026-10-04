@@ -627,6 +627,8 @@ float UARStatsComponent::ApplySafetyRules(EARStatType StatType, float Value) con
 	case EARStatType::FireDefense:
 	case EARStatType::MagicDefense:
 	case EARStatType::OverallDamageTakenIncrease:
+	case EARStatType::DirectDamageTakenIncrease:
+	case EARStatType::DamageOverTimeTakenIncrease:
 	case EARStatType::Money:
 	case EARStatType::PhysicalDamageTakenIncrease:
 	case EARStatType::FireDamageTakenIncrease:
@@ -664,6 +666,8 @@ double UARStatsComponent::GetNow() const
 bool UARStatsComponent::IsReductionStat(EARStatType StatType)
 {
 	return StatType == EARStatType::OverallDamageReduction
+		|| StatType == EARStatType::DirectDamageReduction
+		|| StatType == EARStatType::DamageOverTimeReduction
 		|| StatType == EARStatType::PhysicalDamageReduction
 		|| StatType == EARStatType::FireDamageReduction
 		|| StatType == EARStatType::MagicDamageReduction;
