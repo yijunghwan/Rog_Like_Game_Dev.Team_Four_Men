@@ -823,7 +823,9 @@ UARLoadoutItemInstance* UARLoadoutComponent::CreateAndRegisterInstance(const UAR
 
 void UARLoadoutComponent::UnregisterAndReleaseInstance(UARLoadoutItemInstance* Instance, EARItemRemovalReason Reason)
 {
-	if (!Instance) return;
+	// Normal EndPlay still performs full cleanup. A GC-reclaimed instance must
+	// not enter cancellation/UI callbacks; its world/owned state is being reclaimed too.
+	if (!IsValid(Instance) || Instance->IsUnreachable() || Instance->HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed)) return;
 	// Cancellation cleanup must not start another skill on the item being removed.
 	TGuardValue<bool> DispatchGuard(bDispatchingSkillExecution, true);
 	if (ActionComponent) ActionComponent->CancelActionsByItemInstance(Instance->GetInstanceId(), EARActionCancelReason::ItemRemoved);

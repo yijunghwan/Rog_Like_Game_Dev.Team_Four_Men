@@ -1,4 +1,5 @@
-#if WITH_DEV_AUTOMATION_TESTS
+// Metadata checks and transient gameplay fixtures below are editor-only tests.
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Misc/AutomationTest.h"
 #include "Engine/World.h"
@@ -18,6 +19,7 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "UObject/Script.h"
+#include "UObject/GarbageCollection.h"
 #include "Foundation/UI/ARResourceHUDWidget.h"
 #include "Foundation/Actions/ARActionTypes.h"
 #include "Foundation/AI/ARAIController.h"
@@ -200,6 +202,20 @@ namespace ARFoundationTests
 		{
 			if (World)
 			{
+				TArray<AActor*> Actors;
+				for (TActorIterator<AActor> It(World); It; ++It) Actors.Add(*It);
+				for (AActor* Actor : Actors)
+				{
+					if (!IsValid(Actor)) continue;
+					// Some fixtures manually start components/actors without full initialization.
+					// RouteEndPlay only dispatches component cleanup for initialized, begun actors.
+					if (!Actor->IsActorInitialized() || !Actor->HasActorBegunPlay())
+					{
+						for (UActorComponent* Component : Actor->GetComponents())
+							if (IsValid(Component) && Component->HasBegunPlay()) Component->EndPlay(EEndPlayReason::Destroyed);
+					}
+					Actor->Destroy();
+				}
 				GEngine->DestroyWorldContext(World);
 				World->DestroyWorld(false);
 				World->RemoveFromRoot();
@@ -1400,6 +1416,96 @@ bool FARLoadoutAcquisitionRevisionTest::RunTest(const FString& Parameters)
 	TestNull(TEXT("Older request is rejected after the inventory revision changes"), Loadout->CommitLoadoutAcquisition(FirstRequest.Token, StaleCommitStatus));
 	TestEqual(TEXT("Older request reports stale token"), StaleCommitStatus.Result, EARRequestResult::StaleRequest);
 	TestEqual(TEXT("Only the committed relic exists"), Loadout->GetLoadoutInventory().Num(), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARItemGarbageCollectionLifetimeTest,
+	"AR.Foundation.Items.GarbageCollectionLifetime",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARItemGarbageCollectionLifetimeTest::RunTest(const FString& Parameters)
+{
+	for (int32 Cycle = 0; Cycle < 30; ++Cycle)
+	{
+		UWorld* World = UWorld::CreateWorld(EWorldType::Game, false,
+			FName(*FString::Printf(TEXT("ARItemGC_%d"), Cycle)), GetTransientPackage());
+		if (!TestNotNull(TEXT("Transient world exists"), World)) return false;
+		World->AddToRoot();
+		GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+		AARPlayerCharacter* Player = World->SpawnActor<AARPlayerCharacter>();
+		if (!TestNotNull(TEXT("Player spawns"), Player))
+		{
+			GEngine->DestroyWorldContext(World);
+			World->DestroyWorld(false);
+			World->RemoveFromRoot();
+			return false;
+		}
+		if (!Player->IsActorInitialized()) Player->PostInitializeComponents();
+		Player->DispatchBeginPlay();
+		UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+		UARActionComponent* Actions = Player->GetActionComponent();
+		UARItemDefinition* Definition = ARFoundationTests::MakeItem(
+			ARGameplayTags::Item_Type_PassiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARRequestStatus Status;
+		UARLoadoutItemInstance* Item = Loadout->CommitLoadoutAcquisition(Loadout->BeginLoadoutAcquisition(Definition).Token, Status);
+		if (!TestNotNull(TEXT("Item registers"), Item))
+		{
+			Player->Destroy();
+			GEngine->DestroyWorldContext(World);
+			World->DestroyWorld(false);
+			World->RemoveFromRoot();
+			return false;
+		}
+		const FGuid ItemId = Item->GetInstanceId();
+		FARActionRequest Request;
+		Request.OwningItemInstanceId = ItemId;
+		const FARActionHandle Action = Actions->TryStartAction(Request, Status);
+		bool Success = false;
+		FARStatModifierSpec Modifier;
+		Modifier.StatType = EARStatType::AttackPower;
+		Modifier.Value = 5.0f;
+		Item->ApplyItemStatModifier(Modifier, Success);
+		TestTrue(TEXT("Item owns its modifier"), Success);
+		Modifier.Value = 3.0f;
+		Actions->ApplyActionStatModifier(Action, Modifier, Success);
+		TestTrue(TEXT("Action owns its modifier"), Success);
+		FTimerDynamicDelegate Event;
+		Event.BindUFunction(Item, TEXT("ReceiveItemRegistered"));
+		const FTimerHandle ItemTimer = Item->SetGroupedItemTimerByEvent(Event, 10.0f, true, Success, EARTimeGroup::Player);
+		TestTrue(TEXT("Player item timer starts"), Success);
+		const FTimerHandle ActionTimer = Actions->SetGroupedActionTimerByEvent(Action, Event, 10.0f, true, Success, EARTimeGroup::World);
+		TestTrue(TEXT("World action timer starts"), Success);
+		UARTimeSubsystem* Clock = World->GetSubsystem<UARTimeSubsystem>();
+		const TWeakObjectPtr<UARLoadoutItemInstance> WeakItem(Item);
+		const TWeakObjectPtr<UWorld> WeakWorld(World);
+		CollectGarbage(RF_NoFlags, true);
+		TestTrue(TEXT("An equipped item survives GC"), WeakItem.IsValid());
+		TestTrue(TEXT("Both timers survive live-owner GC"), Clock->DoesTimeGroupTimerExist(ItemTimer) && Clock->DoesTimeGroupTimerExist(ActionTimer));
+		TestEqual(TEXT("Owned stats survive live-owner GC"), Player->GetStatsComponent()->GetFinalStat(EARStatType::AttackPower), 8.0f);
+		if (Cycle % 3 != 2)
+		{
+			if (Cycle % 3 == 0)
+			{
+				Actions->EndAction(Action);
+				FARLoadoutDropRequest Drop;
+				TestTrue(TEXT("Normal discard succeeds"), Loadout->DiscardLoadoutItem(ItemId, Drop, Status));
+				TestFalse(TEXT("Discard unregisters normally"), Item->IsRegistered());
+				TestEqual(TEXT("Discard removes owned stats"), Player->GetStatsComponent()->GetFinalStat(EARStatType::AttackPower), 0.0f);
+				if (Drop.SpawnedPickup) Drop.SpawnedPickup->Destroy();
+			}
+			else Actions->CancelAction(Action, EARActionCancelReason::Stagger);
+			Player->Destroy();
+			TestFalse(TEXT("Owner destruction unregisters normally"), Item->IsRegistered());
+			TestTrue(TEXT("End/cancel/discard/destruction clear both reservations"), !Clock->DoesTimeGroupTimerExist(ItemTimer) && !Clock->DoesTimeGroupTimerExist(ActionTimer));
+		}
+		// Every third cycle deliberately omits Actor::Destroy, reproducing late
+		// EndPlay during GC instead of hiding the original crash behind fixture cleanup.
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+		World->RemoveFromRoot();
+		CollectGarbage(RF_NoFlags, true);
+		TestTrue(TEXT("Unreferenced world and item are reclaimed without BP-on-unreachable calls"), !WeakWorld.IsValid() && !WeakItem.IsValid());
+	}
 	return true;
 }
 

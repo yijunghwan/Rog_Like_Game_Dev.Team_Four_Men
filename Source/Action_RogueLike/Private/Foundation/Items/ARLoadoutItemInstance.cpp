@@ -65,6 +65,17 @@ void UARLoadoutItemInstance::UnregisterItem(EARItemRemovalReason Reason)
 	}
 	TGuardValue<bool> UnregisterGuard(bUnregistering, true);
 	bRegistered = false; // Prevent recursive unregister/new effects/timers during cleanup callbacks.
+	// Late EndPlay may be routed during GC. Never run gameplay/BP callbacks or
+	// traverse other objects once this instance has entered destruction.
+	if (IsUnreachable() || HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed))
+	{
+		OwnTimerHandles.Reset();
+		OwnModifierHandles.Reset();
+		OwnSuperArmorHandles.Reset();
+		OwnCCImmunityHandles.Reset();
+		UIStates.Reset();
+		return;
+	}
 	ARLifetimeTimer::Clear(GetWorld(), OwnTimerHandles);
 	const UARStatsComponent::FScopedNotifications Notifications(ItemOwner.IsValid() ? ItemOwner->GetStatsComponent() : nullptr);
 	ReceiveItemUnregistered(Reason);

@@ -1,8 +1,10 @@
-#if WITH_DEV_AUTOMATION_TESTS
+// This suite inspects editor-only UFunction metadata and runs editor fixtures.
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Misc/AutomationTest.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Foundation/Blueprint/ARCombatBlueprintLibrary.h"
@@ -29,6 +31,19 @@ namespace ARCrowdControlTests
 		}
 		~FWorldScope()
 		{
+			// DestroyWorld alone does not route gameplay EndPlay for these manually-started actors.
+			TArray<AActor*> Actors;
+			for (TActorIterator<AActor> It(World); It; ++It) Actors.Add(*It);
+			for (AActor* Actor : Actors)
+			{
+				if (!IsValid(Actor)) continue;
+				if (!Actor->IsActorInitialized() || !Actor->HasActorBegunPlay())
+				{
+					for (UActorComponent* Component : Actor->GetComponents())
+						if (IsValid(Component) && Component->HasBegunPlay()) Component->EndPlay(EEndPlayReason::Destroyed);
+				}
+				Actor->Destroy();
+			}
 			GEngine->DestroyWorldContext(World);
 			World->DestroyWorld(false);
 			World->RemoveFromRoot();

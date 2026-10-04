@@ -250,12 +250,14 @@ git diff --check
 
 아래는 **2026-10-04 진단 시점**의 기록이다. 담당자의 요청과 현황을 확인하고 해결되었다면 기록을 갱신한다. 새로운 콘텐츠 제작 요청을 이 문제들 전체의 수정 요청으로 확대하지 않는다.
 
-1. **비에디터 Development 게임 빌드가 실패했다.** `ARCrowdControlTests.cpp`와 `ARFoundationComponentTests.cpp`가 에디터 전용 `UFunction::GetMetaData`를 게임 대상에서도 컴파일한다. 에디터 전용 검사의 빌드 조건/배치를 수정해야 한다. Editor 빌드 성공은 게임 빌드 성공의 증명이 아니다.
-2. **기존 테스트 후 강제 GC에서 충돌을 재현했다.** `AR.Foundation.Items.ActiveRelicSlotInput` 종료 후 GC하면 이전 테스트 세계의 도달 불가능한 아이템에 `ReceiveItemUnregistered`가 호출되어 assertion이 발생한다. 테스트 fixture의 종료 처리와 GC 중 알림 안전성을 조사해야 한다. 정상적인 Actor 생명주기로 구성한 독립 검사는 30회 통과했으며 일반 플레이에서 동일 장애가 발생하는지는 미확정이다.
+1. **비에디터 Development 게임 빌드 실패 — 후속 수정·재검증 완료.** `ARCrowdControlTests.cpp`와 `ARFoundationComponentTests.cpp`는 EditorContext 검사이며 에디터 전용 `UFunction::GetMetaData`를 사용하므로 `WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR`에서만 컴파일한다. UE 5.8.2 Development Editor와 Development 게임 대상을 각각 빌드해 성공했다. Shipping·패키징 성공을 추정하지 않는다.
+2. **기존 테스트 후 강제 GC 충돌 — 재현 경로 수정·재검증 완료.** 도달 불가능하거나 파괴 중인 아이템에는 해제/취소/UI 콜백을 호출하지 않는다. 정상 아이템 해제와 소유자 파괴에서는 기존 정리·알림을 유지한다. 테스트 fixture는 세계를 해제하기 전에 시작된 컴포넌트/액터를 정리한다. `AR.Foundation.Items.GarbageCollectionLifetime`은 장착 상태 GC·정상 해제·소유자 파괴·세계만 종료 후 GC를 30회 반복한다. AR 전체 81건 성공, 최초 `ActiveRelicSlotInput` 종료 후 강제 GC도 성공했다. 모든 실제 플레이 종료 경로의 무결성을 보장하는 결과는 아니다.
 3. **기본 조작 설명과 현재 기본 IMC에 차이가 있다.** 검사한 IMC의 9건은 WASD, Space, F, E/R, 좌클릭이다. I/Escape/1/2/3/Shift/Q/X/우클릭은 해당 기본 목록에서는 미연결이고 ConsumableSlotActions는 비어 있었다. 다른 프로필이나 BP 개별 입력까지 전부 조사한 결과는 아니다. 계획과 구현 완료를 혼동하지 않는다.
 4. 최종 패키지 실행·Shipping·다른 PC·장시간 플레이는 미검증이다. 네트워크 대응이나 모든 물리·음향·애니메이션의 독립 Player 시간도 보장하지 않는다.
 
 당일 확인된 범위는 기존 AR 테스트 68건, BP 10개·아이템 정의 2개의 검증, 가이드 HTML 21개의 정적 검증, Windows 쿠킹, 화면 없는 600프레임 실행 등이다. 건수는 앞으로 달라지므로 다음에는 최신 결과로 보고한다. '전체 시스템 무결함' 또는 '배포 준비 완료'라는 의미가 아니다.
+
+후속 빌드·GC 수정 보고서는 `Saved/Automation/GameBuildAndGcFixFinal/index.json`, 게임 빌드 로그는 `Saved/Logs/BuildGameGcFixFinal.log`, 최초 충돌 절차 재검증은 `Saved/Logs/SystemGCAuditFixed.log`다. BP·DA·피해 내림 규칙·쿨타임 조작 동작은 이 수정에서 변경하지 않았다. 작업 브랜치의 수정이며 main 반영·버전 확정·푸시는 별도 요청을 따른다.
 
 ## 12. 작업 완료 보고
 
