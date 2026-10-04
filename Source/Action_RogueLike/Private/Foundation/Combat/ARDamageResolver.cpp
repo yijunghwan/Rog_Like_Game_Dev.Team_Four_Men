@@ -76,6 +76,7 @@ FARCombatDamageResult FARDamageResolver::Resolve(
 			Damage *= FMath::Max(0.0f, 1.0f + TotalDamageTakenIncrease / 100.0f);
 		}
 		Damage *= Defense.OverallRemainingDamageMultiplier;
+		Damage *= Defense.DeliveryRemainingDamageMultiplier;
 		Damage *= Defense.AttributeRemainingDamageMultiplier;
 	}
 

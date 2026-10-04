@@ -1021,15 +1021,19 @@ D₄ = D₃ × max(0, 1 + T / 100)</pre>
 </div>
 </details>
 <details class="node" id="reduction">
-<summary><span class="tag">공식</span> 전체·속성 피해 감소 · 남는 비율의 곱</summary>
+<summary><span class="tag">공식</span> 전체·직접 또는 DOT·속성 피해 감소 · 남는 비율의 곱</summary>
 <div class="node-body"><pre>각 감소 스탯의 일반 감소값 R
   = (BaseStat + Flat 합) × (1 + AdditivePercent 합 / 100)
                         × Multiplicative 곱
 남는 비율 M = max(0, 1 − R / 100)
             × ∏ max(0, 1 − 독립감소값 / 100)
 
-D₅ = D₄ × M전체 × M선택속성</pre>
-<p>동일 감소 스탯의 일반 보정은 먼저 합산·배율 계산하고, <code>Independent Damage Reduction</code>은 각각 남는 비율을 곱합니다. 전체 감소와 속성 감소도 서로 곱합니다. 공허는 이 단계 전체를 건너뜁니다.</p>
+D₅ = D₄ × M전체 × M전달방식 × M선택속성
+M전달방식 = Direct이면 DirectDamageReduction의 남는 비율,
+            DOT이면 DamageOverTimeReduction의 남는 비율</pre>
+<p>동일 감소 스탯의 일반 보정은 먼저 합산·배율 계산하고, <code>Independent Damage Reduction</code>은 각각 남는 비율을 곱합니다. 전체·전달 방식·속성 감소도 서로 곱합니다. 직접과 DOT 감소를 동시에 적용하지 않습니다. 공허는 이 단계 전체를 건너뜁니다.</p>
+<p>새 스탯은 기본 0입니다. Apply Stat Modifier / Apply Item Stat Modifier / Apply Action Stat Modifier에서 <code>Direct Damage Reduction</code> 또는 <code>Damage Over Time Reduction</code>을 선택합니다. <strong>Flat 50은 50% 감소</strong>, Independent Damage Reduction 50은 별도 50% 감소 층입니다. 전체20%·직접50%라면 직접 피해 40%가 남고, DOT에는 전체20%만 적용됩니다. 직접피해 감소 100%는 직접 피해를 Blocked로 만들지만 DOT까지 막지는 않습니다.</p>
+<p>분류는 요청의 Delivery를 따릅니다. 빠르게 반복되는 직접 타격은 Direct이며 자동으로 DOT가 되지 않습니다. Apply Damage Over Time의 틱은 자동으로 DamageOverTime을 사용하고 대상의 감소값을 틱마다 다시 조회합니다. 이 감소는 실드·HP 배분 전에 적용되며 Apply Amplification=False / Ignore Defense=True로도 생략되지 않습니다.</p>
 <p>전체 감소 20%·속성 감소 30%라면 0.8×0.7=0.56, 합계 피해 감소는 <strong>44%</strong>입니다. 독립 감소 50%를 두 개 적용하면 75% 감소입니다.</p>
 </div>
 </details>
@@ -1046,12 +1050,12 @@ D₅ &gt; 0 → 공식 정수 피해 N = max(1, floor(D₅))</pre>
 <div class="node-body"><pre>일반 속성:
 B × max(0, 1 + A/100) × C
   × 100/(100 + E)
-  × max(0, 1 + T/100) × M전체 × M속성
+  × max(0, 1 + T/100) × M전체 × M전달방식 × M속성
 
 공허:
 B × max(0, 1 + A/100) × C</pre>
 <p>각 요청 옵션이 끈 단계는 배수 1로 취급합니다. 공허도 기본 대상 검사와 회피·치명타·실드 분배를 별도로 거칩니다.</p>
-<p>검산용 수치: B=100, A=50, 치명타 없음, E=100, T=20, M전체=0.8, M속성=1이면 100×1.5×0.5×1.2×0.8=72. 공식 정수 피해는 72이고, 실드 20·충분한 체력이면 Shield Damage=20, Health Damage=52, Final Damage=72입니다.</p>
+<p>검산용 수치: B=100, A=50, 치명타 없음, E=100, T=20, M전체=0.8, M전달방식=1, M속성=1이면 100×1.5×0.5×1.2×0.8=72. 공식 정수 피해는 72이고, 실드 20·충분한 체력이면 Shield Damage=20, Health Damage=52, Final Damage=72입니다.</p>
 </div>
 </details>
 </div>

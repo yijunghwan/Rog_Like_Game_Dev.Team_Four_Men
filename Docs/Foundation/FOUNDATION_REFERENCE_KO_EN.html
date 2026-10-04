@@ -16,7 +16,7 @@ code{font-family:ui-monospace,Consolas,monospace;color:#e8d6a6;font-size:.93em;o
 .jump{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 26px}.jump a{background:#183a44;border:1px solid #315f65;border-radius:9px;color:#a7f3d9;padding:8px 11px;text-decoration:none}.jump a:hover{background:#24525c}
 </style></head><body><header><h1>Foundation 한·영 레퍼런스</h1>
 <p>스탯 이름 · 환경/적/플레이어 및 관련 컴포넌트 Details · Blueprint 노드 입력/출력</p>
-<div class="summary"><span class="pill">48개 스탯</span><span class="pill">31개 클래스 Details</span><span class="pill">118개 클래스 필드</span><span class="pill">251개 구조체 필드</span><span class="pill">263개 함수/이벤트 노드</span><span class="pill">42개 이벤트 디스패처</span></div></header><main class="wrap"><div class="intro">
+<div class="summary"><span class="pill">50개 스탯</span><span class="pill">31개 클래스 Details</span><span class="pill">118개 클래스 필드</span><span class="pill">251개 구조체 필드</span><span class="pill">263개 함수/이벤트 노드</span><span class="pill">42개 이벤트 디스패처</span></div></header><main class="wrap"><div class="intro">
 <strong>아이템 통합 안내 (2026-09-30)</strong> 이 페이지의 아이템 Definition·획득 노드 표는 통합 전 스냅샷이다.
 현행 아이템 필드와 새 조회·획득 노드는 <a href="../Guides/ITEM_ASSET_CREATION_GUIDE_KO.html">아이템 에셋 제작 가이드</a>를 확인한다.<br>
 <strong>범위</strong> 프로젝트 C++가 추가한 Foundation 및 기존 템플릿의 Blueprint 노드와 노출 필드를 다룬다.
@@ -32,6 +32,8 @@ World Context/Target 같은 핀은 에디터가 자동 연결하거나 숨길 �
 <tr class="entry" data-scope="stats"><td><strong>화염 방어력</strong></td><td><code>FireDefense</code></td><td>방어</td><td>화염 피해의 방어 계산에 사용한다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>마법 방어력</strong></td><td><code>MagicDefense</code></td><td>방어</td><td>마법 피해의 방어 계산에 사용한다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>전체 피해 감소율</strong></td><td><code>OverallDamageReduction</code></td><td>방어</td><td>모든 일반 피해에 적용하는 독립 피해 감소율.</td><td><code>0</code></td></tr>
+<tr class="entry" data-scope="stats"><td><strong>직접 피해 감소율</strong></td><td><code>DirectDamageReduction</code></td><td>방어</td><td>Direct로 받는 피해만 % 감소. 전체·속성 감소와 잔여 배율을 곱하며 DOT·공허는 제외. 저장 번호 48, 기본 0.</td><td><code>0</code></td></tr>
+<tr class="entry" data-scope="stats"><td><strong>지속 피해 감소율</strong></td><td><code>DamageOverTimeReduction</code></td><td>방어</td><td>DamageOverTime으로 받는 피해만 % 감소. 전체·속성 감소와 잔여 배율을 곱하며 Direct·공허는 제외. 저장 번호 49, 기본 0.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>물리 피해 감소율</strong></td><td><code>PhysicalDamageReduction</code></td><td>방어</td><td>물리 피해에 적용하는 독립 피해 감소율.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>화염 피해 감소율</strong></td><td><code>FireDamageReduction</code></td><td>방어</td><td>화염 피해에 적용하는 독립 피해 감소율.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>마법 피해 감소율</strong></td><td><code>MagicDamageReduction</code></td><td>방어</td><td>마법 피해에 적용하는 독립 피해 감소율.</td><td><code>0</code></td></tr>
@@ -939,7 +941,7 @@ Acceptance Radius 기본 -1은 엔진 기본 허용 반경을 사용한다. 캡�
 <tr class="entry" data-scope="events"><td><code>UARUIManagerComponent</code><br><span class="note">AR|UI</span></td><td><code>OnScreenCloseRequested</code></td><td>UI 화면 닫기 요청이 생겼을 때</td><td>대상 인스턴스 및 Bind Event</td><td><code>EARUIScreen, Screen</code></td></tr>
 <tr class="entry" data-scope="events"><td><code>UARUIManagerComponent</code><br><span class="note">AR|UI</span></td><td><code>OnScreenBackRequested</code></td><td>UI 뒤로 가기 요청이 생겼을 때</td><td>대상 인스턴스 및 Bind Event</td><td><code>EARUIScreen, Screen</code></td></tr>
 <tr class="entry" data-scope="events"><td><code>UARUIManagerComponent</code><br><span class="note">AR|UI|HUD</span></td><td><code>OnHUDSnapshotChanged</code></td><td>HUD 표시 데이터 스냅샷이 변했을 때</td><td>대상 인스턴스 및 Bind Event</td><td><code>const FARPlayerHUDSnapshot&amp;, Snapshot</code></td></tr>
-</tbody></table></div></section></main><footer>원본: FOUNDATION_BLUEPRINT_NODE_CATALOG.md, FOUNDATION_SYSTEM_PLAN.md, Source/Action_RogueLike/Public/Foundation. 생성일 2026-10-03.
+</tbody></table></div></section></main><footer>원본: FOUNDATION_BLUEPRINT_NODE_CATALOG.md, FOUNDATION_SYSTEM_PLAN.md, Source/Action_RogueLike/Public/Foundation. 생성일 2026-10-04.
 <span id="shown"></span></footer>
 <script>
 const q=document.getElementById("q"),scope=document.getElementById("scope"),shown=document.getElementById("shown");

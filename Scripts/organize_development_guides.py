@@ -614,6 +614,22 @@ def update_input_critical_cc_references():
         pins([('Target','힘을 받을 Character의 Character Movement 컴포넌트. Mesh의 물리 Add Force와 구분합니다.'),('Add Force','지속 힘. 엔진이 시간 적분하므로 힘 값에 Delta Seconds를 이중으로 곱하지 않습니다. 콘텐츠에서 속도 상한·벽 충돌·종료 조건을 관리합니다.'),('Add Impulse','순간 충격. Velocity Change 옵션이 켜지면 질량과 무관한 속도 변화로 적용합니다.'),('Can Move At All','자발적 액션 이동의 허용 여부입니다. false라는 이유만으로 외부 힘을 차단하지 않습니다.'),('All Movement 잠금','사망 또는 명시적 물리 정지에 사용하는 잠금입니다. 외부 힘까지 막는 것이 목적이면 이것을 사용합니다.')]))
     save(url,text)
 
+def update_delivery_reduction_references():
+    """Keep modifier authoring guidance in sync with delivery-specific reductions."""
+    url='precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html'
+    text=(GUIDES/url).read_text(encoding='utf-8')
+    text=upsert_reference(text,'delivery-reduction','직접 피해 · DOT 피해 감소 스탯',
+        '<p>기존 <code>Apply Stat Modifier</code> 또는 아이템 전용 스탯 노드에서 Stat Type을 '
+        '<code>Direct Damage Reduction</code>(직접 피해 감소) 또는 '
+        '<code>Damage Over Time Reduction</code>(DOT 피해 감소)으로 선택합니다. 별도 피해 노드를 만들 필요는 없습니다.</p>'+
+        pins([('Flat / Value','기본값은 0%. Flat 50은 선택한 전달 방식의 피해를 50% 줄입니다. 실제 감소 스탯 값이 100%이면 해당 피해는 Blocked로 처리됩니다.'),
+              ('Independent Damage Reduction','두 스탯 모두 지원합니다. 독립 감소 층을 곱하는 기존 연산입니다. 전체·속성 감소와도 잔여 피해 배율을 곱합니다.'),
+              ('Duration / Source / Handle','일반 보정의 만료·출처 제거·핸들 제거와 아이템 전용 보정의 소유 생명주기는 기존 규칙 그대로입니다. Permanent Flat은 일반 노드에서 기본값을 영구 수정합니다.'),
+              ('Delivery','Direct와 DOT 중 해당 전달 방식 하나만 적용됩니다. 주기적으로 호출한 직접 피해도 Delivery=Direct이면 직접 감소 대상입니다. 실제 DOT는 매 틱 현재 대상 감소 스탯을 읽습니다.')])+
+        note('공허(Void)는 기존과 같이 모든 피해 감소를 우회합니다. 일반 피해는 전체 × 전달 방식 × 속성의 잔여 배율을 적용한 뒤 실드·체력으로 배분합니다. 예: 전체20%와 직접50% → 직접 피해는 40%, DOT는 80%가 남습니다.')+
+        '<p>'+link('../common/OBJECT_STAT_GUIDE_KO.html','전체 스탯 참고서')+' · '+link('../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#reduction','피해 감소 공식')+'</p>')
+    save(url,text)
+
 def main():
     build_controls()
     build_cc()
@@ -628,6 +644,7 @@ def main():
     enhance_item()
     simplify_damage()
     update_input_critical_cc_references()
+    update_delivery_reduction_references()
     from update_time_group_guides import update
     update_timer_references()
     update()

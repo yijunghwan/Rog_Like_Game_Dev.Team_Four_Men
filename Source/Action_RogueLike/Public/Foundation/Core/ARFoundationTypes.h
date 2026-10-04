@@ -58,7 +58,10 @@ enum class EARStatType : uint8
 	FireDefense,
 	MagicDefense,
 	OverallDamageReduction,
-	PhysicalDamageReduction,
+	// Append persisted IDs, but group damage reductions in the authoring menu.
+	DirectDamageReduction = 48,
+	DamageOverTimeReduction = 49,
+	PhysicalDamageReduction = 6,
 	FireDamageReduction,
 	MagicDamageReduction,
 	Evasion,
@@ -102,7 +105,7 @@ enum class EARStatType : uint8
 	CooldownReduction,
 	/** Player-only content value. No automatic income, spending, UI, or persistence. */
 	Money = 47,
-	Count = 48 UMETA(Hidden)
+	Count = 50 UMETA(Hidden)
 };
 
 UENUM(BlueprintType)

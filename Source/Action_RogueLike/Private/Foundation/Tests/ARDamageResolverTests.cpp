@@ -53,6 +53,7 @@ bool FARVoidDamageRulesTest::RunTest(const FString& Parameters)
 	Defense.AttributeDamageTakenIncrease = 999.0f;
 	Defense.OverallDamageTakenIncrease = 999.0f;
 	Defense.OverallRemainingDamageMultiplier = 0.0f;
+	Defense.DeliveryRemainingDamageMultiplier = 0.0f;
 	Defense.AttributeRemainingDamageMultiplier = 0.0f;
 	Defense.bGuaranteedInvulnerability = true;
 
@@ -201,6 +202,116 @@ bool FARStatModifierFormulaTest::RunTest(const FString& Parameters)
 	Multiplicative.Value = 2.0f;
 	Stats->AddStatModifier(Multiplicative, bSuccess);
 	TestEqual(TEXT("(Base + Flat) * additive * multiplicative"), Stats->GetFinalStat(EARStatType::AttackPower), 360.0f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDeliveryReductionStatsTest,
+	"AR.Foundation.Stats.DeliveryReductionCompatibility",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARDeliveryReductionStatsTest::RunTest(const FString& Parameters)
+{
+	// Serialized IDs 0..47 are a compatibility contract for existing BP/DA assets.
+	const EARStatType ExistingIds[] = {
+		EARStatType::MaxHealth, EARStatType::RecoveryPower, EARStatType::PhysicalDefense,
+		EARStatType::FireDefense, EARStatType::MagicDefense, EARStatType::OverallDamageReduction,
+		EARStatType::PhysicalDamageReduction, EARStatType::FireDamageReduction, EARStatType::MagicDamageReduction,
+		EARStatType::Evasion, EARStatType::AttackPower, EARStatType::SpellPower, EARStatType::StaggerPower,
+		EARStatType::MoveSpeed, EARStatType::AttackSpeed, EARStatType::Range, EARStatType::CriticalChance,
+		EARStatType::CriticalDamage, EARStatType::DefensePenetration, EARStatType::Absorption,
+		EARStatType::OverallDamageAmplification, EARStatType::DirectDamageAmplification,
+		EARStatType::DamageOverTimeAmplification, EARStatType::PhysicalDamageAmplification,
+		EARStatType::FireDamageAmplification, EARStatType::MagicDamageAmplification, EARStatType::GroggyDamageAmplification,
+		EARStatType::PhysicalDamageTakenIncrease, EARStatType::FireDamageTakenIncrease, EARStatType::MagicDamageTakenIncrease,
+		EARStatType::Tenacity, EARStatType::StaggerResistance, EARStatType::MaxGroggy,
+		EARStatType::GroggyRecoveryDelay, EARStatType::GroggyRecoveryPerSecond, EARStatType::Luck,
+		EARStatType::MaxStamina, EARStatType::StaminaRecoveryPerSecond, EARStatType::StaminaRecoveryDelay,
+		EARStatType::RollStaminaCost, EARStatType::RollDistance, EARStatType::RollEvasionDuration,
+		EARStatType::MaxMana, EARStatType::ManaRecoveryPerSecond, EARStatType::MaxConsumableSlots,
+		EARStatType::CooldownReduction, EARStatType::OverallDamageTakenIncrease, EARStatType::Money
+	};
+	for (int32 Id = 0; Id < UE_ARRAY_COUNT(ExistingIds); ++Id)
+	{
+		TestEqual(*FString::Printf(TEXT("Existing serialized stat %d remains unchanged"), Id), static_cast<int32>(ExistingIds[Id]), Id);
+	}
+	TestEqual(TEXT("Direct reduction appends ID 48"), static_cast<int32>(EARStatType::DirectDamageReduction), 48);
+	TestEqual(TEXT("DOT reduction appends ID 49"), static_cast<int32>(EARStatType::DamageOverTimeReduction), 49);
+	TestEqual(TEXT("Public stat count includes the new IDs"), static_cast<int32>(EARStatType::Count), 50);
+	const UEnum* Enum = StaticEnum<EARStatType>();
+	const int32 GroupIndex = Enum->GetIndexByValue(static_cast<int64>(EARStatType::OverallDamageReduction));
+	TestEqual(TEXT("Authoring direct entry is beside overall reduction"), Enum->GetIndexByValue(48), GroupIndex + 1);
+	TestEqual(TEXT("Authoring DOT entry follows direct reduction"), Enum->GetIndexByValue(49), GroupIndex + 2);
+	TestEqual(TEXT("Attribute reductions stay in the same authoring group"), Enum->GetIndexByValue(6), GroupIndex + 3);
+	for (const EARStatType Type : { EARStatType::DirectDamageReduction, EARStatType::DamageOverTimeReduction })
+	{
+		UARStatsComponent* Stats = NewObject<UARStatsComponent>();
+		TestEqual(TEXT("New stat defaults to zero reduction"), Stats->GetFinalStat(Type), 0.0f);
+		TestEqual(TEXT("Default is a neutral damage factor"), Stats->GetDamageRemainingMultiplier(Type), 1.0f);
+		FARStatModifierSpec Spec;
+		Spec.StatType = Type;
+		Spec.Value = 20.0f;
+		bool bSuccess = false;
+		const FARStatModifierHandle Flat = Stats->AddStatModifier(Spec, bSuccess);
+		TestTrue(TEXT("Flat percent-point modifier is accepted"), bSuccess && Flat.IsValid());
+		Spec.Operation = EARStatModifierOperation::AdditivePercent;
+		Spec.Value = 50.0f;
+		const FARStatModifierHandle Percent = Stats->AddStatModifier(Spec, bSuccess);
+		TestTrue(TEXT("Additive scaling is accepted"), bSuccess);
+		Spec.Operation = EARStatModifierOperation::Multiplicative;
+		Spec.Value = 2.0f;
+		const FARStatModifierHandle Multiplier = Stats->AddStatModifier(Spec, bSuccess);
+		TestTrue(TEXT("Multiplicative scaling is accepted"), bSuccess);
+		Spec.Operation = EARStatModifierOperation::IndependentDamageReduction;
+		Spec.Value = 50.0f;
+		const FARStatModifierHandle Independent = Stats->AddStatModifier(Spec, bSuccess);
+		TestTrue(TEXT("Independent reduction is accepted for both new stats"), bSuccess);
+		TestTrue(TEXT("20 * 1.5 * 2 reduction plus independent 50 leaves 20 percent damage"), FMath::IsNearlyEqual(Stats->GetDamageRemainingMultiplier(Type), 0.2f, UE_KINDA_SMALL_NUMBER));
+		TestTrue(TEXT("Displayed combined reduction is 80 percent"), FMath::IsNearlyEqual(Stats->GetFinalStat(Type), 80.0f));
+		for (const FARStatModifierHandle Handle : { Flat, Percent, Multiplier, Independent })
+		{
+			TestTrue(TEXT("New stat modifiers use normal reversible handles"), Stats->RemoveStatModifier(Handle));
+		}
+		TestEqual(TEXT("Removing modifiers restores the neutral factor"), Stats->GetDamageRemainingMultiplier(Type), 1.0f);
+		TestTrue(TEXT("Permanent Flat uses the existing base-value path"), Stats->ApplyPermanentFlat(Type, 50.0f));
+		TestEqual(TEXT("Permanent 50 is a 50 percent reduction"), Stats->GetDamageRemainingMultiplier(Type), 0.5f);
+		Stats->SetBaseStat(Type, 100.0f);
+		TestEqual(TEXT("Full reduction gives zero remaining damage"), Stats->GetDamageRemainingMultiplier(Type), 0.0f);
+		const TArray<FARFinalStatView> Views = Stats->GetAllFinalStatViews();
+		TestTrue(TEXT("Stat views include the new entry"), Views.ContainsByPredicate([Type](const FARFinalStatView& View) { return View.StatType == Type; }));
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDeliveryReductionFormulaTest,
+	"AR.Foundation.Combat.DeliveryReductionFormula",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARDeliveryReductionFormulaTest::RunTest(const FString& Parameters)
+{
+	FARCombatDamageRequest Request;
+	Request.BaseDamage = 100.0f;
+	Request.bCanCrit = false;
+	Request.bGuaranteedHit = true;
+	FAROffensiveStatSnapshot Offense;
+	FARDefensiveStatSnapshot Defense;
+	FRandomStream Random(1);
+	for (const EARDamageDelivery Delivery : { EARDamageDelivery::Direct, EARDamageDelivery::DamageOverTime })
+	{
+		Request.Delivery = Delivery;
+		TestEqual(TEXT("Default delivery reduction preserves existing damage"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 100);
+	}
+	Defense.OverallRemainingDamageMultiplier = 0.8f;
+	Defense.DeliveryRemainingDamageMultiplier = 0.5f;
+	TestEqual(TEXT("Overall 20 and delivery 50 combine to 60 percent reduction"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 40);
+	Defense.AttributeRemainingDamageMultiplier = 0.5f;
+	TestEqual(TEXT("Attribute factor also multiplies the remaining damage"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 20);
+	Request.bApplyAmplification = false;
+	Request.bIgnoreDefense = true;
+	TestEqual(TEXT("Amplification/defense toggles do not bypass reductions"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 20);
+	Defense.DeliveryRemainingDamageMultiplier = 0.0f;
+	TestEqual(TEXT("Full reduction blocks rather than creating minimum-one damage"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).Outcome, EARDamageOutcome::Blocked);
+	Request.Attribute = EARDamageAttribute::Void;
+	TestEqual(TEXT("Void also bypasses the delivery-specific reduction"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 100);
 	return true;
 }
 

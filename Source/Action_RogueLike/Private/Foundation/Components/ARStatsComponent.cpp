@@ -664,6 +664,8 @@ double UARStatsComponent::GetNow() const
 bool UARStatsComponent::IsReductionStat(EARStatType StatType)
 {
 	return StatType == EARStatType::OverallDamageReduction
+		|| StatType == EARStatType::DirectDamageReduction
+		|| StatType == EARStatType::DamageOverTimeReduction
 		|| StatType == EARStatType::PhysicalDamageReduction
 		|| StatType == EARStatType::FireDamageReduction
 		|| StatType == EARStatType::MagicDamageReduction;

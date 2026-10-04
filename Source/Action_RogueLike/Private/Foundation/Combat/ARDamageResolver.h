@@ -12,6 +12,7 @@ struct FARDefensiveStatSnapshot
 	float OverallDamageTakenIncrease = 0.0f;
 	float AttributeDamageTakenIncrease = 0.0f;
 	float OverallRemainingDamageMultiplier = 1.0f;
+	float DeliveryRemainingDamageMultiplier = 1.0f;
 	float AttributeRemainingDamageMultiplier = 1.0f;
 };
 
