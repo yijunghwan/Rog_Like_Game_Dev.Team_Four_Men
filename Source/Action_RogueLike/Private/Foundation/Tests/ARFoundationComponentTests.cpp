@@ -624,6 +624,78 @@ bool FARDeliveryReductionPipelineTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDeliveryTakenIncreasePipelineTest,
+	"AR.Foundation.Combat.DeliveryTakenIncreasePipeline",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARDeliveryTakenIncreasePipelineTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld Scope;
+	AARPlayerCharacter* Attacker = Scope.World->SpawnActor<AARPlayerCharacter>();
+	AARBaseEnemy* Target = Scope.World->SpawnActor<AARBaseEnemy>();
+	if (!TestNotNull(TEXT("Attacker exists"), Attacker) || !TestNotNull(TEXT("Target exists"), Target)) return false;
+	ARFoundationTests::BeginCombatActor(Attacker, 100.0f);
+	ARFoundationTests::BeginCombatActor(Target, 5000.0f);
+	UARStatsComponent* Stats = Target->GetStatsComponent();
+	UARHealthComponent* Health = Target->GetHealthComponent();
+	UARCombatSubsystem* Combat = Scope.World->GetSubsystem<UARCombatSubsystem>();
+	FARCombatDamageRequest Request = ARFoundationTests::MakeDotSpec(Attacker, Target, NAME_None, EARDotStackPolicy::Independent).DamageRequest;
+	Request.BaseDamage = 100.0f; Request.bGuaranteedHit = true; Request.bIgnoreDamageNameInterval = true;
+	Request.bApplyAmplification = true;
+	TestEqual(TEXT("Absent new stats preserve direct damage"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	Request.Delivery = EARDamageDelivery::DamageOverTime;
+	TestEqual(TEXT("Absent new stats preserve DOT"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	Stats->SetBaseStat(EARStatType::DirectDamageTakenIncrease, 30.0f);
+	TestEqual(TEXT("Direct vulnerability does not leak into DOT"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	Stats->SetBaseStat(EARStatType::DamageOverTimeTakenIncrease, 50.0f);
+	TestEqual(TEXT("DOT vulnerability applies its own term"), Combat->ApplyCombatDamage(Request).FinalDamage, 150);
+	Request.Delivery = EARDamageDelivery::Direct;
+	TestEqual(TEXT("Direct does not also take DOT vulnerability"), Combat->ApplyCombatDamage(Request).FinalDamage, 130);
+	Stats->SetBaseStat(EARStatType::OverallDamageTakenIncrease, 20.0f);
+	Stats->SetBaseStat(EARStatType::PhysicalDamageTakenIncrease, 40.0f);
+	// Use an exactly representable 2.0 multiplier here, isolating routing from existing float/floor rounding.
+	Stats->SetBaseStat(EARStatType::DamageOverTimeTakenIncrease, 40.0f);
+	FARShieldSpec Shield; Shield.Amount = 280.0f;
+	bool Success = false;
+	Health->ApplyShield(Shield, Success);
+	TestTrue(TEXT("Shield is ready"), Success);
+	FARCombatDamageResult Result = Combat->ApplyCombatDamage(Request);
+	TestTrue(TEXT("Direct 190 is calculated before shield distribution"), Result.ShieldDamage == 190 && Result.HealthDamage == 0);
+	Request.Delivery = EARDamageDelivery::DamageOverTime;
+	Result = Combat->ApplyCombatDamage(Request);
+	TestTrue(TEXT("DOT 200 splits across remaining shield and HP"), Result.ShieldDamage == 90 && Result.HealthDamage == 110);
+	Stats->SetBaseStat(EARStatType::OverallDamageReduction, 20.0f);
+	Stats->SetBaseStat(EARStatType::DirectDamageReduction, 50.0f);
+	Stats->SetBaseStat(EARStatType::DamageOverTimeReduction, 25.0f);
+	TestEqual(TEXT("DOT vulnerability precedes its reduction factor"), Combat->ApplyCombatDamage(Request).FinalDamage, 120);
+	Request.Delivery = EARDamageDelivery::Direct;
+	TestEqual(TEXT("Direct vulnerability precedes its reduction factor"), Combat->ApplyCombatDamage(Request).FinalDamage, 76);
+	FARDamageOverTimeSpec Dot = ARFoundationTests::MakeDotSpec(Attacker, Target, TEXT("DeliveryTakenDot"), EARDotStackPolicy::Independent);
+	Dot.DamageRequest = Request; Dot.Duration = 0.5f;
+	EARRequestResult Reason;
+	const FARDotHandle Handle = Combat->ApplyDamageOverTime(Dot, Success, Reason);
+	TestTrue(TEXT("Scheduled DOT is accepted"), Success && Handle.IsValid());
+	float Before = Health->GetCurrentHealth();
+	ARFoundationTests::AdvanceDotTime(Scope.World, Combat, 0.25f);
+	TestEqual(TEXT("Scheduled tick uses DOT vulnerability rather than the Direct template"), Before - Health->GetCurrentHealth(), 120.0f);
+	Stats->SetBaseStat(EARStatType::DamageOverTimeTakenIncrease, 100.0f);
+	Stats->SetBaseStat(EARStatType::DirectDamageTakenIncrease, 300.0f);
+	Before = Health->GetCurrentHealth();
+	ARFoundationTests::AdvanceDotTime(Scope.World, Combat, 0.25f);
+	TestEqual(TEXT("DOT ticks read current target vulnerability without adding direct vulnerability"), Before - Health->GetCurrentHealth(), 156.0f);
+	Request.Attribute = EARDamageAttribute::Void;
+	for (const EARDamageDelivery Delivery : { EARDamageDelivery::Direct, EARDamageDelivery::DamageOverTime })
+	{
+		Request.Delivery = Delivery;
+		TestEqual(TEXT("Both Void deliveries bypass taken increases and reductions"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	}
+	Request.Attribute = EARDamageAttribute::Physical; Request.bApplyAmplification = false;
+	TestEqual(TEXT("Amplification toggle bypasses vulnerability but keeps DOT reductions"), Combat->ApplyCombatDamage(Request).FinalDamage, 60);
+	Combat->RemoveDamageOverTime(Handle);
+	Target->Destroy(); Attacker->Destroy();
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDotStaggerOptionTest,
 	"AR.Foundation.Combat.DotStaggerOption",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -1012,7 +1084,7 @@ bool FAROverallTakenStatIntegrationTest::RunTest(const FString& Parameters)
 	const int32 OverallIndex = Views.IndexOfByPredicate([](const FARFinalStatView& View) { return View.StatType == EARStatType::OverallDamageTakenIncrease; });
 	const int32 PhysicalIndex = Views.IndexOfByPredicate([](const FARFinalStatView& View) { return View.StatType == EARStatType::PhysicalDamageTakenIncrease; });
 	TestEqual(TEXT("Enemy character sheet includes all common stats except player-only Money"), Views.Num(), static_cast<int32>(EARStatType::Count) - 1);
-	TestTrue(TEXT("Overall vulnerability appears immediately before physical vulnerability"), OverallIndex >= 0 && PhysicalIndex == OverallIndex + 1);
+	TestTrue(TEXT("Physical vulnerability follows overall and the two delivery entries"), OverallIndex >= 0 && PhysicalIndex == OverallIndex + 3);
 	Stats->SetBaseStat(EARStatType::OverallDamageTakenIncrease, -50);
 	TestEqual(TEXT("Overall vulnerability follows nonnegative attribute-stat rules"), Stats->GetFinalStat(EARStatType::OverallDamageTakenIncrease), 0.0f);
 	Stats->SetBaseStat(EARStatType::OverallDamageTakenIncrease, 0);

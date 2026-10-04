@@ -178,6 +178,7 @@ Action_RogueLike/
 - Attacker·Target·피해 이름·속성·단타/DOT·계수 등 핀의 의미와 계산 순서는 피해 가이드를 따른다. 일반 엔진 Apply Damage로 프로젝트 공식을 우회하지 않는다.
 - 피해 요청의 `Guaranteed Critical`은 기본 false다. Can Crit=true일 때 요청별 확정 치명타를 적용하고 공격자 스탯은 변경하지 않는다. Can Crit=false가 우선이며 회피·무적·피해 이름 제한을 우회하지 않는다. DOT는 성공한 각 틱에 적용하고 갱신 정의 비교에도 포함된다.
 - 받는 피해 감소는 전체 × 전달 방식(DirectDamageReduction 또는 DamageOverTimeReduction) × 속성의 잔여 배율을 곱한다. 새 두 스탯은 기본 0이고 저장 번호 48/49를 사용하며 표시 순서만 피해 감소 그룹에 배치한다. Flat 50은 50% 감소, Independent Damage Reduction도 지원한다. 실제 DOT 틱은 대상의 현재 감소값을 다시 읽고 빠른 Direct 반복을 DOT로 바꾸지 않는다. 공허는 기존처럼 모든 감소를 우회한다.
+- 받는 피해 증가는 전체 + 전달 방식(DirectDamageTakenIncrease 또는 DamageOverTimeTakenIncrease) + 속성을 합산한다. 두 새 스탯은 기본 0, 저장 번호 50/51이며 표시 위치만 전체 증가 다음이다. Flat 50은 50%p 증가이고 일반 보정·Permanent Flat을 지원하되 Independent Damage Reduction은 지원하지 않는다. 직접/DOT 중 하나만 적용하며 실제 DOT 틱은 현재 대상 값을 읽는다. 공허와 Apply Amplification=false 요청은 받는 피해 증가를 생략한다.
 - 경직·그로기는 HP 피해와 별개다. 직접 피해 반환값을 **Apply Stagger And Groggy Damage From Result**의 Damage Result에 연결할 수 있다. 이 노드는 성공 적용 결과만 처리하며, 같은 결과를 여러 번 전달하는 중복 호출까지 막아주지는 않는다.
 - DOT의 경직·그로기 설정은 DOT Spec을 확인한다. 이미 자동 처리하는 경로와 수동 적용을 동시에 연결해 중복시키지 않는다.
 - 같은 Damage Name 제한은 기본 0.2초이며 요청에서 기간·무시 옵션을 정할 수 있다. 실제 제한 키와 예외는 현재 피해 가이드·구현을 확인한다. 이 기능이 공격 범위 내 모든 개별 효과를 자동으로 중복 방지한다고 확대 해석하지 않는다.
@@ -237,6 +238,7 @@ python Scripts/validate_development_guides.py --js-json
 python Scripts/test_enemy_details_guide.py
 python Scripts/test_controls_guide.py
 python Scripts/test_timer_guide_references.py
+python Scripts/test_damage_delivery_reduction_guides.py
 node Scripts/test_node_search_guide.js
 node Scripts/test_guide_controls.js
 git diff --check

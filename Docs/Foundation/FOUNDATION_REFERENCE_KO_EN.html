@@ -16,7 +16,7 @@ code{font-family:ui-monospace,Consolas,monospace;color:#e8d6a6;font-size:.93em;o
 .jump{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 26px}.jump a{background:#183a44;border:1px solid #315f65;border-radius:9px;color:#a7f3d9;padding:8px 11px;text-decoration:none}.jump a:hover{background:#24525c}
 </style></head><body><header><h1>Foundation 한·영 레퍼런스</h1>
 <p>스탯 이름 · 환경/적/플레이어 및 관련 컴포넌트 Details · Blueprint 노드 입력/출력</p>
-<div class="summary"><span class="pill">50개 스탯</span><span class="pill">31개 클래스 Details</span><span class="pill">118개 클래스 필드</span><span class="pill">251개 구조체 필드</span><span class="pill">263개 함수/이벤트 노드</span><span class="pill">42개 이벤트 디스패처</span></div></header><main class="wrap"><div class="intro">
+<div class="summary"><span class="pill">52개 스탯</span><span class="pill">31개 클래스 Details</span><span class="pill">118개 클래스 필드</span><span class="pill">251개 구조체 필드</span><span class="pill">263개 함수/이벤트 노드</span><span class="pill">42개 이벤트 디스패처</span></div></header><main class="wrap"><div class="intro">
 <strong>아이템 통합 안내 (2026-09-30)</strong> 이 페이지의 아이템 Definition·획득 노드 표는 통합 전 스냅샷이다.
 현행 아이템 필드와 새 조회·획득 노드는 <a href="../Guides/ITEM_ASSET_CREATION_GUIDE_KO.html">아이템 에셋 제작 가이드</a>를 확인한다.<br>
 <strong>범위</strong> 프로젝트 C++가 추가한 Foundation 및 기존 템플릿의 Blueprint 노드와 노출 필드를 다룬다.
@@ -55,7 +55,9 @@ World Context/Target 같은 핀은 에디터가 자동 연결하거나 숨길 �
 <tr class="entry" data-scope="stats"><td><strong>화염 피해 증폭</strong></td><td><code>FireDamageAmplification</code></td><td>피해 증폭</td><td>화염 속성 피해만 증폭한다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>마법 피해 증폭</strong></td><td><code>MagicDamageAmplification</code></td><td>피해 증폭</td><td>마법 속성 피해만 증폭한다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>그로기 피해 증폭</strong></td><td><code>GroggyDamageAmplification</code></td><td>피해 증폭</td><td>공격이 주는 그로기 피해를 증폭한다.</td><td><code>0</code></td></tr>
-<tr class="entry" data-scope="stats"><td><strong>전체 피격 피해 증가율</strong></td><td><code>OverallDamageTakenIncrease</code></td><td>피격 취약</td><td>물리·화염·마법 피격에서 해당 속성 증가율과 합산한다. 공허는 제외.</td><td><code>0</code></td></tr>
+<tr class="entry" data-scope="stats"><td><strong>전체 피격 피해 증가율</strong></td><td><code>OverallDamageTakenIncrease</code></td><td>피격 취약</td><td>물리·화염·마법 피격에서 직접 또는 DOT와 해당 속성 증가율을 합산한다. 공허는 제외.</td><td><code>0</code></td></tr>
+<tr class="entry" data-scope="stats"><td><strong>직접 피격 피해 증가율</strong></td><td><code>DirectDamageTakenIncrease</code></td><td>피격 취약</td><td>Direct 피해만 증가. 전체·속성과 합산하며 DOT·공허는 제외. 기본 0, 저장 번호 50.</td><td><code>0</code></td></tr>
+<tr class="entry" data-scope="stats"><td><strong>지속 피격 피해 증가율</strong></td><td><code>DamageOverTimeTakenIncrease</code></td><td>피격 취약</td><td>DOT 피해만 증가. 매 틱 대상의 현재 값 사용. 전체·속성과 합산하며 Direct·공허는 제외. 기본 0, 저장 번호 51.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>물리 피격 피해 증가율</strong></td><td><code>PhysicalDamageTakenIncrease</code></td><td>피격 취약</td><td>방어 계산 뒤 받는 물리 피해를 증가시킨다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>화염 피격 피해 증가율</strong></td><td><code>FireDamageTakenIncrease</code></td><td>피격 취약</td><td>방어 계산 뒤 받는 화염 피해를 증가시킨다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>마법 피격 피해 증가율</strong></td><td><code>MagicDamageTakenIncrease</code></td><td>피격 취약</td><td>방어 계산 뒤 받는 마법 피해를 증가시킨다.</td><td><code>0</code></td></tr>

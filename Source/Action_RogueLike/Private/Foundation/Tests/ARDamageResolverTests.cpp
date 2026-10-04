@@ -236,7 +236,7 @@ bool FARDeliveryReductionStatsTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("Direct reduction appends ID 48"), static_cast<int32>(EARStatType::DirectDamageReduction), 48);
 	TestEqual(TEXT("DOT reduction appends ID 49"), static_cast<int32>(EARStatType::DamageOverTimeReduction), 49);
-	TestEqual(TEXT("Public stat count includes the new IDs"), static_cast<int32>(EARStatType::Count), 50);
+	TestEqual(TEXT("Public stat count includes all appended IDs"), static_cast<int32>(EARStatType::Count), 52);
 	const UEnum* Enum = StaticEnum<EARStatType>();
 	const int32 GroupIndex = Enum->GetIndexByValue(static_cast<int64>(EARStatType::OverallDamageReduction));
 	TestEqual(TEXT("Authoring direct entry is beside overall reduction"), Enum->GetIndexByValue(48), GroupIndex + 1);
@@ -279,6 +279,65 @@ bool FARDeliveryReductionStatsTest::RunTest(const FString& Parameters)
 		const TArray<FARFinalStatView> Views = Stats->GetAllFinalStatViews();
 		TestTrue(TEXT("Stat views include the new entry"), Views.ContainsByPredicate([Type](const FARFinalStatView& View) { return View.StatType == Type; }));
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDeliveryTakenIncreaseTest,
+	"AR.Foundation.Stats.DeliveryTakenIncrease",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARDeliveryTakenIncreaseTest::RunTest(const FString& Parameters)
+{
+	TestEqual(TEXT("Direct vulnerability appends ID 50"), static_cast<int32>(EARStatType::DirectDamageTakenIncrease), 50);
+	TestEqual(TEXT("DOT vulnerability appends ID 51"), static_cast<int32>(EARStatType::DamageOverTimeTakenIncrease), 51);
+	const UEnum* Enum = StaticEnum<EARStatType>();
+	const int32 Overall = Enum->GetIndexByValue(static_cast<int64>(EARStatType::OverallDamageTakenIncrease));
+	TestEqual(TEXT("Direct vulnerability follows overall in the authoring menu"), Enum->GetIndexByValue(50), Overall + 1);
+	TestEqual(TEXT("DOT vulnerability follows direct in the authoring menu"), Enum->GetIndexByValue(51), Overall + 2);
+	TestEqual(TEXT("Physical vulnerability follows delivery entries with its old ID"), Enum->GetIndexByValue(27), Overall + 3);
+	for (const EARStatType Type : { EARStatType::DirectDamageTakenIncrease, EARStatType::DamageOverTimeTakenIncrease })
+	{
+		UARStatsComponent* Stats = NewObject<UARStatsComponent>();
+		TestEqual(TEXT("New vulnerability defaults to zero"), Stats->GetFinalStat(Type), 0.0f);
+		Stats->SetBaseStat(Type, -30.0f);
+		TestEqual(TEXT("Vulnerability follows the existing nonnegative safety rule"), Stats->GetFinalStat(Type), 0.0f);
+		Stats->SetBaseStat(Type, 0.0f);
+		FARStatModifierSpec Spec;
+		Spec.StatType = Type;
+		Spec.Value = 30.0f;
+		bool Success = false;
+		const FARStatModifierHandle Flat = Stats->AddStatModifier(Spec, Success);
+		TestTrue(TEXT("Flat percent-point increase is accepted"), Success);
+		Spec.Operation = EARStatModifierOperation::AdditivePercent; Spec.Value = 50.0f;
+		const FARStatModifierHandle Percent = Stats->AddStatModifier(Spec, Success);
+		TestTrue(TEXT("Additive scaling is accepted"), Success);
+		Spec.Operation = EARStatModifierOperation::Multiplicative; Spec.Value = 2.0f;
+		const FARStatModifierHandle Multiplier = Stats->AddStatModifier(Spec, Success);
+		TestTrue(TEXT("Multiplicative scaling is accepted"), Success);
+		TestEqual(TEXT("General modifier formula also applies to delivery vulnerability"), Stats->GetFinalStat(Type), 90.0f);
+		for (const FARStatModifierHandle Handle : { Flat, Percent, Multiplier }) TestTrue(TEXT("Normal handles remove the effects"), Stats->RemoveStatModifier(Handle));
+		TestEqual(TEXT("Removal restores zero"), Stats->GetFinalStat(Type), 0.0f);
+		TestTrue(TEXT("Permanent Flat supports delivery vulnerability"), Stats->ApplyPermanentFlat(Type, 50.0f));
+		TestEqual(TEXT("Permanent change updates the base"), Stats->GetFinalStat(Type), 50.0f);
+		TestTrue(TEXT("Stat views include the new type"), Stats->GetAllFinalStatViews().ContainsByPredicate([Type](const FARFinalStatView& View) { return View.StatType == Type; }));
+	}
+	FARCombatDamageRequest Request;
+	Request.BaseDamage = 100.0f; Request.bCanCrit = false; Request.bGuaranteedHit = true;
+	FAROffensiveStatSnapshot Offense;
+	FARDefensiveStatSnapshot Defense;
+	Defense.OverallDamageTakenIncrease = 20.0f;
+	Defense.DeliveryDamageTakenIncrease = 30.0f;
+	Defense.AttributeDamageTakenIncrease = 40.0f;
+	FRandomStream Random(1);
+	TestEqual(TEXT("Overall, delivery and attribute vulnerability add rather than multiply"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 190);
+	Defense.AttributeDefense = 100.0f;
+	TestEqual(TEXT("Vulnerability is applied after attribute defense"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 95);
+	Request.bIgnoreDefense = true;
+	TestEqual(TEXT("Ignore Defense does not bypass vulnerability"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 190);
+	Request.bApplyAmplification = false;
+	TestEqual(TEXT("Existing amplification toggle skips all taken-increase terms"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 100);
+	Request.bApplyAmplification = true; Request.Attribute = EARDamageAttribute::Void;
+	TestEqual(TEXT("Void bypasses delivery vulnerability too"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 100);
 	return true;
 }
 

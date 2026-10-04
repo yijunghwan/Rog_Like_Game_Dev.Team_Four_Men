@@ -630,6 +630,22 @@ def update_delivery_reduction_references():
         '<p>'+link('../common/OBJECT_STAT_GUIDE_KO.html','전체 스탯 참고서')+' · '+link('../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#reduction','피해 감소 공식')+'</p>')
     save(url,text)
 
+def update_delivery_taken_references():
+    """Keep incoming vulnerability authoring and lifecycle references reproducible."""
+    url='precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html'
+    text=(GUIDES/url).read_text(encoding='utf-8')
+    text=upsert_reference(text,'delivery-taken','직접 피해 · DOT 받는 피해 증가 스탯',
+        '<p>기존 스탯 조작 노드의 Stat Type에서 <code>Direct Damage Taken Increase</code> 또는 '
+        '<code>Damage Over Time Taken Increase</code>를 선택합니다. 기본 0%, 최종 최소 0입니다. 별도 피해 노드 없이 대상의 받는 피해에 반영됩니다.</p>'+
+        pins([('Flat / Value','Flat 50은 받는 피해 증가율에 50%p를 추가합니다. 전체 + 해당 전달 방식 + 속성 증가율을 합산합니다. 전체20·직접30·물리40이면 직접 물리 피해는 1.9배입니다.'),
+              ('Additive Percent / Multiplicative','스탯 수치 자체의 일반 보정입니다. 기본 0에 Additive Percent만 적용하면 여전히 0입니다. Independent Damage Reduction은 감소 스탯 전용이므로 여기에는 사용할 수 없습니다.'),
+              ('Duration / Source / Handle','일반 노드는 대상 버프 수명, 아이템/액션 전용 노드는 해당 소유 수명을 유지합니다. Permanent Flat은 일반 Apply Stat Modifier에서 기본값을 영구 수정하며 핸들 제거·자동 회수 대상이 아닙니다.'),
+              ('Delivery','Direct와 DOT 중 하나만 적용합니다. 빠르게 반복되는 Direct 피해에도 Direct 증가만 적용하며 실제 DOT는 매 틱 대상의 현재 값을 읽습니다.')])+
+        note('공허(Void)는 모든 받는 피해 증가를 우회합니다. Apply Amplification=false일 때도 증가를 생략하지만 피해 감소는 유지합니다. 방어 뒤·피해 감소와 실드 배분 전에 계산합니다.')+
+        '<p>'+link('../common/OBJECT_STAT_GUIDE_KO.html','전체 스탯 참고서')+' · '+link('../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#incoming','받는 피해 증가 공식')+'</p>')
+    save(url,text)
+
+
 def update_cooldown_reduction_references():
     """Document shared calculation, independent DA policies and local runtime replacement."""
     url='nsh/ITEM_ASSET_CREATION_GUIDE_KO.html'
@@ -691,6 +707,7 @@ def main():
     simplify_damage()
     update_input_critical_cc_references()
     update_delivery_reduction_references()
+    update_delivery_taken_references()
     update_cooldown_reduction_references()
     from update_time_group_guides import update
     update_timer_references()

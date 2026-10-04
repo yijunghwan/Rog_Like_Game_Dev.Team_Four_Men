@@ -150,7 +150,8 @@
       <tr><td><code>Guarantee Evasion</code></td><td>보장형 회피 부여</td><td><code>Stat Type = Evasion</code>일 때만 허용됩니다.</td></tr>
     </tbody></table></div>
     <code class="formula">일반 스탯 최종값 = (기본값 + Flat 합계) × (1 + AdditivePercent 합계 ÷ 100) × Multiplicative 값들의 곱</code>
-    <p><code>IndependentDamageReduction</code>은 <code>OverallDamageReduction</code>, <code>PhysicalDamageReduction</code>, <code>FireDamageReduction</code>, <code>MagicDamageReduction</code>에만 사용 가능합니다. <code>Value = 50</code>인 독립 감소 두 개라면 남는 피해는 <code>0.5 × 0.5 = 0.25</code>, 즉 합계 75% 감소입니다.</p>
+    <p><code>IndependentDamageReduction</code>은 <code>OverallDamageReduction</code>, <code>DirectDamageReduction</code>, <code>DamageOverTimeReduction</code>, <code>PhysicalDamageReduction</code>, <code>FireDamageReduction</code>, <code>MagicDamageReduction</code>에만 사용 가능합니다. <code>Value = 50</code>인 독립 감소 두 개라면 남는 피해는 <code>0.5 × 0.5 = 0.25</code>, 즉 합계 75% 감소입니다.</p>
+    <p>반대로 <code>DirectDamageTakenIncrease</code>·<code>DamageOverTimeTakenIncrease</code>는 받는 피해 증가율입니다. 기본 0이며 Flat 50으로 50%p를 추가하고 일반 보정만 사용합니다(IndependentDamageReduction 불가). 전체 + 해당 전달 방식 + 속성 증가를 합산합니다. 이 DA 기본 효과는 아이템 보유 수명이며 Permanent Flat은 사용할 수 없습니다. <a href="../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#incoming">증가 공식</a> · <a href="../precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html#delivery-taken">스탯 노드·생명주기</a></p>
     <div class="note">스탯이 여러 개여도 ‘중첩 1개’로 세고 싶다면 기본 배열에서는 같은 <code>Source Id</code>를, 런타임에서는 <code>Stack Group Handle</code>을 사용합니다. 별개의 효과를 HUD에서 따로 표시하려면 서로 다른 <code>Source Id</code>를 사용하세요.</div>
   </div></details>
 

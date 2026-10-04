@@ -394,6 +394,8 @@ FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDa
 	Defense.bGuaranteedEvasion = TargetStats->HasGuaranteedEvasion();
 	Defense.bGuaranteedInvulnerability = TargetStats->HasGuaranteedInvulnerability();
 	Defense.OverallDamageTakenIncrease = TargetStats->GetFinalStat(EARStatType::OverallDamageTakenIncrease);
+	Defense.DeliveryDamageTakenIncrease = TargetStats->GetFinalStat(Request.Delivery == EARDamageDelivery::Direct
+		? EARStatType::DirectDamageTakenIncrease : EARStatType::DamageOverTimeTakenIncrease);
 	if (Request.Attribute == EARDamageAttribute::Physical)
 	{
 		Defense.AttributeDefense = TargetStats->GetFinalStat(EARStatType::PhysicalDefense);

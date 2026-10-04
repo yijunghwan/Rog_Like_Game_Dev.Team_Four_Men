@@ -1013,10 +1013,14 @@ D₃ = D₂ × 100 / (100 + E)</pre>
 </div>
 </details>
 <details class="node" id="incoming">
-<summary><span class="tag">공식</span> 받는 피해 증가 · 전체 + 속성 합연산</summary>
-<div class="node-body"><pre>T = OverallDamageTakenIncrease + 선택 속성 DamageTakenIncrease
+<summary><span class="tag">공식</span> 받는 피해 증가 · 전체 + 직접 또는 DOT + 속성 합연산</summary>
+<div class="node-body"><pre>T = OverallDamageTakenIncrease
+  + (Direct이면 DirectDamageTakenIncrease,
+     DOT이면 DamageOverTimeTakenIncrease)
+  + 선택 속성 DamageTakenIncrease
 D₄ = D₃ × max(0, 1 + T / 100)</pre>
-<p>일반 속성에서 <code>Apply Amplification=True</code>일 때 적용합니다. 전체 +50·화염 +20이면 화염 피해는 1.7배입니다. 전체 증가도 <strong>공허에는 적용되지 않습니다.</strong></p>
+<p>일반 속성에서 <code>Apply Amplification=True</code>일 때 적용합니다. 전체 +20·직접 +30·화염 +40이면 직접 화염 피해는 1.9배, DOT 화염 피해는 1.6배입니다(DOT 증가 기본 0). 방어 계산 뒤, 피해 감소와 실드·체력 배분 전에 적용합니다. <strong>공허에는 적용되지 않습니다.</strong></p>
+<p>직접·DOT 증가 스탯은 기본 0이며 전달 방식에 맞는 하나만 적용합니다. 호출 빈도가 아닌 Delivery로 구분하므로 반복 호출하는 직접 피해도 Direct입니다. 실제 DOT는 매 틱 대상의 현재 증가 스탯을 다시 읽습니다. 일반 보정과 Permanent Flat을 지원하며 Independent Damage Reduction 연산은 증가 스탯에 사용할 수 없습니다.</p>
 <p class="note">Apply Amplification은 공격자 쪽 증가뿐 아니라 <strong>대상 쪽 받는 피해 증가도 함께 끕니다.</strong> 치명타·방어·피해 감소는 각각 별도 규칙으로 남습니다. 받는 피해 증가 Final Stat은 현재 0 이상으로 제한됩니다.</p>
 </div>
 </details>

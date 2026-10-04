@@ -84,6 +84,8 @@ enum class EARStatType : uint8
 	GroggyDamageAmplification,
 	// Keep existing serialized values unchanged; declaration order is the authoring/display order.
 	OverallDamageTakenIncrease = 46,
+	DirectDamageTakenIncrease = 50,
+	DamageOverTimeTakenIncrease = 51,
 	PhysicalDamageTakenIncrease = 27,
 	FireDamageTakenIncrease,
 	MagicDamageTakenIncrease,
@@ -105,7 +107,7 @@ enum class EARStatType : uint8
 	CooldownReduction,
 	/** Player-only content value. No automatic income, spending, UI, or persistence. */
 	Money = 47,
-	Count = 50 UMETA(Hidden)
+	Count = 52 UMETA(Hidden)
 };
 
 UENUM(BlueprintType)

@@ -627,6 +627,8 @@ float UARStatsComponent::ApplySafetyRules(EARStatType StatType, float Value) con
 	case EARStatType::FireDefense:
 	case EARStatType::MagicDefense:
 	case EARStatType::OverallDamageTakenIncrease:
+	case EARStatType::DirectDamageTakenIncrease:
+	case EARStatType::DamageOverTimeTakenIncrease:
 	case EARStatType::Money:
 	case EARStatType::PhysicalDamageTakenIncrease:
 	case EARStatType::FireDamageTakenIncrease:
