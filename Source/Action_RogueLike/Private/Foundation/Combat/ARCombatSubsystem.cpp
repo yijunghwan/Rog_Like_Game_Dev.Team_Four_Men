@@ -543,6 +543,7 @@ bool UARCombatSubsystem::IsRefreshDotDefinitionEqual(const FARDamageOverTimeSpec
 		&& FMath::IsNearlyEqual(A.DamageRequest.SpellPowerCoefficient, B.DamageRequest.SpellPowerCoefficient)
 		&& A.DamageRequest.Attribute == B.DamageRequest.Attribute
 		&& A.DamageRequest.bCanCrit == B.DamageRequest.bCanCrit
+		&& A.DamageRequest.bGuaranteedCritical == B.DamageRequest.bGuaranteedCritical
 		&& A.DamageRequest.bApplyAmplification == B.DamageRequest.bApplyAmplification
 		&& A.DamageRequest.bIgnoreDefense == B.DamageRequest.bIgnoreDefense
 		&& A.DamageRequest.DamageName == B.DamageRequest.DamageName

@@ -53,6 +53,7 @@ public:
 	UFUNCTION(BlueprintPure, Category="AR|Movement")
 	bool CanBasicMove() const;
 
+	/** Permission for voluntary action movement; false does not imply external physics/forces are frozen. */
 	UFUNCTION(BlueprintPure, Category="AR|Movement")
 	bool CanMoveAtAll() const;
 
@@ -64,7 +65,8 @@ public:
 
 private:
 	bool IsActiveOwnedAction(FARActionHandle ActionHandle) const;
-	void RefreshMovementMode(bool bCouldMoveAtAll);
+	bool HasPhysicalMovementLock() const;
+	void RefreshMovementMode(bool bWasPhysicallyLocked);
 
 	UPROPERTY(Transient) TObjectPtr<ACharacter> CharacterOwner;
 	UPROPERTY(Transient) TObjectPtr<UCharacterMovementComponent> CharacterMovement;

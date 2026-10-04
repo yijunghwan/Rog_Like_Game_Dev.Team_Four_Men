@@ -55,7 +55,7 @@ FARCombatDamageResult FARDamageResolver::Resolve(
 	if (Request.bCanCrit)
 	{
 		const float CriticalChance = FMath::Clamp(Offense.CriticalChance, 0.0f, 100.0f);
-		Result.bCritical = RandomStream.FRandRange(0.0f, 100.0f) < CriticalChance;
+		Result.bCritical = Request.bGuaranteedCritical || RandomStream.FRandRange(0.0f, 100.0f) < CriticalChance;
 		if (Result.bCritical)
 		{
 			Damage *= FMath::Max(0.0f, Offense.CriticalDamage / 100.0f);

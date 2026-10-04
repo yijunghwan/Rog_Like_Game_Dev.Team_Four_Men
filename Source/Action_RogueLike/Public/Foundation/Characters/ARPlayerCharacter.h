@@ -90,8 +90,12 @@ protected:
 	UFUNCTION() void HandleRollActionEnded(FARActionHandle Handle);
 	UFUNCTION() void HandleRollActionCancelled(FARActionHandle Handle, EARActionCancelReason Reason);
 	void ClearRollMovement();
-	void HandleSkillPressed(const FInputActionValue& Value, FGameplayTag InputTag);
-	void HandleActiveRelicSlotPressed(const FInputActionValue& Value, int32 ActiveRelicSlot, int32 SkillIndex);
+	void HandleSkillPressed(const FInputActionValue& Value, FGameplayTag InputTag, const UInputAction* InputAction);
+	void HandleActiveRelicSlotPressed(const FInputActionValue& Value, int32 ActiveRelicSlot, int32 SkillIndex, const UInputAction* InputAction);
+	void HandleSkillInputReleased(const FInputActionValue& Value, const UInputAction* InputAction);
+	void HandleSkillInputCancelled(const FInputActionValue& Value, const UInputAction* InputAction);
+	void FinishPressedSkillInput(const UInputAction* InputAction, bool bCancelled);
+	void CancelPressedSkillInputs();
 	void HandleInteractPressed(const FInputActionValue& Value);
 	void HandleConsumablePressed(const FInputActionValue& Value, int32 SlotIndex);
 	void HandleInventoryPressed(const FInputActionValue& Value);
@@ -131,6 +135,9 @@ private:
 	friend class FARPlayerDashDirectionsTest;
 	friend class FARPlayerDashMovementTest;
 	friend class FARPlayerDashCooldownTest;
+	friend class FARPlayerSkillInputPhasesTest;
+	// Input Action identity -> accepted groups for that press. Release never re-resolves a tag or equipped slot.
+	TMap<const UInputAction*, TArray<FARSkillGroupHandle>> PressedSkillInputs;
 	FVector2D CurrentMoveInput = FVector2D::ZeroVector;
 	uint16 RollRootMotionId = 0;
 	double RollCooldownEndsAt = -1.0;

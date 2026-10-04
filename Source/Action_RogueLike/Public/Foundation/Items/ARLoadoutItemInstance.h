@@ -39,6 +39,14 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item")
 	void ExecuteItemSkill(FName SkillId, FARActionHandle ActionHandle);
 
+	/** Completion of the original Input Action, routed only to its still-active, already-executed skill. No new cost/cooldown transaction. */
+	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item|Skill", meta=(DisplayName="On Item Skill Input Released"))
+	void ReceiveItemSkillInputReleased(FName SkillId, FARActionHandle ActionHandle);
+
+	/** Input cancellation (including input blocking). Native code cancels the still-active action after this notification. */
+	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item|Skill", meta=(DisplayName="On Item Skill Input Cancelled"))
+	void ReceiveItemSkillInputCancelled(FName SkillId, FARActionHandle ActionHandle);
+
 	/** Only this instance's executed skills are notified, after native action cleanup. Not a normal-end event. */
 	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item|Skill", meta=(DisplayName="On Item Skill Cancelled"))
 	void ReceiveItemSkillCancelled(FName SkillId, FARActionHandle ActionHandle, EARActionCancelReason Reason);
