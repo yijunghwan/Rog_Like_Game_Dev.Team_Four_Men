@@ -585,6 +585,35 @@ def upsert_reference(text,key,title,body):
         else: text=text.replace('<main',f'<p class="wrap">{link("#"+key,title)}</p><main',1)
     return text
 
+def update_input_critical_cc_references():
+    """Preserve existing manuals while documenting the shared Excalibur prerequisites."""
+    url='nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html'
+    text=(GUIDES/url).read_text(encoding='utf-8')
+    text=upsert_reference(text,'skill-input-phases','차징 입력 · 해제와 입력 취소',
+        node('skill-input-released','On Item Skill Input Released','승인된 스킬 실행의 입력이 Completed가 되었을 때 받는 이벤트입니다. 차징을 끝내고 공격을 이어가는 등 키 해제 동작을 작성합니다.',pins([
+            ('Skill Id','이미 실행을 승인받은 아이템 내부 스킬 이름. Switch on Name으로 분기합니다.'),
+            ('Action Handle','Execute Item Skill에서 받은 동일 실행의 핸들. 저장한 실행과 비교하고 같은 핸들로 후속 타이머·효과·End Action을 처리합니다.')])+note('해제는 새 사용 요청이 아닙니다. 비용·쿨타임을 다시 소비하지 않으며 자동으로 End Action 하지도 않습니다. 이미 종료·취소·해제된 실행이나 중복 해제에는 전달하지 않습니다.'),'이벤트')+
+        node('skill-input-cancelled','On Item Skill Input Cancelled','Canceled 또는 게임플레이 입력 차단 때 받습니다. 정상 해제 공격을 발사하지 않고 입력 중단 정책을 처리합니다.',pins([
+            ('Skill Id / Action Handle','취소 입력을 받은 원래 스킬·실행 식별자. 다른 실행의 상태를 정리하지 않도록 확인합니다.')])+note('콜백 뒤 액션이 아직 활성이라면 시스템이 Manual 취소합니다. 실제 액션 취소 정리는 On Item Skill Cancelled에서 수행하세요. Set Action Timer by Event는 액션 취소 시 자동 Clear됩니다. 일반 Timer·자체 변수·연출은 직접 정리하고, 독립 투사체·아이템 타이머까지 모두 중단하지는 마세요. 두 이벤트에서 정리한다면 중복 호출에도 안전해야 합니다.'),'이벤트')+
+        '<p>플레이어 공통 바인딩이 Started → 승인 그룹 저장 → Completed/Canceled를 연결합니다. 런타임에서 물리 키를 직접 조회할 필요는 없습니다. IA의 단발 Pressed/복잡한 Trigger는 Completed 시점을 바꿀 수 있으므로 차징용 IA는 Boolean 입력의 눌림·해제 흐름을 확인하세요.</p>')
+    save(url,text)
+    url='common/DAMAGE_NODES_FORMULA_GUIDE_KO.html'
+    text=(GUIDES/url).read_text(encoding='utf-8')
+    if '<h4>Guaranteed Critical = False</h4>' not in text:
+        pin='<div class="pin-entry"><h4>Guaranteed Critical = False</h4><p><span class="pin-label">용도</span> Can Crit=True이면 이번 요청을 확정 치명타로 처리합니다. 기본 False는 기존 확률 판정입니다.</p><p><span class="pin-label">주의</span> Can Crit=False가 우선합니다. 공격자 치명타 스탯을 바꾸지 않으며 회피·무적·피해 이름 제한을 우회하지 않습니다. DOT는 각 성공 틱에 적용합니다.</p></div>\n'
+        text=text.replace('<div class="pin-entry">\n<h4>Apply Amplification = True</h4>',pin+'<div class="pin-entry">\n<h4>Apply Amplification = True</h4>')
+    text=text.replace('Attribute, Can Crit, Apply Amplification','Attribute, Can Crit, Guaranteed Critical, Apply Amplification')
+    text=text.replace('Can Crit, Apply Amplification, Ignore Defense','Can Crit, Guaranteed Critical, Apply Amplification, Ignore Defense')
+    text=text.replace('<code>Can Crit=True</code>일 때 매 피해 처리에서 확률을 뽑습니다.',
+        '<code>Can Crit=True</code>이고 <code>Guaranteed Critical=False</code>일 때 매 피해 처리에서 치명타 확률을 뽑습니다. Guaranteed Critical=True이면 치명타 확률 추첨 없이 기존 치명타 배수를 한 번 적용합니다.')
+    save(url,text)
+    url='common/CC_STAGGER_GUIDE_KO.html'
+    text=(GUIDES/url).read_text(encoding='utf-8')
+    text=upsert_reference(text,'external-forces','CC 이동 차단과 외부 힘은 별개',
+        '<p>기절·경직은 기본 이동과 액션의 <strong>자발적 이동 요청</strong>을 차단하지만 Character Movement를 물리 정지하지 않습니다. CC 중에도 중력과 캐릭터 이동 컴포넌트의 <code>Add Force / Add Impulse</code>로 넉백·끌어당김을 적용할 수 있습니다. CC 진입 시 기존 속도를 한 번 정리하는 동작은 유지됩니다.</p>'+
+        pins([('Target','힘을 받을 Character의 Character Movement 컴포넌트. Mesh의 물리 Add Force와 구분합니다.'),('Add Force','지속 힘. 엔진이 시간 적분하므로 힘 값에 Delta Seconds를 이중으로 곱하지 않습니다. 콘텐츠에서 속도 상한·벽 충돌·종료 조건을 관리합니다.'),('Add Impulse','순간 충격. Velocity Change 옵션이 켜지면 질량과 무관한 속도 변화로 적용합니다.'),('Can Move At All','자발적 액션 이동의 허용 여부입니다. false라는 이유만으로 외부 힘을 차단하지 않습니다.'),('All Movement 잠금','사망 또는 명시적 물리 정지에 사용하는 잠금입니다. 외부 힘까지 막는 것이 목적이면 이것을 사용합니다.')]))
+    save(url,text)
+
 def main():
     build_controls()
     build_cc()
@@ -598,6 +627,7 @@ def main():
     generate_enemy_details()
     enhance_item()
     simplify_damage()
+    update_input_critical_cc_references()
     from update_time_group_guides import update
     update_timer_references()
     update()

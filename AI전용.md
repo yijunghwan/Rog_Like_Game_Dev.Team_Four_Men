@@ -92,6 +92,7 @@ Action_RogueLike/
 - 전달된 Action Handle을 해당 실행의 종료·타이머·효과에 사용한다. 동시에 가능한 여러 실행의 핸들을 전역 변수 하나로 덮어쓰지 않는다.
 - 정상 완료와 콘텐츠 내부 실패 출구 모두 액션이 남지 않게 처리한다. 즉시 실행 스킬도 필요한 작업 후 끝낸다. 실행 이후 콘텐츠 실패가 자동 비용·쿨타임 환불을 의미하지 않는다.
 - `On Item Skill Cancelled`는 이 인스턴스가 실행한 스킬의 **취소** 알림이다. 일반 정상 완료 알림이 아니다. Skill Id와 Action Handle을 구분하여 자체 연출·구독·일반 타이머 등을 정리한다.
+- 차징 등의 입력 해제는 `On Item Skill Input Released`, 입력 취소는 `On Item Skill Input Cancelled`로 받는다. 플레이어 공통 바인딩이 승인된 원래 실행에 한 번만 전달한다. 해제에서 비용/쿨타임을 다시 소비하지 않으며, 정상 완료의 End Action은 콘텐츠 책임이다. 입력 취소 콜백 뒤 남아 있는 액션은 Manual로 취소되고 실제 액션 취소 알림은 별도로 발생한다. IA Trigger에 따라 Completed가 키 해제보다 일찍 나올 수 있으므로 차징 IA 설정도 확인한다.
 - 액티브 유물의 장착 슬롯 키는 플레이어의 슬롯 바인딩을 따른다. 유물 콘텐츠에서 특정 물리 키나 1번 장착 슬롯을 고정하지 않는다. DA의 입력 모드·스킬 인덱스는 실제 정의를 확인한다.
 
 ### 스킬 우선순위의 정확한 규칙
@@ -164,6 +165,7 @@ Action_RogueLike/
 - `On Character Death`는 죽음 알림이지 자동 Destroy Actor 명령이 아니다. 즉시 삭제·사망 애니메이션 후 삭제 중 콘텐츠 의도대로 처리한다.
 - 그로기는 Use Groggy Gauge와 양수 MaxGroggy 등 디테일 설정이 필요하다. `On Groggy Gauge Depleted`는 소진 알림이며 자동 기절이 아니다. 자체 CC와 게이지 복구 정책을 연결한다.
 - 표준 기절/속박은 **Apply Crowd Control**에서 Target·CC Type·Duration을 지정한다. 강인함 적용은 기본 켜짐이다. 단순 Stun/Root 때문에 별도 DA를 반드시 만들 필요는 없다.
+- 기절·경직의 이동 잠금은 자발적 이동을 차단하되 외부 Character Movement Add Force/Add Impulse와 중력을 물리 정지하지 않는다. CC 진입 시 기존 속도를 한 번 정리한다. Can Move At All=false를 외부 힘 거절 조건으로 쓰지 않는다. 명시적 All Movement/사망 잠금은 물리 정지를 유지한다.
 - 스탯 조작으로 구현하는 효과에도 Affected By Tenacity를 설정할 수 있다. 해당 핀과 수명은 스탯 조작 가이드에서 확인한다. 강인함 수치, 슈퍼아머, CC 면역을 같은 기능으로 취급하지 않는다.
 - `On Shield Broken`은 실드 총합이 양수→0으로 피해 소진 또는 명시적 제거될 때다. 시간 만료와 실드를 무시한 HP 피해는 그 파괴 이벤트 조건이 아니다.
 - 캡슐 No Collision으로 적끼리/플레이어와의 충돌을 해결하지 않는다. 바닥·벽 충돌은 유지하고 필요한 Pawn/AR 채널 응답만 조정한다. 외형 컴포넌트의 별도 충돌도 확인한다.
@@ -172,6 +174,7 @@ Action_RogueLike/
 
 - 공격 범위·Overlap·Trace·투사체 이동과 외형은 Blueprint 콘텐츠가 만든다. 피해 해결은 **Apply Combat Damage / Apply Damage Over Time** 공통 경로를 사용한다.
 - Attacker·Target·피해 이름·속성·단타/DOT·계수 등 핀의 의미와 계산 순서는 피해 가이드를 따른다. 일반 엔진 Apply Damage로 프로젝트 공식을 우회하지 않는다.
+- 피해 요청의 `Guaranteed Critical`은 기본 false다. Can Crit=true일 때 요청별 확정 치명타를 적용하고 공격자 스탯은 변경하지 않는다. Can Crit=false가 우선이며 회피·무적·피해 이름 제한을 우회하지 않는다. DOT는 성공한 각 틱에 적용하고 갱신 정의 비교에도 포함된다.
 - 경직·그로기는 HP 피해와 별개다. 직접 피해 반환값을 **Apply Stagger And Groggy Damage From Result**의 Damage Result에 연결할 수 있다. 이 노드는 성공 적용 결과만 처리하며, 같은 결과를 여러 번 전달하는 중복 호출까지 막아주지는 않는다.
 - DOT의 경직·그로기 설정은 DOT Spec을 확인한다. 이미 자동 처리하는 경로와 수동 적용을 동시에 연결해 중복시키지 않는다.
 - 같은 Damage Name 제한은 기본 0.2초이며 요청에서 기간·무시 옵션을 정할 수 있다. 실제 제한 키와 예외는 현재 피해 가이드·구현을 확인한다. 이 기능이 공격 범위 내 모든 개별 효과를 자동으로 중복 방지한다고 확대 해석하지 않는다.

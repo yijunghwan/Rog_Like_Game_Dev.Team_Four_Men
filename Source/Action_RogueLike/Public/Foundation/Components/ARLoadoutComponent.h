@@ -42,6 +42,7 @@ struct FARPendingEvolution
 struct FARActiveSkillGroupRecord
 {
 	TArray<FARActionHandle> ActionHandles;
+	bool bInputEnded = false;
 };
 
 /** Weak routing record; lifetime ownership remains with the loadout, not the notification map. */
@@ -90,6 +91,14 @@ public:
 	/** One-based active relic slot and one-based skill number. Direct-tag skills are not routed here. */
 	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
 	FARRequestStatus HandleActiveRelicSlotInput(int32 ActiveRelicSlot, int32 SkillIndex, FARSkillGroupHandle& GroupHandle);
+
+	/** Notify an already-accepted input group, not candidates newly matching its tag/slot. Returns notified execution count. */
+	UFUNCTION(BlueprintCallable, Category="AR|Loadout|Input")
+	int32 ReleaseSkillInput(FARSkillGroupHandle GroupHandle);
+
+	/** Notify input cancellation, then cancel surviving actions. Duplicate/stale groups do nothing. */
+	UFUNCTION(BlueprintCallable, Category="AR|Loadout|Input")
+	int32 CancelSkillInput(FARSkillGroupHandle GroupHandle);
 
 	UFUNCTION(BlueprintPure, Category="AR|Loadout")
 	TArray<FARRegisteredSkillUIData> GetRegisteredSkillUIData() const;
@@ -154,6 +163,7 @@ private:
 	UFUNCTION() void HandleActionEnded(FARActionHandle Handle);
 	UFUNCTION() void HandleActionCancelled(FARActionHandle Handle, EARActionCancelReason Reason);
 	void RemoveActionFromSkillGroups(FARActionHandle Handle);
+	int32 NotifySkillInputEnded(FARSkillGroupHandle GroupHandle, bool bCancelled);
 
 	UPROPERTY(Transient) TObjectPtr<AARPlayerCharacter> PlayerOwner;
 	UPROPERTY(Transient) TObjectPtr<UARStatsComponent> StatsComponent;
