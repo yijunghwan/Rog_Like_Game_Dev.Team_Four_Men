@@ -128,6 +128,51 @@ bool FAREvasionAndMinimumDamageTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARGuaranteedCriticalTest,
+	"AR.Foundation.Combat.GuaranteedCritical",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARGuaranteedCriticalTest::RunTest(const FString& Parameters)
+{
+	FARCombatDamageRequest Request;
+	Request.BaseDamage = 100.0f;
+	FAROffensiveStatSnapshot Offense;
+	Offense.CriticalChance = 0.0f;
+	Offense.CriticalDamage = 200.0f;
+	FARDefensiveStatSnapshot Defense;
+	FRandomStream Random(17);
+	TestFalse(TEXT("New requests preserve random critical behavior by default"), Request.bGuaranteedCritical);
+	TestEqual(TEXT("Zero chance still yields normal damage"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).FinalDamage, 100);
+	Request.bGuaranteedCritical = true;
+	// Isolate the critical draw: the ordinary evasion check still consumes RNG.
+	Request.bGuaranteedHit = true;
+	const int32 SeedBefore = Random.GetCurrentSeed();
+	FARCombatDamageResult Result = FARDamageResolver::Resolve(Request, Offense, Defense, Random);
+	TestTrue(TEXT("This request guarantees the existing critical result"), Result.bCritical);
+	TestEqual(TEXT("The existing critical multiplier applies once"), Result.FinalDamage, 200);
+	TestEqual(TEXT("Guaranteed critical does not roll another random number"), Random.GetCurrentSeed(), SeedBefore);
+	TestEqual(TEXT("Attacker critical chance is never changed"), Offense.CriticalChance, 0.0f);
+	Request.bCanCrit = false;
+	Result = FARDamageResolver::Resolve(Request, Offense, Defense, Random);
+	TestFalse(TEXT("Can Crit=false explicitly prohibits even guaranteed critical"), Result.bCritical);
+	TestEqual(TEXT("Critical-disabled request remains normal damage"), Result.FinalDamage, 100);
+	Request.bCanCrit = true;
+	Request.bGuaranteedHit = false;
+	Defense.bGuaranteedEvasion = true;
+	Result = FARDamageResolver::Resolve(Request, Offense, Defense, Random);
+	TestEqual(TEXT("Guaranteed critical does not bypass evasion"), Result.Outcome, EARDamageOutcome::Evaded);
+	Request.bGuaranteedHit = true;
+	Defense.bGuaranteedInvulnerability = true;
+	Result = FARDamageResolver::Resolve(Request, Offense, Defense, Random);
+	TestEqual(TEXT("Guaranteed critical does not bypass ordinary invulnerability"), Result.Outcome, EARDamageOutcome::Blocked);
+	Request.Attribute = EARDamageAttribute::Void;
+	Result = FARDamageResolver::Resolve(Request, Offense, Defense, Random);
+	TestTrue(TEXT("Void keeps its existing bypass rule and supports guaranteed critical"), Result.WasApplied() && Result.bCritical);
+	Request.BaseDamage = 0.0f;
+	TestFalse(TEXT("Guaranteed critical cannot manufacture a valid zero-damage hit"), FARDamageResolver::Resolve(Request, Offense, Defense, Random).WasApplied());
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARStatModifierFormulaTest,
 	"AR.Foundation.Stats.ModifierFormula",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

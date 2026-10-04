@@ -64,14 +64,14 @@ bool UARMovementControlComponent::IsActiveOwnedAction(FARActionHandle ActionHand
 
 FARMovementLockHandle UARMovementControlComponent::AcquireMovementLock(FName SourceId, EARMovementLockType LockType)
 {
-	const bool bCouldMoveAtAll = CanMoveAtAll();
+	const bool bWasPhysicallyLocked = HasPhysicalMovementLock();
 	FARMovementLockHandle Handle;
 	Handle.Id = FGuid::NewGuid();
 	FARActiveMovementLock& Lock = ActiveLocks.AddDefaulted_GetRef();
 	Lock.Handle = Handle;
 	Lock.SourceId = SourceId;
 	Lock.LockType = LockType;
-	RefreshMovementMode(bCouldMoveAtAll);
+	RefreshMovementMode(bWasPhysicallyLocked);
 	OnMovementLockChangedNative.Broadcast(GetOwner(), CanBasicMove(), CanMoveAtAll());
 	OnMovementLockChanged.Broadcast(GetOwner(), CanBasicMove(), CanMoveAtAll());
 	return Handle;
@@ -79,14 +79,14 @@ FARMovementLockHandle UARMovementControlComponent::AcquireMovementLock(FName Sou
 
 bool UARMovementControlComponent::ReleaseMovementLock(FARMovementLockHandle Handle)
 {
-	const bool bCouldMoveAtAll = CanMoveAtAll();
+	const bool bWasPhysicallyLocked = HasPhysicalMovementLock();
 	const int32 Removed = ActiveLocks.RemoveAll([&Handle](const FARActiveMovementLock& Lock)
 	{
 		return Lock.Handle == Handle;
 	});
 	if (Removed > 0)
 	{
-		RefreshMovementMode(bCouldMoveAtAll);
+		RefreshMovementMode(bWasPhysicallyLocked);
 		OnMovementLockChangedNative.Broadcast(GetOwner(), CanBasicMove(), CanMoveAtAll());
 		OnMovementLockChanged.Broadcast(GetOwner(), CanBasicMove(), CanMoveAtAll());
 	}
@@ -95,14 +95,14 @@ bool UARMovementControlComponent::ReleaseMovementLock(FARMovementLockHandle Hand
 
 int32 UARMovementControlComponent::ReleaseMovementLocksBySource(FName SourceId)
 {
-	const bool bCouldMoveAtAll = CanMoveAtAll();
+	const bool bWasPhysicallyLocked = HasPhysicalMovementLock();
 	const int32 Removed = ActiveLocks.RemoveAll([SourceId](const FARActiveMovementLock& Lock)
 	{
 		return SourceId.IsNone() || Lock.SourceId == SourceId;
 	});
 	if (Removed > 0)
 	{
-		RefreshMovementMode(bCouldMoveAtAll);
+		RefreshMovementMode(bWasPhysicallyLocked);
 		OnMovementLockChangedNative.Broadcast(GetOwner(), CanBasicMove(), CanMoveAtAll());
 		OnMovementLockChanged.Broadcast(GetOwner(), CanBasicMove(), CanMoveAtAll());
 	}
@@ -118,7 +118,7 @@ bool UARMovementControlComponent::CanMoveAtAll() const
 {
 	return !ActiveLocks.ContainsByPredicate([](const FARActiveMovementLock& Lock)
 	{
-		return Lock.LockType == EARMovementLockType::AllMovement;
+		return Lock.LockType == EARMovementLockType::AllMovement || Lock.LockType == EARMovementLockType::VoluntaryMovementOnly;
 	});
 }
 
@@ -130,21 +130,29 @@ void UARMovementControlComponent::StopMovementImmediately()
 	}
 }
 
-void UARMovementControlComponent::RefreshMovementMode(bool bCouldMoveAtAll)
+bool UARMovementControlComponent::HasPhysicalMovementLock() const
+{
+	return ActiveLocks.ContainsByPredicate([](const FARActiveMovementLock& Lock)
+	{
+		return Lock.LockType == EARMovementLockType::AllMovement;
+	});
+}
+
+void UARMovementControlComponent::RefreshMovementMode(bool bWasPhysicallyLocked)
 {
 	if (!CharacterMovement)
 	{
 		return;
 	}
-	const bool bCanMoveNow = CanMoveAtAll();
-	if (bCouldMoveAtAll && !bCanMoveNow)
+	const bool bPhysicallyLockedNow = HasPhysicalMovementLock();
+	if (!bWasPhysicallyLocked && bPhysicallyLockedNow)
 	{
 		SavedMovementMode = CharacterMovement->MovementMode;
 		SavedCustomMovementMode = CharacterMovement->CustomMovementMode;
 		CharacterMovement->StopMovementImmediately();
 		CharacterMovement->DisableMovement();
 	}
-	else if (!bCouldMoveAtAll && bCanMoveNow)
+	else if (bWasPhysicallyLocked && !bPhysicallyLockedNow)
 	{
 		const EMovementMode RestoreMode = SavedMovementMode == MOVE_None ? MOVE_Walking : SavedMovementMode;
 		CharacterMovement->SetMovementMode(RestoreMode, SavedCustomMovementMode);

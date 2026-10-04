@@ -9,6 +9,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/RootMotionSource.h"
 #include "InputActionValue.h"
+#include "InputAction.h"
+#include "EnhancedInputComponent.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/ProgressBar.h"
@@ -67,16 +69,26 @@ namespace ARFoundationTests
 			check(!ActiveItemSkillRecorder);
 			ExecuteFunction = UARLoadoutItemInstance::StaticClass()->FindFunctionByName(TEXT("ExecuteItemSkill"));
 			CancelFunction = UARLoadoutItemInstance::StaticClass()->FindFunctionByName(TEXT("ReceiveItemSkillCancelled"));
-			check(ExecuteFunction && CancelFunction);
+			ReleaseFunction = UARLoadoutItemInstance::StaticClass()->FindFunctionByName(TEXT("ReceiveItemSkillInputReleased"));
+			InputCancelFunction = UARLoadoutItemInstance::StaticClass()->FindFunctionByName(TEXT("ReceiveItemSkillInputCancelled"));
+			check(ExecuteFunction && CancelFunction && ReleaseFunction && InputCancelFunction);
 			ExecuteFlags = ExecuteFunction->FunctionFlags;
 			CancelFlags = CancelFunction->FunctionFlags;
 			ExecuteNative = ExecuteFunction->GetNativeFunc();
 			CancelNative = CancelFunction->GetNativeFunc();
+			ReleaseFlags = ReleaseFunction->FunctionFlags;
+			InputCancelFlags = InputCancelFunction->FunctionFlags;
+			ReleaseNative = ReleaseFunction->GetNativeFunc();
+			InputCancelNative = InputCancelFunction->GetNativeFunc();
 			ActiveItemSkillRecorder = this;
 			ExecuteFunction->FunctionFlags |= FUNC_Native;
 			CancelFunction->FunctionFlags |= FUNC_Native;
 			ExecuteFunction->SetNativeFunc(&RecordExecute);
 			CancelFunction->SetNativeFunc(&RecordCancel);
+			ReleaseFunction->FunctionFlags |= FUNC_Native;
+			InputCancelFunction->FunctionFlags |= FUNC_Native;
+			ReleaseFunction->SetNativeFunc(&RecordRelease);
+			InputCancelFunction->SetNativeFunc(&RecordInputCancel);
 		}
 
 		~FScopedItemSkillEventRecorder()
@@ -85,6 +97,10 @@ namespace ARFoundationTests
 			CancelFunction->SetNativeFunc(CancelNative);
 			ExecuteFunction->FunctionFlags = ExecuteFlags;
 			CancelFunction->FunctionFlags = CancelFlags;
+			ReleaseFunction->SetNativeFunc(ReleaseNative);
+			InputCancelFunction->SetNativeFunc(InputCancelNative);
+			ReleaseFunction->FunctionFlags = ReleaseFlags;
+			InputCancelFunction->FunctionFlags = InputCancelFlags;
 			ActiveItemSkillRecorder = nullptr;
 		}
 
@@ -117,6 +133,42 @@ namespace ARFoundationTests
 			if (ActiveItemSkillRecorder->OnCancel) ActiveItemSkillRecorder->OnCancel(Record);
 		}
 
+		static void RecordRelease(UObject* Context, FFrame& Stack, RESULT_DECL)
+		{
+			P_GET_PROPERTY(FNameProperty, SkillId);
+			P_GET_STRUCT(FARActionHandle, ActionHandle);
+			P_FINISH;
+			FItemSkillEventRecord Record;
+			Record.Instance = CastChecked<UARLoadoutItemInstance>(Context);
+			Record.SkillId = SkillId;
+			Record.Handle = ActionHandle;
+			ActiveItemSkillRecorder->Releases.Add(Record);
+			if (ActiveItemSkillRecorder->OnRelease) ActiveItemSkillRecorder->OnRelease(Record);
+		}
+
+		static void RecordInputCancel(UObject* Context, FFrame& Stack, RESULT_DECL)
+		{
+			P_GET_PROPERTY(FNameProperty, SkillId);
+			P_GET_STRUCT(FARActionHandle, ActionHandle);
+			P_FINISH;
+			FItemSkillEventRecord Record;
+			Record.Instance = CastChecked<UARLoadoutItemInstance>(Context);
+			Record.SkillId = SkillId;
+			Record.Handle = ActionHandle;
+			ActiveItemSkillRecorder->InputCancellations.Add(Record);
+			if (ActiveItemSkillRecorder->OnInputCancel) ActiveItemSkillRecorder->OnInputCancel(Record);
+		}
+
+		TArray<FItemSkillEventRecord> Releases;
+		TArray<FItemSkillEventRecord> InputCancellations;
+		TFunction<void(const FItemSkillEventRecord&)> OnRelease;
+		TFunction<void(const FItemSkillEventRecord&)> OnInputCancel;
+		UFunction* ReleaseFunction = nullptr;
+		UFunction* InputCancelFunction = nullptr;
+		EFunctionFlags ReleaseFlags = FUNC_None;
+		EFunctionFlags InputCancelFlags = FUNC_None;
+		FNativeFuncPtr ReleaseNative = nullptr;
+		FNativeFuncPtr InputCancelNative = nullptr;
 		TArray<FItemSkillEventRecord> Executions;
 		TArray<FItemSkillEventRecord> Cancellations;
 		TFunction<void(const FItemSkillEventRecord&)> OnExecute;
@@ -1368,6 +1420,144 @@ bool FARSkillTagFreeCooldownTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARConsumableSlotReductionTest,
 	"AR.Foundation.Items.ConsumableSlotReduction",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARItemSkillInputRoutingTest,
+	"AR.Foundation.Items.SkillInputRouting",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARItemSkillInputRoutingTest::RunTest(const FString& Parameters)
+{
+	FEditorScriptExecutionGuard ScriptGuard;
+	ARFoundationTests::FScopedTestWorld TestWorld;
+	AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
+	if (!TestNotNull(TEXT("Player exists"), Player)) return false;
+	ARFoundationTests::BeginPlayerSkillSystems(Player);
+	UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+	UARActionComponent* Actions = Player->GetActionComponent();
+	ARFoundationTests::FScopedItemSkillEventRecorder Recorder;
+	UARItemDefinition* Definition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+	Definition->SkillDefinitions.Add(ARFoundationTests::MakeSkill(TEXT("Charge"), ARGameplayTags::Input_Skill_Primary, 0, 3.0f));
+	Definition->SkillDefinitions.Add(ARFoundationTests::MakeSkill(TEXT("Parallel"), ARGameplayTags::Input_Skill_Primary, 0, 2.0f));
+	FARSkillDefinition Slot = ARFoundationTests::MakeSkill(TEXT("SlotCharge"), FGameplayTag(), 0, 1.0f);
+	Slot.InputMode = EARSkillInputMode::ActiveRelicSlot;
+	Definition->SkillDefinitions.Add(Slot);
+	FARRequestStatus Status;
+	UARLoadoutItemInstance* Item = Loadout->CommitLoadoutAcquisition(Loadout->BeginLoadoutAcquisition(Definition).Token, Status);
+	if (!TestNotNull(TEXT("Runtime acquired"), Item)) return false;
+	FARSkillGroupHandle FirstGroup;
+	TestTrue(TEXT("Press accepts both candidates"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, FirstGroup).IsSuccess());
+	const float ManaAfterPress = Player->GetManaComponent()->GetCurrent();
+	Recorder.OnRelease = [&](const auto& Entry)
+	{
+		TestEqual(TEXT("Re-entrant release is consumed already"), Loadout->ReleaseSkillInput(FirstGroup), 0);
+	};
+	TestEqual(TEXT("Release reaches both accepted executions"), Loadout->ReleaseSkillInput(FirstGroup), 2);
+	TestEqual(TEXT("Release does not execute skills again"), Recorder.Executions.Num(), 2);
+	TestEqual(TEXT("Release does not charge costs again"), Player->GetManaComponent()->GetCurrent(), ManaAfterPress);
+	TestEqual(TEXT("Duplicate release is ignored"), Loadout->ReleaseSkillInput(FirstGroup), 0);
+	TestEqual(TEXT("Release does not auto-end a charging action"), Actions->GetActiveActionCount(), 2);
+	Actions->CancelAllActions();
+	Recorder.OnRelease = nullptr;
+	FARSkillGroupHandle SecondGroup;
+	TestTrue(TEXT("New press is accepted after cancellation"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, SecondGroup).IsSuccess());
+	TestEqual(TEXT("Old press token cannot release a new execution"), Loadout->ReleaseSkillInput(FirstGroup), 0);
+	const int32 ReleasesBefore = Recorder.Releases.Num();
+	Recorder.OnRelease = [&](const auto& Entry) { Actions->CancelAllActions(EARActionCancelReason::Stun); };
+	TestEqual(TEXT("Cancellation inside first callback prevents notifying cancelled sibling"), Loadout->ReleaseSkillInput(SecondGroup), 1);
+	TestEqual(TEXT("Only first still-live sibling receives release"), Recorder.Releases.Num(), ReleasesBefore + 1);
+	Recorder.OnRelease = nullptr;
+	FARSkillGroupHandle CancelGroup;
+	TestTrue(TEXT("Third press starts"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, CancelGroup).IsSuccess());
+	const float ManaBeforeCancel = Player->GetManaComponent()->GetCurrent();
+	TestEqual(TEXT("Cancelled input notifies both executions"), Loadout->CancelSkillInput(CancelGroup), 2);
+	TestEqual(TEXT("Native cancellation closes both actions even without BP end logic"), Actions->GetActiveActionCount(), 0);
+	TestEqual(TEXT("Input cancellation is distinct from normal release"), Recorder.InputCancellations.Num(), 2);
+	TestEqual(TEXT("Cancellation does not re-spend or automatically refund"), Player->GetManaComponent()->GetCurrent(), ManaBeforeCancel);
+	TestEqual(TEXT("Duplicate cancellation is ignored"), Loadout->CancelSkillInput(CancelGroup), 0);
+	FARSkillGroupHandle SlotGroup;
+	TestTrue(TEXT("Slot press selects its equipped item"), Loadout->HandleActiveRelicSlotInput(1, 1, SlotGroup).IsSuccess());
+	TestEqual(TEXT("Slot group releases original slot skill"), Loadout->ReleaseSkillInput(SlotGroup), 1);
+	TestEqual(TEXT("Correct original skill ID"), Recorder.Releases.Last().SkillId, FName(TEXT("SlotCharge")));
+	Actions->CancelAllActions();
+	FARSkillGroupHandle RemovedGroup;
+	TestTrue(TEXT("Slot press before removal succeeds"), Loadout->HandleActiveRelicSlotInput(1, 1, RemovedGroup).IsSuccess());
+	FARLoadoutDropRequest Drop;
+	TestTrue(TEXT("Original item can be removed"), Loadout->DiscardLoadoutItem(Item->GetInstanceId(), Drop, Status));
+	UARLoadoutItemInstance* Replacement = Loadout->CommitLoadoutAcquisition(Loadout->BeginLoadoutAcquisition(Definition).Token, Status);
+	if (!TestNotNull(TEXT("Replacement acquired"), Replacement)) return false;
+	TestEqual(TEXT("Old release is not redirected to replacement"), Loadout->ReleaseSkillInput(RemovedGroup), 0);
+	Loadout->EndPlay(EEndPlayReason::Destroyed);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARPlayerSkillInputPhasesTest,
+	"AR.Foundation.Player.SkillInputPhases",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARPlayerSkillInputPhasesTest::RunTest(const FString& Parameters)
+{
+	FEditorScriptExecutionGuard ScriptGuard;
+	ARFoundationTests::FScopedTestWorld TestWorld;
+	AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
+	if (!TestNotNull(TEXT("Player exists"), Player)) return false;
+	ARFoundationTests::BeginPlayerSkillSystems(Player);
+	UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+	ARFoundationTests::FScopedItemSkillEventRecorder Recorder;
+	UARItemDefinition* Definition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_Weapon, UARLoadoutItemInstance::StaticClass());
+	Definition->SkillDefinitions.Add(ARFoundationTests::MakeSkill(TEXT("Charge"), ARGameplayTags::Input_Skill_Primary, 0, 4.0f));
+	FARRequestStatus Status;
+	if (!TestNotNull(TEXT("Weapon acquired"), Loadout->CommitLoadoutAcquisition(Loadout->BeginLoadoutAcquisition(Definition).Token, Status))) return false;
+	UInputAction* Input = NewObject<UInputAction>(Player);
+	UInputAction* OtherInput = NewObject<UInputAction>(Player);
+	FARSkillInputBinding Binding;
+	Binding.InputAction = Input;
+	Binding.InputTag = ARGameplayTags::Input_Skill_Primary;
+	Player->SkillInputBindings = {Binding, Binding}; // Shared binding must not duplicate input-end callbacks.
+	UEnhancedInputComponent* EnhancedInput = NewObject<UEnhancedInputComponent>(Player);
+	Player->SetupPlayerInputComponent(EnhancedInput);
+	int32 CompletedBindings = 0;
+	int32 CancelledBindings = 0;
+	for (const auto& Event : EnhancedInput->GetActionEventBindings())
+	{
+		if (Event->GetAction() != Input) continue;
+		if (Event->GetTriggerEvent() == ETriggerEvent::Completed) ++CompletedBindings;
+		if (Event->GetTriggerEvent() == ETriggerEvent::Canceled) ++CancelledBindings;
+	}
+	TestEqual(TEXT("Completion is bound once for the input action"), CompletedBindings, 1);
+	TestEqual(TEXT("Cancellation is bound once for the input action"), CancelledBindings, 1);
+	const auto Dispatch = [&](ETriggerEvent Phase)
+	{
+		FInputActionInstance Data(Input);
+		for (const auto& Event : EnhancedInput->GetActionEventBindings())
+		{
+			if (Event->GetAction() == Input && Event->GetTriggerEvent() == Phase) Event->Execute(Data);
+		}
+	};
+	Dispatch(ETriggerEvent::Started);
+	TestEqual(TEXT("Only accepted Started callback pays once"), Recorder.Executions.Num(), 1);
+	const float ManaAfterPress = Player->GetManaComponent()->GetCurrent();
+	Player->HandleSkillInputReleased(FInputActionValue(false), OtherInput);
+	TestEqual(TEXT("Another IA cannot end this held input"), Recorder.Releases.Num(), 0);
+	Dispatch(ETriggerEvent::Completed);
+	TestEqual(TEXT("Actual Enhanced Input completion reaches runtime"), Recorder.Releases.Num(), 1);
+	TestEqual(TEXT("Completion keeps original action handle"), Recorder.Releases[0].Handle, Recorder.Executions[0].Handle);
+	TestEqual(TEXT("Completion does not consume twice"), Player->GetManaComponent()->GetCurrent(), ManaAfterPress);
+	Dispatch(ETriggerEvent::Completed);
+	TestEqual(TEXT("Repeated completion is harmless"), Recorder.Releases.Num(), 1);
+	Player->GetActionComponent()->CancelAllActions();
+	Dispatch(ETriggerEvent::Started);
+	Dispatch(ETriggerEvent::Canceled);
+	TestEqual(TEXT("Enhanced Input cancellation is delivered distinctly"), Recorder.InputCancellations.Num(), 1);
+	TestEqual(TEXT("Cancelled charging action is closed"), Player->GetActionComponent()->GetActiveActionCount(), 0);
+	Dispatch(ETriggerEvent::Started);
+	Player->SetGameplayInputBlocked(true);
+	TestEqual(TEXT("Input blocking cancels held execution immediately"), Recorder.InputCancellations.Num(), 2);
+	Dispatch(ETriggerEvent::Completed);
+	TestEqual(TEXT("Late completion after blocking cannot fire attack release"), Recorder.Releases.Num(), 1);
+	Player->SetGameplayInputBlocked(false);
+	Loadout->EndPlay(EEndPlayReason::Destroyed);
+	return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARItemSkillCancellationEventTest,
 	"AR.Foundation.Items.SkillCancellationEvent",

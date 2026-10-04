@@ -64,6 +64,8 @@ struct ACTION_ROGUELIKE_API FARCombatDamageRequest
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGuaranteedHit = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bApplyEvasion = true;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bCanCrit = true;
+	/** Forces this request's critical result when Can Crit is enabled; does not alter attacker stats or bypass hit validation. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(EditCondition="bCanCrit")) bool bGuaranteedCritical = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bApplyAmplification = true;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bIgnoreDefense = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bIgnoreShield = false;

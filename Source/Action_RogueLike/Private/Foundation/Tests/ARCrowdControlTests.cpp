@@ -3,6 +3,8 @@
 #include "Misc/AutomationTest.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Foundation/Blueprint/ARCombatBlueprintLibrary.h"
 #include "Foundation/Characters/ARBaseEnemy.h"
 #include "Foundation/Components/ARActionComponent.h"
@@ -184,6 +186,51 @@ bool FARCrowdControlInputTest::RunTest(const FString& Parameters)
 	{
 		TestNotNull(*FString::Printf(TEXT("Pin %s exists"), *Pin.ToString()), Function->FindPropertyByName(Pin));
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARCrowdControlExternalForceTest, "AR.Foundation.Status.CrowdControl.ExternalForces",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARCrowdControlExternalForceTest::RunTest(const FString& Parameters)
+{
+	using namespace ARCrowdControlTests;
+	FWorldScope Scope;
+	AARBaseEnemy* Enemy = Scope.Spawn();
+	UCharacterMovementComponent* Movement = Enemy->GetCharacterMovement();
+	UARMovementControlComponent* Control = Enemy->GetMovementControlComponent();
+	// This transient fixture dispatches BeginPlay without a map's actor initialization.
+	// Initialize the engine movement component before exercising real physics.
+	if (!Movement->HasBeenInitialized()) Movement->InitializeComponent();
+	Movement->SetUpdatedComponent(Enemy->GetCapsuleComponent());
+	Movement->Activate(true);
+	TestTrue(TEXT("Movement fixture has an active capsule and character"), Movement->IsActive() && Movement->HasValidData());
+	Movement->bRunPhysicsWithNoController = true;
+	Movement->SetMovementMode(MOVE_Falling);
+	const FResult Stun = Apply(Enemy, EARCrowdControlType::Stun, 3.0f);
+	TestTrue(TEXT("Stun applies"), Stun.bSuccess);
+	TestFalse(TEXT("Stun still blocks voluntary movement requests"), Control->RequestBasicMove(FVector::ForwardVector));
+	TestEqual(TEXT("Stun does not freeze the movement simulation or gravity"), Movement->MovementMode.GetValue(), MOVE_Falling);
+	Movement->AddImpulse(FVector(300.0f, 0.0f, 0.0f), true);
+	Movement->AddForce(FVector(1000.0f, 0.0f, 0.0f));
+	Movement->ApplyAccumulatedForces(0.1f);
+	TestTrue(TEXT("Impulse and force are accepted while stunned"), Movement->Velocity.X > 300.0f);
+	const FVector Before = Enemy->GetActorLocation();
+	Movement->TickComponent(0.05f, LEVELTICK_All, nullptr);
+	TestTrue(TEXT("External velocity physically displaces a stunned character"), Enemy->GetActorLocation().X > Before.X);
+	const FARMovementLockHandle HardLock = Control->AcquireMovementLock(TEXT("Test.DeathOrFreeze"), EARMovementLockType::AllMovement);
+	TestEqual(TEXT("Explicit physical freeze still disables movement"), Movement->MovementMode.GetValue(), MOVE_None);
+	TestTrue(TEXT("Hard lock releases"), Control->ReleaseMovementLock(HardLock));
+	TestEqual(TEXT("Releasing hard lock restores physics despite remaining stun"), Movement->MovementMode.GetValue(), MOVE_Falling);
+	TestFalse(TEXT("Remaining stun still prevents voluntary action movement"), Control->CanMoveAtAll());
+	TestTrue(TEXT("Stun removed"), UARCombatBlueprintLibrary::RemoveStatusEffect(Enemy, Stun.Handle));
+	TestTrue(TEXT("Voluntary movement permission returns"), Control->CanMoveAtAll());
+	const FResult Root = Apply(Enemy, EARCrowdControlType::Root, 2.0f);
+	Movement->AddImpulse(FVector(200.0f, 0.0f, 0.0f), true);
+	Movement->ApplyAccumulatedForces(0.1f);
+	TestTrue(TEXT("Root also permits external impulses"), Movement->Velocity.X >= 200.0f);
+	TestFalse(TEXT("Root still blocks basic movement"), Control->CanBasicMove());
+	UARCombatBlueprintLibrary::RemoveStatusEffect(Enemy, Root.Handle);
+	Enemy->Destroy();
 	return true;
 }
 

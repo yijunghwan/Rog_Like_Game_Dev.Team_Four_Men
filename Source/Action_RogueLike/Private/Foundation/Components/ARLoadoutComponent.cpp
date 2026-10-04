@@ -288,6 +288,48 @@ FARRequestStatus UARLoadoutComponent::HandleActiveRelicSlotInput(int32 ActiveRel
 	return ExecuteSkillCandidates(Candidates, GroupHandle);
 }
 
+int32 UARLoadoutComponent::ReleaseSkillInput(FARSkillGroupHandle GroupHandle)
+{
+	return NotifySkillInputEnded(GroupHandle, PlayerOwner && PlayerOwner->IsGameplayInputBlocked());
+}
+
+int32 UARLoadoutComponent::CancelSkillInput(FARSkillGroupHandle GroupHandle)
+{
+	return NotifySkillInputEnded(GroupHandle, true);
+}
+
+int32 UARLoadoutComponent::NotifySkillInputEnded(FARSkillGroupHandle GroupHandle, bool bCancelled)
+{
+	if (bEndingPlay || bDispatchingSkillExecution || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed()
+		|| !ActionComponent || !GroupHandle.IsValid()) return 0;
+	FARActiveSkillGroupRecord* Group = ActiveSkillGroups.Find(GroupHandle.Id);
+	if (!Group || Group->bInputEnded) return 0;
+	Group->bInputEnded = true; // Consume before BP callbacks; recursive/duplicate input signals cannot dispatch twice.
+	const TArray<FARActionHandle> Handles = Group->ActionHandles;
+	TGuardValue<bool> DispatchGuard(bDispatchingSkillExecution, true);
+	int32 NotifiedCount = 0;
+	for (const FARActionHandle& Handle : Handles)
+	{
+		const FARActiveItemSkillExecution* Found = ActiveItemSkillExecutions.Find(Handle);
+		if (!Found) continue;
+		const FARActiveItemSkillExecution Execution = *Found;
+		UARLoadoutItemInstance* Instance = Execution.Instance.Get();
+		if (!IsValid(Instance) || !Instance->IsRegistered() || !ActionComponent->IsActionActive(Handle)) continue;
+		++NotifiedCount;
+		if (bCancelled)
+		{
+			Instance->ReceiveItemSkillInputCancelled(Execution.SkillId, Handle);
+			// Content may already have ended/cancelled this execution or removed its item.
+			if (ActionComponent->IsActionActive(Handle)) ActionComponent->CancelAction(Handle, EARActionCancelReason::Manual);
+		}
+		else
+		{
+			Instance->ReceiveItemSkillInputReleased(Execution.SkillId, Handle);
+		}
+	}
+	return NotifiedCount;
+}
+
 FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegisteredSkillRecord*>& Candidates, FARSkillGroupHandle& GroupHandle)
 {
 	FARRequestStatus Status;

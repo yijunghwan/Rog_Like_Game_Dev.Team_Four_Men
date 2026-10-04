@@ -146,7 +146,9 @@ UENUM(BlueprintType)
 enum class EARMovementLockType : uint8
 {
 	BasicMovementOnly,
-	AllMovement
+	AllMovement,
+	/** Blocks basic/action movement requests while leaving Character Movement active for gravity and external forces. */
+	VoluntaryMovementOnly = 2
 };
 
 UENUM(BlueprintType)

@@ -56,6 +56,7 @@ void AARPlayerCharacter::BeginPlay()
 
 void AARPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	PressedSkillInputs.Reset(); // Loadout teardown owns action cancellation; do not emit new input callbacks during destruction.
 	FinishRoll(true);
 	if (UARTimeSubsystem* Time = GetWorld()->GetSubsystem<UARTimeSubsystem>()) Time->UnregisterPlayer(this);
 	GetActionComponent()->OnActionEnded.RemoveDynamic(this, &AARPlayerCharacter::HandleRollActionEnded);
@@ -77,6 +78,7 @@ void AARPlayerCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	UpdateAimFromCursor();
 	UpdateRoll(DeltaSeconds);
+	if (IsGameplayInputBlocked()) CancelPressedSkillInputs();
 }
 
 void AARPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -102,12 +104,21 @@ void AARPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 		{
 			EnhancedInput->BindAction(InteractAction, ETriggerEvent::Started, this, &AARPlayerCharacter::HandleInteractPressed);
 		}
+		TSet<const UInputAction*> PhaseBindings;
+		const auto BindSkillInputEnd = [&](const UInputAction* InputAction)
+		{
+			if (PhaseBindings.Contains(InputAction)) return;
+			PhaseBindings.Add(InputAction);
+			EnhancedInput->BindAction(InputAction, ETriggerEvent::Completed, this, &AARPlayerCharacter::HandleSkillInputReleased, InputAction);
+			EnhancedInput->BindAction(InputAction, ETriggerEvent::Canceled, this, &AARPlayerCharacter::HandleSkillInputCancelled, InputAction);
+		};
 		for (const FARSkillInputBinding& Binding : SkillInputBindings)
 		{
 			if (Binding.InputAction && Binding.InputTag.IsValid())
 			{
 				EnhancedInput->BindAction(Binding.InputAction, ETriggerEvent::Started, this,
-					&AARPlayerCharacter::HandleSkillPressed, Binding.InputTag);
+					&AARPlayerCharacter::HandleSkillPressed, Binding.InputTag, static_cast<const UInputAction*>(Binding.InputAction.Get()));
+				BindSkillInputEnd(Binding.InputAction.Get());
 			}
 		}
 		for (const FARActiveRelicSlotInputBinding& Binding : ActiveRelicSlotInputBindings)
@@ -115,7 +126,8 @@ void AARPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 			if (Binding.InputAction && Binding.ActiveRelicSlot > 0 && Binding.SkillIndex > 0)
 			{
 				EnhancedInput->BindAction(Binding.InputAction, ETriggerEvent::Started, this,
-					&AARPlayerCharacter::HandleActiveRelicSlotPressed, Binding.ActiveRelicSlot, Binding.SkillIndex);
+					&AARPlayerCharacter::HandleActiveRelicSlotPressed, Binding.ActiveRelicSlot, Binding.SkillIndex, static_cast<const UInputAction*>(Binding.InputAction.Get()));
+				BindSkillInputEnd(Binding.InputAction.Get());
 			}
 		}
 		if (InventoryAction)
@@ -171,6 +183,7 @@ void AARPlayerCharacter::SetGameplayInputBlocked(bool bBlocked)
 	bGameplayInputBlocked = bBlocked;
 	if (bBlocked)
 	{
+		CancelPressedSkillInputs();
 		GetMovementControlComponent()->StopMovementImmediately();
 	}
 }
@@ -292,21 +305,59 @@ void AARPlayerCharacter::HandleInteractPressed(const FInputActionValue& Value)
 	}
 }
 
-void AARPlayerCharacter::HandleSkillPressed(const FInputActionValue& Value, FGameplayTag InputTag)
+void AARPlayerCharacter::HandleSkillPressed(const FInputActionValue& Value, FGameplayTag InputTag, const UInputAction* InputAction)
 {
 	if (!IsGameplayInputBlocked() && LoadoutComponent && InputTag.IsValid())
 	{
 		FARSkillGroupHandle GroupHandle;
-		LoadoutComponent->HandleSkillInput(InputTag, GroupHandle);
+		if (LoadoutComponent->HandleSkillInput(InputTag, GroupHandle).IsSuccess() && GroupHandle.IsValid() && InputAction)
+		{
+			PressedSkillInputs.FindOrAdd(InputAction).AddUnique(GroupHandle);
+		}
 	}
 }
 
-void AARPlayerCharacter::HandleActiveRelicSlotPressed(const FInputActionValue& Value, int32 ActiveRelicSlot, int32 SkillIndex)
+void AARPlayerCharacter::HandleActiveRelicSlotPressed(const FInputActionValue& Value, int32 ActiveRelicSlot, int32 SkillIndex, const UInputAction* InputAction)
 {
 	if (!IsGameplayInputBlocked() && LoadoutComponent)
 	{
 		FARSkillGroupHandle GroupHandle;
-		LoadoutComponent->HandleActiveRelicSlotInput(ActiveRelicSlot, SkillIndex, GroupHandle);
+		if (LoadoutComponent->HandleActiveRelicSlotInput(ActiveRelicSlot, SkillIndex, GroupHandle).IsSuccess() && GroupHandle.IsValid() && InputAction)
+		{
+			PressedSkillInputs.FindOrAdd(InputAction).AddUnique(GroupHandle);
+		}
+	}
+}
+
+void AARPlayerCharacter::HandleSkillInputReleased(const FInputActionValue& Value, const UInputAction* InputAction)
+{
+	FinishPressedSkillInput(InputAction, IsGameplayInputBlocked());
+}
+
+void AARPlayerCharacter::HandleSkillInputCancelled(const FInputActionValue& Value, const UInputAction* InputAction)
+{
+	FinishPressedSkillInput(InputAction, true);
+}
+
+void AARPlayerCharacter::FinishPressedSkillInput(const UInputAction* InputAction, bool bCancelled)
+{
+	TArray<FARSkillGroupHandle> Groups;
+	if (!PressedSkillInputs.RemoveAndCopyValue(InputAction, Groups) || !LoadoutComponent) return;
+	for (const FARSkillGroupHandle& Group : Groups)
+	{
+		if (bCancelled) LoadoutComponent->CancelSkillInput(Group);
+		else LoadoutComponent->ReleaseSkillInput(Group);
+	}
+}
+
+void AARPlayerCharacter::CancelPressedSkillInputs()
+{
+	const TMap<const UInputAction*, TArray<FARSkillGroupHandle>> Pending = MoveTemp(PressedSkillInputs);
+	PressedSkillInputs.Reset();
+	if (!LoadoutComponent) return;
+	for (const auto& Pair : Pending)
+	{
+		for (const FARSkillGroupHandle& Group : Pair.Value) LoadoutComponent->CancelSkillInput(Group);
 	}
 }
 

@@ -288,6 +288,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <p><span class="pin-label">True일 때</span> 치명타 확률·배수 적용</p>
 <p><span class="pin-label">False일 때 / 주의</span> 치명타 미적용. DOT에서도 별도로 지정</p>
 </div>
+<div class="pin-entry"><h4>Guaranteed Critical = False</h4><p><span class="pin-label">용도</span> Can Crit=True이면 이번 요청을 확정 치명타로 처리합니다. 기본 False는 기존 확률 판정입니다.</p><p><span class="pin-label">주의</span> Can Crit=False가 우선합니다. 공격자 치명타 스탯을 바꾸지 않으며 회피·무적·피해 이름 제한을 우회하지 않습니다. DOT는 각 성공 틱에 적용합니다.</p></div>
 <div class="pin-entry">
 <h4>Apply Amplification = True</h4>
 <p><span class="pin-label">True일 때</span> 주는 피해 증가와 일반 속성의 받는 피해 증가 적용</p>
@@ -467,7 +468,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <div class="pin-entry">
 <h4>Damage Request</h4>
 <p><span class="pin-label">의미</span> ARCombatDamageRequest</p>
-<p><span class="pin-label">제작 기준</span> Base Damage·계수는 매 틱 피해. Delivery와 Apply Evasion은 DOT 경로가 덮어씀. Can Crit, Apply Amplification, Ignore Defense, Ignore Shield, Apply Absorption은 계속 유효</p>
+<p><span class="pin-label">제작 기준</span> Base Damage·계수는 매 틱 피해. Delivery와 Apply Evasion은 DOT 경로가 덮어씀. Can Crit, Guaranteed Critical, Apply Amplification, Ignore Defense, Ignore Shield, Apply Absorption은 계속 유효</p>
 <details class="pin-group">
 <summary>매 틱 피해 입력값 펼치기 · 공격자 / 대상 / 피해량 / 속성 / 옵션</summary>
 <div class="pin-content">
@@ -585,6 +586,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <p><span class="pin-label">True일 때</span> 치명타 확률·배수 적용</p>
 <p><span class="pin-label">False일 때 / 주의</span> 치명타 미적용. DOT에서도 별도로 지정</p>
 </div>
+<div class="pin-entry"><h4>Guaranteed Critical = False</h4><p><span class="pin-label">용도</span> Can Crit=True이면 이번 요청을 확정 치명타로 처리합니다. 기본 False는 기존 확률 판정입니다.</p><p><span class="pin-label">주의</span> Can Crit=False가 우선합니다. 공격자 치명타 스탯을 바꾸지 않으며 회피·무적·피해 이름 제한을 우회하지 않습니다. DOT는 각 성공 틱에 적용합니다.</p></div>
 <div class="pin-entry">
 <h4>Apply Amplification = True</h4>
 <p><span class="pin-label">True일 때</span> 주는 피해 증가와 일반 속성의 받는 피해 증가 적용</p>
@@ -745,7 +747,7 @@ NextTickAt += TickInterval</pre>
 <div class="scroll">
 <table class="fields"><thead><tr><th>정책</th><th>매칭·동작</th><th>주의</th></tr></thead><tbody><tr><td>Independent</td><td>매번 새 핸들·새 DOT를 추가</td><td>동일 Source Id / Dot Name도 동시에 여러 개 존재 가능. 피해가 누적될 수 있음</td></tr><tr><td>Refresh Same Name</td><td>같은 Target + 같은 Dot Name을 찾음</td><td>공격자나 Source Id를 매칭 키로 쓰지 않음. 다른 출처도 같은 이름이면 갱신 경합 가능</td></tr><tr><td>갱신 성공</td><td>기존 핸들 유지, ExpireAt=현재+Duration, NextTickAt=현재+Interval</td><td>기존 Spec·공격자·출처를 교체하지 않음. 자주 갱신하면 첫 틱이 계속 밀릴 수 있음</td></tr><tr><td>갱신 정의 불일치</td><td>기존 DOT 유지, 새 요청은 Success=False / Invalid Definition</td><td>더 강한 값으로 자동 덮어쓰기하거나 두 개 중 최대값을 택하지 않음</td></tr></tbody></table>
 </div>
-<p>갱신 비교 필드: <strong>Duration, Tick Interval, Base Damage, 두 공격 계수, Attribute, Can Crit, Apply Amplification, Ignore Defense, Ignore Shield, Damage Name, Ignore Damage Name Interval, Damage Name Interval</strong>. 숫자는 Nearly Equal로 비교하며 무시 체크가 True면 비활성 Interval 값은 비교하지 않습니다.</p>
+<p>갱신 비교 필드: <strong>Duration, Tick Interval, Base Damage, 두 공격 계수, Attribute, Can Crit, Guaranteed Critical, Apply Amplification, Ignore Defense, Ignore Shield, Damage Name, Ignore Damage Name Interval, Damage Name Interval</strong>. 숫자는 Nearly Equal로 비교하며 무시 체크가 True면 비활성 Interval 값은 비교하지 않습니다.</p>
 <p class="note">현재 비교 목록에 Attacker, Source, Apply Absorption, 매 틱 경직 옵션/Template 등은 없습니다. 다르게 보내도 기존 Spec이 유지되므로 새 옵션으로 바뀌지 않습니다. 이름별 DOT의 정의를 콘텐츠에서 일관되게 관리하세요.</p>
 </div>
 </details>
@@ -997,7 +999,7 @@ D₁ = B × max(0, 1 + A / 100)</pre>
 <div class="node-body"><pre>치명타 확률 = clamp(Final CriticalChance, 0, 100)
 C = 치명타 발생 시 max(0, CriticalDamage / 100), 아니면 1
 D₂ = D₁ × C</pre>
-<p><code>Can Crit=True</code>일 때 매 피해 처리에서 확률을 뽑습니다. DOT도 허용하면 <strong>틱마다</strong> 치명타 판정을 합니다. 스탯 컴포넌트의 Max Critical Chance 상한도 먼저 적용됩니다(기본 100).</p>
+<p><code>Can Crit=True</code>이고 <code>Guaranteed Critical=False</code>일 때 매 피해 처리에서 치명타 확률을 뽑습니다. Guaranteed Critical=True이면 치명타 확률 추첨 없이 기존 치명타 배수를 한 번 적용합니다. DOT도 허용하면 <strong>틱마다</strong> 치명타 판정을 합니다. 스탯 컴포넌트의 Max Critical Chance 상한도 먼저 적용됩니다(기본 100).</p>
 <p>Critical Damage 기본 150은 1.5배입니다. 치명타가 나도 배수가 0이면 피해는 Blocked가 될 수 있습니다. Result.Critical과 Outcome을 함께 확인합니다.</p>
 </div>
 </details>

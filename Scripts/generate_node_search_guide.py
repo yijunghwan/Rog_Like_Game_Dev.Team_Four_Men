@@ -207,7 +207,7 @@ PIN.update({
     'InHitPolicy':'히트박스의 중복 대상 수락 정책.',
     'InstanceId':PIN['ItemInstanceId'], 'Interactor':'상호작용을 시도하는 Actor.',
     'Lifetime':'보장 효과의 유지 시간(초). 해당 적용 노드의 수명 규칙을 따릅니다.',
-    'LockType':'기본 이동만 또는 전체 이동을 막을 잠금 종류.',
+    'LockType':'Basic Movement Only는 기본 이동만, Voluntary Movement Only는 기본·액션 자발적 이동을 차단합니다. All Movement는 Character Movement를 물리 정지합니다. CC는 Voluntary 잠금을 사용하며 외부 힘은 계속 적용할 수 있습니다.',
     'NewAimDirection':'새로 지정할 월드 조준 방향.',
     'NewCurrentValue':'현재 자원에 설정할 값. 증가량이 아니라 새 값입니다.',
     'NewSlotCount':'기본 소모품 슬롯 용량. 초과 보유 아이템 드롭 처리가 발생할 수 있습니다.',
@@ -247,6 +247,7 @@ PIN.update({
     'DamageRequest':'DOT 틱에 사용할 피해 요청 구조체.',
     'Delivery':'직접(Direct) / 지속(Damage Over Time) 피해 방식. 속성과 별개입니다.',
     'bCanCrit':'이번 피해에서 치명타 판정을 허용할지 선택합니다.',
+    'bGuaranteedCritical':'Can Crit=true일 때 이번 요청을 확정 치명타로 처리합니다. 기본 false. 공격자 스탯을 변경하지 않으며 회피·무적·동일 피해 이름 제한을 우회하지 않습니다. DOT에서는 각 성공 틱에 적용합니다.',
     'bApplyEvasion':'이번 피해에서 회피 판정을 적용할지 선택합니다.',
     'bApplyAmplification':'공격자의 전체·직접/지속·속성 피해 증폭을 적용할지 선택합니다.',
     'bApplyAbsorption':'성공 피해에 공격자의 흡수 회복을 적용할지 선택합니다.',
@@ -344,6 +345,11 @@ PIN.update({
 })
 
 PURPOSE_EXTRA = {
+    'ReleaseSkillInput':'승인된 Skill Group의 아직 활성인 원래 실행에 입력 해제 알림을 한 번 전달합니다. 새로운 스킬 요청·비용 소비·자동 End Action은 없습니다. 플레이어 기본 입력 바인딩은 Completed에서 자동 호출합니다.',
+    'CancelSkillInput':'승인된 Skill Group의 아직 활성인 원래 실행에 입력 취소를 한 번 전달한 뒤 남아 있는 액션을 Manual로 취소합니다. 플레이어 기본 바인딩은 Canceled에서 자동 호출합니다.',
+    'ReceiveItemSkillInputReleased':'실행을 승인받은 입력이 Completed가 되었을 때 받습니다. Skill Id와 원래 Action Handle로 차징 해제 등의 콘텐츠를 처리하고, 정상 완료에서 End Action 합니다. 비용과 쿨타임을 다시 소비하지 않습니다.',
+    'ReceiveItemSkillInputCancelled':'실행을 승인받은 입력이 Canceled 또는 게임플레이 입력 차단이 되었을 때 받습니다. 정상 키 해제·공격 발사와 구분합니다. 콜백 뒤 아직 활성인 액션은 공통 시스템이 취소하며 실제 취소 정리는 On Item Skill Cancelled에서 수행합니다.',
+    'CanMoveAtAll':'자발적 액션 이동이 허용되는지 조회합니다. 기절·경직 중 false여도 Character Movement의 외부 Add Force/Add Impulse와 중력까지 정지한 뜻은 아닙니다.',
     'ActionDelay':'활성 액션에 귀속된 순차 대기입니다. 연결한 Action Handle의 Time Group을 자동 사용합니다. 대기가 끝나면 Completed, 액션이 먼저 정상 종료되거나 취소되면 Cancelled입니다. Completed만으로 액션이 끝나지 않습니다.',
     'SetGroupedActionTimerByEvent':'한 액션에 콜백 예약을 귀속합니다. 정상 종료·취소·소유자 EndPlay 때 선택 그룹과 무관하게 자동 제거됩니다. World/Player는 흐르는 시간만 선택하며 기본 World입니다.',
     'SetGroupedItemTimerByEvent':'등록된 무기·유물 보유 수명에 예약을 귀속합니다. 해제 전 자동 제거되며 스킬 취소만으로 멈추지 않습니다. 시간 그룹 기본 World입니다.',

@@ -139,7 +139,7 @@ void AARBaseCharacter::HandleStaggerStateChanged(AActor* Target, bool bIsStagger
 {
 	if (bIsStaggered && !StaggerMovementLock.IsValid())
 	{
-		StaggerMovementLock = MovementControlComponent->AcquireMovementLock(TEXT("State.Stagger"), EARMovementLockType::AllMovement);
+		StaggerMovementLock = MovementControlComponent->AcquireMovementLock(TEXT("State.Stagger"), EARMovementLockType::VoluntaryMovementOnly);
 	}
 	else if (!bIsStaggered && StaggerMovementLock.IsValid())
 	{
@@ -180,7 +180,7 @@ void AARBaseCharacter::RefreshStatusMovementLock()
 	const bool bBlocksAll = StatusEffectComponent->BlocksAllMovement();
 	const bool bBlocksBasic = StatusEffectComponent->BlocksBasicMovement();
 	const bool bNeedsLock = bBlocksAll || bBlocksBasic;
-	const EARMovementLockType DesiredType = bBlocksAll ? EARMovementLockType::AllMovement : EARMovementLockType::BasicMovementOnly;
+	const EARMovementLockType DesiredType = bBlocksAll ? EARMovementLockType::VoluntaryMovementOnly : EARMovementLockType::BasicMovementOnly;
 
 	if (StatusMovementLock.IsValid() && (!bNeedsLock || DesiredType != CurrentStatusLockType))
 	{
