@@ -1,4 +1,5 @@
-#if WITH_DEV_AUTOMATION_TESTS
+// Metadata checks and transient gameplay fixtures below are editor-only tests.
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Misc/AutomationTest.h"
 #include "Engine/World.h"
@@ -18,6 +19,7 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "UObject/Script.h"
+#include "UObject/GarbageCollection.h"
 #include "Foundation/UI/ARResourceHUDWidget.h"
 #include "Foundation/Actions/ARActionTypes.h"
 #include "Foundation/AI/ARAIController.h"
@@ -45,6 +47,7 @@
 #include "Foundation/Items/ARItemInstance.h"
 #include "Foundation/Items/ARConsumableInstance.h"
 #include "Foundation/Items/ARLoadoutItemInstance.h"
+#include "Foundation/Time/ARTimeSubsystem.h"
 #include "Foundation/Interaction/ARItemPickupActors.h"
 #include "Foundation/Interfaces/ARCombatTargetInterface.h"
 #include "Foundation/Status/ARStatusEffectDefinition.h"
@@ -199,6 +202,20 @@ namespace ARFoundationTests
 		{
 			if (World)
 			{
+				TArray<AActor*> Actors;
+				for (TActorIterator<AActor> It(World); It; ++It) Actors.Add(*It);
+				for (AActor* Actor : Actors)
+				{
+					if (!IsValid(Actor)) continue;
+					// Some fixtures manually start components/actors without full initialization.
+					// RouteEndPlay only dispatches component cleanup for initialized, begun actors.
+					if (!Actor->IsActorInitialized() || !Actor->HasActorBegunPlay())
+					{
+						for (UActorComponent* Component : Actor->GetComponents())
+							if (IsValid(Component) && Component->HasBegunPlay()) Component->EndPlay(EEndPlayReason::Destroyed);
+					}
+					Actor->Destroy();
+				}
 				GEngine->DestroyWorldContext(World);
 				World->DestroyWorld(false);
 				World->RemoveFromRoot();
@@ -539,6 +556,159 @@ bool FARStaggerFromDamageResultTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Shield-only groggy uses that hit's snapshot"), Result.CurrentGroggy, 95.0f);
 	Target->Destroy();
 	TestFalse(TEXT("Previously applied result is safe after target destruction"), Apply(ShieldHit).bValidRequest);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDeliveryReductionPipelineTest,
+	"AR.Foundation.Combat.DeliveryReductionPipeline",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARDeliveryReductionPipelineTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld Scope;
+	AARPlayerCharacter* Attacker = Scope.World->SpawnActor<AARPlayerCharacter>();
+	AARBaseEnemy* Target = Scope.World->SpawnActor<AARBaseEnemy>();
+	if (!TestNotNull(TEXT("Attacker spawned"), Attacker) || !TestNotNull(TEXT("Target spawned"), Target)) return false;
+	ARFoundationTests::BeginCombatActor(Attacker, 100.0f);
+	ARFoundationTests::BeginCombatActor(Target, 5000.0f);
+	UARStatsComponent* Stats = Target->GetStatsComponent();
+	UARHealthComponent* Health = Target->GetHealthComponent();
+	UARCombatSubsystem* Combat = Scope.World->GetSubsystem<UARCombatSubsystem>();
+	FARCombatDamageRequest Request = ARFoundationTests::MakeDotSpec(Attacker, Target, NAME_None, EARDotStackPolicy::Independent).DamageRequest;
+	Request.BaseDamage = 100.0f;
+	Request.bGuaranteedHit = true;
+	Request.bIgnoreDamageNameInterval = true;
+	TestEqual(TEXT("Existing damage stays unchanged with both new stats absent"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	Stats->SetBaseStat(EARStatType::DirectDamageReduction, 50.0f);
+	TestEqual(TEXT("Direct reduction halves direct damage"), Combat->ApplyCombatDamage(Request).FinalDamage, 50);
+	Request.Delivery = EARDamageDelivery::DamageOverTime;
+	TestEqual(TEXT("Direct reduction does not affect DOT"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	Stats->SetBaseStat(EARStatType::DamageOverTimeReduction, 25.0f);
+	TestEqual(TEXT("DOT reduction applies only its own factor"), Combat->ApplyCombatDamage(Request).FinalDamage, 75);
+	Request.Delivery = EARDamageDelivery::Direct;
+	TestEqual(TEXT("DOT reduction does not double-reduce direct damage"), Combat->ApplyCombatDamage(Request).FinalDamage, 50);
+
+	FARShieldSpec Shield;
+	Shield.Amount = 75.0f;
+	bool bSuccess = false;
+	Health->ApplyShield(Shield, bSuccess);
+	TestTrue(TEXT("Shield added for damage distribution"), bSuccess);
+	FARCombatDamageResult Result = Combat->ApplyCombatDamage(Request);
+	TestTrue(TEXT("Reduction precedes shield distribution"), Result.ShieldDamage == 50 && Result.HealthDamage == 0);
+	Request.Delivery = EARDamageDelivery::DamageOverTime;
+	Result = Combat->ApplyCombatDamage(Request);
+	TestTrue(TEXT("DOT distributes its own reduced amount across remaining shield and HP"), Result.ShieldDamage == 25 && Result.HealthDamage == 50);
+	Stats->SetBaseStat(EARStatType::OverallDamageReduction, 20.0f);
+	Stats->SetBaseStat(EARStatType::PhysicalDamageReduction, 50.0f);
+	TestEqual(TEXT("DOT combines overall, delivery and physical factors"), Combat->ApplyCombatDamage(Request).FinalDamage, 30);
+	Request.Delivery = EARDamageDelivery::Direct;
+	TestEqual(TEXT("Direct combines overall, delivery and physical factors"), Combat->ApplyCombatDamage(Request).FinalDamage, 20);
+	Stats->SetBaseStat(EARStatType::OverallDamageReduction, 0.0f);
+	Stats->SetBaseStat(EARStatType::PhysicalDamageReduction, 0.0f);
+
+	// The DOT scheduler must select DOT even when the caller's template says Direct,
+	// and must capture the target's current defenses again on each tick.
+	FARDamageOverTimeSpec Dot = ARFoundationTests::MakeDotSpec(Attacker, Target, TEXT("DeliveryReductionDot"), EARDotStackPolicy::Independent);
+	Dot.DamageRequest = Request;
+	Dot.Duration = 0.5f;
+	EARRequestResult Reason;
+	const FARDotHandle DotHandle = Combat->ApplyDamageOverTime(Dot, bSuccess, Reason);
+	TestTrue(TEXT("Scheduled DOT is accepted"), bSuccess && DotHandle.IsValid());
+	float Before = Health->GetCurrentHealth();
+	ARFoundationTests::AdvanceDotTime(Scope.World, Combat, 0.25f);
+	TestEqual(TEXT("First scheduled tick uses DOT25, not Direct50"), Before - Health->GetCurrentHealth(), 75.0f);
+	Stats->SetBaseStat(EARStatType::DirectDamageReduction, 100.0f);
+	Stats->SetBaseStat(EARStatType::DamageOverTimeReduction, 75.0f);
+	Before = Health->GetCurrentHealth();
+	ARFoundationTests::AdvanceDotTime(Scope.World, Combat, 0.25f);
+	TestEqual(TEXT("Second tick reads updated DOT reduction, not captured/Direct reduction"), Before - Health->GetCurrentHealth(), 25.0f);
+	TestEqual(TEXT("Full direct reduction blocks a direct hit"), Combat->ApplyCombatDamage(Request).Outcome, EARDamageOutcome::Blocked);
+	Request.Delivery = EARDamageDelivery::DamageOverTime;
+	Stats->SetBaseStat(EARStatType::DamageOverTimeReduction, 100.0f);
+	Before = Health->GetCurrentHealth();
+	TestEqual(TEXT("Full DOT reduction blocks a DOT hit"), Combat->ApplyCombatDamage(Request).Outcome, EARDamageOutcome::Blocked);
+	TestEqual(TEXT("Full reduction causes no HP loss"), Health->GetCurrentHealth(), Before);
+	Request.Attribute = EARDamageAttribute::Void;
+	for (const EARDamageDelivery Delivery : { EARDamageDelivery::Direct, EARDamageDelivery::DamageOverTime })
+	{
+		Request.Delivery = Delivery;
+		TestEqual(TEXT("Both Void delivery types bypass full reductions"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	}
+	Combat->RemoveDamageOverTime(DotHandle);
+	Target->Destroy();
+	Attacker->Destroy();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDeliveryTakenIncreasePipelineTest,
+	"AR.Foundation.Combat.DeliveryTakenIncreasePipeline",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARDeliveryTakenIncreasePipelineTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld Scope;
+	AARPlayerCharacter* Attacker = Scope.World->SpawnActor<AARPlayerCharacter>();
+	AARBaseEnemy* Target = Scope.World->SpawnActor<AARBaseEnemy>();
+	if (!TestNotNull(TEXT("Attacker exists"), Attacker) || !TestNotNull(TEXT("Target exists"), Target)) return false;
+	ARFoundationTests::BeginCombatActor(Attacker, 100.0f);
+	ARFoundationTests::BeginCombatActor(Target, 5000.0f);
+	UARStatsComponent* Stats = Target->GetStatsComponent();
+	UARHealthComponent* Health = Target->GetHealthComponent();
+	UARCombatSubsystem* Combat = Scope.World->GetSubsystem<UARCombatSubsystem>();
+	FARCombatDamageRequest Request = ARFoundationTests::MakeDotSpec(Attacker, Target, NAME_None, EARDotStackPolicy::Independent).DamageRequest;
+	Request.BaseDamage = 100.0f; Request.bGuaranteedHit = true; Request.bIgnoreDamageNameInterval = true;
+	Request.bApplyAmplification = true;
+	TestEqual(TEXT("Absent new stats preserve direct damage"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	Request.Delivery = EARDamageDelivery::DamageOverTime;
+	TestEqual(TEXT("Absent new stats preserve DOT"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	Stats->SetBaseStat(EARStatType::DirectDamageTakenIncrease, 30.0f);
+	TestEqual(TEXT("Direct vulnerability does not leak into DOT"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	Stats->SetBaseStat(EARStatType::DamageOverTimeTakenIncrease, 50.0f);
+	TestEqual(TEXT("DOT vulnerability applies its own term"), Combat->ApplyCombatDamage(Request).FinalDamage, 150);
+	Request.Delivery = EARDamageDelivery::Direct;
+	TestEqual(TEXT("Direct does not also take DOT vulnerability"), Combat->ApplyCombatDamage(Request).FinalDamage, 130);
+	Stats->SetBaseStat(EARStatType::OverallDamageTakenIncrease, 20.0f);
+	Stats->SetBaseStat(EARStatType::PhysicalDamageTakenIncrease, 40.0f);
+	// Use an exactly representable 2.0 multiplier here, isolating routing from existing float/floor rounding.
+	Stats->SetBaseStat(EARStatType::DamageOverTimeTakenIncrease, 40.0f);
+	FARShieldSpec Shield; Shield.Amount = 280.0f;
+	bool Success = false;
+	Health->ApplyShield(Shield, Success);
+	TestTrue(TEXT("Shield is ready"), Success);
+	FARCombatDamageResult Result = Combat->ApplyCombatDamage(Request);
+	TestTrue(TEXT("Direct 190 is calculated before shield distribution"), Result.ShieldDamage == 190 && Result.HealthDamage == 0);
+	Request.Delivery = EARDamageDelivery::DamageOverTime;
+	Result = Combat->ApplyCombatDamage(Request);
+	TestTrue(TEXT("DOT 200 splits across remaining shield and HP"), Result.ShieldDamage == 90 && Result.HealthDamage == 110);
+	Stats->SetBaseStat(EARStatType::OverallDamageReduction, 20.0f);
+	Stats->SetBaseStat(EARStatType::DirectDamageReduction, 50.0f);
+	Stats->SetBaseStat(EARStatType::DamageOverTimeReduction, 25.0f);
+	TestEqual(TEXT("DOT vulnerability precedes its reduction factor"), Combat->ApplyCombatDamage(Request).FinalDamage, 120);
+	Request.Delivery = EARDamageDelivery::Direct;
+	TestEqual(TEXT("Direct vulnerability precedes its reduction factor"), Combat->ApplyCombatDamage(Request).FinalDamage, 76);
+	FARDamageOverTimeSpec Dot = ARFoundationTests::MakeDotSpec(Attacker, Target, TEXT("DeliveryTakenDot"), EARDotStackPolicy::Independent);
+	Dot.DamageRequest = Request; Dot.Duration = 0.5f;
+	EARRequestResult Reason;
+	const FARDotHandle Handle = Combat->ApplyDamageOverTime(Dot, Success, Reason);
+	TestTrue(TEXT("Scheduled DOT is accepted"), Success && Handle.IsValid());
+	float Before = Health->GetCurrentHealth();
+	ARFoundationTests::AdvanceDotTime(Scope.World, Combat, 0.25f);
+	TestEqual(TEXT("Scheduled tick uses DOT vulnerability rather than the Direct template"), Before - Health->GetCurrentHealth(), 120.0f);
+	Stats->SetBaseStat(EARStatType::DamageOverTimeTakenIncrease, 100.0f);
+	Stats->SetBaseStat(EARStatType::DirectDamageTakenIncrease, 300.0f);
+	Before = Health->GetCurrentHealth();
+	ARFoundationTests::AdvanceDotTime(Scope.World, Combat, 0.25f);
+	TestEqual(TEXT("DOT ticks read current target vulnerability without adding direct vulnerability"), Before - Health->GetCurrentHealth(), 156.0f);
+	Request.Attribute = EARDamageAttribute::Void;
+	for (const EARDamageDelivery Delivery : { EARDamageDelivery::Direct, EARDamageDelivery::DamageOverTime })
+	{
+		Request.Delivery = Delivery;
+		TestEqual(TEXT("Both Void deliveries bypass taken increases and reductions"), Combat->ApplyCombatDamage(Request).FinalDamage, 100);
+	}
+	Request.Attribute = EARDamageAttribute::Physical; Request.bApplyAmplification = false;
+	TestEqual(TEXT("Amplification toggle bypasses vulnerability but keeps DOT reductions"), Combat->ApplyCombatDamage(Request).FinalDamage, 60);
+	Combat->RemoveDamageOverTime(Handle);
+	Target->Destroy(); Attacker->Destroy();
 	return true;
 }
 
@@ -929,8 +1099,8 @@ bool FAROverallTakenStatIntegrationTest::RunTest(const FString& Parameters)
 	const TArray<FARFinalStatView> Views = Stats->GetAllFinalStatViews();
 	const int32 OverallIndex = Views.IndexOfByPredicate([](const FARFinalStatView& View) { return View.StatType == EARStatType::OverallDamageTakenIncrease; });
 	const int32 PhysicalIndex = Views.IndexOfByPredicate([](const FARFinalStatView& View) { return View.StatType == EARStatType::PhysicalDamageTakenIncrease; });
-	TestEqual(TEXT("Character sheet includes 47 distinct stats"), Views.Num(), 47);
-	TestTrue(TEXT("Overall vulnerability appears immediately before physical vulnerability"), OverallIndex >= 0 && PhysicalIndex == OverallIndex + 1);
+	TestEqual(TEXT("Enemy character sheet includes all common stats except player-only Money"), Views.Num(), static_cast<int32>(EARStatType::Count) - 1);
+	TestTrue(TEXT("Physical vulnerability follows overall and the two delivery entries"), OverallIndex >= 0 && PhysicalIndex == OverallIndex + 3);
 	Stats->SetBaseStat(EARStatType::OverallDamageTakenIncrease, -50);
 	TestEqual(TEXT("Overall vulnerability follows nonnegative attribute-stat rules"), Stats->GetFinalStat(EARStatType::OverallDamageTakenIncrease), 0.0f);
 	Stats->SetBaseStat(EARStatType::OverallDamageTakenIncrease, 0);
@@ -1249,6 +1419,96 @@ bool FARLoadoutAcquisitionRevisionTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARItemGarbageCollectionLifetimeTest,
+	"AR.Foundation.Items.GarbageCollectionLifetime",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARItemGarbageCollectionLifetimeTest::RunTest(const FString& Parameters)
+{
+	for (int32 Cycle = 0; Cycle < 30; ++Cycle)
+	{
+		UWorld* World = UWorld::CreateWorld(EWorldType::Game, false,
+			FName(*FString::Printf(TEXT("ARItemGC_%d"), Cycle)), GetTransientPackage());
+		if (!TestNotNull(TEXT("Transient world exists"), World)) return false;
+		World->AddToRoot();
+		GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+		AARPlayerCharacter* Player = World->SpawnActor<AARPlayerCharacter>();
+		if (!TestNotNull(TEXT("Player spawns"), Player))
+		{
+			GEngine->DestroyWorldContext(World);
+			World->DestroyWorld(false);
+			World->RemoveFromRoot();
+			return false;
+		}
+		if (!Player->IsActorInitialized()) Player->PostInitializeComponents();
+		Player->DispatchBeginPlay();
+		UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+		UARActionComponent* Actions = Player->GetActionComponent();
+		UARItemDefinition* Definition = ARFoundationTests::MakeItem(
+			ARGameplayTags::Item_Type_PassiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARRequestStatus Status;
+		UARLoadoutItemInstance* Item = Loadout->CommitLoadoutAcquisition(Loadout->BeginLoadoutAcquisition(Definition).Token, Status);
+		if (!TestNotNull(TEXT("Item registers"), Item))
+		{
+			Player->Destroy();
+			GEngine->DestroyWorldContext(World);
+			World->DestroyWorld(false);
+			World->RemoveFromRoot();
+			return false;
+		}
+		const FGuid ItemId = Item->GetInstanceId();
+		FARActionRequest Request;
+		Request.OwningItemInstanceId = ItemId;
+		const FARActionHandle Action = Actions->TryStartAction(Request, Status);
+		bool Success = false;
+		FARStatModifierSpec Modifier;
+		Modifier.StatType = EARStatType::AttackPower;
+		Modifier.Value = 5.0f;
+		Item->ApplyItemStatModifier(Modifier, Success);
+		TestTrue(TEXT("Item owns its modifier"), Success);
+		Modifier.Value = 3.0f;
+		Actions->ApplyActionStatModifier(Action, Modifier, Success);
+		TestTrue(TEXT("Action owns its modifier"), Success);
+		FTimerDynamicDelegate Event;
+		Event.BindUFunction(Item, TEXT("ReceiveItemRegistered"));
+		const FTimerHandle ItemTimer = Item->SetGroupedItemTimerByEvent(Event, 10.0f, true, Success, EARTimeGroup::Player);
+		TestTrue(TEXT("Player item timer starts"), Success);
+		const FTimerHandle ActionTimer = Actions->SetGroupedActionTimerByEvent(Action, Event, 10.0f, true, Success, EARTimeGroup::World);
+		TestTrue(TEXT("World action timer starts"), Success);
+		UARTimeSubsystem* Clock = World->GetSubsystem<UARTimeSubsystem>();
+		const TWeakObjectPtr<UARLoadoutItemInstance> WeakItem(Item);
+		const TWeakObjectPtr<UWorld> WeakWorld(World);
+		CollectGarbage(RF_NoFlags, true);
+		TestTrue(TEXT("An equipped item survives GC"), WeakItem.IsValid());
+		TestTrue(TEXT("Both timers survive live-owner GC"), Clock->DoesTimeGroupTimerExist(ItemTimer) && Clock->DoesTimeGroupTimerExist(ActionTimer));
+		TestEqual(TEXT("Owned stats survive live-owner GC"), Player->GetStatsComponent()->GetFinalStat(EARStatType::AttackPower), 8.0f);
+		if (Cycle % 3 != 2)
+		{
+			if (Cycle % 3 == 0)
+			{
+				Actions->EndAction(Action);
+				FARLoadoutDropRequest Drop;
+				TestTrue(TEXT("Normal discard succeeds"), Loadout->DiscardLoadoutItem(ItemId, Drop, Status));
+				TestFalse(TEXT("Discard unregisters normally"), Item->IsRegistered());
+				TestEqual(TEXT("Discard removes owned stats"), Player->GetStatsComponent()->GetFinalStat(EARStatType::AttackPower), 0.0f);
+				if (Drop.SpawnedPickup) Drop.SpawnedPickup->Destroy();
+			}
+			else Actions->CancelAction(Action, EARActionCancelReason::Stagger);
+			Player->Destroy();
+			TestFalse(TEXT("Owner destruction unregisters normally"), Item->IsRegistered());
+			TestTrue(TEXT("End/cancel/discard/destruction clear both reservations"), !Clock->DoesTimeGroupTimerExist(ItemTimer) && !Clock->DoesTimeGroupTimerExist(ActionTimer));
+		}
+		// Every third cycle deliberately omits Actor::Destroy, reproducing late
+		// EndPlay during GC instead of hiding the original crash behind fixture cleanup.
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+		World->RemoveFromRoot();
+		CollectGarbage(RF_NoFlags, true);
+		TestTrue(TEXT("Unreferenced world and item are reclaimed without BP-on-unreachable calls"), !WeakWorld.IsValid() && !WeakItem.IsValid());
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARSkillPriorityTransactionTest,
 	"AR.Foundation.Items.SkillPriorityTransaction",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -1414,6 +1674,236 @@ bool FARSkillTagFreeCooldownTest::RunTest(const FString& Parameters)
 		Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
 	TestEqual(TEXT("Second successful use spends its cost"), Player->GetManaComponent()->GetCurrent(), 80.0f);
 	Player->GetActionComponent()->CancelAllActions();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARSkillCooldownReductionOptOutTest,
+	"AR.Foundation.Items.SkillCooldownReductionOptOut",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARSkillCooldownReductionOptOutTest::RunTest(const FString& Parameters)
+{
+	TestTrue(TEXT("New/default skill definitions preserve cooldown reduction"), FARSkillDefinition().bApplyCooldownReduction);
+	for (const EARTimeGroup TimeGroup : { EARTimeGroup::World, EARTimeGroup::Player })
+	{
+		ARFoundationTests::FScopedTestWorld Scope;
+		AARPlayerCharacter* Player = Scope.World->SpawnActor<AARPlayerCharacter>();
+		if (!TestNotNull(TEXT("Player spawned"), Player)) return false;
+		ARFoundationTests::BeginPlayerSkillSystems(Player);
+		UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+		UARStatsComponent* Stats = Player->GetStatsComponent();
+		Stats->SetBaseStat(EARStatType::CooldownReduction, 30.0f);
+		UARItemDefinition* Definition = ARFoundationTests::MakeItem(
+			ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARSkillDefinition Skill = ARFoundationTests::MakeSkill(TEXT("Reduced"), ARGameplayTags::Input_Skill_Primary, 0, 0.0f);
+		Skill.BaseCooldown = 10.0f;
+		Skill.CooldownTimeGroup = TimeGroup;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("Fixed");
+		Skill.bApplyCooldownReduction = false;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("ReducedFloor");
+		Skill.bApplyCooldownReduction = true;
+		Skill.MinimumCooldown = 8.0f;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("FixedFloor");
+		Skill.bApplyCooldownReduction = false;
+		Skill.MinimumCooldown = 12.0f;
+		Definition->SkillDefinitions.Add(Skill);
+		const FARLoadoutAcquisitionResult Acquisition = Loadout->BeginLoadoutAcquisition(Definition);
+		TestTrue(TEXT("Mixed cooldown policies form a valid definition"), Acquisition.Status.IsSuccess());
+		FARRequestStatus Status;
+		if (!TestNotNull(TEXT("Mixed policy item registers"), Loadout->CommitLoadoutAcquisition(Acquisition.Token, Status))) return false;
+		FARSkillGroupHandle Group;
+		TestTrue(TEXT("The same-priority mixed group starts"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
+		auto CheckCooldowns = [this, Loadout](float ReducedSeconds)
+		{
+			const TArray<FARRegisteredSkillUIData> UI = Loadout->GetRegisteredSkillUIData();
+			TestEqual(TEXT("All four skill cooldowns are exposed"), UI.Num(), 4);
+			for (const FARRegisteredSkillUIData& Entry : UI)
+			{
+				const float Expected = Entry.SkillId == TEXT("Reduced") ? ReducedSeconds
+					: Entry.SkillId == TEXT("Fixed") ? 10.0f
+					: Entry.SkillId == TEXT("ReducedFloor") ? 8.0f : 12.0f;
+				TestEqual(*FString::Printf(TEXT("%s records the correct total cooldown"), *Entry.SkillId.ToString()), Entry.CooldownTotal, Expected);
+				bool bReady = false;
+				float Remaining = 0.0f, Total = 0.0f, Ratio = 0.0f;
+				TestTrue(TEXT("Cooldown state resolves by registered handle"), Loadout->GetSkillCooldownState(Entry.RegisteredHandle, bReady, Remaining, Total, Ratio));
+				TestTrue(TEXT("A positive cooldown starts not ready"), !bReady && FMath::IsNearlyEqual(Remaining, Expected, 0.01f));
+			}
+		};
+		CheckCooldowns(7.0f);
+		Stats->SetBaseStat(EARStatType::CooldownReduction, 40.0f);
+		CheckCooldowns(7.0f); // No retroactive recalculation of running cooldowns.
+		Player->GetActionComponent()->CancelAllActions();
+		TestEqual(TEXT("An exempt skill still has an ordinary cooldown gate"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).Result, EARRequestResult::Cooldown);
+		for (const FARRegisteredSkillUIData& Entry : Loadout->GetRegisteredSkillUIData())
+		{
+			TestTrue(TEXT("Reset works for both cooldown policies"), Loadout->ResetSkillCooldown(Entry.RegisteredHandle));
+		}
+		TestTrue(TEXT("The next use takes the new reduction stat"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
+		CheckCooldowns(6.0f);
+		for (const FARRegisteredSkillUIData& Entry : Loadout->GetRegisteredSkillUIData())
+		{
+			if (Entry.SkillId != TEXT("Fixed")) continue;
+			float Remaining = 0.0f;
+			TestTrue(TEXT("Stat exemption does not disable explicit cooldown adjustment"), Loadout->ModifySkillCooldown(Entry.RegisteredHandle, -2.0f, Remaining));
+			TestTrue(TEXT("Manual reduction still subtracts two seconds"), FMath::IsNearlyEqual(Remaining, 8.0f, 0.01f));
+		}
+		Player->GetActionComponent()->CancelAllActions();
+		Player->Destroy();
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARSkillCooldownCalculationTest,
+	"AR.Foundation.Items.SkillCooldownCalculation",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARSkillCooldownCalculationTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld Scope;
+	AARPlayerCharacter* Player = Scope.World->SpawnActor<AARPlayerCharacter>();
+	if (!TestNotNull(TEXT("Player exists"), Player)) return false;
+	ARFoundationTests::BeginPlayerSkillSystems(Player);
+	UARStatsComponent* Stats = Player->GetStatsComponent();
+	Stats->SetBaseStat(EARStatType::AttackSpeed, 200.0f);
+	Stats->SetBaseStat(EARStatType::CooldownReduction, 30.0f);
+	TestFalse(TEXT("Old definitions do not opt into attack-speed scaling"), FARSkillDefinition().bScaleWithAttackSpeed);
+	bool Success = false;
+	for (const bool Scale : { false, true })
+	{
+		for (const bool Reduce : { false, true })
+		{
+			const float Seconds = UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, 0.0f, Success, Scale, Reduce);
+			TestTrue(TEXT("All independent policy combinations calculate"), Success);
+			const float Expected = (Scale ? 5.0f : 10.0f) * (Reduce ? 0.7f : 1.0f);
+			TestTrue(TEXT("Speed scaling precedes cooldown reduction"), FMath::IsNearlyEqual(Seconds, Expected, 0.0001f));
+		}
+	}
+	TestEqual(TEXT("Minimum applies after both reductions"), UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, 8.0f, Success, true, true), 8.0f);
+	TestTrue(TEXT("A floor-clamped calculation succeeds"), Success);
+	TestEqual(TEXT("Zero base still respects a positive minimum"), UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 0.0f, 2.0f, Success, true, true), 2.0f);
+	Stats->SetBaseStat(EARStatType::CooldownReduction, 100.0f);
+	TestTrue(TEXT("The final stat honors its existing 40 percent cap"), FMath::IsNearlyEqual(UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, 0.0f, Success, true, true), 3.0f, 0.0001f));
+	Stats->SetBaseStat(EARStatType::AttackSpeed, 0.0f);
+	TestEqual(TEXT("Final attack-speed minimum avoids division by zero"), UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 2.0f, 0.0f, Success, true, false), 200.0f);
+	TestEqual(TEXT("Constant calculation needs no target stats"), UARStatsBlueprintLibrary::CalculateSkillCooldown(nullptr, 10.0f, 12.0f, Success, false, false), 12.0f);
+	TestTrue(TEXT("Both policies disabled can calculate a constant"), Success);
+	UARStatsBlueprintLibrary::CalculateSkillCooldown(nullptr, 10.0f, 0.0f, Success);
+	TestFalse(TEXT("Missing target rejects a stat-dependent calculation"), Success);
+	for (const float Invalid : { -1.0f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity() })
+	{
+		TestEqual(TEXT("Invalid base returns a neutral failure output"), UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, Invalid, 0.0f, Success), 0.0f);
+		TestFalse(TEXT("Invalid base fails"), Success);
+		UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, Invalid, Success);
+		TestFalse(TEXT("Invalid minimum fails"), Success);
+	}
+	UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, MAX_flt, 0.0f, Success, true, false);
+	TestFalse(TEXT("Unrepresentable scaled time is rejected"), Success);
+	TestTrue(TEXT("Calculation does not register or modify any skill"), Player->GetLoadoutComponent()->GetRegisteredSkillUIData().IsEmpty());
+	UARItemDefinition* OverflowDefinition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+	FARSkillDefinition OverflowSkill = ARFoundationTests::MakeSkill(TEXT("Overflow"), ARGameplayTags::Input_Skill_Primary, 0, 5.0f);
+	OverflowSkill.BaseCooldown = MAX_flt;
+	OverflowSkill.bScaleWithAttackSpeed = true;
+	OverflowSkill.bApplyCooldownReduction = false;
+	OverflowDefinition->SkillDefinitions.Add(OverflowSkill);
+	UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+	const FARLoadoutAcquisitionResult Acquisition = Loadout->BeginLoadoutAcquisition(OverflowDefinition);
+	FARRequestStatus Status;
+	if (!TestNotNull(TEXT("Finite definition registers before dynamic overflow check"), Loadout->CommitLoadoutAcquisition(Acquisition.Token, Status))) return false;
+	const float ManaBefore = Player->GetManaComponent()->GetCurrent();
+	FARSkillGroupHandle Group;
+	TestEqual(TEXT("Unrepresentable cooldown rejects automatic execution"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).Result, EARRequestResult::InvalidDefinition);
+	TestEqual(TEXT("Invalid time is rejected before cost consumption"), Player->GetManaComponent()->GetCurrent(), ManaBefore);
+	TestFalse(TEXT("Invalid time starts no active skill group"), Group.Id.IsValid());
+	TestEqual(TEXT("Invalid time records no cooldown"), Loadout->GetRegisteredSkillUIData()[0].CooldownTotal, 0.0f);
+	Player->Destroy();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARAttackSpeedSkillCooldownTest,
+	"AR.Foundation.Items.AttackSpeedSkillCooldown",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARAttackSpeedSkillCooldownTest::RunTest(const FString& Parameters)
+{
+	for (const EARTimeGroup TimeGroup : { EARTimeGroup::World, EARTimeGroup::Player })
+	{
+		ARFoundationTests::FScopedTestWorld Scope;
+		AARPlayerCharacter* Player = Scope.World->SpawnActor<AARPlayerCharacter>();
+		if (!TestNotNull(TEXT("Player exists"), Player)) return false;
+		ARFoundationTests::BeginPlayerSkillSystems(Player);
+		UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+		UARStatsComponent* Stats = Player->GetStatsComponent();
+		Stats->SetBaseStat(EARStatType::AttackSpeed, 200.0f);
+		Stats->SetBaseStat(EARStatType::CooldownReduction, 30.0f);
+		UARItemDefinition* Definition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARSkillDefinition Skill = ARFoundationTests::MakeSkill(TEXT("Default"), ARGameplayTags::Input_Skill_Primary, 0, 1.0f);
+		Skill.BaseCooldown = 10.0f;
+		Skill.CooldownTimeGroup = TimeGroup;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("SpeedOnly"); Skill.bScaleWithAttackSpeed = true; Skill.bApplyCooldownReduction = false;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("Both"); Skill.bApplyCooldownReduction = true;
+		Definition->SkillDefinitions.Add(Skill);
+		Skill.SkillId = TEXT("Floor"); Skill.MinimumCooldown = 4.0f;
+		Definition->SkillDefinitions.Add(Skill);
+		FARRequestStatus Status;
+		const FARLoadoutAcquisitionResult Acquisition = Loadout->BeginLoadoutAcquisition(Definition);
+		UARLoadoutItemInstance* First = Loadout->CommitLoadoutAcquisition(Acquisition.Token, Status);
+		if (!TestNotNull(TEXT("First item registers"), First)) return false;
+		UARItemDefinition* OtherDefinition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+		OtherDefinition->SkillDefinitions.Add(ARFoundationTests::MakeSkill(TEXT("Both"), ARGameplayTags::Input_Skill_1, 0, 0.0f));
+		const FARLoadoutAcquisitionResult OtherAcquisition = Loadout->BeginLoadoutAcquisition(OtherDefinition);
+		UARLoadoutItemInstance* Other = Loadout->CommitLoadoutAcquisition(OtherAcquisition.Token, Status);
+		if (!TestNotNull(TEXT("Other item shares a local skill name safely"), Other)) return false;
+		FARSkillGroupHandle Group;
+		TestTrue(TEXT("DA policies execute together"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
+		auto View = [Loadout](UARLoadoutItemInstance* Item, FName Id)
+		{
+			for (const FARRegisteredSkillUIData& Entry : Loadout->GetRegisteredSkillUIData())
+				if (Entry.ItemInstanceId == Item->GetInstanceId() && Entry.SkillId == Id) return Entry;
+			return FARRegisteredSkillUIData();
+		};
+		TestEqual(TEXT("Default stays on the old reduction-only formula"), View(First, TEXT("Default")).CooldownTotal, 7.0f);
+		TestEqual(TEXT("Speed-only halves the base time"), View(First, TEXT("SpeedOnly")).CooldownTotal, 5.0f);
+		bool Success = false;
+		const float Calculated = UARStatsBlueprintLibrary::CalculateSkillCooldown(Player, 10.0f, 0.0f, Success, true, true);
+		TestEqual(TEXT("DA uses exactly the runtime calculation result"), View(First, TEXT("Both")).CooldownTotal, Calculated);
+		TestEqual(TEXT("Minimum is last"), View(First, TEXT("Floor")).CooldownTotal, 4.0f);
+		TestEqual(TEXT("Calculation and use cost are separate"), Player->GetManaComponent()->GetCurrent(), 96.0f);
+		Stats->SetBaseStat(EARStatType::AttackSpeed, 400.0f);
+		TestEqual(TEXT("Running cooldown is not recalculated when speed changes"), View(First, TEXT("Both")).CooldownTotal, Calculated);
+		TestTrue(TEXT("Own local skill cooldown can be replaced"), First->SetItemSkillCooldown(TEXT("Both"), 2.0f));
+		TestEqual(TEXT("Replacement does not reapply stats or the floor"), View(First, TEXT("Both")).CooldownRemaining, 2.0f);
+		TestEqual(TEXT("Replacement updates the UI total too"), View(First, TEXT("Both")).CooldownTotal, 2.0f);
+		TestEqual(TEXT("The other item's matching SkillId is untouched"), View(Other, TEXT("Both")).CooldownTotal, 0.0f);
+		TestEqual(TEXT("Other own skill is untouched"), View(First, TEXT("Floor")).CooldownTotal, 4.0f);
+		for (const float Invalid : { -1.0f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity() })
+			TestFalse(TEXT("Invalid manual seconds are rejected"), First->SetItemSkillCooldown(TEXT("Both"), Invalid));
+		TestFalse(TEXT("Unknown SkillId fails"), First->SetItemSkillCooldown(TEXT("Unknown"), 1.0f));
+		TestFalse(TEXT("Empty SkillId fails"), First->SetItemSkillCooldown(NAME_None, 1.0f));
+		TestEqual(TEXT("Failed edits leave existing cooldown intact"), View(First, TEXT("Both")).CooldownRemaining, 2.0f);
+		UARTimeSubsystem* Clock = Scope.World->GetSubsystem<UARTimeSubsystem>();
+		Clock->SetTimeGroupRate(EARTimeGroup::Player, 0.5f);
+		ARFoundationTests::AdvanceWorld(Scope.World, 0.25f);
+		const float ExpectedRemaining = TimeGroup == EARTimeGroup::Player ? 1.875f : 1.75f;
+		TestTrue(TEXT("Replacement follows the skill's existing World/Player clock"), FMath::IsNearlyEqual(View(First, TEXT("Both")).CooldownRemaining, ExpectedRemaining, 0.01f));
+		Clock->SetTimeGroupRate(EARTimeGroup::Player, 1.0f);
+		TestTrue(TEXT("Zero replacement readies the skill"), First->SetItemSkillCooldown(TEXT("Both"), 0.0f));
+		TestTrue(TEXT("Zero state is visible to the UI"), View(First, TEXT("Both")).bReady);
+		Player->GetActionComponent()->CancelAllActions();
+		for (const FARRegisteredSkillUIData& Entry : Loadout->GetRegisteredSkillUIData()) Loadout->ResetSkillCooldown(Entry.RegisteredHandle);
+		TestTrue(TEXT("Next use still follows the DA rather than manual override"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Group).IsSuccess());
+		TestEqual(TEXT("Next use captures new attack speed"), View(First, TEXT("SpeedOnly")).CooldownTotal, 2.5f);
+		Player->GetActionComponent()->CancelAllActions();
+		FARLoadoutDropRequest Drop;
+		TestTrue(TEXT("Discard removes the owning skill records"), Loadout->DiscardLoadoutItem(First->GetInstanceId(), Drop, Status));
+		TestFalse(TEXT("Detached item can no longer change a cooldown"), First->SetItemSkillCooldown(TEXT("Both"), 1.0f));
+		Player->Destroy();
+		TestFalse(TEXT("Owner teardown rejects edits on another instance"), Other->SetItemSkillCooldown(TEXT("Both"), 1.0f));
+	}
 	return true;
 }
 

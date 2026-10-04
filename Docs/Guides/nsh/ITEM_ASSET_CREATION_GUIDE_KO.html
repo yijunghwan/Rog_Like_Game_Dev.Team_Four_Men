@@ -150,7 +150,8 @@
       <tr><td><code>Guarantee Evasion</code></td><td>보장형 회피 부여</td><td><code>Stat Type = Evasion</code>일 때만 허용됩니다.</td></tr>
     </tbody></table></div>
     <code class="formula">일반 스탯 최종값 = (기본값 + Flat 합계) × (1 + AdditivePercent 합계 ÷ 100) × Multiplicative 값들의 곱</code>
-    <p><code>IndependentDamageReduction</code>은 <code>OverallDamageReduction</code>, <code>PhysicalDamageReduction</code>, <code>FireDamageReduction</code>, <code>MagicDamageReduction</code>에만 사용 가능합니다. <code>Value = 50</code>인 독립 감소 두 개라면 남는 피해는 <code>0.5 × 0.5 = 0.25</code>, 즉 합계 75% 감소입니다.</p>
+    <p><code>IndependentDamageReduction</code>은 <code>OverallDamageReduction</code>, <code>DirectDamageReduction</code>, <code>DamageOverTimeReduction</code>, <code>PhysicalDamageReduction</code>, <code>FireDamageReduction</code>, <code>MagicDamageReduction</code>에만 사용 가능합니다. <code>Value = 50</code>인 독립 감소 두 개라면 남는 피해는 <code>0.5 × 0.5 = 0.25</code>, 즉 합계 75% 감소입니다.</p>
+    <p>반대로 <code>DirectDamageTakenIncrease</code>·<code>DamageOverTimeTakenIncrease</code>는 받는 피해 증가율입니다. 기본 0이며 Flat 50으로 50%p를 추가하고 일반 보정만 사용합니다(IndependentDamageReduction 불가). 전체 + 해당 전달 방식 + 속성 증가를 합산합니다. 이 DA 기본 효과는 아이템 보유 수명이며 Permanent Flat은 사용할 수 없습니다. <a href="../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#incoming">증가 공식</a> · <a href="../precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html#delivery-taken">스탯 노드·생명주기</a></p>
     <div class="note">스탯이 여러 개여도 ‘중첩 1개’로 세고 싶다면 기본 배열에서는 같은 <code>Source Id</code>를, 런타임에서는 <code>Stack Group Handle</code>을 사용합니다. 별개의 효과를 HUD에서 따로 표시하려면 서로 다른 <code>Source Id</code>를 사용하세요.</div>
   </div></details>
 
@@ -163,8 +164,10 @@
       <tr><td><code>Slot Skill Index</code></td><td>액티브 유물 내부의 스킬 번호</td><td>Active Relic Slot에서만 보입니다. 1부터 시작합니다. 서로 다른 액티브 유물이 모두 1번 스킬을 갖더라도, 장착된 1번/2번 슬롯 입력이 각 유물을 따로 찾습니다. 무기·패시브에는 이 입력 방식을 사용할 수 없습니다.</td></tr>
       <tr><td><code>Input Priority</code></td><td>같은 입력 후보의 우선순위</td><td>낮은 숫자부터 확인합니다. 같은 우선순위의 스킬은 그룹 단위로 비용·쿨다운·행동 가능 여부를 확인하여 의도적인 동시 발동을 지원합니다. Direct Tag에서는 같은 태그끼리, 슬롯 방식에서는 같은 유물·같은 내부 스킬 번호끼리 적용됩니다.</td></tr>
       <tr><td><code>Resource Cost → Mana / Stamina</code></td><td>한 번 발동할 때의 마나·스태미나 소모</td><td>0 이상. 비용은 발동 과정에서 검사·차감됩니다. 복잡한 추가 조건은 런타임 <code>Can Execute Item Skill</code>에서 검사할 수 있습니다.</td></tr>
-      <tr><td><code>Base Cooldown</code></td><td>기본 쿨다운 초</td><td>0 이상. 캐릭터 쿨다운 감소율을 반영합니다.</td></tr>
-      <tr><td><code>Minimum Cooldown</code></td><td>쿨다운 최저 초</td><td>0 이상. 최종 쿨다운은 <code>Max(Minimum Cooldown, Base Cooldown × (1 - 쿨다운감소율/100))</code>입니다.</td></tr>
+      <tr><td><code>Base Cooldown</code></td><td>기본 쿨다운 초</td><td>0 이상. Apply Cooldown Reduction이 켜져 있으면 캐릭터 쿨다운 감소율을 반영합니다.</td></tr>
+      <tr><td><code>Apply Cooldown Reduction</code></td><td>쿨타임 감소 스탯 적용 여부</td><td>기본 켜짐(true)으로 기존 스킬 동작을 유지합니다. 끄면 이 스킬 시작 시 CooldownReduction 스탯만 무시합니다. 최소 쿨다운·Cooldown Time Group·수동 Modify/Reset Skill Cooldown은 유지됩니다. 진행 중 쿨다운은 스탯 변화로 자동 재계산하지 않습니다.</td></tr>
+      <tr><td><code>Scale With Attack Speed</code></td><td>공속 비례 쿨타임</td><td>기본 꺼짐(false). 켜면 Base Cooldown × 100 / 최종 AttackSpeed로 계산한 뒤, Apply Cooldown Reduction 설정과 최소 쿨타임을 적용합니다. 공속100=1배, 공속200=쿨타임 절반. 진행 중인 쿨타임은 공속 변화로 재계산하지 않습니다.</td></tr>
+      <tr><td><code>Minimum Cooldown</code></td><td>쿨다운 최저 초</td><td>0 이상. 최종 쿨다운의 하한입니다. 기본초 → 공속 비례(체크 시) → 쿨감 스탯(체크 시) 순서로 계산한 후, 마지막에 <code>Max(Minimum Cooldown, 계산된 초)</code>를 적용합니다.</td></tr>
       <tr><td><code>Action Request → Cancel Rules</code></td><td>경직·기절·구르기·기본 이동 입력에 의해 취소될지</td><td><code>Cancel On Stagger</code>, <code>Cancel On Stun</code>, <code>Cancel On Roll</code>, <code>Cancel On Basic Movement Input</code>을 각각 결정합니다. 기본값은 앞 두 개만 참입니다.</td></tr>
       <tr><td><code>Action Request → Block Roll While Active</code></td><td>행동 중 구르기 금지</td><td>차징이나 무거운 공격처럼 구르기로 중단되면 안 되는 동작에서 사용합니다.</td></tr>
       <tr><td><code>Action Request → Block Basic Movement While Active</code></td><td>행동 중 WASD 기본 이동 금지</td><td>스킬 자체의 이동까지 모두 막는 뜻은 아닙니다. 기본 이동 입력만 제한합니다.</td></tr>
