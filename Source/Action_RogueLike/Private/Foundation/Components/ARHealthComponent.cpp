@@ -71,6 +71,7 @@ bool UARHealthComponent::ApplyResolvedDamage(FARCombatDamageResult& InOutResult)
 	const float RequestedHealthDamage = FMath::Max(0, InOutResult.HealthDamage);
 	CurrentHealth = FMath::Max(0.0f, CurrentHealth - RequestedHealthDamage);
 	const float ActualHealthDamage = HealthBefore - CurrentHealth;
+	InOutResult.HitContext.HealthDamageSnapshot = ActualHealthDamage;
 
 	InOutResult.ShieldDamage = FMath::FloorToInt(ActualShieldDamage);
 	InOutResult.HealthDamage = FMath::FloorToInt(ActualHealthDamage);

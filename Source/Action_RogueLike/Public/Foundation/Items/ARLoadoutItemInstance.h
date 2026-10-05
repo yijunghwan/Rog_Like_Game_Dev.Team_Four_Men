@@ -26,6 +26,11 @@ public:
 	bool RegisterItem();
 	void UnregisterItem(EARItemRemovalReason Reason);
 
+	/** Once per player and DA, before On Item Registered. Cleared only by the explicit history reset.
+	 * Existing registration callbacks keep their timing; registered skills are not yet available here. */
+	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item", meta=(DisplayName="On Item First Acquired"))
+	void ReceiveItemFirstAcquired();
+
 	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item", meta=(DisplayName="On Item Registered"))
 	void ReceiveItemRegistered();
 
@@ -51,7 +56,8 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item|Skill", meta=(DisplayName="On Item Skill Cancelled"))
 	void ReceiveItemSkillCancelled(FName SkillId, FARActionHandle ActionHandle, EARActionCancelReason Reason);
 
-	/** Restart this instance's registered skill cooldown with exact seconds (0 readies it). No stat/floor recalculation or change to future uses. */
+	/** Restart the local SkillId cooldown with exact seconds (0 readies it), sharing same-player/same-DA copies and drop memory.
+	 * No stat/floor recalculation or change to future uses. */
 	UFUNCTION(BlueprintCallable, Category="AR|Item|Skill|Cooldown")
 	bool SetItemSkillCooldown(FName SkillId, float CooldownSeconds);
 

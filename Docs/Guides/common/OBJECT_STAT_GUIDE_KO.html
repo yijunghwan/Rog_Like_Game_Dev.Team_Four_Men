@@ -10,7 +10,7 @@
 </head>
 <body>
 <!-- GUIDE PORTAL START --><nav class="guide-nav" aria-label="가이드 이동"><div class="wrap"><div class="guide-global"><a href="../가이드 메인 페이지.html">가이드 메인 페이지</a><a href="../가이드 메인 페이지.html#common" aria-current="true">공통</a><a href="../가이드 메인 페이지.html#item">아이템</a><a href="../가이드 메인 페이지.html#enemy">적</a><a href="../가이드 메인 페이지.html#environment">환경</a><a href="../가이드 메인 페이지.html#precautions">주의점</a></div><div class="guide-peers"><a href="BASIC_CONTROLS_GUIDE_KO.html">기본 조작</a><a href="BLUEPRINT_NODE_SEARCH_KO.html">전체 노드 검색</a><a href="OBJECT_STAT_GUIDE_KO.html" aria-current="page">스탯</a><a href="DAMAGE_NODES_FORMULA_GUIDE_KO.html">피해·회복</a><a href="CC_STAGGER_GUIDE_KO.html">CC·경직</a></div></div></nav><!-- GUIDE PORTAL END -->
-<header><div class="wrap"><div class="eyebrow">ACTION ROGUELIKE · 제작자용 · 2026-10-04 코드 기준</div><h1>객체별 스탯 가이드</h1><p>플레이어·적·환경 객체를 선택하고 스탯을 눌러 설명을 펼치세요. 공통 51개에 플레이어 전용 돈을 더해 플레이어는 52개, 적·환경은 51개를 표시합니다.</p><p><a href="../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html">스킬 런타임·액션 핸들 가이드</a> · <a href="../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html">유물 런타임 노드 전체 가이드</a> · <a href="../../Foundation/FOUNDATION_REFERENCE_KO_EN.html">전체 시스템 레퍼런스</a></p></div></header>
+<header><div class="wrap"><div class="eyebrow">ACTION ROGUELIKE · 제작자용 · 2026-10-06 코드 기준</div><h1>객체별 스탯 가이드</h1><p>플레이어·적·환경 객체를 선택하고 스탯을 눌러 설명을 펼치세요. 공통 52개에 플레이어 전용 돈을 더해 플레이어는 53개, 적·환경은 52개를 표시합니다.</p><p><a href="../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html">스킬 런타임·액션 핸들 가이드</a> · <a href="../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html">유물 런타임 노드 전체 가이드</a> · <a href="../../Foundation/FOUNDATION_REFERENCE_KO_EN.html">전체 시스템 레퍼런스</a></p></div></header>
 <p class="wrap"><a href="#stat-timing">시간 만료와 반복 스탯 적용 구분</a></p><p class="wrap"><a href="#time-groups">시간 그룹 · 기능과 설정</a></p><main class="wrap">
 <div class="tabs" role="tablist" aria-label="객체 선택"><button id="tab-player" role="tab" aria-selected="true" aria-controls="object-panel" tabindex="0" data-object="player">플레이어<small>ARPlayerCharacter</small></button><button id="tab-enemy" role="tab" aria-selected="false" aria-controls="object-panel" tabindex="-1" data-object="enemy">적 객체<small>ARBaseEnemy</small></button><button id="tab-environment" role="tab" aria-selected="false" aria-controls="object-panel" tabindex="-1" data-object="environment">환경 객체<small>Actor + ARCombatSourceComponent</small></button></div>
 <section id="object-panel" role="tabpanel" aria-labelledby="tab-player" tabindex="0"><div class="panel"><h2 id="object-title"></h2><div id="object-description"></div></div>
@@ -43,7 +43,7 @@ const stats = [
 ['Evasion','회피력','방어','%','회피 판정을 허용한 피해를 피할 확률입니다.','초기 상한 50%. Guaranteed Hit는 회피를 건너뜁니다. 일반 회피력과 Guarantee Evasion 핸들 효과는 다릅니다. DOT 경로는 회피 비활성화.'],
 ['AttackPower','공격력','공격','계수 입력','피해 요청의 Attack Power Coefficient와 곱해 기본 피해에 더합니다.','계수가 0이면 공격력이 높아도 이 항목의 피해 기여는 0입니다. 공격 자체를 생성하지는 않습니다.'],
 ['SpellPower','주문력','공격','계수 입력','피해 요청의 Spell Power Coefficient와 곱해 기본 피해에 더합니다.','기본 피해 = Base Damage + 공격력×공격 계수 + 주문력×주문 계수. 두 계수를 함께 사용할 수도 있습니다.'],
-['StaggerPower','경직력','공격','% 증폭','별도 경직/그로기 요청의 기본 경직 피해와 기본 그로기 피해를 강화합니다.','배율 max(0, 1 + 경직력/100). 단순 체력 피해만 보내면 경직은 자동 발생하지 않습니다. 유효 Hit Context로 경직 요청을 보내야 합니다.'],
+['StaggerPower','경직력','공격','% 증폭','별도 경직 요청의 기본 경직 피해를 강화합니다. 그로기 감소량은 증폭하지 않습니다.','배율 max(0, 1 + 경직력/100). 단순 체력 피해만 보내면 경직은 자동 발생하지 않습니다. 유효 Hit Context로 경직 요청을 보내야 합니다.'],
 ['MoveSpeed','이동 속도','행동','uu/초','캐릭터 기본 이동의 최대 속도입니다.','ARBaseCharacter가 CharacterMovement의 Max Walk Speed와 Max Walk Speed Crouched에 반영합니다. 최종 최소 0.'],
 ['AttackSpeed','공격 속도','행동','100 = 1배','DA의 Scale With Attack Speed가 켜진 스킬은 쿨타임 계산에 자동 반영합니다. 공격 시간·간격은 콘텐츠가 읽어 사용합니다.','기본 옵션 꺼짐. 켜짐이면 기준 쿨타임 × 100 / 최종 공격 속도 → 쿨감 → 최소초. Calculate Skill Cooldown에서도 같은 계산을 사용합니다. 최종 최소 1. 진행 중 쿨타임·모든 Delay·애니메이션·탄속은 자동 재계산하지 않습니다.'],
 ['Range','사거리','행동','콘텐츠 정의','공격·투사체의 거리 계산에 사용할 기준입니다.','자동 발사 거리 제한은 없습니다. GUN 예제는 Get Final Stat(Range) × 임시 100cm를 사용하지만 모든 스킬의 공통 환산 규칙은 아닙니다.'],
@@ -57,7 +57,7 @@ const stats = [
 ['PhysicalDamageAmplification','물리 주는 피해 증폭','주는 피해','%','Attribute=Physical인 피해에 적용합니다.','직접 물리와 지속 물리 모두 해당 속성 항목을 사용합니다.'],
 ['FireDamageAmplification','화염 주는 피해 증폭','주는 피해','%','Attribute=Fire인 피해에 적용합니다.','직접 화염과 지속 화염 모두 해당 속성 항목을 사용합니다.'],
 ['MagicDamageAmplification','마법 주는 피해 증폭','주는 피해','%','Attribute=Magic인 피해에 적용합니다.','직접 마법과 지속 마법 모두 해당 속성 항목을 사용합니다.'],
-['GroggyDamageAmplification','주는 그로기 피해 증폭','경직·그로기','%','공격이 감소시키는 상대 그로기 게이지의 양을 증폭합니다.','기본 그로기 피해 × 경직력 배율 × 그로기 증폭 배율. 그로기 상태의 적에게 주는 체력 피해 증폭이라는 뜻이 아닙니다.'],
+['GroggyDamageAmplification','주는 그로기 피해 증폭','경직·그로기','%','공격이 감소시키는 상대 그로기 게이지의 양을 증폭합니다.','실제 체력 감소량 × 그로기 증폭 배율 × 대상 그로기 저항 잔여 비율. 마지막에 내림하며 실드·초과 피해·경직력은 제외합니다. 그로기 상태의 적에게 주는 체력 피해 증폭이라는 뜻이 아닙니다.'],
 ['OverallDamageTakenIncrease','전체 받는 피해 증가','받는 피해','%','물리·화염·마법 피해에서 대상이 받는 피해를 증가시킵니다.','최종 최소 0. 전체 + 직접 또는 DOT + 해당 속성 증가를 합산합니다. 전체20 + 직접30 + 물리40 → 직접 ×1.9. 직접/DOT 모두 적용, 공허 제외. 저장 번호 46.'],
 ['DirectDamageTakenIncrease','직접 받는 피해 증가','받는 피해','%','Delivery=Direct인 피해만 더 많이 받게 합니다.','기본 0, 최종 최소 0. 전체·속성 증가와 합산. Flat 50은 50%p 증가. DOT·공허 제외. 일반 보정과 Permanent Flat 지원, Independent Damage Reduction 미지원. 저장 번호 50, 표시 위치만 전체 증가 다음.'],
 ['DamageOverTimeTakenIncrease','지속 받는 피해 증가','받는 피해','%','Delivery=DamageOverTime인 피해만 더 많이 받게 합니다.','기본 0, 최종 최소 0. 전체·속성 증가와 합산. 실제 DOT는 매 틱 현재 대상 스탯을 읽습니다. 빠르게 반복되는 Direct 피해에는 적용되지 않습니다. 일반 보정과 Permanent Flat 지원, Independent Damage Reduction 미지원. 저장 번호 51.'],
@@ -66,6 +66,7 @@ const stats = [
 ['MagicDamageTakenIncrease','마법 받는 피해 증가','받는 피해','%','대상이 받는 마법 피해를 증가시킵니다.','전체 및 해당 전달 방식 증가와 합산. Apply Amplification이 꺼진 요청은 전체/직접 또는 DOT/속성 받는 피해 증가를 모두 생략합니다.'],
 ['Tenacity','강인함','경직·그로기','%','강인함 적용을 허용한 상태이상·유한 효과의 지속시간을 줄입니다.','적용 시간 = 원래 시간 × (1 − 강인함/100). 초기 상한 100%. 모든 버프 시간이 자동 감소하는 것은 아니며 CC 면역·경직 저항력과 별개입니다.'],
 ['StaggerResistance','경직 저항력','경직·그로기','비교 수치','받은 최종 경직 피해와 비교하여 경직 여부를 판단합니다.','최종 경직 피해 > 경직 저항력이어야 경직합니다(같으면 경직 없음). 슈퍼아머·경직 면역도 별도로 검사합니다.'],
+['GroggyDamageResistance','그로기 피해 저항','경직·그로기','% 감소','실제 체력 피해 기반의 그로기 감소량을 줄입니다.','기본 0%, 최종 0~100%. 50이면 그로기 피해 절반, 100이면 0. 체력 피해·경직·CC 시간은 줄이지 않습니다. 저장 번호는 52로 추가하되 선택 목록에서는 경직 저항 뒤에 표시합니다.'],
 ['MaxGroggy','최대 그로기 수치','경직·그로기','게이지','그로기 게이지의 최대량입니다.','Stagger Component의 Use Groggy Gauge가 켜져야 사용합니다. 게이지는 피해로 감소합니다. 고갈 시 이벤트가 발생하며 콘텐츠에서 후속 상태/Reset Groggy Gauge를 처리합니다.'],
 ['GroggyRecoveryDelay','그로기 회복 지연','경직·그로기','초','마지막 그로기 피해 후 회복 시작까지의 대기시간입니다.','사용 시 음수는 0으로 취급. 게이지 사용 활성 상태에서 적용하며 고갈 잠금 중 자동 복구되지 않습니다.'],
 ['GroggyRecoveryPerSecond','초당 그로기 회복량','경직·그로기','게이지/초','지연이 지난 뒤 남은 그로기 게이지를 초당 회복하는 양입니다.','사용 시 음수는 0으로 취급. 최대 그로기까지 회복하며 고갈 후 잠금 해제는 별도 콘텐츠 처리입니다.'],
@@ -84,14 +85,14 @@ const stats = [
 ];
 const defaults={MaxHealth:100,MoveSpeed:600,AttackSpeed:100,CriticalDamage:150,MaxStamina:100,StaminaRecoveryPerSecond:20,StaminaRecoveryDelay:1,RollStaminaCost:20,RollDistance:350,RollEvasionDuration:0.25,MaxMana:100,MaxConsumableSlots:3};
 const contentKeys=new Set(['RecoveryPower','AttackSpeed','Range','Luck','Money']);
-const groggyKeys=new Set(['MaxGroggy','GroggyRecoveryDelay','GroggyRecoveryPerSecond']);
+const groggyKeys=new Set(['GroggyDamageResistance','MaxGroggy','GroggyRecoveryDelay','GroggyRecoveryPerSecond']);
 const staminaKeys=new Set(['MaxStamina','StaminaRecoveryPerSecond','StaminaRecoveryDelay']);
 const manaKeys=new Set(['MaxMana','ManaRecoveryPerSecond']);
 const rollKeys=new Set(['RollStaminaCost','RollDistance','RollEvasionDuration']);
 const outgoingKeys=new Set(['AttackPower','SpellPower','StaggerPower','CriticalChance','CriticalDamage','DefensePenetration','OverallDamageAmplification','DirectDamageAmplification','DamageOverTimeAmplification','PhysicalDamageAmplification','FireDamageAmplification','MagicDamageAmplification','GroggyDamageAmplification']);
 const profile={
 player:['플레이어 · ARPlayerCharacter','<p>ARBaseCharacter의 스탯·체력·상태이상·경직·액션·이동 제어에 MP·스태미나·Loadout·소모품 기능이 추가됩니다. 아래 “시스템 사용”도 실제 피해 요청이나 해당 기능을 실행할 때 적용된다는 뜻입니다.</p><p>사거리·공격 속도·회복력·행운은 콘텐츠가 읽어 동작에 반영해야 합니다. 그로기 게이지는 Stagger Component의 <code>Use Groggy Gauge</code> 설정에 따라 활성화됩니다.</p>'],
-enemy:['적 객체 · ARBaseEnemy','<p>ARBaseCharacter를 상속하여 스탯·체력·상태이상·경직·액션·이동 제어를 가집니다. 플레이어와 같은 51개 공통 키를 저장할 수 있습니다(플레이어 전용 Money 제외). Enemy 진영과 AI Controller는 기본 설정되지만 공격·AI 행동 콘텐츠는 자식 BP에서 구현합니다.</p><p class="note">기본 ARBaseEnemy에는 MP·스태미나·Loadout·소모품 컴포넌트나 플레이어 구르기 로직이 없습니다. 그 관련 숫자를 Base Stats에 넣는 것만으로 기능이 생기지는 않습니다. 사망 시 액션 취소·이동 정지·상태 정리는 되지만 Actor 자동 삭제는 하지 않습니다.</p>'],
+enemy:['적 객체 · ARBaseEnemy','<p>ARBaseCharacter를 상속하여 스탯·체력·상태이상·경직·액션·이동 제어를 가집니다. 플레이어와 같은 52개 공통 키를 저장할 수 있습니다(플레이어 전용 Money 제외). Enemy 진영과 AI Controller는 기본 설정되지만 공격·AI 행동 콘텐츠는 자식 BP에서 구현합니다.</p><p class="note">기본 ARBaseEnemy에는 MP·스태미나·Loadout·소모품 컴포넌트나 플레이어 구르기 로직이 없습니다. 그 관련 숫자를 Base Stats에 넣는 것만으로 기능이 생기지는 않습니다. 사망 시 액션 취소·이동 정지·상태 정리는 되지만 Actor 자동 삭제는 하지 않습니다.</p>'],
 environment:['환경 객체 · 함정·위험 지대','<p>현재 별도의 AR 환경 캐릭터 클래스나 환경 전용 스탯 목록은 없습니다. 일반 Actor에 <code>ARCombatSourceComponent</code>를 추가하면 Environment 진영의 피해 출처가 됩니다. 이 컴포넌트는 Source Info만 가지며 Stats Component를 자동 생성하지 않습니다.</p><p class="note">공격 스탯이 필요하면 환경 Actor에 <code>ARStatsComponent</code>를 직접 추가합니다. 추가하지 않으면 공격 스냅샷의 기본값을 사용합니다. 현재 전투 규칙은 Environment를 피해 대상으로 거절하므로 체력·방어 값을 넣어도 자동으로 부술 수 있는 환경 객체가 되지 않습니다.</p><p>피해 요청의 Attacker는 환경 Actor, Target은 플레이어/적 Actor로 지정합니다. 공격력·주문력을 쓰려면 해당 계수도 설정해야 합니다. 함정 주기·활성 여부·피해량·충돌 범위는 BP 변수 또는 피해/DOT 요청의 항목입니다.</p>']
 };
 let current='player';
@@ -117,6 +118,7 @@ function safeRange(key){
  if(key==='Money')return '기본 잔액 최소 0. 부족한 Permanent Flat 차감은 실패';
  if(key==='MaxHealth')return '최소 1';if(key==='AttackSpeed')return '최소 1';
  if(['MaxStamina','MaxMana','MaxGroggy','PhysicalDefense','FireDefense','MagicDefense','OverallDamageTakenIncrease','DirectDamageTakenIncrease','DamageOverTimeTakenIncrease','PhysicalDamageTakenIncrease','FireDamageTakenIncrease','MagicDamageTakenIncrease','MoveSpeed','CriticalDamage','RollStaminaCost'].includes(key))return '최소 0';
+ if(key==='GroggyDamageResistance')return '0~100%';
  if(key==='Evasion')return '0~Max Evasion (초기 50%, 최대 100%)';if(key==='CriticalChance')return '0~Max Critical Chance (초기 100%)';if(key==='Tenacity')return '0~Max Tenacity (초기 100%)';if(key==='CooldownReduction')return '0~Max Cooldown Reduction (초기 40%, 최대 100%)';if(key==='MaxConsumableSlots')return '최소 0, 내림하여 정수화';
  return '스탯 공통 상한 없음. 실제 사용 시의 제한은 아래 설명 참고';
 }

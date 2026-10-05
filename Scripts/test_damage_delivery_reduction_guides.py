@@ -15,7 +15,7 @@ def main():
     stat_array = stat_text.split('const stats = [', 1)[1].split('];', 1)[0]
     guide_names = re.findall(r"\['([A-Za-z]+)'", stat_array)
     assert guide_names == source_names, (guide_names, source_names)
-    assert len(set(guide_names)) == 52
+    assert len(set(guide_names)) == 53
     overall = guide_names.index('OverallDamageReduction')
     assert guide_names[overall:overall+4] == [
         'OverallDamageReduction', 'DirectDamageReduction',
@@ -24,8 +24,8 @@ def main():
     assert guide_names[incoming_index:incoming_index+4] == [
         'OverallDamageTakenIncrease', 'DirectDamageTakenIncrease',
         'DamageOverTimeTakenIncrease', 'PhysicalDamageTakenIncrease']
-    assert '52개' in stat_text and '51개' in stat_text
-    for old_count in ['47개', '48개', '49개', '50개']:
+    assert '53개' in stat_text and '52개' in stat_text
+    for old_count in ['47개', '48개', '49개', '50개', '51개']:
         assert old_count not in stat_text
     damage = (GUIDES / 'common/DAMAGE_NODES_FORMULA_GUIDE_KO.html').read_text(encoding='utf-8')
     reduction = block(damage, 'reduction')
@@ -45,7 +45,7 @@ def main():
     search = (GUIDES / 'common/BLUEPRINT_NODE_SEARCH_KO.html').read_text(encoding='utf-8')
     for name in ['DirectDamageReduction', 'DamageOverTimeReduction', 'DirectDamageTakenIncrease', 'DamageOverTimeTakenIncrease']:
         assert name in search, name
-    print('PASS: 52 stat entries, incoming damage ordering/formula/lifecycle and node search references')
+    print('PASS: 53 stat entries, incoming damage ordering/formula/lifecycle and node search references')
 
 
 if __name__ == '__main__':

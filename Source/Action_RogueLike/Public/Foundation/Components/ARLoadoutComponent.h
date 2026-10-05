@@ -52,6 +52,24 @@ struct FARActiveItemSkillExecution
 	FName SkillId = NAME_None;
 };
 
+// Value-only keys: remembering an item must not retain its runtime UObject or load its DA.
+struct FARRememberedSkillKey
+{
+	FSoftObjectPath Definition;
+	FName SkillId;
+	bool operator==(const FARRememberedSkillKey& Other) const
+	{ return Definition == Other.Definition && SkillId == Other.SkillId; }
+	friend uint32 GetTypeHash(const FARRememberedSkillKey& Key)
+	{ return HashCombine(GetTypeHash(Key.Definition), GetTypeHash(Key.SkillId)); }
+};
+
+struct FARRememberedSkillCooldown
+{
+	double EndsAt = 0.0;
+	float Total = 0.0f;
+	EARTimeGroup TimeGroup = EARTimeGroup::World;
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FARLoadoutChangedSignature, int32, Revision);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FARRegisteredSkillsChangedSignature);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FARLoadoutItemUIStateChangedSignature, FGuid, ItemInstanceId, const FARItemUIState&, State, bool, bRemoved);
@@ -112,6 +130,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
 	bool ModifySkillCooldown(FARRegisteredSkillHandle Handle, float DeltaSeconds, float& NewRemaining);
 
+	/** Per-player DA history, not possession, appearance history or a disk save. */
+	UFUNCTION(BlueprintPure, Category="AR|Loadout|Memory")
+	bool HasAcquiredItemDefinition(const UARItemDefinition* Definition) const;
+
+	/** Works while the item is dropped. No stored cooldown is a ready, valid skill. */
+	UFUNCTION(BlueprintPure, Category="AR|Loadout|Memory")
+	bool GetRememberedItemSkillCooldown(const UARItemDefinition* Definition, FName SkillId,
+		bool& bReady, float& Remaining, float& Total) const;
+
+	/** Clears only this player's history/cache. Active cooldowns, inventory and effects are unchanged.
+	 * Subsequent cooldown mutations can create new records. Never reruns acquisition events immediately. */
+	UFUNCTION(BlueprintCallable, Category="AR|Loadout|Memory")
+	bool ClearItemAcquisitionAndCooldownRecords(int32& ClearedDefinitions, int32& ClearedCooldowns);
+
 	/** Native backing for the item node. Instance identity and local SkillId must both match. */
 	bool SetItemSkillCooldown(const UARLoadoutItemInstance* Instance, FName SkillId, float CooldownSeconds);
 
@@ -148,6 +180,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Loadout|Drop", meta=(ClampMin="0.0")) float DropForwardDistance = 96.0f;
 
 private:
+	friend class UARLoadoutItemInstance;
+	bool RecordFirstItemAcquisition(const UARItemDefinition* Definition);
+	void PruneRememberedCooldowns() const;
+	void RememberAndShareCooldown(const FARRegisteredSkillRecord& Skill);
 	bool ValidateDefinition(const UARItemDefinition* Definition, FARRequestStatus& Status) const;
 	bool ValidateEvolutionCandidate(const UARItemDefinition* Current, const UARItemDefinition* Candidate, FARRequestStatus& Status) const;
 	UARLoadoutItemInstance* CreateAndRegisterInstance(const UARItemDefinition* Definition, FARRequestStatus& Status);
@@ -183,5 +219,8 @@ private:
 	TMap<FARActionHandle, FARActiveItemSkillExecution> ActiveItemSkillExecutions;
 	bool bDispatchingSkillExecution = false;
 	bool bEndingPlay = false;
+	bool bRegisteringItem = false;
+	TSet<FSoftObjectPath> AcquiredDefinitions;
+	mutable TMap<FARRememberedSkillKey, FARRememberedSkillCooldown> RememberedCooldowns;
 	int32 LoadoutRevision = 0;
 };

@@ -172,7 +172,7 @@ def build_cc():
     s.append(('apply-cc','간편 CC',chapter('apply-cc','DA 없이 기절·속박 적용',node('apply-crowd-control','Apply Crowd Control','Actor에게 기절 또는 속박을 지정한 시간 동안 적용합니다. 상태 DA를 만들 필요가 없는 간편 노드입니다.',pins([
         ('Target','상태를 받을 Actor. Status Effect Component를 가진 유효한 전투 대상이 필요합니다.'),('CC Type','Stun / Root 선택.'),('Duration','초 단위 양수, 기본 1초. 0·음수·비유한 값은 실패합니다.'),('Affected By Tenacity','기본 체크됨. 강인함에 따라 이번 요청의 지속시간을 줄입니다. 정확한 고정 시간을 의도하면 해제하지만 CC 면역까지 무시하지는 않습니다.'),('Success / Return Value','적용·갱신 성공 Bool / 상태 핸들. 성공했을 때만 핸들을 저장합니다.'),('고급 핀','Source: 출처 정보. Failure Reason: 실패 이유. Applied Duration: 이번 요청의 강인함 적용 후 시간이며 현재 남은 시간이 아닙니다.')])+note('같은 상태 태그는 중복 층 대신 더 긴 남은 시간으로 갱신하며 기존 핸들을 재사용합니다. 짧은 요청으로 기존 상태의 규칙이 바뀐다고 가정하지 마세요.')+node('cc-source','Source 구조체','상태 출처를 기록합니다. 취소될 액션의 핸들 또는 CC 종류 자체는 아닙니다.',pins([('Category','Weapon / Relic / Other 등 출처 분류.'),('Source Id','콘텐츠가 정한 효과 출처 이름.'),('Display Name','표시용 이름. 효과 식별 키가 아닙니다.')]),'구조체'), 'AR | Combat | CC'))))
     s.append(('stagger','경직 연결',chapter('stagger','직접 피해 결과 → 경직',node('result-stagger','Apply Stagger And Groggy Damage From Result','Apply Combat Damage의 결과를 그대로 받아 실제 적용된 타격에 경직 피해를 추가합니다. HP 피해를 다시 주지 않으며, 회피·차단·동일 Damage Name 제한으로 무시된 결과는 처리하지 않습니다.',pins([
-        ('흰 실행선 / Damage Result','Apply Combat Damage 실행 출력 → 이 노드 실행 입력. 피해 Return Value → Damage Result.'),('Base Stagger Damage','타격의 기본 경직 수치. 0이면 경직 시도 없음.'),('Stagger Multiplier','경직 배율, 기본 1.'),('Base Groggy Damage','게이지 피해 기본값. 그로기를 안 쓸 공격은 0. 상세는 적 가이드.'),('고급 Source / Effect Name','경직 요청의 출처·효과 이름. 타격별 중복 방지 키가 아닙니다.'),('Return Value','경직 요청 결과 구조체. Valid Request / Staggered / Blocked By Super Armor 등 결과 확인.')])+'<div class="flow">Apply Combat Damage → Apply Stagger And Groggy Damage From Result<br>Damage Return Value ─→ Damage Result</div>'+note('같은 성공 결과를 이 노드에 여러 번 넣으면 반복 처리될 수 있습니다. 타격당 한 번만 연결합니다. DOT는 피해 가이드의 틱별 경직 옵션을 사용하세요.')+'<p><a href="DAMAGE_NODES_FORMULA_GUIDE_KO.html#stagger-result">피해 가이드의 상세 핀·DOT 연결</a></p>'))))
+        ('흰 실행선 / Damage Result','Apply Combat Damage 실행 출력 → 이 노드 실행 입력. 피해 Return Value → Damage Result.'),('Base Stagger Damage','타격의 기본 경직 수치. 0이면 경직 시도 없음.'),('Stagger Multiplier','경직 배율, 기본 1.'),('Base Groggy Damage','기존 BP 호환용 고급 핀이며 무시됩니다. 실제 체력 피해 기반으로 계산하며 실드 피해는 제외합니다. 0으로 두어도 그로기를 끄지 않습니다. 상세는 적 가이드.'),('고급 Source / Effect Name','경직 요청의 출처·효과 이름. 타격별 중복 방지 키가 아닙니다.'),('Return Value','경직 요청 결과 구조체. Valid Request / Staggered / Blocked By Super Armor 등 결과 확인.')])+'<div class="flow">Apply Combat Damage → Apply Stagger And Groggy Damage From Result<br>Damage Return Value ─→ Damage Result</div>'+note('같은 성공 결과를 이 노드에 여러 번 넣으면 반복 처리될 수 있습니다. 타격당 한 번만 연결합니다. DOT는 피해 가이드의 틱별 경직 옵션을 사용하세요.')+'<p><a href="DAMAGE_NODES_FORMULA_GUIDE_KO.html#stagger-result">피해 가이드의 상세 핀·DOT 연결</a></p>'))))
     s.append(('resistance','저항·면역',chapter('resistance','강인함·경직 저항·슈퍼아머·CC 면역',pins([
         ('Tenacity · 강인함','CC 지속시간 감소에 사용합니다. 체크된 유한 스탯 효과의 지속시간에도 적용할 수 있습니다. 경직 저항과 다른 값입니다.'),('Stagger Resistance · 경직 저항','최종 경직 피해가 이 값보다 <strong>클 때</strong> 경직이 가능합니다. 같으면 발동하지 않습니다. 경직 시간 자체를 강인함으로 줄이는 구조는 아닙니다.'),('Super Armor · 슈퍼아머','경직 발동을 막는 핸들 기반 효과. 기절·속박·그로기까지 모두 막는 통합 면역이 아닙니다.'),('CC Immunity · CC 면역','새 기절·속박 등 CC 적용을 막습니다. 이미 걸린 상태를 자동 제거하지는 않습니다.')])+node('guarantee-ownership','Apply Super Armor / Apply CC Immunity','일반 Actor 대상 효과입니다. 액션 동안만 보장하려면 Apply Action 계열, 아이템 보유 동안이면 Apply Item 계열을 선택합니다.',pins([('일반 Target / Spec','실제 대상 Actor / Duration과 Source. 성공 핸들을 보관해 대응 Remove 노드로 조기 제거합니다.'),('액션 귀속','Action Component + Action Handle. 액션 종료·취소 때 회수.'),('아이템 귀속','런타임 Self. 아이템 해제 때 회수.')])+'<p><a href="../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#owned-resources">액션 귀속과 자동 정리</a></p>'))))
     s.append(('stat-cc','스탯 효과',chapter('stat-cc','스탯으로 구현한 둔화 등 · 강인함 체크만',
@@ -476,8 +476,8 @@ def simplify_damage():
     text=path.read_text(encoding='utf-8')
     text=text.replace('<span id="stagger-formula"></span>','')
     if 'apply-stagger-context' in DetailBlocks(text).blocks:
-        replacement='<span id="apply-stagger-context"></span><span id="stagger-result"></span>'+node('stagger-template','Stagger Template · DOT 경직 수치','DOT의 Apply Stagger And Groggy Each Tick을 체크한 뒤 지정할 경직·그로기 수치 구조체입니다. 직접 피해에서는 위 From Result 노드의 개별 핀을 사용합니다.',pins([
-            ('Base Stagger Damage','틱의 기본 경직력. 0이면 경직 시도 없음.'),('Stagger Multiplier','경직 피해 배율, 기본1. 그로기 피해 배율이 아닙니다.'),('Base Groggy Damage','틱의 기본 그로기 피해. 0이면 게이지 피해 없음. 대상이 게이지를 사용해야 실제 감소.'),('Source / Effect Name','출처 구조체와 효과 이름. 피해 이름 제한을 대신하지 않습니다.')])+note('DOT 등록 핸들을 Damage Result에 연결하지 않습니다. 실제 적용된 틱의 경직 요청은 시스템이 처리하므로 같은 틱을 별도 콜백에서도 다시 처리하지 마세요. 저수준 Hit Context 요청 조립 노드는 새 콘텐츠의 일반 경로에서 안내하지 않습니다.'),'DOT 구조체')
+        replacement='<span id="apply-stagger-context"></span><span id="stagger-result"></span>'+node('stagger-template','Stagger Template · DOT 경직 수치','DOT의 Apply Stagger And Groggy Each Tick(새 구조체 기본 true)을 켠 뒤 지정할 경직 수치 구조체입니다. 그로기는 실제 체력 피해에서 자동 계산합니다. 직접 피해에서는 위 From Result 노드의 개별 핀을 사용합니다.',pins([
+            ('Base Stagger Damage','틱의 기본 경직력. 0이면 경직 시도 없음.'),('Stagger Multiplier','경직 피해 배율, 기본1. 그로기 피해 배율이 아닙니다.'),('Base Groggy Damage','호환용 옛 필드로 무시됩니다. 틱의 실제 체력 피해 × 그로기 증폭 × 저항 잔여 비율을 사용합니다. 0으로 설정해도 그로기는 켜져 있습니다.'),('Source / Effect Name','출처 구조체와 효과 이름. 피해 이름 제한을 대신하지 않습니다.')])+note('DOT 등록 핸들을 Damage Result에 연결하지 않습니다. 실제 적용된 틱의 경직 요청은 시스템이 처리하므로 같은 틱을 별도 콜백에서도 다시 처리하지 마세요. 저수준 Hit Context 요청 조립 노드는 새 콘텐츠의 일반 경로에서 안내하지 않습니다.'),'DOT 구조체')
         text=replace_block(text,'apply-stagger-context',replacement)
         save('common/DAMAGE_NODES_FORMULA_GUIDE_KO.html',text)
     elif 'id="stagger-result"' not in text:
@@ -723,6 +723,30 @@ def update_other_skill_action_references():
         text=upsert_reference(text,'other-skill-actions','다른 스킬 허용 · 사용 성공 시 현재 액션 취소',body)
         save(url,text)
 
+def update_item_memory_references():
+    """DA-keyed, per-player acquisition and cooldown memory; no BP serialization."""
+    body=(
+        '<p>대상: <code>UARLoadoutItemInstance</code> 무기·액티브/패시브 유물. 같은 플레이어의 같은 DA는 획득 이력과 Skill Id별 쿨타임을 공유하고, 다른 DA·다른 플레이어와는 분리합니다. DA 에셋 자체를 수정하지 않습니다. 소비형 아이템·BP 변수 자동 저장·픽업별 저장·SaveGame 기능은 아닙니다.</p>'+
+        node('item-first-acquired','On Item First Acquired','이 플레이어에게 해당 DA 획득 이력이 없을 때 한 번 실행하는 런타임 이벤트입니다.',
+             pins([('Target','무기/유물 런타임 BP의 Self. 매개변수 핀 없이 직접 놓는 이벤트입니다.'),('순서','기본 보유 보정 적용 → 이력 기록 → 최초 획득 이벤트 → 기존 On Item Registered → 스킬 등록. 기존 등록 이벤트도 첫 획득 때 실행됩니다.')])+
+             note('처음 한 번 지급할 효과를 여기에, 매번 필요한 구독·보유 효과·아이템 타이머를 On Item Registered에 둡니다. 보존 기록 초기화 후 다음 획득은 다시 최초입니다. 새 이벤트를 연결하지 않은 기존 BP는 기존 등록 이벤트를 그대로 받습니다. 최초 콜백에서 지급된 보상은 임의 BP 부작용이므로 콜백이 등록을 중단해도 이력을 되돌리지 않습니다. 기본 검증/기본 보정 단계 실패는 최초 이력을 남기지 않습니다. 콜백 중 중첩 획득·기록 초기화 요청은 거절됩니다. 두 이벤트에서는 스킬 등록 전이므로 Set Item Skill Cooldown을 호출하지 마세요.'),'이벤트')+
+        node('item-acquired-query','Has Acquired Item Definition','현재 보유가 아니라 대상 플레이어의 DA별 최초 획득 이력을 조회합니다.',
+             pins([('Target','Get Item Owner → Get Loadout Component. 플레이어 BP에서는 Get Loadout Component.'),('Definition','조회할 아이템 DA 참조.'),('Return Value','획득 이력이 있으면 True. Null/종료 중 관리자는 False. 유물 등장 제외 배열과는 별도 기록입니다.')]),'조회')+
+        node('item-remembered-cooldown','Get Remembered Item Skill Cooldown','버린 아이템도 DA와 Skill Id로 보존 쿨타임을 조회합니다.',
+             pins([('Target / Definition / Skill Id','플레이어의 Loadout Component / 아이템 DA / DA 내부 스킬 이름.'),('Return Value','유효한 소유자·DA·스킬 조회면 True. 준비 여부는 Ready로 확인합니다.'),('Ready / Remaining / Total','Ready=사용 쿨타임 완료 여부, Remaining=남은 그룹 초, Total=시작/재설정 당시 전체 초. 보존 기록이 없거나 만료됐으면 True·0·0. 잘못된 조회는 반환 False·Ready=False·0·0.')]),'조회')+
+        node('clear-item-memory','Clear Item Acquisition And Cooldown Records','대상 플레이어의 모든 DA 획득 이력과 보존 쿨타임 기록만 지웁니다.',
+             pins([('Target','초기화할 플레이어의 Loadout Component.'),('Return Value','성공 True. 획득/스킬 거래 콜백 안 또는 소유자 종료 중에는 False.'),('Cleared Definitions / Cleared Cooldowns','지운 DA 획득 이력 수 / 아직 유효했던 DA+Skill Id 쿨타임 기록 수.')])+
+             note('다른 플레이어·인벤토리·현재 버프/스택·BP 변수·현재 등록 스킬 쿨타임·진행 액션은 변경하지 않습니다. 최초 이벤트를 즉시 재실행하지 않고 다음 획득 때 다시 최초로 판정합니다. 현재 쿨타임을 이후 명시적으로 변경/사용하면 새 보존 기록이 생깁니다. 변경 없이 버리는 것만으로 지운 기록을 다시 저장하지 않습니다. 이전 층 픽업을 다시 못 먹는 시점 등 외부 흐름에서 명시적으로 호출하세요. 등장 제외 배열은 지우지 않습니다.'),'초기화')+
+        '<p>쿨타임은 남은 시간을 멈춰 저장하지 않고 시작 당시 World/Player 종료 시각을 보관합니다. 버린 동안에도 그 시계가 흐르고 Pause는 기존대로 멈춥니다. 재획득은 남은 시간만 복원하며 공속/쿨감으로 재계산하거나 다시 시작하지 않습니다. Set/Modify/Reset Skill Cooldown도 같은 DA의 복사본과 보존 기록에 반영됩니다. 만료 기록은 조회·등록·변경·해제 때 정리하며 기록마다 Tick/타이머를 만들지 않습니다. 만료돼도 최초 획득 이력은 유지합니다.</p>'+
+        '<p>관리자/플레이어 종료에서 기록이 해제됩니다. 플레이어 재생성·레벨 전환 보존은 제공하지 않습니다. Blueprint 변수·탄약·충전의 자체 카운터는 자동 보존하지 않으며 필요하면 기존 플레이어 귀속 상태를 조회하세요. 아이템 전용 타이머는 버릴 때 여전히 회수됩니다.</p>')
+    for url in ['nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html','nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html','precautions/ACTION_LIFECYCLE_GUIDE_KO.html']:
+        text=(GUIDES/url).read_text(encoding='utf-8')
+        text=text.replace('같은 이름의 다른 아이템 스킬과 다른 자체 스킬은 바꾸지 않습니다.',
+                          '다른 DA의 동명 스킬과 다른 Skill Id는 바꾸지 않습니다. 같은 플레이어의 같은 DA 복사본은 쿨타임을 공유합니다.')
+        text=text.replace('아이템 해제 시 해당 스킬 기록이 제거됩니다.',
+                          '아이템 해제 시 활성 등록 기록은 제거되지만 유효한 DA별 쿨타임은 계속 흐르며 재획득 때 복원됩니다.')
+        save(url,upsert_reference(text,'item-memory','최초 획득 · 버리기와 재획득 쿨타임 · 기록 초기화',body))
+
 def main():
     build_controls()
     build_cc()
@@ -741,6 +765,7 @@ def main():
     update_delivery_taken_references()
     update_cooldown_reduction_references()
     update_other_skill_action_references()
+    update_item_memory_references()
     from update_time_group_guides import update
     update_timer_references()
     update()

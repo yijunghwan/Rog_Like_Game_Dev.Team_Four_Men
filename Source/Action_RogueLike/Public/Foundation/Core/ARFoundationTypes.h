@@ -91,7 +91,9 @@ enum class EARStatType : uint8
 	MagicDamageTakenIncrease,
 	Tenacity,
 	StaggerResistance,
-	MaxGroggy,
+	/** Percentage reduction of groggy damage from actual health loss (0-100). */
+	GroggyDamageResistance = 52,
+	MaxGroggy = 32,
 	GroggyRecoveryDelay,
 	GroggyRecoveryPerSecond,
 	Luck,
@@ -107,7 +109,7 @@ enum class EARStatType : uint8
 	CooldownReduction,
 	/** Player-only content value. No automatic income, spending, UI, or persistence. */
 	Money = 47,
-	Count = 52 UMETA(Hidden)
+	Count = 53 UMETA(Hidden)
 };
 
 UENUM(BlueprintType)
