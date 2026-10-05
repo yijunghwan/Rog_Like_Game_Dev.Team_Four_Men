@@ -105,7 +105,7 @@ Action_RogueLike/
 - 하나라도 쿨타임·사전 조건·액션 시작 조건에 실패하거나 비용이 부족하면 **그 묶음과 이후 묶음은 중단**하고, 앞서 통과한 묶음만 최종 거래 대상으로 남는다.
 - 최종 액션 시작 거래 자체가 실패하면 롤백 경로가 있다. '앞쪽 묶음은 어떤 상황에서도 무조건 실행'이라고 설명하지 않는다.
 - 같은 물리 키의 별도 상호작용·슬롯 요청까지 자동으로 한 우선순위 거래에 합치는 구조는 아니다.
-- 활성 스킬 그룹이 남아 있으면 새 스킬 요청을 막는다. 입력이 먹지 않을 때 End Action 누락도 확인한다.
+- 등록 아이템 스킬의 Action Request → Allow Other Skill Actions While Active는 기본 false로 새 스킬을 차단한다. 모든 기존 활성 스킬 액션이 허용해야 새 요청이 진행된다. Cancel On Other Skill Action은 Allow=true에서만 DA 편집/실행 가능하며, 새 그룹의 비용·액션 거래 성공 후 선택한 기존 액션만 OtherSkill 사유로 취소한다. 같은 승인 그룹끼리는 서로 차단/취소하지 않는다. 구르기와 그룹 없는 직접/보조 액션은 기존 규칙이다. Set Action Other Skill Rules로 실행 구간의 정책을 바꾸며 Is Other Skill Action Blocked는 차단 조회만 한다. 거절된 요청은 이전 실행을 취소하지 않는다. 취소 콜백의 콘텐츠 부작용은 커밋 후에 발생하므로 새 아이템/소유자 제거 시 실행 생략과 자동 환불 없음도 고려한다. 입력이 먹지 않으면 End Action 누락과 정책을 확인한다.
 
 ## 5. 스탯·효과의 수명 선택
 
@@ -238,6 +238,7 @@ python Scripts/validate_development_guides.py --js-json
 python Scripts/test_enemy_details_guide.py
 python Scripts/test_controls_guide.py
 python Scripts/test_timer_guide_references.py
+python Scripts/test_other_skill_action_guides.py
 python Scripts/test_damage_delivery_reduction_guides.py
 node Scripts/test_node_search_guide.js
 node Scripts/test_guide_controls.js

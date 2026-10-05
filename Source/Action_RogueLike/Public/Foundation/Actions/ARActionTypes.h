@@ -24,6 +24,10 @@ struct ACTION_ROGUELIKE_API FARActionRequest
 	// Actions are identified by their handle, not by a mandatory classification tag.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) EARTimeGroup TimeGroup = EARTimeGroup::World;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FARActionCancelRules CancelRules;
+	/** Controls later registered item-skill groups, not roll or native helper actions. False preserves existing skill assets. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bAllowOtherSkillActionsWhileActive = false;
+	/** Cancel this action only after another skill group commits successfully. Ignored while Allow is false. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(EditCondition="bAllowOtherSkillActionsWhileActive", HideEditConditionToggle)) bool bCancelOnOtherSkillAction = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBlockRollWhileActive = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBlockBasicMovementWhileActive = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bIsRollAction = false;

@@ -1,6 +1,6 @@
 # Action_RogueLike — Team Four Men
 
-현재 버전: **0.1.3-alpha.1** · [버전 파일](VERSION) · [변경 기록](CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 버전: **0.1.4** · [버전 파일](VERSION) · [변경 기록](CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
 팀 저장소: https://github.com/yijunghwan/Rog_Like_Game_Dev.Team_Four_Men
 
@@ -10,7 +10,9 @@ Unreal Engine 5.8 기반 싱글플레이 액션 로그라이크의 공통 개발
 
 현재는 **개발자 통합·검증 단계**입니다. 기능과 참고 문서를 공유하는 저장소이며, 최종 게임 패키지나 안정성이 보증된 정식 릴리스가 아닙니다. 배포 전 확인 사항은 아래에 공개합니다.
 
-이번 시스템 패치는 직접·DOT 받는 피해 증가 스탯을 추가합니다. 기본값은 0이며 전체 + 직접 또는 DOT + 속성 증가를 합산합니다. 앞선 직접·DOT 피해 감소, 스킬별 쿨감 적용 여부, 공속 비례 쿨타임과 런타임 계산·재설정도 포함합니다. 기존 스탯 저장 번호와 기본 동작은 유지합니다. `feature/excalibur`에서 통합을 준비하며 main 배포 태그를 새로 만든 것은 아닙니다.
+이번 0.1.4 시스템 패치는 스킬 DA에 시전 중 다른 스킬 허용·다른 스킬 사용 성공 시 현재 액션 취소 설정을 추가합니다. 취소 설정은 허용을 켰을 때만 편집할 수 있고, 기본값은 둘 다 꺼짐으로 기존 BP·DA 동작을 유지합니다. 새 요청이 조건·쿨타임·비용 검사에서 실패하면 기존 액션은 유지됩니다. 진행 중 설정을 바꾸는 런타임 노드와 관련 가이드도 추가했습니다. 에디터·Development 게임 빌드와 AR 자동 테스트 82개가 통과했습니다.
+
+앞선 직접·DOT 받는 피해 증가/감소, 스킬별 쿨감 적용 여부, 공속 비례 쿨타임과 런타임 계산·재설정도 포함합니다. 이번 브랜치 공유에는 개발자가 저장한 테스트 맵과 제작 중인 엑스칼리버 BP·DA·기획서도 포함하지만, 콘텐츠 완성이나 실제 플레이 검증을 뜻하지는 않습니다. `feature/excalibur`에서 통합을 준비하며 main 반영·배포 태그 생성은 하지 않았습니다. 0.1.4는 작업 버전 표기이며 정식 릴리스 선언은 아닙니다.
 
 팀 버전 규칙은 **콘텐츠 추가 시 두 번째 숫자**, **호환되는 시스템 보강·버그 수정 시 세 번째 숫자**를 올리는 방식입니다. 자세한 예외와 확정 절차는 팀 개발 규칙을 확인하세요.
 
@@ -110,6 +112,7 @@ python Scripts/validate_development_guides.py --js-json
 python Scripts/test_enemy_details_guide.py
 python Scripts/test_controls_guide.py
 python Scripts/test_timer_guide_references.py
+python Scripts/test_other_skill_action_guides.py
 node Scripts/test_node_search_guide.js
 node Scripts/test_guide_controls.js
 git diff --check

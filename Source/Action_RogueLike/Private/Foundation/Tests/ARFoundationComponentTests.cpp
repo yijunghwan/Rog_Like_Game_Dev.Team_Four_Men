@@ -1568,6 +1568,124 @@ bool FARSkillPriorityTransactionTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAROtherSkillActionPolicyTest,
+	"AR.Foundation.Items.OtherSkillActionPolicy",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAROtherSkillActionPolicyTest::RunTest(const FString& Parameters)
+{
+	FEditorScriptExecutionGuard ScriptGuard;
+	const FBoolProperty* CancelProperty = FindFProperty<FBoolProperty>(FARActionRequest::StaticStruct(), TEXT("bCancelOnOtherSkillAction"));
+	if (!TestNotNull(TEXT("DA cancellation option is reflected"), CancelProperty)) return false;
+	TestEqual(TEXT("Cancel option is disabled until Allow is checked"), CancelProperty->GetMetaData(TEXT("EditCondition")), FString(TEXT("bAllowOtherSkillActionsWhileActive")));
+	TestFalse(TEXT("Old DA default keeps other skills blocked"), FARActionRequest().bAllowOtherSkillActionsWhileActive);
+	TestEqual(TEXT("Existing cancellation enum numbers are preserved"), static_cast<uint8>(EARActionCancelReason::Manual), static_cast<uint8>(8));
+
+	for (int32 Mode = 0; Mode < 7; ++Mode)
+	{
+		ARFoundationTests::FScopedTestWorld TestWorld;
+		ARFoundationTests::FScopedItemSkillEventRecorder Recorder;
+		AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
+		if (!TestNotNull(TEXT("Player exists"), Player)) return false;
+		ARFoundationTests::BeginPlayerSkillSystems(Player);
+		UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+		UARActionComponent* Actions = Player->GetActionComponent();
+		UARItemDefinition* OldDefinition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_PassiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARSkillDefinition OldA = ARFoundationTests::MakeSkill(TEXT("OldA"), ARGameplayTags::Input_Skill_Primary, 0, 1.0f);
+		FARSkillDefinition OldB = ARFoundationTests::MakeSkill(TEXT("OldB"), ARGameplayTags::Input_Skill_Primary, 0, 1.0f);
+		OldA.ActionRequest.bAllowOtherSkillActionsWhileActive = Mode != 0 && Mode != 2;
+		OldA.ActionRequest.bCancelOnOtherSkillAction = true;
+		OldB.ActionRequest.bAllowOtherSkillActionsWhileActive = Mode != 0;
+		OldDefinition->SkillDefinitions = {OldA, OldB};
+		UARItemDefinition* NewDefinition = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_PassiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARSkillDefinition NewA = ARFoundationTests::MakeSkill(TEXT("NewA"), ARGameplayTags::Input_Skill_1, 0, Mode == 3 ? 200.0f : 10.0f);
+		FARSkillDefinition NewB = ARFoundationTests::MakeSkill(TEXT("NewB"), ARGameplayTags::Input_Skill_1, Mode == 5 ? 1 : 0, Mode == 5 ? 200.0f : 5.0f);
+		NewA.ActionRequest.bCancelOnOtherSkillAction = true; // Inactive because Allow=false.
+		NewDefinition->SkillDefinitions = {NewA, NewB};
+		FARRequestStatus Status;
+		if (!TestNotNull(TEXT("Old item registers"), Loadout->CommitLoadoutAcquisition(Loadout->BeginLoadoutAcquisition(OldDefinition).Token, Status))) return false;
+		UARLoadoutItemInstance* NewItem = Loadout->CommitLoadoutAcquisition(Loadout->BeginLoadoutAcquisition(NewDefinition).Token, Status);
+		if (!TestNotNull(TEXT("New item registers"), NewItem)) return false;
+		if (Mode == 4) TestTrue(TEXT("Set incoming skill on cooldown"), Loadout->SetItemSkillCooldown(NewItem, TEXT("NewA"), 100.0f));
+		FARSkillGroupHandle OldGroup;
+		TestTrue(TEXT("Same-request skills do not block/cancel each other"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, OldGroup).IsSuccess());
+		TestEqual(TEXT("Both original skills execute"), Recorder.Executions.Num(), 2);
+		if (Recorder.Executions.Num() != 2) return false;
+		const FARActionHandle OldAHandle = Recorder.Executions[0].Handle;
+		const FARActionHandle OldBHandle = Recorder.Executions[1].Handle;
+		// Order of equal-priority skills need not be stable.
+		const FARActionHandle ReplaceableHandle = Recorder.Executions[0].SkillId == TEXT("OldA") ? OldAHandle : OldBHandle;
+		const FARActionHandle PersistentHandle = ReplaceableHandle == OldAHandle ? OldBHandle : OldAHandle;
+		bool Applied = false;
+		FARStatModifierSpec Modifier;
+		Modifier.StatType = EARStatType::AttackPower;
+		Modifier.Value = 7.0f;
+		Actions->ApplyActionStatModifier(ReplaceableHandle, Modifier, Applied);
+		TestTrue(TEXT("Old execution owns a stat modifier"), Applied);
+		FTimerDynamicDelegate Event;
+		Event.BindUFunction(NewItem, TEXT("ReceiveItemRegistered"));
+		const FTimerHandle Timer = Actions->SetGroupedActionTimerByEvent(ReplaceableHandle, Event, 10.0f, true, Applied);
+		TestTrue(TEXT("Old execution owns a timer"), Applied);
+		const float ManaBefore = Player->GetManaComponent()->GetCurrent();
+		if (Mode == 6)
+		{
+			Recorder.OnCancel = [&](const ARFoundationTests::FItemSkillEventRecord& Entry)
+			{
+				if (Entry.Handle != ReplaceableHandle) return;
+				TestFalse(TEXT("Old action cleaned before cancellation callback"), Actions->IsActionActive(Entry.Handle));
+				FARSkillGroupHandle Reentrant;
+				TestFalse(TEXT("Cancel callback cannot recursively start another transaction"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, Reentrant).IsSuccess());
+				FARLoadoutDropRequest Drop;
+				TestTrue(TEXT("Callback can remove the incoming item safely"), Loadout->DiscardLoadoutItem(NewItem->GetInstanceId(), Drop, Status));
+				if (Drop.SpawnedPickup) Drop.SpawnedPickup->Destroy();
+			};
+		}
+		FARSkillGroupHandle NewGroup;
+		FARRequestStatus Result = Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_1, NewGroup);
+		if (Mode == 0 || Mode == 2 || Mode == 3 || Mode == 4)
+		{
+			TestFalse(TEXT("Blocked/resource/cooldown rejection does not commit"), Result.IsSuccess());
+			TestFalse(TEXT("Rejected request has no group"), NewGroup.IsValid());
+			TestEqual(TEXT("Rejected request leaves cost untouched"), Player->GetManaComponent()->GetCurrent(), ManaBefore);
+			TestEqual(TEXT("Rejected request emits no cancellation"), Recorder.Cancellations.Num(), 0);
+			TestTrue(TEXT("Rejected request leaves old actions active"), Actions->IsActionActive(ReplaceableHandle) && Actions->IsActionActive(PersistentHandle));
+			if (Mode == 2)
+			{
+				TestTrue(TEXT("Runtime setter opens the cancellation window"), Actions->SetActionOtherSkillRules(ReplaceableHandle, true, true));
+				Result = Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_1, NewGroup);
+				TestTrue(TEXT("Incoming group can then commit"), Result.IsSuccess());
+			}
+		}
+		if (Result.IsSuccess())
+		{
+			TestFalse(TEXT("Only opted-in old action is cancelled"), Actions->IsActionActive(ReplaceableHandle));
+			TestTrue(TEXT("Other old action stays active"), Actions->IsActionActive(PersistentHandle));
+			TestEqual(TEXT("One old skill cancellation notification"), Recorder.Cancellations.Num(), 1);
+			if (Recorder.Cancellations.Num() == 1) TestEqual(TEXT("Distinct cancellation reason"), Recorder.Cancellations[0].Reason, EARActionCancelReason::OtherSkill);
+			TestEqual(TEXT("Cancelled action stat is removed"), Player->GetStatsComponent()->GetFinalStat(EARStatType::AttackPower), 0.0f);
+			TestFalse(TEXT("Cancelled action timer is removed"), TestWorld.World->GetSubsystem<UARTimeSubsystem>()->DoesTimeGroupTimerExist(Timer));
+			TestFalse(TEXT("Stale handle cannot change rules"), Actions->SetActionOtherSkillRules(ReplaceableHandle, true, false));
+			TestEqual(TEXT("Surviving old group receives only its original release"), Loadout->ReleaseSkillInput(OldGroup), 1);
+			if (Recorder.Releases.Num() == 1) TestEqual(TEXT("Release keeps the surviving execution handle"), Recorder.Releases[0].Handle, PersistentHandle);
+			TestEqual(TEXT("Accepted cost is consumed once"), Player->GetManaComponent()->GetCurrent(), ManaBefore - (Mode == 5 ? 10.0f : 15.0f));
+			if (Mode == 6)
+			{
+				TestEqual(TEXT("Incoming item removed during callback is never executed"), Recorder.Executions.Num(), 2);
+				TestEqual(TEXT("Only persistent old action remains"), Actions->GetActiveActionCount(), 1);
+			}
+			else
+			{
+				TestEqual(TEXT("Accepted same-group skills survive each other"), Recorder.Executions.Num(), Mode == 5 ? 3 : 4);
+				TestTrue(TEXT("New default blocker prevents further requests"), Actions->IsOtherSkillActionBlocked());
+				TestEqual(TEXT("Incoming release is independently routed"), Loadout->ReleaseSkillInput(NewGroup), Mode == 5 ? 1 : 2);
+			}
+		}
+		Recorder.OnCancel = nullptr;
+		Actions->CancelAllActions();
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARActiveRelicSlotInputTest,
 	"AR.Foundation.Items.ActiveRelicSlotInput",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
