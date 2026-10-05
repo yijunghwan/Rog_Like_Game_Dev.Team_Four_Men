@@ -335,7 +335,8 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 {
 	FARRequestStatus Status;
 	GroupHandle = FARSkillGroupHandle();
-	if (bEndingPlay || bDispatchingSkillExecution || !PlayerOwner || PlayerOwner->IsGameplayInputBlocked() || !ActiveSkillGroups.IsEmpty())
+	if (bEndingPlay || bDispatchingSkillExecution || !PlayerOwner || PlayerOwner->IsGameplayInputBlocked()
+		|| !ActionComponent || ActionComponent->IsOtherSkillActionBlocked())
 	{
 		Status.Result = EARRequestResult::Blocked;
 		return Status;
@@ -351,6 +352,8 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 		return Status;
 	}
 
+	FARSkillGroupHandle PendingGroup;
+	PendingGroup.Id = FGuid::NewGuid();
 	float ReservedMana = 0.0f;
 	float ReservedStamina = 0.0f;
 	TArray<FARRegisteredSkillRecord*> Accepted;
@@ -380,7 +383,9 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 				bGroupValid = false;
 				break;
 			}
-			if (!ActionComponent->CanStartAction(Skill->Definition.ActionRequest).IsSuccess())
+			FARActionRequest ActionRequest = Skill->Definition.ActionRequest;
+			ActionRequest.SkillGroupHandle = PendingGroup;
+			if (!ActionComponent->CanStartAction(ActionRequest).IsSuccess())
 			{
 				Status.Result = EARRequestResult::Blocked;
 				bGroupValid = false;
@@ -441,7 +446,7 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 		return Status;
 	}
 
-	GroupHandle.Id = FGuid::NewGuid();
+	GroupHandle = PendingGroup;
 	TArray<FARActionHandle> StartedHandles;
 	StartedHandles.Reserve(Accepted.Num());
 	for (FARRegisteredSkillRecord* Skill : Accepted)
@@ -480,6 +485,9 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 		Execution.Instance = Skill->Instance;
 		Execution.SkillId = Skill->Definition.SkillId;
 	}
+	// Commit is complete: rejected requests never cancel the previous execution.
+	// Capture/update all skill records first; cancellation can remove items/skills.
+	ActionComponent->CancelActionsOnOtherSkillStart(GroupHandle);
 	// Blueprint callbacks may remove items/skills or cancel other actions. Do not retain array pointers across them.
 	for (int32 Index = 0; Index < ExecutionsToDispatch.Num(); ++Index)
 	{

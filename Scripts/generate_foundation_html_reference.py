@@ -82,6 +82,8 @@ PURPOSE = {
     "CancelAllActions": "진행 중인 행동을 모두 취소",
     "CancelActionsByItemInstance": "특정 아이템 인스턴스의 행동을 취소",
     "SetActionCancelRules": "행동 핸들의 취소 규칙을 변경",
+    "SetActionOtherSkillRules": "현재 아이템 스킬 액션의 다른 스킬 허용·새 스킬 사용 시 취소 규칙을 변경",
+    "IsOtherSkillActionBlocked": "실행 중인 아이템 스킬 액션이 새 스킬 요청을 차단하는지 조회",
     "SetActionRollBlocked": "행동이 구르기를 막는지 설정",
     "SetActionBasicMovementBlocked": "행동이 기본 이동을 막는지 설정",
     "RegisterActionHitbox": "히트박스를 행동에 귀속해 종료 시 정리",
