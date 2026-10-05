@@ -144,7 +144,8 @@ enum class EARActionCancelReason : uint8
 	BasicMovementInput,
 	ItemRemoved,
 	Death,
-	Manual
+	Manual,
+	OtherSkill
 };
 
 UENUM(BlueprintType)

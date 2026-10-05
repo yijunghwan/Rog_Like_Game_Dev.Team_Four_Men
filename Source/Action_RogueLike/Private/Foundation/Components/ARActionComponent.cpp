@@ -65,6 +65,17 @@ FARRequestStatus UARActionComponent::CanStartAction(const FARActionRequest& Requ
 		Status.Result = EARRequestResult::Blocked;
 		return Status;
 	}
+	if (!Request.bIsRollAction && Request.SkillGroupHandle.IsValid()
+		&& ActiveActions.ContainsByPredicate([&Request](const FARActiveAction& Action)
+		{
+			return !Action.Request.bIsRollAction && Action.Request.SkillGroupHandle.IsValid()
+				&& Action.Request.SkillGroupHandle.Id != Request.SkillGroupHandle.Id
+				&& !Action.Request.bAllowOtherSkillActionsWhileActive;
+		}))
+	{
+		Status.Result = EARRequestResult::Blocked;
+		return Status;
+	}
 	Status.Result = EARRequestResult::Success;
 	return Status;
 }
@@ -192,6 +203,44 @@ bool UARActionComponent::SetActionCancelRules(FARActionHandle Handle, const FARA
 		return true;
 	}
 	return false;
+}
+
+bool UARActionComponent::SetActionOtherSkillRules(FARActionHandle Handle, bool bAllowOtherSkillActions, bool bCancelOnOtherSkillAction)
+{
+	if (FARActiveAction* Action = FindActiveAction(Handle))
+	{
+		Action->Request.bAllowOtherSkillActionsWhileActive = bAllowOtherSkillActions;
+		Action->Request.bCancelOnOtherSkillAction = bCancelOnOtherSkillAction;
+		return true;
+	}
+	return false;
+}
+
+bool UARActionComponent::IsOtherSkillActionBlocked() const
+{
+	return ActiveActions.ContainsByPredicate([](const FARActiveAction& Action)
+	{
+		return !Action.Request.bIsRollAction && Action.Request.SkillGroupHandle.IsValid()
+			&& !Action.Request.bAllowOtherSkillActionsWhileActive;
+	});
+}
+
+int32 UARActionComponent::CancelActionsOnOtherSkillStart(FARSkillGroupHandle NewGroup)
+{
+	if (!NewGroup.IsValid()) return 0;
+	TArray<FARActionHandle> Handles;
+	for (const FARActiveAction& Action : ActiveActions)
+	{
+		if (Action.Request.SkillGroupHandle.Id != NewGroup.Id
+			&& ShouldCancelForReason(Action, EARActionCancelReason::OtherSkill)) Handles.Add(Action.Handle);
+	}
+	int32 Cancelled = 0;
+	// Cancellation callbacks may mutate active actions or remove the incoming item.
+	for (const FARActionHandle& Handle : Handles)
+	{
+		if (CancelAction(Handle, EARActionCancelReason::OtherSkill)) ++Cancelled;
+	}
+	return Cancelled;
 }
 
 bool UARActionComponent::SetActionRollBlocked(FARActionHandle Handle, bool bBlocked)
@@ -389,6 +438,9 @@ bool UARActionComponent::ShouldCancelForReason(const FARActiveAction& Action, EA
 	case EARActionCancelReason::Stun: return Action.Request.CancelRules.bCancelOnStun;
 	case EARActionCancelReason::Roll: return Action.Request.CancelRules.bCancelOnRoll;
 	case EARActionCancelReason::BasicMovementInput: return Action.Request.CancelRules.bCancelOnBasicMovementInput;
+	case EARActionCancelReason::OtherSkill:
+		return !Action.Request.bIsRollAction && Action.Request.SkillGroupHandle.IsValid()
+			&& Action.Request.bAllowOtherSkillActionsWhileActive && Action.Request.bCancelOnOtherSkillAction;
 	case EARActionCancelReason::Root: return Action.Request.bIsRollAction;
 	default: return true;
 	}

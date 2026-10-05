@@ -56,6 +56,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Action") int32 CancelActionsByItemInstance(FGuid ItemInstanceId, EARActionCancelReason Reason = EARActionCancelReason::ItemRemoved);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Action") bool SetActionCancelRules(FARActionHandle Handle, const FARActionCancelRules& Rules);
+	/** Changes this running item's permission/cancellation policy. Does not cancel anything immediately. */
+	UFUNCTION(BlueprintCallable, Category="AR|Action") bool SetActionOtherSkillRules(FARActionHandle Handle, bool bAllowOtherSkillActions, bool bCancelOnOtherSkillAction);
+	/** Any active registered item-skill action can block a later skill request. Roll has separate rules. */
+	UFUNCTION(BlueprintPure, Category="AR|Action") bool IsOtherSkillActionBlocked() const;
+	// Loadout calls this only after the new group's costs/actions/cooldowns have committed.
+	int32 CancelActionsOnOtherSkillStart(FARSkillGroupHandle NewGroup);
 	UFUNCTION(BlueprintCallable, Category="AR|Action") bool SetActionRollBlocked(FARActionHandle Handle, bool bBlocked);
 	UFUNCTION(BlueprintCallable, Category="AR|Action") bool SetActionBasicMovementBlocked(FARActionHandle Handle, bool bBlocked);
 	UFUNCTION(BlueprintCallable, Category="AR|Action") bool RegisterActionHitbox(FARActionHandle Handle, AActor* HitboxActor);

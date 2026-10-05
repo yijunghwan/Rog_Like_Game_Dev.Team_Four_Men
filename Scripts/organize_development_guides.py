@@ -692,6 +692,37 @@ def update_cooldown_reduction_references():
         '<p>'+link('ITEM_ASSET_CREATION_GUIDE_KO.html#skills','DA 스킬 설정')+' · '+link('../common/OBJECT_STAT_GUIDE_KO.html','쿨감 스탯·상한 참고')+'</p>')
     save(url,text)
 
+def update_other_skill_action_references():
+    """Shared item-skill concurrency policy; preserve native/roll and old assets."""
+    url='nsh/ITEM_ASSET_CREATION_GUIDE_KO.html'
+    text=(GUIDES/url).read_text(encoding='utf-8')
+    if '<code>Action Request → Allow Other Skill Actions While Active</code>' not in text:
+        rows=(
+            '<tr><td><code>Action Request → Allow Other Skill Actions While Active</code></td><td>시전 중 다른 아이템 스킬 허용</td><td>기본 꺼짐(false). 켜면 이 액션은 이후 스킬 요청을 막지 않습니다. 동시에 실행 중인 다른 액션 하나라도 차단하면 새 요청은 실패합니다. 구르기는 별도 설정입니다.</td></tr>\n'
+            '<tr><td><code>Action Request → Cancel On Other Skill Action</code></td><td>다른 스킬 사용 성공 시 현재 액션 취소</td><td>위 Allow를 켰을 때만 편집 가능합니다. 꺼져 있으면 저장된 취소 값이 true여도 동작하지 않습니다. 새 요청의 비용·액션 거래가 성공한 뒤 현재 액션만 OtherSkill 사유로 취소합니다. 같은 승인 그룹으로 함께 시작한 스킬끼리는 취소하지 않습니다.</td></tr>\n')
+        text=text.replace('      <tr><td><code>Action Request → Cancel Rules</code>', '      '+rows+'      <tr><td><code>Action Request → Cancel Rules</code>',1)
+    save(url,text)
+    body=(
+        '<p>아이템 DA → Skill Definitions → 해당 스킬 → Action Request에서 두 옵션을 설정합니다. 물리 키나 Input Action에 붙는 설정이 아니라 <strong>각 실행 액션의 정책</strong>입니다.</p>'+
+        pins([('Allow Other Skill Actions While Active','기본 False. 이 액션이 살아 있는 동안 이후 아이템 스킬 요청을 차단합니다. True이면 다른 스킬을 허용하되 다른 활성 액션의 차단·CC·쿨타임·비용 검사도 통과해야 합니다.'),
+              ('Cancel On Other Skill Action','기본 False. Allow=True일 때만 DA에서 활성화됩니다. 새 요청의 비용과 모든 승인 액션 시작이 성공하면 이 액션만 OtherSkill 사유로 취소합니다. Allow=False에서는 저장값과 관계없이 무시합니다.'),
+              ('함께 시작한 스킬','같은 승인 Skill Group 안의 스킬들은 기본 차단 옵션이 있어도 함께 시작하며 서로 취소하지 않습니다. 단순히 같은 물리 키라는 이유로 별도 요청까지 같은 그룹이 되는 것은 아닙니다.'),
+              ('설정 대상','등록 아이템 스킬 그룹의 액션을 제어합니다. 구르기는 Block Roll / Cancel On Roll을 사용합니다. 그룹 없이 직접 시작한 적·보조 액션의 기존 동작은 바꾸지 않습니다.')])+
+        node('set-other-skill-rules','Set Action Other Skill Rules','진행 중인 실행의 다른 스킬 허용·취소 규칙을 바꿉니다. 선딜에서는 차단하고 후딜에서 교체를 허용하는 등의 구간 제어에 사용합니다.',
+            pins([('Target','소유 플레이어의 Get Action Component 반환값.'),('Handle','Execute Item Skill에서 받은 해당 실행의 Action Handle.'),
+                  ('Allow Other Skill Actions','True=이 실행이 새 스킬 요청을 허용, False=차단.'),('Cancel On Other Skill Action','허용 상태에서 새 스킬 사용 성공 시 이 실행을 취소할지 지정.'),
+                  ('Return Value','유효한 실행을 변경하면 True. 오래된/다른 소유자 핸들은 False. 호출 즉시 액션을 취소하지 않고 DA도 변경하지 않습니다.')]))+
+        node('other-skill-blocked','Is Other Skill Action Blocked','활성 아이템 스킬 액션 중 새 스킬 요청을 차단하는 것이 있는지 조회합니다.',
+            pins([('Target','플레이어의 Action Component.'),('Return Value','차단 액션이 하나라도 있으면 True. False가 CC·코스트·쿨타임까지 통과했다는 뜻은 아닙니다.')]),'조회')+
+        note('새 스킬이 쿨타임·조건·코스트 부족 또는 액션 시작 거래 실패로 거절되면 이전 액션을 취소하지 않습니다. 새 요청이 커밋된 뒤의 취소 콜백이 소유자/아이템/새 액션을 제거하면 새 콘텐츠 실행이 생략될 수 있으며, 이 경우 이미 소비된 비용·쿨타임은 자동 환불되지 않습니다.')+
+        '<p><code>On Item Skill Cancelled(Skill Id, Action Handle, Reason=OtherSkill)</code>에서 그 실행의 자체 변수·연출·외부 구독을 정리합니다. 액션 타이머·귀속 효과는 먼저 자동 회수됩니다. 독립 회전 검·발사된 투사체·아이템 타이머를 무조건 지우지 마세요. 살아남은 다른 액션과 각 그룹의 입력 해제 신호는 그대로 유지됩니다.</p>')
+    for url in ['nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html','precautions/ACTION_LIFECYCLE_GUIDE_KO.html','precautions/SKILL_PRIORITY_GUIDE_KO.html']:
+        text=(GUIDES/url).read_text(encoding='utf-8')
+        text=text.replace('현재 시스템은 활성 그룹이 남아 있으면 새 스킬 요청을 차단합니다. End Action 누락을 확인하세요.',
+            '기본값은 활성 아이템 스킬 액션이 새 스킬을 차단합니다. Allow Other Skill Actions While Active로 허용하며 활성 액션 중 하나라도 차단하면 요청은 실패합니다. End Action 누락과 실행 중 옵션을 함께 확인하세요.')
+        text=upsert_reference(text,'other-skill-actions','다른 스킬 허용 · 사용 성공 시 현재 액션 취소',body)
+        save(url,text)
+
 def main():
     build_controls()
     build_cc()
@@ -709,6 +740,7 @@ def main():
     update_delivery_reduction_references()
     update_delivery_taken_references()
     update_cooldown_reduction_references()
+    update_other_skill_action_references()
     from update_time_group_guides import update
     update_timer_references()
     update()
