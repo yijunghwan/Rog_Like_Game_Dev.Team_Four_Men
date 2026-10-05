@@ -12,6 +12,7 @@
 #include "Foundation/Items/ARLoadoutItemInstance.h"
 #include "Foundation/Interaction/ARItemPickupActors.h"
 #include "Foundation/Interaction/ARWorldItemDropSubsystem.h"
+#include "UObject/StrongObjectPtr.h"
 
 #define LOCTEXT_NAMESPACE "ARLoadoutDisplay"
 
@@ -101,6 +102,8 @@ void UARLoadoutComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	PassiveRelics.Reset();
 	PendingAcquisitions.Reset();
 	PendingEvolutions.Reset();
+	AcquiredDefinitions.Reset();
+	RememberedCooldowns.Reset();
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -481,6 +484,7 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 		FARRegisteredSkillRecord* Skill = Accepted[Index];
 		Skill->CooldownTotal = CalculatedCooldowns.FindChecked(Skill->Handle.Id);
 		Skill->CooldownEndsAt = GetNow(Skill->Definition.CooldownTimeGroup) + Skill->CooldownTotal;
+		RememberAndShareCooldown(*Skill);
 		FARActiveItemSkillExecution& Execution = ExecutionsToDispatch.AddDefaulted_GetRef();
 		Execution.Instance = Skill->Instance;
 		Execution.SkillId = Skill->Definition.SkillId;
@@ -508,6 +512,7 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 
 TArray<FARRegisteredSkillUIData> UARLoadoutComponent::GetRegisteredSkillUIData() const
 {
+	PruneRememberedCooldowns();
 	TArray<FARRegisteredSkillUIData> Result;
 	for (const FARRegisteredSkillRecord& Skill : RegisteredSkills)
 	{
@@ -547,6 +552,7 @@ TArray<FARRegisteredSkillUIData> UARLoadoutComponent::GetRegisteredSkillUIData()
 
 bool UARLoadoutComponent::GetSkillCooldownState(FARRegisteredSkillHandle Handle, bool& bReady, float& Remaining, float& Total, float& Ratio) const
 {
+	PruneRememberedCooldowns();
 	const FARRegisteredSkillRecord* Skill = FindSkill(Handle);
 	if (!Skill)
 	{
@@ -566,6 +572,7 @@ bool UARLoadoutComponent::ResetSkillCooldown(FARRegisteredSkillHandle Handle)
 	{
 		Skill->CooldownEndsAt = 0.0;
 		Skill->CooldownTotal = 0.0f;
+		RememberAndShareCooldown(*Skill);
 		OnRegisteredSkillsChanged.Broadcast();
 		return true;
 	}
@@ -580,6 +587,7 @@ bool UARLoadoutComponent::ModifySkillCooldown(FARRegisteredSkillHandle Handle, f
 	const double Now = GetNow(Skill->Definition.CooldownTimeGroup);
 	Skill->CooldownEndsAt = FMath::Max(Now, Skill->CooldownEndsAt + DeltaSeconds);
 	NewRemaining = static_cast<float>(Skill->CooldownEndsAt - Now);
+	RememberAndShareCooldown(*Skill);
 	OnRegisteredSkillsChanged.Broadcast();
 	return true;
 }
@@ -598,7 +606,77 @@ bool UARLoadoutComponent::SetItemSkillCooldown(const UARLoadoutItemInstance* Ins
 	if (!FMath::IsFinite(EndsAt)) return false;
 	Skill->CooldownTotal = CooldownSeconds;
 	Skill->CooldownEndsAt = EndsAt;
+	RememberAndShareCooldown(*Skill);
 	OnRegisteredSkillsChanged.Broadcast();
+	return true;
+}
+
+bool UARLoadoutComponent::HasAcquiredItemDefinition(const UARItemDefinition* Definition) const
+{
+	return !bEndingPlay && IsValid(Definition) && AcquiredDefinitions.Contains(FSoftObjectPath(Definition));
+}
+
+bool UARLoadoutComponent::RecordFirstItemAcquisition(const UARItemDefinition* Definition)
+{
+	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed() || !IsValid(Definition)) return false;
+	const FSoftObjectPath Key(Definition);
+	if (AcquiredDefinitions.Contains(Key)) return false;
+	AcquiredDefinitions.Add(Key);
+	return true;
+}
+
+void UARLoadoutComponent::PruneRememberedCooldowns() const
+{
+	if (bEndingPlay) return;
+	for (auto It = RememberedCooldowns.CreateIterator(); It; ++It)
+		if (It.Value().EndsAt <= GetNow(It.Value().TimeGroup)) It.RemoveCurrent();
+}
+
+void UARLoadoutComponent::RememberAndShareCooldown(const FARRegisteredSkillRecord& Skill)
+{
+	if (bEndingPlay || !IsValid(Skill.Instance) || !IsValid(Skill.Instance->GetItemDefinition())) return;
+	PruneRememberedCooldowns();
+	const FARRememberedSkillKey Key{ FSoftObjectPath(Skill.Instance->GetItemDefinition()), Skill.Definition.SkillId };
+	const FARRememberedSkillCooldown Value{ Skill.CooldownEndsAt, Skill.CooldownTotal, Skill.Definition.CooldownTimeGroup };
+	if (Value.EndsAt > GetNow(Value.TimeGroup)) RememberedCooldowns.Add(Key, Value);
+	else RememberedCooldowns.Remove(Key);
+	for (FARRegisteredSkillRecord& Other : RegisteredSkills)
+	{
+		if (Other.Instance && FSoftObjectPath(Other.Instance->GetItemDefinition()) == Key.Definition && Other.Definition.SkillId == Key.SkillId)
+		{
+			Other.CooldownTotal = Value.Total;
+			Other.CooldownEndsAt = GetNow(Other.Definition.CooldownTimeGroup) + FMath::Max(0.0, Value.EndsAt - GetNow(Value.TimeGroup));
+		}
+	}
+}
+
+bool UARLoadoutComponent::GetRememberedItemSkillCooldown(const UARItemDefinition* Definition, FName SkillId,
+	bool& bReady, float& Remaining, float& Total) const
+{
+	bReady = false; Remaining = 0.0f; Total = 0.0f;
+	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed() || !IsValid(Definition)
+		|| SkillId.IsNone() || !Definition->SkillDefinitions.ContainsByPredicate(
+			[SkillId](const FARSkillDefinition& Skill) { return Skill.SkillId == SkillId; })) return false;
+	PruneRememberedCooldowns();
+	const FARRememberedSkillKey Key{ FSoftObjectPath(Definition), SkillId };
+	if (const FARRememberedSkillCooldown* Saved = RememberedCooldowns.Find(Key))
+	{
+		Remaining = FMath::Max(0.0f, static_cast<float>(Saved->EndsAt - GetNow(Saved->TimeGroup)));
+		Total = Saved->Total;
+	}
+	bReady = Remaining <= 0.0f;
+	return true;
+}
+
+bool UARLoadoutComponent::ClearItemAcquisitionAndCooldownRecords(int32& ClearedDefinitions, int32& ClearedCooldowns)
+{
+	ClearedDefinitions = 0; ClearedCooldowns = 0;
+	if (bEndingPlay || bRegisteringItem || bDispatchingSkillExecution || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed()) return false;
+	PruneRememberedCooldowns();
+	ClearedDefinitions = AcquiredDefinitions.Num();
+	ClearedCooldowns = RememberedCooldowns.Num();
+	AcquiredDefinitions.Reset();
+	RememberedCooldowns.Reset();
 	return true;
 }
 
@@ -743,6 +821,11 @@ UARLoadoutItemInstance* UARLoadoutComponent::CommitWeaponEvolution(FAREvolutionT
 
 bool UARLoadoutComponent::ValidateDefinition(const UARItemDefinition* Definition, FARRequestStatus& Status) const
 {
+	if (bRegisteringItem)
+	{
+		Status.Result = EARRequestResult::Blocked;
+		return false;
+	}
 	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed())
 	{
 		Status.Result = EARRequestResult::InvalidOwner;
@@ -810,7 +893,11 @@ bool UARLoadoutComponent::ValidateEvolutionCandidate(
 
 UARLoadoutItemInstance* UARLoadoutComponent::CreateAndRegisterInstance(const UARItemDefinition* Definition, FARRequestStatus& Status)
 {
+	TGuardValue<bool> RegistrationGuard(bRegisteringItem, true);
 	UARLoadoutItemInstance* Instance = NewObject<UARLoadoutItemInstance>(this, Definition->RuntimeBehaviorClass.Get());
+	// Acquisition callbacks run before inventory/skill references own this instance.
+	// Keep it alive even if Blueprint explicitly requests garbage collection.
+	TStrongObjectPtr<UARLoadoutItemInstance> PendingInstance(Instance);
 	if (!Instance)
 	{
 		Status.Result = EARRequestResult::Rejected;
@@ -845,18 +932,30 @@ void UARLoadoutComponent::UnregisterAndReleaseInstance(UARLoadoutItemInstance* I
 void UARLoadoutComponent::RegisterSkills(UARLoadoutItemInstance* Instance)
 {
 	if (!Instance || !Instance->GetItemDefinition()) return;
+	PruneRememberedCooldowns();
 	for (const FARSkillDefinition& Definition : Instance->GetItemDefinition()->SkillDefinitions)
 	{
 		FARRegisteredSkillRecord& Skill = RegisteredSkills.AddDefaulted_GetRef();
 		Skill.Handle.Id = FGuid::NewGuid();
 		Skill.Instance = Instance;
 		Skill.Definition = Definition;
+		const FARRememberedSkillKey Key{ FSoftObjectPath(Instance->GetItemDefinition()), Definition.SkillId };
+		if (const FARRememberedSkillCooldown* Saved = RememberedCooldowns.Find(Key))
+		{
+			Skill.CooldownTotal = Saved->Total;
+			// Normally the DA group is unchanged; preserve remaining seconds if a DA was edited.
+			Skill.CooldownEndsAt = GetNow(Definition.CooldownTimeGroup)
+				+ FMath::Max(0.0, Saved->EndsAt - GetNow(Saved->TimeGroup));
+		}
 	}
 	OnRegisteredSkillsChanged.Broadcast();
 }
 
 void UARLoadoutComponent::UnregisterSkills(UARLoadoutItemInstance* Instance)
 {
+	// Mutations already write the cache. Do not re-save here: an explicit memory
+	// clear must not be undone simply by dropping an unchanged active item.
+	PruneRememberedCooldowns();
 	RegisteredSkills.RemoveAll([Instance](const FARRegisteredSkillRecord& Skill) { return Skill.Instance == Instance; });
 	OnRegisteredSkillsChanged.Broadcast();
 }

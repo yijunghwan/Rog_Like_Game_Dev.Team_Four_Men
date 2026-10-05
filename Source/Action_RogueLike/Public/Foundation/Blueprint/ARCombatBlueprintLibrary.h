@@ -29,8 +29,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Combat")
 	static FARStaggerResult ApplyStaggerAndGroggyDamage(const FARStaggerRequest& Request);
 
-	/** Connect Apply Combat Damage's Return Value directly. Only an Applied result with a usable hit is processed; other outcomes do nothing. Does not deal HP damage or deduplicate repeated calls. */
-	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(DisplayName="Apply Stagger And Groggy Damage From Result", AutoCreateRefTerm="Source", AdvancedDisplay="Source,EffectName", CPP_Default_BaseStaggerDamage="0.0", CPP_Default_StaggerMultiplier="1.0", CPP_Default_BaseGroggyDamage="0.0", CPP_Default_EffectName="None"))
+	/** Connect Apply Combat Damage's Return Value directly. Groggy uses actual health loss; BaseGroggyDamage is ignored for compatibility. Non-Applied results do nothing. Does not deal HP damage or deduplicate repeated calls. */
+	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(DisplayName="Apply Stagger And Groggy Damage From Result", AutoCreateRefTerm="Source", AdvancedDisplay="Source,EffectName,BaseGroggyDamage", CPP_Default_BaseStaggerDamage="0.0", CPP_Default_StaggerMultiplier="1.0", CPP_Default_BaseGroggyDamage="0.0", CPP_Default_EffectName="None"))
 	static FARStaggerResult ApplyStaggerAndGroggyDamageFromResult(const FARCombatDamageResult& DamageResult, float BaseStaggerDamage, float StaggerMultiplier, float BaseGroggyDamage, const FARSourceInfo& Source, FName EffectName);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Combat")

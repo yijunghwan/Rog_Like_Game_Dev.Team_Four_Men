@@ -11,7 +11,8 @@ struct ACTION_ROGUELIKE_API FARStaggerRequestTemplate
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0")) float BaseStaggerDamage = 0.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0")) float StaggerMultiplier = 1.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0")) float BaseGroggyDamage = 0.0f;
+	/** Legacy serialized field retained for existing assets. Ignored: groggy uses the hit's actual health loss. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0", AdvancedDisplay, ToolTip="Legacy compatibility field; ignored. Groggy damage is calculated from actual health damage, amplification and resistance.")) float BaseGroggyDamage = 0.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FARSourceInfo Source;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName EffectName = NAME_None;
 };
@@ -48,4 +49,3 @@ struct ACTION_ROGUELIKE_API FARSuperArmorSpec
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Duration = -1.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FARSourceInfo Source;
 };
-

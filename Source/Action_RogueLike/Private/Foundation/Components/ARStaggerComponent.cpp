@@ -109,9 +109,17 @@ FARStaggerResult UARStaggerComponent::ApplyStaggerAndGroggyDamage(const FARStagg
 		}
 	}
 
-	const float GroggyAmplification = FMath::Max(0.0f, 1.0f + Request.HitContext.GroggyDamageAmplificationSnapshot / 100.0f);
-	const float RawGroggy = Request.Template.BaseGroggyDamage * StaggerPowerMultiplier * GroggyAmplification;
-	Result.FinalGroggyDamage = FMath::Max(0, FMath::FloorToInt(RawGroggy));
+	// Health loss already includes defense, critical and damage amplification. Do not apply those
+	// factors or stagger power a second time. Snapshots keep later BP callbacks from changing this hit.
+	const FARDamageHitContext& Hit = Request.HitContext;
+	if (FMath::IsFinite(Hit.HealthDamageSnapshot) && FMath::IsFinite(Hit.GroggyDamageAmplificationSnapshot)
+		&& FMath::IsFinite(Hit.GroggyDamageResistanceSnapshot))
+	{
+		const double Amplification = FMath::Max(0.0, 1.0 + static_cast<double>(Hit.GroggyDamageAmplificationSnapshot) / 100.0);
+		const double Resistance = FMath::Clamp(static_cast<double>(Hit.GroggyDamageResistanceSnapshot), 0.0, 100.0);
+		const double RawGroggy = FMath::Max(0.0, static_cast<double>(Hit.HealthDamageSnapshot)) * Amplification * (1.0 - Resistance / 100.0);
+		Result.FinalGroggyDamage = RawGroggy >= static_cast<double>(MAX_int32) ? MAX_int32 : FMath::FloorToInt(RawGroggy);
+	}
 	if (bUseGroggyGauge && !bGroggyDepletedLocked && Result.FinalGroggyDamage > 0)
 	{
 		const float Before = CurrentGroggy;

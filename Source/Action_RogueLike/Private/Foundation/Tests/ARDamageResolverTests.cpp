@@ -236,7 +236,7 @@ bool FARDeliveryReductionStatsTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("Direct reduction appends ID 48"), static_cast<int32>(EARStatType::DirectDamageReduction), 48);
 	TestEqual(TEXT("DOT reduction appends ID 49"), static_cast<int32>(EARStatType::DamageOverTimeReduction), 49);
-	TestEqual(TEXT("Public stat count includes all appended IDs"), static_cast<int32>(EARStatType::Count), 52);
+	TestEqual(TEXT("Public stat count includes all appended IDs"), static_cast<int32>(EARStatType::Count), 53);
 	const UEnum* Enum = StaticEnum<EARStatType>();
 	const int32 GroupIndex = Enum->GetIndexByValue(static_cast<int64>(EARStatType::OverallDamageReduction));
 	TestEqual(TEXT("Authoring direct entry is beside overall reduction"), Enum->GetIndexByValue(48), GroupIndex + 1);

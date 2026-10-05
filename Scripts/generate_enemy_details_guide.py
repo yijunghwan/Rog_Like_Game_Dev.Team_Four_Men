@@ -71,7 +71,7 @@ def generate():
                     ('Move Speed', '기본 보행 속도. 공통 원형 기본 600. ARBaseCharacter가 최종 Move Speed를 Character Movement의 Max Walk Speed와 Max Walk Speed Crouched에 반영합니다.'),
                     ('Attack Power', '공격 콘텐츠가 조회해 쓰는 공격력. 공통 원형 Map에는 기본 항목이 없어 별도 설정 전 기본값은 0입니다. 수치를 넣는다고 공격 그래프나 피해가 자동 생성되지는 않습니다.'),
                     ('Stagger Resistance / Tenacity', '경직 저항 / 강인함. 경직 저항은 타격 경직 수치와 비교하고, 강인함은 강인함 적용을 선택한 CC 등의 기간에 영향을 줍니다. 서로 다른 값입니다.'),
-                    ('그로기 항목', 'Max Groggy·Groggy Recovery Delay·Groggy Recovery Per Second는 아래 그로기 설정을 보세요. 공통 원형 Map에 없는 값은 별도로 지정하지 않으면 기본값 0입니다.'),
+                    ('그로기 항목', 'Groggy Damage Resistance·Max Groggy·Groggy Recovery Delay·Groggy Recovery Per Second는 아래 그로기 설정을 보세요. 공통 원형 Map에 없는 값은 별도로 지정하지 않으면 기본값 0입니다.'),
                     ('적에게 없는 플레이어 기능', 'Map에 Max Mana/Max Stamina 항목이 보이더라도 ARBaseEnemy에 플레이어의 Mana/Stamina 컴포넌트·입력이 자동 추가되지는 않습니다. Money는 플레이어 전용입니다.'),
                 ])
             + setting('stat-caps', 'Max Evasion / Max Critical Chance / Max Tenacity / Max Cooldown Reduction',
@@ -100,14 +100,15 @@ def generate():
                 ])
             + setting('groggy-stats', 'Max Groggy / Groggy Recovery Delay / Groggy Recovery Per Second',
                 'Stats Component → Base Stats', '그로기 최대값과 아직 소진되지 않은 게이지의 자연 회복 설정입니다.', [
+                    ('Groggy Damage Resistance', '받는 그로기 피해의 % 저항. 기본 0%, 최종 0~100%. 100%이면 게이지를 깎지 않으며 체력 피해·경직·CC 시간을 막는 수치는 아닙니다.'),
                     ('Max Groggy', '최대 게이지. 사용하려면 양수여야 합니다. 예: 100은 설명용 값이며 밸런스 고정값이 아닙니다. 최대값 0으로 시작하면 양수→0의 소진 전이가 생기지 않습니다.'),
                     ('Groggy Recovery Delay', '마지막으로 그로기 게이지 피해를 받은 뒤 자연 회복을 시작하기까지 기다리는 초. 0이면 추가 대기 없음. 그로기 기절 시간 설정이 아닙니다.'),
                     ('Groggy Recovery Per Second', '초당 자연 회복할 게이지 양. 0이면 자연 회복 없음. 최대 게이지를 넘지 않습니다.'),
-                    ('공통 원형 기본', '세 값은 공통 Base Stats Map에 기본 항목이 없어 별도 설정 전 기본값 0입니다. Use Groggy Gauge를 켰다면 적의 Base Stats에 필요한 값을 직접 넣으세요.'),
+                    ('공통 원형 기본', '네 값은 공통 Base Stats Map에 기본 항목이 없어 별도 설정 전 기본값 0입니다. Use Groggy Gauge를 켰다면 적의 Base Stats에 필요한 값을 직접 넣으세요.'),
                     ('최대값을 나중에 바꿀 때', '현재 게이지가 항상 새 최대값까지 자동 충전되는 것은 아닙니다. 시작 시 채우는 동작과 런타임 Max Groggy 변경을 구분하세요.'),
                 ])
             + note('<strong>게이지가 0이 된다고 자동으로 기절하지 않습니다.</strong> 실제 양수→0 전이에서 On Groggy Gauge Depleted를 한 번 알리고 소진 잠금이 걸립니다. 이 상태에서는 자연 회복과 추가 그로기 차감을 멈추며, 콘텐츠가 Reset Groggy Gauge로 복구해야 합니다.', 'bad')
-            + '<ol><li>Stagger Component에서 Use Groggy Gauge를 켭니다.</li><li>Stats Component의 Base Stats에 양수 Max Groggy와 원하는 자연 회복 값을 넣습니다.</li><li>공격 측에서 피해 결과에 양수 Base Groggy Damage를 전달하는지 확인합니다. HP 피해만으로 게이지가 감소하지 않습니다.</li><li>On Groggy Gauge Depleted에서 자기 기절·연출 등 원하는 반응을 만듭니다.</li><li>복구 시점을 정하고 Reset Groggy Gauge를 호출합니다. New Current Value=-1은 최대치 복구입니다.</li></ol>'
+            + '<ol><li>Stagger Component에서 Use Groggy Gauge를 켭니다.</li><li>Stats Component의 Base Stats에 양수 Max Groggy와 원하는 자연 회복 값을 넣습니다.</li><li>공격 측에서 직접 피해 결과를 Apply Stagger And Groggy Damage From Result에 연결하거나 DOT의 Apply Stagger And Groggy Each Tick을 켰는지 확인합니다(새 DOT 기본 켜짐). 실제 체력 피해에서 증폭·저항을 반영하며 실드만 맞으면 게이지는 감소하지 않습니다. 옛 Base Groggy Damage 값은 사용하지 않습니다.</li><li>On Groggy Gauge Depleted에서 자기 기절·연출 등 원하는 반응을 만듭니다.</li><li>복구 시점을 정하고 Reset Groggy Gauge를 호출합니다. New Current Value=-1은 최대치 복구입니다.</li></ol>'
             + '<p>즉시 복구할지, 해당 기절 종료 때 복구할지는 콘텐츠 정책입니다. 기절 적용이 CC 면역 등으로 실패했을 때의 복구도 처리하세요. 아래 링크에 실제 연결과 이벤트가 있습니다.</p>'
             + '<p><a href="ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html#groggy">소진 이벤트·자기 기절·게이지 복구</a> · <a href="ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html#stun-recovery">해당 기절 종료를 구분하는 방법</a> · <a href="../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#stagger-result">공격 측 그로기 피해 연결</a></p>', True)),
         ('stagger-settings', '경직·상태 면역', chapter('stagger-settings', 'Stagger / Status Effect · 경직과 CC를 구분',
@@ -177,7 +178,7 @@ def generate():
             ('플레이어 공격이 적에게 적용되지 않음', '<a href="#combat-team">Combat Team=Enemy</a>, <a href="#damage-enabled">Damage System Enabled</a>, 실제 피해 대상/공격 출처·생존 상태·충돌 판정을 확인.'),
             ('적이 움직이지 않음', '<a href="#ai-settings">AI Controller Class·Auto Possess AI·Auto Possess Player</a>, <a href="#walk-speed">Move Speed·이동 모드</a>, NavMesh·목표·CC 잠금·추적 그래프 실행을 확인.'),
             ('바닥에 묻히거나 시작 위치가 바뀜', '<a href="#plane-settings">평면 고정·시작 스냅·Origin</a>, <a href="#capsule-settings">캡슐 반높이와 중심 Z</a>, 바닥/외형 충돌 응답을 확인.'),
-            ('그로기가 줄지 않거나 이벤트가 오지 않음', '<a href="#use-groggy-gauge">Use Groggy Gauge</a>, <a href="#groggy-stats">Max Groggy&gt;0</a>, 공격 측 양수 그로기 피해·성공 결과 연결을 확인.'),
+            ('그로기가 줄지 않거나 이벤트가 오지 않음', '<a href="#use-groggy-gauge">Use Groggy Gauge</a>, <a href="#groggy-stats">Max Groggy&gt;0</a>, 실제 체력 피해·성공 결과 연결/DOT 체크·Groggy Damage Resistance를 확인.'),
             ('그로기가 소진 후 계속 0임', '자연 회복은 소진 잠금 중 멈춥니다. <a href="#groggy-settings">Reset Groggy Gauge 복구 정책</a>과 기절 적용 실패 분기를 확인.'),
             ('경직을 껐는데 기절/그로기는 작동함', '<a href="#can-be-staggered">Can Be Staggered</a>는 일반 경직만 제어합니다. CC·그로기·슈퍼아머는 각각 범위가 다릅니다.'),
             ('클래스 디폴트를 바꿨는데 맵의 한 적만 그대로임', '<a href="#where">인스턴스 덮어쓰기</a>, 선택 컴포넌트, Construction Script·BeginPlay에서 다시 설정하는 경로를 확인.'),

@@ -1,5 +1,7 @@
 # Foundation Blueprint 노드 목록과 테스트 콘텐츠 제작 안내
 
+> **현행 그로기 패치 (2026-10-06):** 아래 목록의 옛 BaseGroggyDamage는 호환용으로 남지만 계산에서 무시한다. 현행 그로기는 실제 체력 감소량(실드·초과 피해 제외)에 그로기 증폭과 % 저항을 반영한다. GroggyDamageResistance는 기본0%, 최종0~100%, 저장 번호52이며 기존 번호는 유지한다. 새 DOT Each Tick은 기본 true다. 현재 모든 핀과 기본값은 [전체 노드 검색](../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html), 공식은 [피해 가이드](../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#groggy-formula)를 우선한다.
+
 > **현행 추가 (2026-10-03):** 플레이어 전용 Money(번호47, 기본0) 및 Operation의 Permanent Flat(번호4)을 추가했다. 기존 enum 번호는 보존한다. 일반 Apply Stat Modifier에서만 기본값을 직접 증감하며 버프 기록 없이 Success 반환, 성공 시에도 빈 핸들이다. 부족한 기본 돈 잔액 차감·무효 수치 실패; Duration/Source/HUD/Tenacity/Stack Group 무시, Stack Only/Guarantee 거절. 아이템/액션/DA 기본 효과 및 컴포넌트 보정 등록은 Permanent Flat 거절. Get Final Stat/OnFinalStatChanged/플레이어의 전체 스탯 조회에 반영, 적·환경의 Money 적용 거절/전체 목록 제외. 자동 세이브·돈 UI·상점은 미구현. [기본값 수정 참고서](../Guides/common/OBJECT_STAT_GUIDE_KO.html#permanent-flat).
 
 > **현행 추가 (2026-10-03):** `Apply Crowd Control`은 DA 없이 Target Actor / CC Type(Stun·Root) / Duration(초, >0) / Affected By Tenacity(기본 true)를 받는 간편 CC 노드다. Success와 상태 핸들(Return Value)을 출력하며 Source / Failure Reason / Applied Duration은 고급 핀이다. 기존 상태·면역·동일 태그 긴 시간 갱신·종료 알림을 재사용한다. 기존 `Apply Status Effect`/`Remove Status Effect`와 CC 면역 노드는 유지한다. [적 제작 참고서](../Guides/hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html#apply-crowd-control).
