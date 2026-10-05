@@ -53,6 +53,12 @@ bool UARLoadoutItemInstance::RegisterItem()
 			DefaultGroups.Add(Spec.Source.SourceId, Handle);
 		}
 	}
+	if (UARLoadoutComponent* Loadout = ItemOwner->GetLoadoutComponent())
+	{
+		if (Loadout->RecordFirstItemAcquisition(Definition)) ReceiveItemFirstAcquired();
+	}
+	// The first-acquisition callback may remove the item or destroy its owner.
+	if (!bRegistered || !ItemOwner.IsValid() || ItemOwner->IsActorBeingDestroyed()) return false;
 	ReceiveItemRegistered();
 	return bRegistered;
 }

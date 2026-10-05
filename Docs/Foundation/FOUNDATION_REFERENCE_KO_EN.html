@@ -16,7 +16,7 @@ code{font-family:ui-monospace,Consolas,monospace;color:#e8d6a6;font-size:.93em;o
 .jump{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 26px}.jump a{background:#183a44;border:1px solid #315f65;border-radius:9px;color:#a7f3d9;padding:8px 11px;text-decoration:none}.jump a:hover{background:#24525c}
 </style></head><body><header><h1>Foundation 한·영 레퍼런스</h1>
 <p>스탯 이름 · 환경/적/플레이어 및 관련 컴포넌트 Details · Blueprint 노드 입력/출력</p>
-<div class="summary"><span class="pill">52개 스탯</span><span class="pill">31개 클래스 Details</span><span class="pill">118개 클래스 필드</span><span class="pill">251개 구조체 필드</span><span class="pill">263개 함수/이벤트 노드</span><span class="pill">42개 이벤트 디스패처</span></div></header><main class="wrap"><div class="intro">
+<div class="summary"><span class="pill">53개 스탯</span><span class="pill">31개 클래스 Details</span><span class="pill">118개 클래스 필드</span><span class="pill">251개 구조체 필드</span><span class="pill">263개 함수/이벤트 노드</span><span class="pill">42개 이벤트 디스패처</span></div></header><main class="wrap"><div class="intro">
 <strong>아이템 통합 안내 (2026-09-30)</strong> 이 페이지의 아이템 Definition·획득 노드 표는 통합 전 스냅샷이다.
 현행 아이템 필드와 새 조회·획득 노드는 <a href="../Guides/ITEM_ASSET_CREATION_GUIDE_KO.html">아이템 에셋 제작 가이드</a>를 확인한다.<br>
 <strong>범위</strong> 프로젝트 C++가 추가한 Foundation 및 기존 템플릿의 Blueprint 노드와 노출 필드를 다룬다.
@@ -54,7 +54,7 @@ World Context/Target 같은 핀은 에디터가 자동 연결하거나 숨길 �
 <tr class="entry" data-scope="stats"><td><strong>물리 피해 증폭</strong></td><td><code>PhysicalDamageAmplification</code></td><td>피해 증폭</td><td>물리 속성 피해만 증폭한다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>화염 피해 증폭</strong></td><td><code>FireDamageAmplification</code></td><td>피해 증폭</td><td>화염 속성 피해만 증폭한다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>마법 피해 증폭</strong></td><td><code>MagicDamageAmplification</code></td><td>피해 증폭</td><td>마법 속성 피해만 증폭한다.</td><td><code>0</code></td></tr>
-<tr class="entry" data-scope="stats"><td><strong>그로기 피해 증폭</strong></td><td><code>GroggyDamageAmplification</code></td><td>피해 증폭</td><td>공격이 주는 그로기 피해를 증폭한다.</td><td><code>0</code></td></tr>
+<tr class="entry" data-scope="stats"><td><strong>그로기 피해 증폭</strong></td><td><code>GroggyDamageAmplification</code></td><td>피해 증폭</td><td>실제 체력 감소량 기반 그로기 피해를 증폭한다. 경직력 배율은 곱하지 않는다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>전체 피격 피해 증가율</strong></td><td><code>OverallDamageTakenIncrease</code></td><td>피격 취약</td><td>물리·화염·마법 피격에서 직접 또는 DOT와 해당 속성 증가율을 합산한다. 공허는 제외.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>직접 피격 피해 증가율</strong></td><td><code>DirectDamageTakenIncrease</code></td><td>피격 취약</td><td>Direct 피해만 증가. 전체·속성과 합산하며 DOT·공허는 제외. 기본 0, 저장 번호 50.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>지속 피격 피해 증가율</strong></td><td><code>DamageOverTimeTakenIncrease</code></td><td>피격 취약</td><td>DOT 피해만 증가. 매 틱 대상의 현재 값 사용. 전체·속성과 합산하며 Direct·공허는 제외. 기본 0, 저장 번호 51.</td><td><code>0</code></td></tr>
@@ -63,6 +63,7 @@ World Context/Target 같은 핀은 에디터가 자동 연결하거나 숨길 �
 <tr class="entry" data-scope="stats"><td><strong>마법 피격 피해 증가율</strong></td><td><code>MagicDamageTakenIncrease</code></td><td>피격 취약</td><td>방어 계산 뒤 받는 마법 피해를 증가시킨다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>강인함</strong></td><td><code>Tenacity</code></td><td>경직·그로기</td><td>기절·속박 등의 상태이상 지속시간을 줄이는 저항 수치.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>경직 저항력</strong></td><td><code>StaggerResistance</code></td><td>경직·그로기</td><td>일반 경직이 발생하는지를 판정하는 방어 측 기준.</td><td><code>0</code></td></tr>
+<tr class="entry" data-scope="stats"><td><strong>그로기 피해 저항</strong></td><td><code>GroggyDamageResistance</code></td><td>경직·그로기</td><td>실제 체력 피해 기반 그로기 감소량을 % 감소한다. 기본 0, 최종 0~100, 저장 번호 52. 체력 피해·경직·CC 시간은 변경하지 않는다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>최대 그로기 수치</strong></td><td><code>MaxGroggy</code></td><td>경직·그로기</td><td>그로기 게이지의 최대량.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>그로기 회복 지연 시간</strong></td><td><code>GroggyRecoveryDelay</code></td><td>경직·그로기</td><td>마지막 그로기 피해 후 회복이 시작되기까지의 초.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>초당 그로기 회복량</strong></td><td><code>GroggyRecoveryPerSecond</code></td><td>경직·그로기</td><td>그로기 게이지가 초당 회복되는 양.</td><td><code>0</code></td></tr>
@@ -78,7 +79,7 @@ World Context/Target 같은 핀은 에디터가 자동 연결하거나 숨길 �
 <tr class="entry" data-scope="stats"><td><strong>최대 소모품 슬롯 수</strong></td><td><code>MaxConsumableSlots</code></td><td>플레이어</td><td>보유할 수 있는 소모품 슬롯 개수. 최종값은 내림.</td><td><code>3.0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>쿨다운 감소율</strong></td><td><code>CooldownReduction</code></td><td>플레이어</td><td>스킬 재사용 대기시간 감소율(%). 캐릭터별 상한과 스킬 최소 쿨다운을 따른다.</td><td><code>0</code></td></tr>
 <tr class="entry" data-scope="stats"><td><strong>돈</strong></td><td><code>Money</code></td><td>플레이어</td><td>플레이어 전용 콘텐츠 수치, 기본 0. Permanent Flat으로 기본 잔액 직접 증감, 부족 차감 실패. 자동 수입/상점/UI/세이브 없음. 적·환경은 미지원.</td><td><code>0</code></td></tr>
-</tbody></table></div><p class="note">구르기 지속시간 RollDuration과 쿨타임 RollCooldown은 EARStatType이 아닌 플레이어 Details 설정값이다.</p></section>
+</tbody></table></div><p class="note">현행 그로기는 실제 체력 감소량(실드·초과 피해 제외) × 그로기 증폭 × 저항 잔여 비율로 계산합니다. GroggyDamageResistance는 기본0%, 최종0~100%, 저장 번호52입니다. 옛 BaseGroggyDamage는 무시하고 새 DOT Each Tick은 기본 true입니다. 아래 선언 표에는 역사적 스냅샷이 포함되므로 현재 핀/기본값은 <a href="../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html">전체 노드 검색</a>과 <a href="../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#groggy-formula">피해 공식</a>를 우선합니다.</p><p class="note">구르기 지속시간 RollDuration과 쿨타임 RollCooldown은 EARStatType이 아닌 플레이어 Details 설정값이다.</p></section>
 <section id="details" data-scope="details"><h2>Details / 노출 필드</h2><p>Foundation이 추가한 Actor·Component·Definition 클래스 필드를 모두 포함한다. 적 AARBaseEnemy는 자체 추가 필드가 없고 AARBaseCharacter와 공통 컴포넌트 설정을 상속한다. 환경 함정은 전용 Actor가 아닌 일반 Actor + UARCombatSourceComponent 구성이므로 각 함정의 범위·주기는 제작한 BP에서 별도로 설정한다.</p><div class="jump"><a href="#detail-AARPlayerCharacter">플레이어</a><a href="#detail-AARBaseCharacter">적·공통 캐릭터</a><a href="#detail-UARStatsComponent">기본 스탯·상한</a><a href="#detail-UARCombatSourceComponent">환경 공격원</a><a href="#detail-UARCameraFollowComponent">카메라</a></div>
 <h3 id="detail-AAction_RogueLikeCharacter">AAction_RogueLikeCharacter <a href="../../Source/Action_RogueLike/Action_RogueLikeCharacter.h" title="원본 C++ 선언">원본</a></h3><div class="tablebox"><table><thead><tr><th>영어 필드명</th><th>타입 / 기본값</th><th>용도</th><th>Details 편집 범위</th><th>BP 접근·카테고리</th></tr></thead><tbody>
 <tr class="entry" data-scope="details"><td><code>TopDownCameraComponent</code></td><td><code>TObjectPtr&lt;UCameraComponent&gt;</code></td><td>구성요소 참조. Details 값은 해당 컴포넌트를 선택하여 조절한다.</td><td>조회 전용</td><td>읽기 · Components</td></tr>
@@ -522,7 +523,7 @@ World Context/Target 같은 핀은 에디터가 자동 연결하거나 숨길 �
 <h3>FARStaggerRequestTemplate <a href="../../Source/Action_RogueLike/Public/Foundation/Combat/ARStaggerTypes.h" title="원본 C++ 선언">원본</a></h3><div class="tablebox"><table><thead><tr><th>영어 필드명</th><th>타입 / 기본값</th><th>용도</th><th>편집 범위</th><th>BP 접근·카테고리</th></tr></thead><tbody>
 <tr class="entry" data-scope="details"><td><code>BaseStaggerDamage</code></td><td><code>float</code><br><span class="muted">기본값 0.0f</span></td><td>FARStaggerRequestTemplate 동작에 사용하는 수치다. 구체적 계산은 원본 선언/구현을 참고한다.</td><td>기본값·배치 인스턴스 편집</td><td>읽기/쓰기 · (카테고리 미지정)</td></tr>
 <tr class="entry" data-scope="details"><td><code>StaggerMultiplier</code></td><td><code>float</code><br><span class="muted">기본값 1.0f</span></td><td>FARStaggerRequestTemplate 동작에 사용하는 수치다. 구체적 계산은 원본 선언/구현을 참고한다.</td><td>기본값·배치 인스턴스 편집</td><td>읽기/쓰기 · (카테고리 미지정)</td></tr>
-<tr class="entry" data-scope="details"><td><code>BaseGroggyDamage</code></td><td><code>float</code><br><span class="muted">기본값 0.0f</span></td><td>FARStaggerRequestTemplate 동작에 사용하는 수치다. 구체적 계산은 원본 선언/구현을 참고한다.</td><td>기본값·배치 인스턴스 편집</td><td>읽기/쓰기 · (카테고리 미지정)</td></tr>
+<tr class="entry" data-scope="details"><td><code>BaseGroggyDamage</code></td><td><code>float</code><br><span class="muted">기본값 0.0f</span></td><td>FARStaggerRequestTemplate 동작에 사용하는 수치다. 구체적 계산은 원본 선언/구현을 참고한다.</td><td>확인 필요</td><td>읽기/쓰기 · (카테고리 미지정)</td></tr>
 <tr class="entry" data-scope="details"><td><code>Source</code></td><td><code>FARSourceInfo</code></td><td>FARStaggerRequestTemplate에 사용하는 데이터/참조다.</td><td>기본값·배치 인스턴스 편집</td><td>읽기/쓰기 · (카테고리 미지정)</td></tr>
 <tr class="entry" data-scope="details"><td><code>EffectName</code></td><td><code>FName</code><br><span class="muted">기본값 NAME_None</span></td><td>FARStaggerRequestTemplate에 사용하는 데이터/참조다.</td><td>기본값·배치 인스턴스 편집</td><td>읽기/쓰기 · (카테고리 미지정)</td></tr>
 </tbody></table></div>
@@ -943,7 +944,7 @@ Acceptance Radius 기본 -1은 엔진 기본 허용 반경을 사용한다. 캡�
 <tr class="entry" data-scope="events"><td><code>UARUIManagerComponent</code><br><span class="note">AR|UI</span></td><td><code>OnScreenCloseRequested</code></td><td>UI 화면 닫기 요청이 생겼을 때</td><td>대상 인스턴스 및 Bind Event</td><td><code>EARUIScreen, Screen</code></td></tr>
 <tr class="entry" data-scope="events"><td><code>UARUIManagerComponent</code><br><span class="note">AR|UI</span></td><td><code>OnScreenBackRequested</code></td><td>UI 뒤로 가기 요청이 생겼을 때</td><td>대상 인스턴스 및 Bind Event</td><td><code>EARUIScreen, Screen</code></td></tr>
 <tr class="entry" data-scope="events"><td><code>UARUIManagerComponent</code><br><span class="note">AR|UI|HUD</span></td><td><code>OnHUDSnapshotChanged</code></td><td>HUD 표시 데이터 스냅샷이 변했을 때</td><td>대상 인스턴스 및 Bind Event</td><td><code>const FARPlayerHUDSnapshot&amp;, Snapshot</code></td></tr>
-</tbody></table></div></section></main><footer>원본: FOUNDATION_BLUEPRINT_NODE_CATALOG.md, FOUNDATION_SYSTEM_PLAN.md, Source/Action_RogueLike/Public/Foundation. 생성일 2026-10-04.
+</tbody></table></div></section></main><footer>원본: FOUNDATION_BLUEPRINT_NODE_CATALOG.md, FOUNDATION_SYSTEM_PLAN.md, Source/Action_RogueLike/Public/Foundation. 생성일 2026-10-06.
 <span id="shown"></span></footer>
 <script>
 const q=document.getElementById("q"),scope=document.getElementById("scope"),shown=document.getElementById("shown");

@@ -292,9 +292,11 @@ bool FARCharacterDirectEventsTest::RunTest(const FString& Parameters)
 	GroggyHit.HitContext.HitId = FGuid::NewGuid();
 	GroggyHit.HitContext.Target = Enemy;
 	GroggyHit.HitContext.bValidHit = true;
+	GroggyHit.HitContext.HealthDamageSnapshot = 100.0f;
 	UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(GroggyHit, 0.0f, 1.0f, 100.0f, FARSourceInfo(), NAME_None);
 	TestEqual(TEXT("Groggy hook forwards real depletion"), Recorder.Count(TEXT("Groggy")), 1);
 	TestTrue(TEXT("Groggy hook sees exhausted gauge"), Recorder.Records.Last().bCleanedUp);
+	GroggyHit.HitContext.HealthDamageSnapshot = 1.0f;
 	UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(GroggyHit, 0.0f, 1.0f, 1.0f, FARSourceInfo(), NAME_None);
 	TestEqual(TEXT("Locked zero gauge does not repeat event"), Recorder.Count(TEXT("Groggy")), 1);
 	UARStatusEffectDefinition* Definition = NewObject<UARStatusEffectDefinition>();

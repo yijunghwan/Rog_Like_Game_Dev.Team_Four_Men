@@ -45,6 +45,10 @@ struct ACTION_ROGUELIKE_API FARDamageHitContext
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) bool bValidHit = false;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) float StaggerPowerSnapshot = 0.0f;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) float GroggyDamageAmplificationSnapshot = 0.0f;
+	/** Actual health lost by this hit, excluding shields and overkill; captured before damage callbacks. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) float HealthDamageSnapshot = 0.0f;
+	/** Target's groggy resistance at damage resolution, not when a later BP node runs. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) float GroggyDamageResistanceSnapshot = 0.0f;
 
 	bool IsUsable() const { return bValidHit && HitId.IsValid() && ::IsValid(Target.Get()); }
 };

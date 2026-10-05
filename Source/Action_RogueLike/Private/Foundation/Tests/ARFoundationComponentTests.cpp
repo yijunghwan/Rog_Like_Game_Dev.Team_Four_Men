@@ -54,6 +54,49 @@
 
 namespace ARFoundationTests
 {
+	struct FScopedAcquisitionRecorder;
+	static FScopedAcquisitionRecorder* AcquisitionRecorder = nullptr;
+	struct FScopedAcquisitionRecorder
+	{
+		FScopedAcquisitionRecorder()
+		{
+			check(!AcquisitionRecorder);
+			First = UARLoadoutItemInstance::StaticClass()->FindFunctionByName(TEXT("ReceiveItemFirstAcquired"));
+			Registered = UARLoadoutItemInstance::StaticClass()->FindFunctionByName(TEXT("ReceiveItemRegistered"));
+			check(First && Registered);
+			FirstFlags = First->FunctionFlags; RegisteredFlags = Registered->FunctionFlags;
+			FirstNative = First->GetNativeFunc(); RegisteredNative = Registered->GetNativeFunc();
+			AcquisitionRecorder = this;
+			First->FunctionFlags |= FUNC_Native; Registered->FunctionFlags |= FUNC_Native;
+			First->SetNativeFunc(&RecordFirst); Registered->SetNativeFunc(&RecordRegistered);
+		}
+		~FScopedAcquisitionRecorder()
+		{
+			First->SetNativeFunc(FirstNative); Registered->SetNativeFunc(RegisteredNative);
+			First->FunctionFlags = FirstFlags; Registered->FunctionFlags = RegisteredFlags;
+			AcquisitionRecorder = nullptr;
+		}
+		static void RecordFirst(UObject* Context, FFrame& Stack, RESULT_DECL)
+		{
+			P_FINISH;
+			++AcquisitionRecorder->FirstCount;
+			AcquisitionRecorder->Order.Add(TEXT("First"));
+			if (AcquisitionRecorder->OnFirst) AcquisitionRecorder->OnFirst(CastChecked<UARLoadoutItemInstance>(Context));
+		}
+		static void RecordRegistered(UObject* Context, FFrame& Stack, RESULT_DECL)
+		{
+			P_FINISH;
+			++AcquisitionRecorder->RegisteredCount;
+			AcquisitionRecorder->Order.Add(TEXT("Registered"));
+		}
+		int32 FirstCount = 0, RegisteredCount = 0;
+		TArray<FName> Order;
+		TFunction<void(UARLoadoutItemInstance*)> OnFirst;
+		UFunction* First = nullptr; UFunction* Registered = nullptr;
+		EFunctionFlags FirstFlags = FUNC_None, RegisteredFlags = FUNC_None;
+		FNativeFuncPtr FirstNative = nullptr, RegisteredNative = nullptr;
+	};
+
 	struct FItemSkillEventRecord
 	{
 		TWeakObjectPtr<UARLoadoutItemInstance> Instance;
@@ -426,6 +469,7 @@ bool FARStaggerGroggyRulesTest::RunTest(const FString& Parameters)
 	Request.HitContext.bValidHit = true;
 	Request.Template.BaseStaggerDamage = 10.0f;
 	Request.Template.BaseGroggyDamage = 40.0f;
+	Request.HitContext.HealthDamageSnapshot = 40.0f;
 	FARStaggerResult Result = Stagger->ApplyStaggerAndGroggyDamage(Request);
 	TestFalse(TEXT("Stagger damage equal to resistance does not stagger"), Result.bStaggered);
 	TestEqual(TEXT("Groggy damage is independent from stagger success"), Result.CurrentGroggy, 60.0f);
@@ -433,6 +477,7 @@ bool FARStaggerGroggyRulesTest::RunTest(const FString& Parameters)
 	Request.HitContext.HitId = FGuid::NewGuid();
 	Request.Template.BaseStaggerDamage = 11.0f;
 	Request.Template.BaseGroggyDamage = 60.0f;
+	Request.HitContext.HealthDamageSnapshot = 60.0f;
 	Result = Stagger->ApplyStaggerAndGroggyDamage(Request);
 	TestTrue(TEXT("Stagger damage above resistance staggers"), Result.bStaggered);
 	TestTrue(TEXT("Groggy reaches zero and emits depletion result"), Result.bGroggyDepleted);
@@ -492,7 +537,8 @@ bool FARStaggerFromDamageResultTest::RunTest(const FString& Parameters)
 	};
 	const float HealthAfterHit = Target->GetHealthComponent()->GetCurrentHealth();
 	TestTrue(TEXT("Zero defaults still accept a valid hit"), Apply(Damage, 0.0f, 1.0f, 0.0f).bValidRequest);
-	TestEqual(TEXT("Zero defaults do not reduce groggy"), Stagger->GetCurrentGroggy(), 100.0f);
+	TestEqual(TEXT("Zero legacy base still derives groggy from actual HP loss"), Stagger->GetCurrentGroggy(), 85.0f);
+	Stagger->ResetGroggyGauge();
 
 	// Reject all non-applied outcomes even if a caller retained a usable context.
 	for (const EARDamageOutcome Outcome : { EARDamageOutcome::Invalid, EARDamageOutcome::Queued, EARDamageOutcome::Evaded, EARDamageOutcome::Blocked })
@@ -527,8 +573,8 @@ bool FARStaggerFromDamageResultTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Applied result is processed without a BP branch"), Result.bValidRequest);
 	TestEqual(TEXT("Stagger uses captured power and multiplier"), Result.FinalStaggerDamage, 44);
 	TestFalse(TEXT("Equal resistance does not stagger"), Result.bStaggered);
-	TestEqual(TEXT("Groggy uses captured power and amplification but not stagger multiplier"), Result.FinalGroggyDamage, 60);
-	TestEqual(TEXT("Groggy gauge is reduced"), Result.CurrentGroggy, 40.0f);
+	TestEqual(TEXT("Groggy uses actual health loss and captured amplification, not stagger power or legacy base"), Result.FinalGroggyDamage, 15);
+	TestEqual(TEXT("Groggy gauge is reduced"), Result.CurrentGroggy, 85.0f);
 	TestEqual(TEXT("Result node does not apply HP damage again"), Target->GetHealthComponent()->GetCurrentHealth(), HealthAfterHit);
 	Stagger->ResetGroggyGauge();
 	bool bArmorAdded = false;
@@ -537,7 +583,7 @@ bool FARStaggerFromDamageResultTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Super armor registered"), bArmorAdded);
 	Result = Apply(Damage, 12.0f);
 	TestTrue(TEXT("Super armor still blocks stagger"), Result.bBlockedBySuperArmor && !Result.bStaggered);
-	TestEqual(TEXT("Super armor does not block groggy"), Result.CurrentGroggy, 40.0f);
+	TestEqual(TEXT("Super armor does not block groggy"), Result.CurrentGroggy, 85.0f);
 	Stagger->RemoveSuperArmor(ArmorHandle);
 	Result = Apply(Damage, 12.0f, 2.0f, 0.0f);
 	TestTrue(TEXT("Sufficient stagger still applies through the result node"), Result.bStaggered);
@@ -552,8 +598,8 @@ bool FARStaggerFromDamageResultTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Shield-only hit is Applied"), ShieldHit.WasApplied() && ShieldHit.HealthDamage == 0 && ShieldHit.ShieldDamage > 0);
 	Stagger->ResetGroggyGauge();
 	Result = Apply(ShieldHit, 0.0f, 1.0f, 5.0f);
-	TestTrue(TEXT("Shield-only result can apply groggy"), Result.bValidRequest);
-	TestEqual(TEXT("Shield-only groggy uses that hit's snapshot"), Result.CurrentGroggy, 95.0f);
+	TestTrue(TEXT("Shield-only result remains a valid stagger request"), Result.bValidRequest);
+	TestEqual(TEXT("Shield-only damage never reduces groggy"), Result.CurrentGroggy, 100.0f);
 	Target->Destroy();
 	TestFalse(TEXT("Previously applied result is safe after target destruction"), Apply(ShieldHit).bValidRequest);
 	return true;
@@ -637,6 +683,88 @@ bool FARDeliveryReductionPipelineTest::RunTest(const FString& Parameters)
 	Combat->RemoveDamageOverTime(DotHandle);
 	Target->Destroy();
 	Attacker->Destroy();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARGroggyHealthLossTest,
+	"AR.Foundation.Combat.GroggyHealthLoss",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARGroggyHealthLossTest::RunTest(const FString& Parameters)
+{
+	TestEqual(TEXT("New resistance has appended persisted ID"), static_cast<uint8>(EARStatType::GroggyDamageResistance), static_cast<uint8>(52));
+	TestEqual(TEXT("Max groggy retains persisted ID"), static_cast<uint8>(EARStatType::MaxGroggy), static_cast<uint8>(32));
+	TestEqual(TEXT("Cooldown retains persisted ID"), static_cast<uint8>(EARStatType::CooldownReduction), static_cast<uint8>(45));
+	TestEqual(TEXT("Previous final stat retains persisted ID"), static_cast<uint8>(EARStatType::DamageOverTimeTakenIncrease), static_cast<uint8>(51));
+	ARFoundationTests::FScopedTestWorld Scope;
+	AARPlayerCharacter* Attacker = Scope.World->SpawnActor<AARPlayerCharacter>();
+	AARBaseEnemy* Target = Scope.World->SpawnActor<AARBaseEnemy>();
+	if (!TestNotNull(TEXT("Attacker"), Attacker) || !TestNotNull(TEXT("Target"), Target)) return false;
+	ARFoundationTests::BeginCombatActor(Attacker, 100.0f);
+	ARFoundationTests::BeginCombatActor(Target, 1000.0f);
+	UARStatsComponent* Stats = Target->GetStatsComponent();
+	UARStaggerComponent* Stagger = Target->GetStaggerComponent();
+	Stats->SetBaseStat(EARStatType::MaxGroggy, 1000.0f);
+	Stagger->bUseGroggyGauge = true;
+	Stagger->BeginPlay();
+	TestEqual(TEXT("Absent resistance defaults to zero"), Stats->GetFinalStat(EARStatType::GroggyDamageResistance), 0.0f);
+	Stats->SetBaseStat(EARStatType::GroggyDamageResistance, -20.0f);
+	TestEqual(TEXT("Resistance clamps negative values"), Stats->GetFinalStat(EARStatType::GroggyDamageResistance), 0.0f);
+	Stats->SetBaseStat(EARStatType::GroggyDamageResistance, 150.0f);
+	TestEqual(TEXT("Resistance clamps at 100 percent"), Stats->GetFinalStat(EARStatType::GroggyDamageResistance), 100.0f);
+	Stats->SetBaseStat(EARStatType::GroggyDamageResistance, 25.0f);
+	Attacker->GetStatsComponent()->SetBaseStat(EARStatType::StaggerPower, 900.0f);
+	Attacker->GetStatsComponent()->SetBaseStat(EARStatType::GroggyDamageAmplification, 20.0f);
+	UARCombatSubsystem* Combat = Scope.World->GetSubsystem<UARCombatSubsystem>();
+	FARCombatDamageRequest Request;
+	Request.Attacker = Attacker; Request.Target = Target;
+	Request.BaseDamage = 100.0f; Request.bGuaranteedHit = true; Request.bCanCrit = false;
+	const auto ApplyGroggy = [](const FARCombatDamageResult& Hit, float LegacyBase = 99999.0f)
+	{
+		return UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(Hit, 0.0f, 1.0f, LegacyBase, FARSourceInfo(), NAME_None);
+	};
+	FARCombatDamageResult Damage = Combat->ApplyCombatDamage(Request);
+	TestEqual(TEXT("Direct damage alone does not automatically reduce groggy"), Stagger->GetCurrentGroggy(), 1000.0f);
+	// Changes between the damage node and the groggy node must not rewrite this hit.
+	Stats->SetBaseStat(EARStatType::GroggyDamageResistance, 100.0f);
+	Attacker->GetStatsComponent()->SetBaseStat(EARStatType::GroggyDamageAmplification, 0.0f);
+	TestEqual(TEXT("100 HP * 1.2 amplification * 0.75 resistance, no stagger power"), ApplyGroggy(Damage).FinalGroggyDamage, 90);
+	TestEqual(TEXT("Zero legacy base cannot disable health-based groggy"), ApplyGroggy(Damage, 0.0f).FinalGroggyDamage, 90);
+	Damage = Combat->ApplyCombatDamage(Request);
+	TestEqual(TEXT("Full resistance suppresses all groggy"), ApplyGroggy(Damage).FinalGroggyDamage, 0);
+	Stats->SetBaseStat(EARStatType::GroggyDamageResistance, 0.0f);
+	FARShieldSpec Shield; Shield.Amount = 60.0f;
+	bool bSuccess = false;
+	Target->GetHealthComponent()->ApplyShield(Shield, bSuccess);
+	Damage = Combat->ApplyCombatDamage(Request);
+	TestEqual(TEXT("Shield absorbs 60"), Damage.ShieldDamage, 60);
+	TestEqual(TEXT("Only actual 40 HP loss contributes"), ApplyGroggy(Damage).FinalGroggyDamage, 40);
+	Shield.Amount = 200.0f;
+	Target->GetHealthComponent()->ApplyShield(Shield, bSuccess);
+	Damage = Combat->ApplyCombatDamage(Request);
+	TestEqual(TEXT("Shield-only hit contributes no groggy"), ApplyGroggy(Damage).FinalGroggyDamage, 0);
+	Request.bIgnoreShield = true;
+	Damage = Combat->ApplyCombatDamage(Request);
+	TestEqual(TEXT("Shield bypass uses actual health loss"), ApplyGroggy(Damage).FinalGroggyDamage, 100);
+	TestEqual(TEXT("Bypass leaves shield intact"), Target->GetHealthComponent()->GetCurrentShield(), 100.0f);
+	Request.BaseDamage = 10000.0f;
+	const float BeforeDeath = Target->GetHealthComponent()->GetCurrentHealth();
+	Damage = Combat->ApplyCombatDamage(Request);
+	TestEqual(TEXT("Overkill records only remaining health"), Damage.HitContext.HealthDamageSnapshot, BeforeDeath);
+	TestEqual(TEXT("Overkill cannot inflate groggy"), ApplyGroggy(Damage).FinalGroggyDamage, FMath::FloorToInt(BeforeDeath));
+
+	AARBaseEnemy* Fractional = Scope.World->SpawnActor<AARBaseEnemy>();
+	ARFoundationTests::BeginCombatActor(Fractional, 1.5f);
+	Fractional->GetStatsComponent()->SetBaseStat(EARStatType::MaxGroggy, 10.0f);
+	Fractional->GetStaggerComponent()->bUseGroggyGauge = true;
+	Fractional->GetStaggerComponent()->BeginPlay();
+	Request.Target = Fractional; Request.BaseDamage = 1.0f;
+	Combat->ApplyCombatDamage(Request);
+	Attacker->GetStatsComponent()->SetBaseStat(EARStatType::GroggyDamageAmplification, 100.0f);
+	Request.BaseDamage = 10.0f;
+	Damage = Combat->ApplyCombatDamage(Request);
+	TestEqual(TEXT("Actual fractional loss captured before integer presentation"), Damage.HitContext.HealthDamageSnapshot, 0.5f);
+	TestEqual(TEXT("Floor only after groggy amplification"), ApplyGroggy(Damage).FinalGroggyDamage, 1);
 	return true;
 }
 
@@ -732,6 +860,8 @@ bool FARDotStaggerOptionTest::RunTest(const FString& Parameters)
 	FARDamageOverTimeSpec Spec = ARFoundationTests::MakeDotSpec(Attacker, Target, TEXT("GroggyDot"), EARDotStackPolicy::Independent);
 	Spec.DamageRequest.DamageName = TEXT("GroggyTick");
 	Spec.StaggerTemplate.BaseGroggyDamage = 5.0f;
+	TestTrue(TEXT("New DOT specs enable stagger/groggy by default"), Spec.bApplyStaggerAndGroggyEachTick);
+	Spec.bApplyStaggerAndGroggyEachTick = false;
 	bool bSuccess = false;
 	EARRequestResult Reason;
 	UARCombatBlueprintLibrary::ApplyDamageOverTime(Attacker, Spec, bSuccess, Reason);
@@ -743,17 +873,17 @@ bool FARDotStaggerOptionTest::RunTest(const FString& Parameters)
 	UARCombatBlueprintLibrary::ApplyDamageOverTime(Attacker, Spec, bSuccess, Reason);
 	UARCombatBlueprintLibrary::ApplyDamageOverTime(Attacker, Spec, bSuccess, Reason);
 	ARFoundationTests::AdvanceDotTime(TestWorld.World, Combat, 1.0f);
-	TestEqual(TEXT("Checked DOT applies groggy once per successful tick, not blocked parallel ticks"), Stagger->GetCurrentGroggy(), 80.0f);
+	TestEqual(TEXT("Checked DOT applies actual HP groggy once per successful tick, not blocked parallel ticks"), Stagger->GetCurrentGroggy(), 60.0f);
 	TestEqual(TEXT("Parallel same-name DOT shares the hit interval"), Target->GetHealthComponent()->GetCurrentHealth(), 920.0f);
 	Spec.DamageRequest.DamageNameInterval = 0.5f;
 	UARCombatBlueprintLibrary::ApplyDamageOverTime(Attacker, Spec, bSuccess, Reason);
 	ARFoundationTests::AdvanceDotTime(TestWorld.World, Combat, 1.0f);
-	TestEqual(TEXT("Long hit interval also suppresses groggy on skipped ticks"), Stagger->GetCurrentGroggy(), 70.0f);
+	TestEqual(TEXT("Long hit interval also suppresses groggy on skipped ticks"), Stagger->GetCurrentGroggy(), 40.0f);
 	TestEqual(TEXT("Long hit interval allows two HP hits"), Target->GetHealthComponent()->GetCurrentHealth(), 900.0f);
 	Spec.DamageRequest.BaseDamage = 0.0f;
 	UARCombatBlueprintLibrary::ApplyDamageOverTime(Attacker, Spec, bSuccess, Reason);
 	ARFoundationTests::AdvanceDotTime(TestWorld.World, Combat, 1.0f);
-	TestEqual(TEXT("Zero-damage DOT does not create groggy hits"), Stagger->GetCurrentGroggy(), 70.0f);
+	TestEqual(TEXT("Zero-damage DOT does not create groggy hits"), Stagger->GetCurrentGroggy(), 40.0f);
 	return true;
 }
 
@@ -3425,6 +3555,164 @@ bool FARResourceHUDLiveUpdateTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Disconnect resets shield fill"), ShieldBar->GetPercent(), 0.0f);
 	Replacement->GetManaComponent()->TryConsume(20.0f, Source, Remaining);
 	TestEqual(TEXT("Disconnected HUD ignores subsequent resource events"), ManaBar->GetPercent(), 0.0f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARItemAcquisitionMemoryTest,
+	"AR.Foundation.Items.AcquisitionMemory", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARItemAcquisitionMemoryTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld Scope;
+	AARPlayerCharacter* Player = Scope.World->SpawnActor<AARPlayerCharacter>();
+	AARPlayerCharacter* Other = Scope.World->SpawnActor<AARPlayerCharacter>();
+	if (!TestNotNull(TEXT("Player"), Player) || !TestNotNull(TEXT("Other player"), Other)) return false;
+	ARFoundationTests::BeginPlayerSkillSystems(Player);
+	ARFoundationTests::BeginPlayerSkillSystems(Other);
+	UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+	UARItemDefinition* DA = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_PassiveRelic, UARLoadoutItemInstance::StaticClass());
+	ARFoundationTests::FScopedAcquisitionRecorder Recorder;
+	FARRequestStatus Status;
+	auto Acquire = [&Status](UARLoadoutComponent* Target, UARItemDefinition* Definition)
+	{
+		return Target->CommitLoadoutAcquisition(Target->BeginLoadoutAcquisition(Definition).Token, Status);
+	};
+	TestFalse(TEXT("No history initially"), Loadout->HasAcquiredItemDefinition(DA));
+	Recorder.OnFirst = [this, Loadout, DA](UARLoadoutItemInstance*)
+	{
+		TestTrue(TEXT("History visible before callback"), Loadout->HasAcquiredItemDefinition(DA));
+		TestEqual(TEXT("Nested acquisition rejected"), Loadout->BeginLoadoutAcquisition(DA).Status.Result, EARRequestResult::Blocked);
+		int32 Hist = -1, Cool = -1;
+		TestFalse(TEXT("Reset rejected inside acquisition"), Loadout->ClearItemAcquisitionAndCooldownRecords(Hist, Cool));
+	};
+	UARLoadoutItemInstance* First = Acquire(Loadout, DA);
+	if (!TestNotNull(TEXT("First acquisition"), First)) return false;
+	TestEqual(TEXT("First event precedes existing registered event"), Recorder.Order[0], FName(TEXT("First")));
+	TestEqual(TEXT("Existing event still delivered"), Recorder.Order[1], FName(TEXT("Registered")));
+	Recorder.OnFirst = nullptr;
+	FARLoadoutDropRequest Drop; FARRequestStatus DropStatus;
+	TestTrue(TEXT("Drop succeeds"), Loadout->DiscardLoadoutItem(First->GetInstanceId(), Drop, DropStatus));
+	TestTrue(TEXT("Drop retains history"), Loadout->HasAcquiredItemDefinition(DA));
+	if (!TestNotNull(TEXT("Reacquisition"), Acquire(Loadout, DA))) return false;
+	TestEqual(TEXT("First once across drop"), Recorder.FirstCount, 1);
+	TestEqual(TEXT("Registered on every acquisition"), Recorder.RegisteredCount, 2);
+	if (!TestNotNull(TEXT("Another copy of same DA"), Acquire(Loadout, DA))) return false;
+	TestEqual(TEXT("Same DA copy shares history"), Recorder.FirstCount, 1);
+	if (!TestNotNull(TEXT("Independent player acquisition"), Acquire(Other->GetLoadoutComponent(), DA))) return false;
+	TestEqual(TEXT("Another player gets first event"), Recorder.FirstCount, 2);
+	int32 Hist = 0, Cool = 0;
+	TestTrue(TEXT("Clear records"), Loadout->ClearItemAcquisitionAndCooldownRecords(Hist, Cool));
+	TestEqual(TEXT("One DA cleared"), Hist, 1);
+	TestFalse(TEXT("First player history reset"), Loadout->HasAcquiredItemDefinition(DA));
+	TestTrue(TEXT("Other player's history unchanged"), Other->GetLoadoutComponent()->HasAcquiredItemDefinition(DA));
+	TestEqual(TEXT("Clear does not call events"), Recorder.FirstCount, 2);
+	TestEqual(TEXT("Clear preserves inventory"), Loadout->GetLoadoutInventory().Num(), 2);
+	if (!TestNotNull(TEXT("First again after clear"), Acquire(Loadout, DA))) return false;
+	TestEqual(TEXT("First again exactly once"), Recorder.FirstCount, 3);
+	UARItemDefinition* Bad = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+	Bad->SkillDefinitions.Add(FARSkillDefinition());
+	TestFalse(TEXT("Invalid DA rejected"), Loadout->BeginLoadoutAcquisition(Bad).Status.IsSuccess());
+	TestFalse(TEXT("Failed acquisition has no history"), Loadout->HasAcquiredItemDefinition(Bad));
+	// Once content was notified, a callback-aborted acquisition must not replay its first reward.
+	UARItemDefinition* Aborted = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_PassiveRelic, UARLoadoutItemInstance::StaticClass());
+	Recorder.OnFirst = [](UARLoadoutItemInstance* Instance) { Instance->UnregisterItem(EARItemRemovalReason::Discarded); };
+	TestNull(TEXT("Callback can abort registration safely"), Acquire(Loadout, Aborted));
+	TestTrue(TEXT("Delivered first event remains consumed"), Loadout->HasAcquiredItemDefinition(Aborted));
+	Recorder.OnFirst = nullptr;
+	if (!TestNotNull(TEXT("Aborted DA can be reacquired"), Acquire(Loadout, Aborted))) return false;
+	TestEqual(TEXT("Abort does not replay first event"), Recorder.FirstCount, 4);
+	UARItemDefinition* GcDA = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_PassiveRelic, UARLoadoutItemInstance::StaticClass());
+	Recorder.OnFirst = [this](UARLoadoutItemInstance* Instance)
+	{
+		TWeakObjectPtr<UARLoadoutItemInstance> WeakInstance = Instance;
+		CollectGarbage(RF_NoFlags, true);
+		TestTrue(TEXT("Acquisition callback GC preserves pending instance"), WeakInstance.IsValid());
+	};
+	if (!TestNotNull(TEXT("Acquisition survives callback GC"), Acquire(Loadout, GcDA))) return false;
+	Recorder.OnFirst = nullptr;
+	Loadout->EndPlay(EEndPlayReason::Destroyed);
+	TestFalse(TEXT("Owner end clears memory"), Loadout->HasAcquiredItemDefinition(DA));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARItemCooldownMemoryTest,
+	"AR.Foundation.Items.CooldownMemory", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARItemCooldownMemoryTest::RunTest(const FString& Parameters)
+{
+	for (EARTimeGroup Group : { EARTimeGroup::World, EARTimeGroup::Player })
+	{
+		ARFoundationTests::FScopedTestWorld Scope;
+		AARPlayerCharacter* Player = Scope.World->SpawnActor<AARPlayerCharacter>();
+		AARPlayerCharacter* Other = Scope.World->SpawnActor<AARPlayerCharacter>();
+		if (!TestNotNull(TEXT("Player"), Player) || !TestNotNull(TEXT("Other"), Other)) return false;
+		ARFoundationTests::BeginPlayerSkillSystems(Player);
+		ARFoundationTests::BeginPlayerSkillSystems(Other);
+		UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+		UARItemDefinition* DA = ARFoundationTests::MakeItem(ARGameplayTags::Item_Type_PassiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARSkillDefinition Skill = ARFoundationTests::MakeSkill(TEXT("MemorySkill"), ARGameplayTags::Input_Skill_Primary, 0, 0.0f);
+		Skill.BaseCooldown = 4.0f; Skill.bApplyCooldownReduction = false; Skill.CooldownTimeGroup = Group;
+		DA->SkillDefinitions.Add(Skill);
+		FARRequestStatus Status;
+		auto Acquire = [&Status](UARLoadoutComponent* Target, UARItemDefinition* Definition)
+		{ return Target->CommitLoadoutAcquisition(Target->BeginLoadoutAcquisition(Definition).Token, Status); };
+		UARLoadoutItemInstance* Item = Acquire(Loadout, DA);
+		if (!TestNotNull(TEXT("Item"), Item)) return false;
+		FARSkillGroupHandle SkillGroup;
+		TestTrue(TEXT("Actual skill use starts memory cooldown"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, SkillGroup).IsSuccess());
+		Player->GetActionComponent()->CancelAllActions();
+		FARLoadoutDropRequest Drop; FARRequestStatus DropStatus;
+		TestTrue(TEXT("Drop"), Loadout->DiscardLoadoutItem(Item->GetInstanceId(), Drop, DropStatus));
+		bool Ready = true; float Remaining = 0.0f, Total = 0.0f;
+		TestTrue(TEXT("Query while dropped"), Loadout->GetRememberedItemSkillCooldown(DA, Skill.SkillId, Ready, Remaining, Total));
+		TestTrue(TEXT("Four seconds retained"), !Ready && FMath::IsNearlyEqual(Remaining, 4.0f, 0.01f));
+		UARTimeSubsystem* Time = Scope.World->GetSubsystem<UARTimeSubsystem>();
+		Time->SetTimeGroupRate(EARTimeGroup::World, 0.5f);
+		const double Before = UARTimeSubsystem::Now(Player, Group);
+		for (int32 Index = 0; Index < 4; ++Index) Scope.World->Tick(LEVELTICK_All, 0.25f);
+		const float Elapsed = static_cast<float>(UARTimeSubsystem::Now(Player, Group) - Before);
+		TestTrue(TEXT("Selected clock advances while dropped"), Elapsed > 0.0f);
+		Loadout->GetRememberedItemSkillCooldown(DA, Skill.SkillId, Ready, Remaining, Total);
+		TestTrue(TEXT("Uses original group deadline"), FMath::IsNearlyEqual(Remaining, 4.0f - Elapsed, 0.02f));
+		Item = Acquire(Loadout, DA);
+		if (!TestNotNull(TEXT("Reacquired"), Item)) return false;
+		TestEqual(TEXT("Reacquired skill still gated"), Loadout->HandleSkillInput(ARGameplayTags::Input_Skill_Primary, SkillGroup).Result, EARRequestResult::Cooldown);
+		const auto UI = Loadout->GetRegisteredSkillUIData();
+		TestTrue(TEXT("Restored UI remaining"), FMath::IsNearlyEqual(UI[0].CooldownRemaining, Remaining, 0.02f));
+		UARLoadoutItemInstance* Copy = Acquire(Loadout, DA);
+		if (!TestNotNull(TEXT("Copy"), Copy)) return false;
+		TestTrue(TEXT("Manual set updates memory"), Copy->SetItemSkillCooldown(Skill.SkillId, 2.0f));
+		for (const auto& Entry : Loadout->GetRegisteredSkillUIData())
+			TestTrue(TEXT("Same DA copies share current cooldown"), FMath::IsNearlyEqual(Entry.CooldownRemaining, 2.0f, 0.01f));
+		float Changed = 0.0f;
+		TestTrue(TEXT("Modify works"), Loadout->ModifySkillCooldown(UI[0].RegisteredHandle, -0.5f, Changed));
+		Loadout->GetRememberedItemSkillCooldown(DA, Skill.SkillId, Ready, Remaining, Total);
+		TestTrue(TEXT("Modify updates remembered state"), FMath::IsNearlyEqual(Remaining, 1.5f, 0.01f));
+		if (!TestNotNull(TEXT("Other player same DA"), Acquire(Other->GetLoadoutComponent(), DA))) return false;
+		Other->GetLoadoutComponent()->GetRememberedItemSkillCooldown(DA, Skill.SkillId, Ready, Remaining, Total);
+		TestTrue(TEXT("Other player ready independently"), Ready && Remaining == 0.0f);
+		TestTrue(TEXT("Reset works"), Loadout->ResetSkillCooldown(UI[0].RegisteredHandle));
+		Loadout->GetRememberedItemSkillCooldown(DA, Skill.SkillId, Ready, Remaining, Total);
+		TestTrue(TEXT("Reset removes remembered cooldown"), Ready && Total == 0.0f);
+		Item->SetItemSkillCooldown(Skill.SkillId, 4.0f);
+		int32 Hist = 0, Cool = 0;
+		TestTrue(TEXT("Clear memory succeeds"), Loadout->ClearItemAcquisitionAndCooldownRecords(Hist, Cool));
+		TestEqual(TEXT("One remembered cooldown cleared"), Cool, 1);
+		TestTrue(TEXT("Active cooldown survives memory clear"), Loadout->GetRegisteredSkillUIData()[0].CooldownRemaining > 0.0f);
+		Loadout->DiscardLoadoutItem(Item->GetInstanceId(), Drop, DropStatus);
+		Loadout->DiscardLoadoutItem(Copy->GetInstanceId(), Drop, DropStatus);
+		Loadout->GetRememberedItemSkillCooldown(DA, Skill.SkillId, Ready, Remaining, Total);
+		TestTrue(TEXT("Drop does not resurrect cleared cache"), Ready);
+		Item = Acquire(Loadout, DA);
+		if (!TestNotNull(TEXT("After reset acquisition"), Item)) return false;
+		TestEqual(TEXT("Reacquisition after clear starts ready"), Loadout->GetRegisteredSkillUIData()[0].CooldownRemaining, 0.0f);
+		Item->SetItemSkillCooldown(Skill.SkillId, 0.1f);
+		Loadout->DiscardLoadoutItem(Item->GetInstanceId(), Drop, DropStatus);
+		for (int32 Index = 0; Index < 8; ++Index) Scope.World->Tick(LEVELTICK_All, 0.25f);
+		Loadout->GetRememberedItemSkillCooldown(DA, Skill.SkillId, Ready, Remaining, Total);
+		TestTrue(TEXT("Expired cache pruned"), Ready && Remaining == 0.0f && Total == 0.0f);
+		TestTrue(TEXT("Cooldown expiry preserves acquisition history"), Loadout->HasAcquiredItemDefinition(DA));
+		TestFalse(TEXT("Invalid skill fails neutrally"), Loadout->GetRememberedItemSkillCooldown(DA, NAME_None, Ready, Remaining, Total));
+		TestTrue(TEXT("Failure outputs reset"), !Ready && Remaining == 0.0f && Total == 0.0f);
+	}
 	return true;
 }
 

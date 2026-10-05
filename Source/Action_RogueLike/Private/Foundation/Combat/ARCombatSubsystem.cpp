@@ -426,6 +426,7 @@ FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDa
 	Result.HitContext.Attribute = Request.Attribute;
 	Result.HitContext.StaggerPowerSnapshot = Offense.StaggerPower;
 	Result.HitContext.GroggyDamageAmplificationSnapshot = Offense.GroggyDamageAmplification;
+	Result.HitContext.GroggyDamageResistanceSnapshot = TargetStats->GetFinalStat(EARStatType::GroggyDamageResistance);
 
 	if (Result.Outcome == EARDamageOutcome::Evaded)
 	{

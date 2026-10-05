@@ -163,11 +163,11 @@ PIN = {
     'bCanEvade':'피해 요청에서 회피 판정을 허용할지 선택합니다.',
     'bCanCritical':'피해 요청에서 치명타 판정을 허용할지 선택합니다.',
     'bIgnoreShield':'실드를 우회하여 체력에 피해를 적용할지 선택합니다. 우회만으로 실드가 파괴되는 것은 아닙니다.',
-    'bApplyStaggerAndGroggyEachTick':'DOT의 성공 틱마다 경직·그로기 처리를 함께 요청합니다.',
-    'StaggerTemplate':'DOT 성공 틱마다 사용할 경직·그로기 기본 수치. Target/Attacker는 해당 틱의 타격에서 채워집니다.',
+    'bApplyStaggerAndGroggyEachTick':'기본 true. DOT의 성공 틱마다 경직·그로기를 요청합니다. 해제하면 둘 다 생략합니다. 그로기는 해당 틱의 실제 체력 피해를 기준으로 합니다.',
+    'StaggerTemplate':'DOT 성공 틱의 경직 기본 수치. 그로기는 실제 체력 피해에서 자동 계산합니다. Target/Attacker는 해당 틱의 타격에서 채워집니다.',
     'BaseStaggerDamage':'기본 경직 피해. 최종값이 경직 저항보다 클 때 경직이 가능하며 슈퍼아머 등의 조건도 적용됩니다.',
     'StaggerMultiplier':'경직 피해 배율, 기본 1.',
-    'BaseGroggyDamage':'기본 그로기 게이지 피해. 게이지를 사용하지 않는 대상은 별도 규칙을 따릅니다.',
+    'BaseGroggyDamage':'기존 BP 호환용 고급 필드이며 계산에 사용하지 않습니다. 그로기는 실제 체력 감소량 × 그로기 증폭 × 저항 잔여 비율로 계산합니다. 0으로 두어도 비활성화되지 않습니다.',
     'EffectName':'경직 등의 콘텐츠 효과 이름. Damage Name 간격 제한 키를 대신하지 않습니다.',
     'DotName':'같은 DOT 등록·갱신을 구별하는 이름. 직접 피해의 Damage Name과 별개입니다.',
     'StackPolicy':'DOT 독립 생성/갱신 등의 정책.',
@@ -199,6 +199,8 @@ TYPE_HELP = {
 
 # Content-specific descriptions: do not infer units or lifecycle from types alone.
 PIN.update({
+    'ClearedDefinitions':'이번 초기화로 지운 대상 플레이어의 DA별 최초 획득 이력 개수.',
+    'ClearedCooldowns':'이번 초기화로 지운 아직 유효한 DA + Skill Id 쿨타임 기록 개수. 현재 등록된 스킬의 쿨타임은 변경하지 않습니다.',
     'ResourceType':'마나/스태미나 등 해당 자원의 종류. 최대 스탯을 변경하는 선택값이 아니라 현재 자원 처리를 구분합니다.',
     'AxisX':'평면 X축 이동 입력값.', 'AxisY':'평면 Y축 이동 입력값.',
     'DeltaSeconds':'이번 프레임 경과 시간(초). 시간에 비례한 처리에 사용합니다.',
@@ -268,10 +270,12 @@ PIN.update({
     'bBlockedBySuperArmor':'슈퍼아머 때문에 경직이 차단되었는지 나타냅니다.',
     'bGroggyDepleted':'이번 요청으로 그로기 게이지가 소진되었는지 나타냅니다.',
     'FinalStaggerDamage':'공격자의 경직력과 배율을 반영한 최종 경직 피해.',
-    'FinalGroggyDamage':'그로기 피해 증폭을 반영한 최종 게이지 피해.',
+    'FinalGroggyDamage':'실제 체력 감소량에 공격자 그로기 증폭과 대상 그로기 저항을 반영하고 마지막에 내림한 게이지 피해. 실드 피해·경직력·옛 Base Groggy Damage는 제외합니다.',
     'CurrentGroggy':'대상에게 남은 현재 그로기 게이지.',
     'StaggerPowerSnapshot':'공격자의 경직력 스냅샷. 공격원 소멸 등 이후 처리를 위해 저장한 값.',
     'GroggyDamageAmplificationSnapshot':'공격자의 그로기 피해 증폭 스냅샷.',
+    'HealthDamageSnapshot':'이 타격으로 실제 줄어든 체력. 실드·초과 피해 제외, 소수 유지. 피해 알림 전에 저장합니다.',
+    'GroggyDamageResistanceSnapshot':'피해 판정 당시 대상 그로기 피해 저항(%). 이후 스탯 변경은 이 타격에 소급하지 않습니다.',
     'StaggerPower':'공격자의 경직력 값.',
     'GroggyDamageAmplification':'공격자의 그로기 피해 증폭 값.',
     'AttackPower':'공격력 값. 공격 계수와 곱해 피해를 계산합니다.',
@@ -351,8 +355,12 @@ PIN.update({
 })
 
 PURPOSE_EXTRA = {
+    'ReceiveItemFirstAcquired':'대상 플레이어에게 같은 DA 획득 이력이 없을 때 한 번 실행합니다. 기존 On Item Registered보다 먼저 실행되며, 최초에도 기존 등록 이벤트는 유지됩니다. 기록 초기화 뒤 다음 획득은 다시 최초입니다. 스킬 등록 전 이벤트이며 BP 변수 자동 복원 기능은 아닙니다.',
+    'HasAcquiredItemDefinition':'플레이어의 DA별 최초 획득 이력을 조회합니다. 현재 보유 여부나 유물 등장 제외 배열과는 별도입니다.',
+    'GetRememberedItemSkillCooldown':'버린 상태에서도 플레이어별 DA+Skill Id 쿨타임을 조회합니다. 종료 시각은 원래 World/Player 기준으로 계속 흐릅니다. 유효한 스킬에 기록이 없거나 만료되면 Return Value=True, Ready=True, Remaining/Total=0입니다. 잘못된 조회는 False와 중립 출력입니다.',
+    'ClearItemAcquisitionAndCooldownRecords':'대상 플레이어의 모든 DA 획득 이력·보존 쿨타임만 지웁니다. 현재 등록 스킬 쿨타임·버프·스택·BP 변수·인벤토리·등장 배열·다른 플레이어는 바꾸지 않습니다. 다음 획득 때 최초 이벤트가 다시 실행됩니다. 획득/스킬 거래 중이나 소유자 종료 중 요청은 실패합니다.',
     'CalculateSkillCooldown':'Target의 현재 최종 스탯으로 쿨타임 초를 계산만 합니다. 공속 비례 → 쿨감 스탯 → 최소 쿨타임 순서로 적용하며 실제 쿨타임·자원을 바꾸지 않습니다. DA 자동 계산도 같은 함수를 사용합니다.',
-    'SetItemSkillCooldown':'Target 아이템 인스턴스의 로컬 Skill Id에만 현재 쿨타임을 정확한 초로 다시 시작합니다. UI Total/Remaining을 함께 갱신하며 같은 이름의 다른 아이템 스킬은 건드리지 않습니다. 다음 사용의 기본 설정은 유지합니다.',
+    'SetItemSkillCooldown':'Target 아이템의 로컬 Skill Id 쿨타임을 정확한 초로 다시 시작하고 UI Total/Remaining과 보존 기록을 함께 갱신합니다. 같은 플레이어의 같은 DA 복사본은 해당 쿨타임을 공유하지만 다른 DA의 동명 스킬은 바꾸지 않습니다. 다음 사용의 기본 설정은 유지합니다.',
     'ReleaseSkillInput':'승인된 Skill Group의 아직 활성인 원래 실행에 입력 해제 알림을 한 번 전달합니다. 새로운 스킬 요청·비용 소비·자동 End Action은 없습니다. 플레이어 기본 입력 바인딩은 Completed에서 자동 호출합니다.',
     'CancelSkillInput':'승인된 Skill Group의 아직 활성인 원래 실행에 입력 취소를 한 번 전달한 뒤 남아 있는 액션을 Manual로 취소합니다. 플레이어 기본 바인딩은 Canceled에서 자동 호출합니다.',
     'ReceiveItemSkillInputReleased':'실행을 승인받은 입력이 Completed가 되었을 때 받습니다. Skill Id와 원래 Action Handle로 차징 해제 등의 콘텐츠를 처리하고, 정상 완료에서 End Action 합니다. 비용과 쿨타임을 다시 소비하지 않습니다.',
@@ -569,6 +577,7 @@ def render_node(n,structs):
     if n['name']=='SetGroupedActionTimerByEvent':related='../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#managed-timers'
     if n['name']=='SetGroupedItemTimerByEvent':related='../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#managed-timers'
     if n['name'] in ['CalculateSkillCooldown','SetItemSkillCooldown']:related='../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html#cooldown-policy'
+    if n['name'] in ['ReceiveItemFirstAcquired','HasAcquiredItemDefinition','GetRememberedItemSkillCooldown','ClearItemAcquisitionAndCooldownRecords']:related='../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#item-memory'
     links='<a href="'+e(related)+'">관련 제작 가이드</a> · ' if related else ''
     source=os.path.relpath(ROOT/n['source'],OUT.parent).replace('\\','/')
     technical='<details class="declaration"><summary>개발자용 선언·원본 보기</summary><p><a href="'+e(source)+'">'+e(n['source'])+'</a> · 줄 '+str(n['line'])+'</p><pre>'+e(n['signature'] or n['name'])+'</pre></details>'

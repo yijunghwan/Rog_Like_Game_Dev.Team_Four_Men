@@ -31,7 +31,7 @@ def main():
     groggy = block(text, 'groggy-settings')
     for phrase in ['Max Groggy', 'Groggy Recovery Delay', 'Groggy Recovery Per Second',
                    '자동으로 기절하지 않습니다', '자연 회복과 추가 그로기 차감을 멈추며',
-                   'Reset Groggy Gauge', 'New Current Value=-1', 'CC 면역', 'HP 피해만으로']:
+                   'Reset Groggy Gauge', 'New Current Value=-1', 'CC 면역', '실제 체력 피해', 'Groggy Damage Resistance']:
         assert phrase in groggy, phrase
     assert '기절 시간 설정이 아닙니다' in block(text, 'groggy-stats')
     assert '최종 스탯으로 다시 설정' in block(text, 'walk-speed')

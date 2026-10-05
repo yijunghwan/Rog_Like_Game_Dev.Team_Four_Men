@@ -42,7 +42,7 @@ STAT_META = [
     ("물리 피해 증폭", "피해 증폭", "물리 속성 피해만 증폭한다."),
     ("화염 피해 증폭", "피해 증폭", "화염 속성 피해만 증폭한다."),
     ("마법 피해 증폭", "피해 증폭", "마법 속성 피해만 증폭한다."),
-    ("그로기 피해 증폭", "피해 증폭", "공격이 주는 그로기 피해를 증폭한다."),
+    ("그로기 피해 증폭", "피해 증폭", "실제 체력 감소량 기반 그로기 피해를 증폭한다. 경직력 배율은 곱하지 않는다."),
     ("전체 피격 피해 증가율", "피격 취약", "물리·화염·마법 피격에서 직접 또는 DOT와 해당 속성 증가율을 합산한다. 공허는 제외."),
     ("직접 피격 피해 증가율", "피격 취약", "Direct 피해만 증가. 전체·속성과 합산하며 DOT·공허는 제외. 기본 0, 저장 번호 50."),
     ("지속 피격 피해 증가율", "피격 취약", "DOT 피해만 증가. 매 틱 대상의 현재 값 사용. 전체·속성과 합산하며 Direct·공허는 제외. 기본 0, 저장 번호 51."),
@@ -51,6 +51,7 @@ STAT_META = [
     ("마법 피격 피해 증가율", "피격 취약", "방어 계산 뒤 받는 마법 피해를 증가시킨다."),
     ("강인함", "경직·그로기", "기절·속박 등의 상태이상 지속시간을 줄이는 저항 수치."),
     ("경직 저항력", "경직·그로기", "일반 경직이 발생하는지를 판정하는 방어 측 기준."),
+    ("그로기 피해 저항", "경직·그로기", "실제 체력 피해 기반 그로기 감소량을 % 감소한다. 기본 0, 최종 0~100, 저장 번호 52. 체력 피해·경직·CC 시간은 변경하지 않는다."),
     ("최대 그로기 수치", "경직·그로기", "그로기 게이지의 최대량."),
     ("그로기 회복 지연 시간", "경직·그로기", "마지막 그로기 피해 후 회복이 시작되기까지의 초."),
     ("초당 그로기 회복량", "경직·그로기", "그로기 게이지가 초당 회복되는 양."),
@@ -658,7 +659,7 @@ World Context/Target 같은 핀은 에디터가 자동 연결하거나 숨길 �
     body = ['<section id="stats" data-scope="stats"><h2>스탯 / Stats</h2><p>StatsComponent의 Base Stats에서 기본값을 설정한다. 아래 기본값은 C++ 생성자 기준이며 BP가 재정의했을 수 있다. 현재 체력·스태미나·MP 등은 스탯이 아니라 실시간 자원이다.</p><div class="tablebox"><table><thead><tr><th>한국명</th><th>영어명 / EARStatType</th><th>분류</th><th>용도</th><th>C++ 기본값</th></tr></thead><tbody>']
     for name, ko, category, desc, default in stats:
         body.append('<tr class="entry" data-scope="stats"><td><strong>' + esc(ko) + '</strong></td><td><code>' + esc(name) + '</code></td><td>' + esc(category) + '</td><td>' + esc(desc) + '</td><td><code>' + esc(default) + '</code></td></tr>')
-    body.append('</tbody></table></div><p class="note">구르기 지속시간 RollDuration과 쿨타임 RollCooldown은 EARStatType이 아닌 플레이어 Details 설정값이다.</p></section>')
+    body.append('</tbody></table></div><p class="note">현행 그로기는 실제 체력 감소량(실드·초과 피해 제외) × 그로기 증폭 × 저항 잔여 비율로 계산합니다. GroggyDamageResistance는 기본0%, 최종0~100%, 저장 번호52입니다. 옛 BaseGroggyDamage는 무시하고 새 DOT Each Tick은 기본 true입니다. 아래 선언 표에는 역사적 스냅샷이 포함되므로 현재 핀/기본값은 <a href="../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html">전체 노드 검색</a>과 <a href="../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#groggy-formula">피해 공식</a>를 우선합니다.</p><p class="note">구르기 지속시간 RollDuration과 쿨타임 RollCooldown은 EARStatType이 아닌 플레이어 Details 설정값이다.</p></section>')
     body.append('<section id="details" data-scope="details"><h2>Details / 노출 필드</h2><p>Foundation이 추가한 Actor·Component·Definition 클래스 필드를 모두 포함한다. 적 AARBaseEnemy는 자체 추가 필드가 없고 AARBaseCharacter와 공통 컴포넌트 설정을 상속한다. 환경 함정은 전용 Actor가 아닌 일반 Actor + UARCombatSourceComponent 구성이므로 각 함정의 범위·주기는 제작한 BP에서 별도로 설정한다.</p><div class="jump"><a href="#detail-AARPlayerCharacter">플레이어</a><a href="#detail-AARBaseCharacter">적·공통 캐릭터</a><a href="#detail-UARStatsComponent">기본 스탯·상한</a><a href="#detail-UARCombatSourceComponent">환경 공격원</a><a href="#detail-UARCameraFollowComponent">카메라</a></div>')
     last_group = ""
     for group, source, decl, access, category in detail_groups:
