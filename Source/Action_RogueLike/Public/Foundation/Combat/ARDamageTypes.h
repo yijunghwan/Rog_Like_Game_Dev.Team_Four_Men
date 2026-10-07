@@ -49,6 +49,9 @@ struct ACTION_ROGUELIKE_API FARDamageHitContext
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) float HealthDamageSnapshot = 0.0f;
 	/** Target's groggy resistance at damage resolution, not when a later BP node runs. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) float GroggyDamageResistanceSnapshot = 0.0f;
+	/** Already resolved by the damage pipeline; legacy stagger nodes only report these values. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) int32 GroggyDamageSnapshot = 0;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) bool bGroggyDepletedSnapshot = false;
 
 	bool IsUsable() const { return bValidHit && HitId.IsValid() && ::IsValid(Target.Get()); }
 };
@@ -75,6 +78,8 @@ struct ACTION_ROGUELIKE_API FARCombatDamageRequest
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bIgnoreShield = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bApplyAbsorption = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bApplyOnHitEffects = true;
+	/** Automatically derives groggy from actual health loss. Independent of stagger and on-hit effects. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bApplyGroggyDamage = true;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FARSourceInfo Source;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName DamageName = NAME_None;
 	/** Named hits share a target/name interval across attackers, attributes and delivery types. NAME_None is unthrottled. */
@@ -100,6 +105,8 @@ struct ACTION_ROGUELIKE_API FARCombatDamageResult
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) int32 FinalDamage = 0;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) int32 ShieldDamage = 0;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) int32 HealthDamage = 0;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) int32 FinalGroggyDamage = 0;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) bool bGroggyDepleted = false;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FARDamageHitContext HitContext;
 
 	bool WasApplied() const { return Outcome == EARDamageOutcome::Applied; }

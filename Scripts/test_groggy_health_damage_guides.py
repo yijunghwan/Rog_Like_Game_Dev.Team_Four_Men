@@ -28,11 +28,27 @@ def main():
     for phrase in ['HealthDamageSnapshot', 'GroggyDamageResistanceSnapshot', '실드 피해', '초과 피해', '경직력']:
         assert phrase in formula, phrase
     assert 'BaseGroggyDamage × K' not in damage
-    assert '호환 핀' in block(damage, 'apply-stagger')
-    assert '기본 켜짐' in block(damage, 'apply-stagger')
-    assert 'Base Stagger Damage=0' in block(damage, 'apply-stagger')
+    assert '입력만 제거' in block(damage, 'apply-stagger')
+    assert '<dt>Base Groggy Damage' not in damage
+    assert '<h4>Template.Base Groggy Damage' not in damage
+    assert 'Apply Groggy Damage' in block(damage, 'apply-stagger')
+    assert '그로기만 주려면 경직 체크를 해제' in block(damage, 'apply-stagger')
+    assert '기존 콘텐츠 확인' in block(damage, 'apply-stagger')
+    assert '그로기 결과가 계산되지 않았습니다' in block(damage, 'apply-stagger')
+    assert damage.count('<h4>Apply Groggy Damage = True</h4>') == 2
+    assert '피해 노드에서 자동 적용' in formula
+    assert '그로기 모두 생략' not in damage
     dot = read('Source/Action_RogueLike/Public/Foundation/Combat/ARDotTypes.h')
     assert 'bApplyStaggerAndGroggyEachTick = true' in dot
+    request = read('Source/Action_RogueLike/Public/Foundation/Combat/ARDamageTypes.h')
+    assert 'bApplyGroggyDamage = true' in request
+    template = read('Source/Action_RogueLike/Public/Foundation/Combat/ARStaggerTypes.h')
+    assert 'BaseGroggyDamage' not in template
+    library = read('Source/Action_RogueLike/Public/Foundation/Blueprint/ARCombatBlueprintLibrary.h')
+    assert 'BaseGroggyDamage' not in library
+    subsystem = read('Source/Action_RogueLike/Private/Foundation/Combat/ARCombatSubsystem.cpp')
+    assert 'Request.bApplyGroggyDamage' in subsystem and 'ApplyGroggyFromHealthDamage(Result)' in subsystem
+    assert 'A.DamageRequest.bApplyGroggyDamage == B.DamageRequest.bApplyGroggyDamage' in subsystem
     for relative in ['hhc/ENEMY_ACTION_GUIDE_KO.html', 'hhc/ENEMY_DETAILS_GUIDE_KO.html',
                      'common/CC_STAGGER_GUIDE_KO.html', 'common/BLUEPRINT_NODE_SEARCH_KO.html']:
         content = (GUIDES / relative).read_text(encoding='utf-8')
@@ -46,7 +62,10 @@ def main():
     stagger = read('Source/Action_RogueLike/Private/Foundation/Components/ARStaggerComponent.cpp')
     assert 'Request.Template.BaseGroggyDamage *' not in stagger
     assert 'Hit.HealthDamageSnapshot' in stagger and 'Hit.GroggyDamageResistanceSnapshot' in stagger
-    print('PASS: 53 stat entries, stable IDs, HP snapshot/formula, DOT default and current guide contracts')
+    stagger_only = stagger.split('void UARStaggerComponent::ApplyGroggyFromHealthDamage', 1)[0]
+    assert 'CurrentGroggy -' not in stagger_only.split('FARStaggerResult UARStaggerComponent::ApplyStaggerAndGroggyDamage', 1)[1]
+    assert 'Result.FinalGroggyDamage = Request.HitContext.GroggyDamageSnapshot' in stagger_only
+    print('PASS: 53 stable stat IDs, automatic damage checkbox, independent DOT stagger, no duplicate groggy and guide contracts')
 
 
 if __name__ == '__main__':

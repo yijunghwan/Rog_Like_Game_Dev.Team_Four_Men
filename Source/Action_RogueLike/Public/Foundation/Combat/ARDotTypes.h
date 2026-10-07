@@ -15,7 +15,7 @@ struct ACTION_ROGUELIKE_API FARDamageOverTimeSpec
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0.001")) float TickInterval = 0.25f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName DotName = NAME_None;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) EARDotStackPolicy StackPolicy = EARDotStackPolicy::Independent;
-	/** Enabled for new specs; each successful tick derives groggy from actual health loss. Existing explicit false values remain supported. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bApplyStaggerAndGroggyEachTick = true;
+	/** Legacy serialized name retained. Controls stagger only; groggy uses DamageRequest.ApplyGroggyDamage. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="Apply Stagger Each Tick")) bool bApplyStaggerAndGroggyEachTick = true;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(EditCondition="bApplyStaggerAndGroggyEachTick")) FARStaggerRequestTemplate StaggerTemplate;
 };

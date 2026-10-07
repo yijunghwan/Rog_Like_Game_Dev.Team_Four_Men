@@ -451,7 +451,13 @@ FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDa
 	TargetHealth->PreviewDamageAllocation(Result.FinalDamage, Request.bIgnoreShield, Result.ShieldDamage, Result.HealthDamage);
 	Result.HitContext.bValidHit = true;
 	Result.bOnHitEffectsTriggered = Request.bApplyOnHitEffects && Request.Delivery == EARDamageDelivery::Direct;
+	// Health callbacks can destroy the target. Capture a weak component reference before them.
+	const TWeakObjectPtr<UARStaggerComponent> TargetStagger = Request.Target->FindComponentByClass<UARStaggerComponent>();
 	TargetHealth->ApplyResolvedDamage(Result);
+	if (Request.bApplyGroggyDamage && TargetStagger.IsValid() && IsValid(Request.Target.Get()))
+	{
+		TargetStagger->ApplyGroggyFromHealthDamage(Result);
+	}
 	OnDamageReceived.Broadcast(Request.Target, Result);
 	if (Result.bOnHitEffectsTriggered)
 	{
@@ -550,6 +556,13 @@ bool UARCombatSubsystem::IsRefreshDotDefinitionEqual(const FARDamageOverTimeSpec
 		&& A.DamageRequest.bCanCrit == B.DamageRequest.bCanCrit
 		&& A.DamageRequest.bGuaranteedCritical == B.DamageRequest.bGuaranteedCritical
 		&& A.DamageRequest.bApplyAmplification == B.DamageRequest.bApplyAmplification
+		&& A.DamageRequest.bApplyGroggyDamage == B.DamageRequest.bApplyGroggyDamage
+		&& A.bApplyStaggerAndGroggyEachTick == B.bApplyStaggerAndGroggyEachTick
+		&& (!A.bApplyStaggerAndGroggyEachTick || (FMath::IsNearlyEqual(A.StaggerTemplate.BaseStaggerDamage, B.StaggerTemplate.BaseStaggerDamage)
+			&& FMath::IsNearlyEqual(A.StaggerTemplate.StaggerMultiplier, B.StaggerTemplate.StaggerMultiplier)
+			&& A.StaggerTemplate.Source.Category == B.StaggerTemplate.Source.Category
+			&& A.StaggerTemplate.Source.SourceId == B.StaggerTemplate.Source.SourceId
+			&& A.StaggerTemplate.EffectName == B.StaggerTemplate.EffectName))
 		&& A.DamageRequest.bIgnoreDefense == B.DamageRequest.bIgnoreDefense
 		&& A.DamageRequest.DamageName == B.DamageRequest.DamageName
 		&& A.DamageRequest.bIgnoreDamageNameInterval == B.DamageRequest.bIgnoreDamageNameInterval
