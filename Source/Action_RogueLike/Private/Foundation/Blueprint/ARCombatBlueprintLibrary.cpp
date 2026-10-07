@@ -71,7 +71,7 @@ FARStaggerResult UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamage(const FA
 }
 
 FARStaggerResult UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(const FARCombatDamageResult& DamageResult,
-	float BaseStaggerDamage, float StaggerMultiplier, float BaseGroggyDamage, const FARSourceInfo& Source, FName EffectName)
+	float BaseStaggerDamage, float StaggerMultiplier, const FARSourceInfo& Source, FName EffectName)
 {
 	if (!DamageResult.WasApplied() || !DamageResult.HitContext.IsUsable())
 	{
@@ -82,7 +82,6 @@ FARStaggerResult UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResul
 	Request.HitContext = DamageResult.HitContext;
 	Request.Template.BaseStaggerDamage = BaseStaggerDamage;
 	Request.Template.StaggerMultiplier = StaggerMultiplier;
-	Request.Template.BaseGroggyDamage = BaseGroggyDamage;
 	Request.Template.Source = Source;
 	Request.Template.EffectName = EffectName;
 	return ApplyStaggerAndGroggyDamage(Request);

@@ -468,7 +468,6 @@ bool FARStaggerGroggyRulesTest::RunTest(const FString& Parameters)
 	Request.HitContext.Target = Target;
 	Request.HitContext.bValidHit = true;
 	Request.Template.BaseStaggerDamage = 10.0f;
-	Request.Template.BaseGroggyDamage = 40.0f;
 	Request.HitContext.HealthDamageSnapshot = 40.0f;
 	FARStaggerResult Result = Stagger->ApplyStaggerAndGroggyDamage(Request);
 	TestFalse(TEXT("Stagger damage equal to resistance does not stagger"), Result.bStaggered);
@@ -476,12 +475,11 @@ bool FARStaggerGroggyRulesTest::RunTest(const FString& Parameters)
 
 	Request.HitContext.HitId = FGuid::NewGuid();
 	Request.Template.BaseStaggerDamage = 11.0f;
-	Request.Template.BaseGroggyDamage = 60.0f;
 	Request.HitContext.HealthDamageSnapshot = 60.0f;
 	Result = Stagger->ApplyStaggerAndGroggyDamage(Request);
 	TestTrue(TEXT("Stagger damage above resistance staggers"), Result.bStaggered);
 	TestFalse(TEXT("Manual stagger cannot deplete groggy"), Result.bGroggyDepleted);
-	TestEqual(TEXT("Legacy base groggy and fabricated HP do not change the gauge"), Result.CurrentGroggy, 100.0f);
+	TestEqual(TEXT("Fabricated HP in a stagger request does not change the gauge"), Result.CurrentGroggy, 100.0f);
 
 	bool bArmorAdded = false;
 	FARSuperArmorSpec Armor;
@@ -507,7 +505,8 @@ bool FARStaggerFromDamageResultTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Node has execution pins"), Function->HasAnyFunctionFlags(FUNC_BlueprintCallable) && !Function->HasAnyFunctionFlags(FUNC_BlueprintPure));
 	TestEqual(TEXT("Default base stagger is zero"), Function->GetMetaData(TEXT("CPP_Default_BaseStaggerDamage")), FString(TEXT("0.0")));
 	TestEqual(TEXT("Default stagger multiplier is one"), Function->GetMetaData(TEXT("CPP_Default_StaggerMultiplier")), FString(TEXT("1.0")));
-	TestEqual(TEXT("Default base groggy is zero"), Function->GetMetaData(TEXT("CPP_Default_BaseGroggyDamage")), FString(TEXT("0.0")));
+	TestNull(TEXT("Result-based node has no base groggy input"), FindFProperty<FProperty>(Function, TEXT("BaseGroggyDamage")));
+	TestNull(TEXT("Request template has no base groggy field"), FindFProperty<FProperty>(FARStaggerRequestTemplate::StaticStruct(), TEXT("BaseGroggyDamage")));
 	TestEqual(TEXT("Unconnected source is allowed"), Function->GetMetaData(TEXT("AutoCreateRefTerm")), FString(TEXT("Source")));
 
 	ARFoundationTests::FScopedTestWorld TestWorld;
@@ -531,13 +530,13 @@ bool FARStaggerFromDamageResultTest::RunTest(const FString& Parameters)
 	FARSourceInfo Source;
 	Source.Category = EARModifierSourceCategory::Relic;
 	Source.SourceId = TEXT("ResultNodeTest");
-	const auto Apply = [&](const FARCombatDamageResult& Input, float BaseStagger = 11.0f, float Multiplier = 2.0f, float BaseGroggy = 20.0f)
+	const auto Apply = [&](const FARCombatDamageResult& Input, float BaseStagger = 11.0f, float Multiplier = 2.0f)
 	{
-		return UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(Input, BaseStagger, Multiplier, BaseGroggy, Source, TEXT("ResultEffect"));
+		return UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(Input, BaseStagger, Multiplier, Source, TEXT("ResultEffect"));
 	};
 	const float HealthAfterHit = Target->GetHealthComponent()->GetCurrentHealth();
 	TestEqual(TEXT("Damage node automatically applies groggy before a stagger call"), Stagger->GetCurrentGroggy(), 85.0f);
-	TestTrue(TEXT("Zero defaults still accept a valid hit"), Apply(Damage, 0.0f, 1.0f, 0.0f).bValidRequest);
+	TestTrue(TEXT("Zero defaults still accept a valid hit"), Apply(Damage, 0.0f, 1.0f).bValidRequest);
 	TestEqual(TEXT("Following stagger node does not double-apply groggy"), Stagger->GetCurrentGroggy(), 85.0f);
 	Stagger->ResetGroggyGauge();
 
@@ -586,7 +585,7 @@ bool FARStaggerFromDamageResultTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Super armor still blocks stagger"), Result.bBlockedBySuperArmor && !Result.bStaggered);
 	TestEqual(TEXT("Repeated stagger calls under armor cannot reapply groggy"), Result.CurrentGroggy, 100.0f);
 	Stagger->RemoveSuperArmor(ArmorHandle);
-	Result = Apply(Damage, 12.0f, 2.0f, 0.0f);
+	Result = Apply(Damage, 12.0f, 2.0f);
 	TestTrue(TEXT("Sufficient stagger still applies through the result node"), Result.bStaggered);
 
 	FARShieldSpec Shield;
@@ -598,7 +597,7 @@ bool FARStaggerFromDamageResultTest::RunTest(const FString& Parameters)
 	const FARCombatDamageResult ShieldHit = Combat->ApplyCombatDamage(Request);
 	TestTrue(TEXT("Shield-only hit is Applied"), ShieldHit.WasApplied() && ShieldHit.HealthDamage == 0 && ShieldHit.ShieldDamage > 0);
 	Stagger->ResetGroggyGauge();
-	Result = Apply(ShieldHit, 0.0f, 1.0f, 5.0f);
+	Result = Apply(ShieldHit, 0.0f, 1.0f);
 	TestTrue(TEXT("Shield-only result remains a valid stagger request"), Result.bValidRequest);
 	TestEqual(TEXT("Shield-only damage never reduces groggy"), Result.CurrentGroggy, 100.0f);
 	Target->Destroy();
@@ -720,9 +719,9 @@ bool FARGroggyHealthLossTest::RunTest(const FString& Parameters)
 	FARCombatDamageRequest Request;
 	Request.Attacker = Attacker; Request.Target = Target;
 	Request.BaseDamage = 100.0f; Request.bGuaranteedHit = true; Request.bCanCrit = false;
-	const auto ApplyGroggy = [](const FARCombatDamageResult& Hit, float LegacyBase = 99999.0f)
+	const auto ApplyGroggy = [](const FARCombatDamageResult& Hit)
 	{
-		return UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(Hit, 0.0f, 1.0f, LegacyBase, FARSourceInfo(), NAME_None);
+		return UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(Hit, 0.0f, 1.0f, FARSourceInfo(), NAME_None);
 	};
 	FARCombatDamageResult Damage = Combat->ApplyCombatDamage(Request);
 	TestEqual(TEXT("Direct damage alone automatically reduces groggy once"), Stagger->GetCurrentGroggy(), 910.0f);
@@ -730,7 +729,6 @@ bool FARGroggyHealthLossTest::RunTest(const FString& Parameters)
 	Stats->SetBaseStat(EARStatType::GroggyDamageResistance, 100.0f);
 	Attacker->GetStatsComponent()->SetBaseStat(EARStatType::GroggyDamageAmplification, 0.0f);
 	TestEqual(TEXT("100 HP * 1.2 amplification * 0.75 resistance, no stagger power"), ApplyGroggy(Damage).FinalGroggyDamage, 90);
-	TestEqual(TEXT("Zero legacy base cannot disable health-based groggy"), ApplyGroggy(Damage, 0.0f).FinalGroggyDamage, 90);
 	TestEqual(TEXT("Legacy node repeated calls do not change groggy"), Stagger->GetCurrentGroggy(), 910.0f);
 	Damage = Combat->ApplyCombatDamage(Request);
 	TestEqual(TEXT("Full resistance suppresses all groggy"), ApplyGroggy(Damage).FinalGroggyDamage, 0);
@@ -801,9 +799,9 @@ bool FARGroggyDamageCheckboxTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Opt-out suppresses only groggy"), Stagger->GetCurrentGroggy(), 990.0f);
 	TestEqual(TEXT("Opt-out result reports no groggy"), Off.FinalGroggyDamage, 0);
 	const FARStaggerResult StaggerOnly = UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(
-		Off, 50.0f, 1.0f, 99999.0f, FARSourceInfo(), NAME_None);
+		Off, 50.0f, 1.0f, FARSourceInfo(), NAME_None);
 	TestTrue(TEXT("Stagger still works with groggy unchecked"), StaggerOnly.bStaggered);
-	TestEqual(TEXT("Legacy base cannot bypass groggy opt-out"), Stagger->GetCurrentGroggy(), 990.0f);
+	TestEqual(TEXT("Stagger cannot bypass groggy opt-out"), Stagger->GetCurrentGroggy(), 990.0f);
 	Request.bApplyGroggyDamage = true;
 	Request.bApplyOnHitEffects = false;
 	Combat->ApplyCombatDamage(Request);
@@ -823,7 +821,12 @@ bool FARGroggyDamageCheckboxTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Zero damage cannot reduce groggy"), Stagger->GetCurrentGroggy(), 960.0f);
 	Request.BaseDamage = 10.0f;
 	Request.bGuaranteedHit = false;
-	Target->GetStatsComponent()->SetBaseStat(EARStatType::Evasion, 100.0f);
+	FARStatModifierSpec GuaranteedEvasion;
+	GuaranteedEvasion.StatType = EARStatType::Evasion;
+	GuaranteedEvasion.bGuaranteeEvasion = true;
+	bool bEvasionAdded = false;
+	const FARStatModifierHandle EvasionHandle = Target->GetStatsComponent()->AddStatModifier(GuaranteedEvasion, bEvasionAdded);
+	TestTrue(TEXT("Guaranteed evasion effect is added"), bEvasionAdded && EvasionHandle.IsValid());
 	TestEqual(TEXT("Guaranteed evasion rejects damage"), Combat->ApplyCombatDamage(Request).Outcome, EARDamageOutcome::Evaded);
 	TestEqual(TEXT("Evaded damage cannot reduce groggy"), Stagger->GetCurrentGroggy(), 960.0f);
 	Request.bGuaranteedHit = true;
@@ -924,7 +927,6 @@ bool FARDotStaggerOptionTest::RunTest(const FString& Parameters)
 	UARCombatSubsystem* Combat = TestWorld.World->GetSubsystem<UARCombatSubsystem>();
 	FARDamageOverTimeSpec Spec = ARFoundationTests::MakeDotSpec(Attacker, Target, TEXT("GroggyDot"), EARDotStackPolicy::Independent);
 	Spec.DamageRequest.DamageName = TEXT("GroggyTick");
-	Spec.StaggerTemplate.BaseGroggyDamage = 5.0f;
 	TestTrue(TEXT("New DOT requests enable groggy by default"), Spec.DamageRequest.bApplyGroggyDamage);
 	Spec.bApplyStaggerAndGroggyEachTick = false;
 	Spec.DamageRequest.bApplyGroggyDamage = false;

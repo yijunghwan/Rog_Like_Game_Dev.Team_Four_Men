@@ -11,8 +11,6 @@ struct ACTION_ROGUELIKE_API FARStaggerRequestTemplate
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0")) float BaseStaggerDamage = 0.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0")) float StaggerMultiplier = 1.0f;
-	/** Legacy serialized field retained for existing assets. Ignored: only the damage pipeline applies groggy. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0", AdvancedDisplay, ToolTip="Legacy compatibility field; ignored. Enable Apply Groggy Damage on the damage request instead.")) float BaseGroggyDamage = 0.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FARSourceInfo Source;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName EffectName = NAME_None;
 };

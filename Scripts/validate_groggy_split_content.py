@@ -5,6 +5,12 @@ import unreal
 def main():
     if not unreal.ARCombatDamageRequest().get_editor_property('apply_groggy_damage'):
         raise RuntimeError('New damage request must enable groggy by default')
+    try:
+        unreal.ARStaggerRequestTemplate().get_editor_property('base_groggy_damage')
+    except Exception:
+        pass  # Removed reflection field: new Make/Break/split pins must not expose it.
+    else:
+        raise RuntimeError('Stagger template still exposes the removed base groggy input')
     registry = unreal.AssetRegistryHelpers.get_asset_registry()
     registry.search_all_assets(synchronous_search=True)
     count = 0

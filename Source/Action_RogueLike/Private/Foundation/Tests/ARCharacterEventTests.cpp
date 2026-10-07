@@ -296,7 +296,7 @@ bool FARCharacterDirectEventsTest::RunTest(const FString& Parameters)
 	FARCombatDamageResult GroggyHit = UARCombatBlueprintLibrary::ApplyCombatDamage(Attacker, GroggyRequest);
 	TestEqual(TEXT("Groggy hook forwards real depletion"), Recorder.Count(TEXT("Groggy")), 1);
 	TestTrue(TEXT("Groggy hook sees exhausted gauge"), Recorder.Records.Last().bCleanedUp);
-	UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(GroggyHit, 0.0f, 1.0f, 1.0f, FARSourceInfo(), NAME_None);
+	UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamageFromResult(GroggyHit, 0.0f, 1.0f, FARSourceInfo(), NAME_None);
 	GroggyRequest.BaseDamage = 1.0f;
 	UARCombatBlueprintLibrary::ApplyCombatDamage(Attacker, GroggyRequest);
 	TestEqual(TEXT("Locked zero gauge does not repeat event"), Recorder.Count(TEXT("Groggy")), 1);

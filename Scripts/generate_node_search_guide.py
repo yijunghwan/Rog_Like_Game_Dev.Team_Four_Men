@@ -168,7 +168,6 @@ PIN = {
     'StaggerTemplate':'DOT 성공 틱의 경직 기본 수치. 그로기는 실제 체력 피해에서 자동 계산합니다. Target/Attacker는 해당 틱의 타격에서 채워집니다.',
     'BaseStaggerDamage':'기본 경직 피해. 최종값이 경직 저항보다 클 때 경직이 가능하며 슈퍼아머 등의 조건도 적용됩니다.',
     'StaggerMultiplier':'경직 피해 배율, 기본 1.',
-    'BaseGroggyDamage':'기존 BP 호환용 고급 필드이며 무시합니다. 별도 그로기 피해량을 넣는 핀이 아닙니다. 피해 Request의 Apply Groggy Damage 체크에서 적용 여부를 선택하세요.',
     'EffectName':'경직 등의 콘텐츠 효과 이름. Damage Name 간격 제한 키를 대신하지 않습니다.',
     'DotName':'같은 DOT 등록·갱신을 구별하는 이름. 직접 피해의 Damage Name과 별개입니다.',
     'StackPolicy':'DOT 독립 생성/갱신 등의 정책.',

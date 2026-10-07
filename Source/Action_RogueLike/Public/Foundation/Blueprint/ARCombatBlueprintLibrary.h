@@ -26,13 +26,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(WorldContext="WorldContextObject"))
 	static bool RemoveDamageOverTime(const UObject* WorldContextObject, FARDotHandle Handle);
 
-	/** Stagger only. Internal name and pins retained to preserve existing Blueprint connections. */
+	/** Stagger only. Internal name and active request fields are retained; groggy is applied by the damage request. */
 	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(DisplayName="Apply Stagger Damage", Keywords="Stagger Groggy legacy"))
 	static FARStaggerResult ApplyStaggerAndGroggyDamage(const FARStaggerRequest& Request);
 
-	/** Connect the damage result for stagger only. Legacy groggy outputs report the originating hit without applying it again. BaseGroggyDamage is ignored. Non-Applied results do nothing. Repeated calls do not deduplicate stagger. */
-	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(DisplayName="Apply Stagger Damage From Result", Keywords="Stagger Groggy legacy", AutoCreateRefTerm="Source", AdvancedDisplay="Source,EffectName,BaseGroggyDamage", CPP_Default_BaseStaggerDamage="0.0", CPP_Default_StaggerMultiplier="1.0", CPP_Default_BaseGroggyDamage="0.0", CPP_Default_EffectName="None"))
-	static FARStaggerResult ApplyStaggerAndGroggyDamageFromResult(const FARCombatDamageResult& DamageResult, float BaseStaggerDamage, float StaggerMultiplier, float BaseGroggyDamage, const FARSourceInfo& Source, FName EffectName);
+	/** Connect the damage result for stagger only. Legacy groggy outputs report the originating hit without applying it again. Non-Applied results do nothing. Repeated calls do not deduplicate stagger. */
+	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(DisplayName="Apply Stagger Damage From Result", Keywords="Stagger Groggy legacy", AutoCreateRefTerm="Source", AdvancedDisplay="Source,EffectName", CPP_Default_BaseStaggerDamage="0.0", CPP_Default_StaggerMultiplier="1.0", CPP_Default_EffectName="None"))
+	static FARStaggerResult ApplyStaggerAndGroggyDamageFromResult(const FARCombatDamageResult& DamageResult, float BaseStaggerDamage, float StaggerMultiplier, const FARSourceInfo& Source, FName EffectName);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Combat")
 	static FARSuperArmorHandle ApplySuperArmor(AActor* Target, const FARSuperArmorSpec& Spec, bool& bSuccess);

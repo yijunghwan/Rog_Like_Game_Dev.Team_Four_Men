@@ -28,7 +28,9 @@ def main():
     for phrase in ['HealthDamageSnapshot', 'GroggyDamageResistanceSnapshot', '실드 피해', '초과 피해', '경직력']:
         assert phrase in formula, phrase
     assert 'BaseGroggyDamage × K' not in damage
-    assert '호환 핀' in block(damage, 'apply-stagger')
+    assert '입력만 제거' in block(damage, 'apply-stagger')
+    assert '<dt>Base Groggy Damage' not in damage
+    assert '<h4>Template.Base Groggy Damage' not in damage
     assert 'Apply Groggy Damage' in block(damage, 'apply-stagger')
     assert '그로기만 주려면 경직 체크를 해제' in block(damage, 'apply-stagger')
     assert '기존 콘텐츠 확인' in block(damage, 'apply-stagger')
@@ -40,6 +42,10 @@ def main():
     assert 'bApplyStaggerAndGroggyEachTick = true' in dot
     request = read('Source/Action_RogueLike/Public/Foundation/Combat/ARDamageTypes.h')
     assert 'bApplyGroggyDamage = true' in request
+    template = read('Source/Action_RogueLike/Public/Foundation/Combat/ARStaggerTypes.h')
+    assert 'BaseGroggyDamage' not in template
+    library = read('Source/Action_RogueLike/Public/Foundation/Blueprint/ARCombatBlueprintLibrary.h')
+    assert 'BaseGroggyDamage' not in library
     subsystem = read('Source/Action_RogueLike/Private/Foundation/Combat/ARCombatSubsystem.cpp')
     assert 'Request.bApplyGroggyDamage' in subsystem and 'ApplyGroggyFromHealthDamage(Result)' in subsystem
     assert 'A.DamageRequest.bApplyGroggyDamage == B.DamageRequest.bApplyGroggyDamage' in subsystem
