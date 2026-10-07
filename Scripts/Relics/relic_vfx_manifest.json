@@ -1,0 +1,3495 @@
+{
+  "version": "0.2.0-relics-vfx-1",
+  "source_pack": "0.2.0-relics-vfx-art-1",
+  "assets": [
+    {
+      "name": "FX_N001_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N001/VFX/FX_N001_impact/FB_FX_N001_impact.FB_FX_N001_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N001/VFX/FX_N001_impact/T_FX_N001_impact.T_FX_N001_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N001",
+          "label": "화로의 부싯돌",
+          "when": "지속 피해가 처음 부착되는 순간의 적용 섬광 1회. 매초 틱에는 반복하지 않음",
+          "source_row": 5
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_dotFire",
+      "kind": "지속 피해 부착 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_dotFire/FB_FX_Shared_dotFire.FB_FX_Shared_dotFire",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_dotFire/T_FX_Shared_dotFire.T_FX_Shared_dotFire",
+      "frames": 6,
+      "width": 32,
+      "height": 32,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "대상 발밑",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N001",
+          "label": "화로의 부싯돌",
+          "when": "지속 피해가 적용된 대상에게 남은 지속 시간 동안",
+          "source_row": 6
+        },
+        {
+          "id": "N055",
+          "label": "짧은 붉은 초",
+          "when": "지속 피해가 적용된 대상에게 남은 지속 시간 동안",
+          "source_row": 92
+        },
+        {
+          "id": "N097",
+          "label": "불꽃 실타래",
+          "when": "지속 피해가 적용된 대상에게 남은 지속 시간 동안",
+          "source_row": 159
+        }
+      ]
+    },
+    {
+      "name": "FX_N002_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N002/VFX/FX_N002_area/FB_FX_N002_area.FB_FX_N002_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N002/VFX/FX_N002_area/T_FX_N002_area.T_FX_N002_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N002",
+          "label": "송풍 풀무",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 7
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_slow",
+      "kind": "둔화 부착 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_slow/FB_FX_Shared_slow.FB_FX_Shared_slow",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_slow/T_FX_Shared_slow.T_FX_Shared_slow",
+      "frames": 6,
+      "width": 32,
+      "height": 32,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "대상 발밑",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N003",
+          "label": "서리 묻은 핀",
+          "when": "대상에게 둔화가 붙은 뒤 남은 시간 동안",
+          "source_row": 8
+        },
+        {
+          "id": "N015",
+          "label": "맹독 향로",
+          "when": "독안개 안에 있는 동안. 벗어나거나 장판이 끝나면 즉시 종료.",
+          "source_row": 34
+        },
+        {
+          "id": "N057",
+          "label": "눈녹은 장식핀",
+          "when": "대상에게 둔화가 붙은 뒤 남은 시간 동안",
+          "source_row": 95
+        },
+        {
+          "id": "N079",
+          "label": "얼음 먹물병",
+          "when": "대상에게 둔화가 붙은 뒤 남은 시간 동안",
+          "source_row": 132
+        },
+        {
+          "id": "N098",
+          "label": "안개 매듭",
+          "when": "대상에게 둔화가 붙은 뒤 남은 시간 동안",
+          "source_row": 161
+        },
+        {
+          "id": "S02-2",
+          "label": "서리 2개 보너스",
+          "when": "대상에게 둔화가 붙은 뒤 남은 시간 동안",
+          "source_row": 255
+        }
+      ]
+    },
+    {
+      "name": "FX_N004_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N004/VFX/FX_N004_impact/FB_FX_N004_impact.FB_FX_N004_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N004/VFX/FX_N004_impact/T_FX_N004_impact.T_FX_N004_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N004",
+          "label": "얼음 숨결병",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 9
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_root",
+      "kind": "속박 부착 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_root/FB_FX_Shared_root.FB_FX_Shared_root",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_root/T_FX_Shared_root.T_FX_Shared_root",
+      "frames": 6,
+      "width": 32,
+      "height": 32,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "대상 발밑",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N004",
+          "label": "얼음 숨결병",
+          "when": "실제로 속박이 적용된 대상에게 남은 시간 동안",
+          "source_row": 10
+        },
+        {
+          "id": "N014",
+          "label": "뿌리 압착기",
+          "when": "실제로 속박이 적용된 대상에게 남은 시간 동안",
+          "source_row": 32
+        },
+        {
+          "id": "N023",
+          "label": "포획 쇠뇌",
+          "when": "실제로 속박이 적용된 대상에게 남은 시간 동안",
+          "source_row": 45
+        },
+        {
+          "id": "N078",
+          "label": "멈춤의 쇠방울",
+          "when": "실제로 속박이 적용된 대상에게 남은 시간 동안",
+          "source_row": 129
+        },
+        {
+          "id": "N099",
+          "label": "붙잡는 현",
+          "when": "실제로 속박이 적용된 대상에게 남은 시간 동안",
+          "source_row": 163
+        },
+        {
+          "id": "N106",
+          "label": "향기 덫상자",
+          "when": "실제로 속박이 적용된 대상에게 남은 시간 동안",
+          "source_row": 179
+        },
+        {
+          "id": "N121",
+          "label": "롱고미니아드",
+          "when": "실제로 속박이 적용된 대상에게 남은 시간 동안",
+          "source_row": 221
+        },
+        {
+          "id": "N127",
+          "label": "폭풍 샘의 은그릇",
+          "when": "실제로 속박이 적용된 대상에게 남은 시간 동안",
+          "source_row": 237
+        },
+        {
+          "id": "S06-3",
+          "label": "독초 3개 보너스",
+          "when": "강화된 장판에 처음 닿아 속박이 적용된 대상에게, 남은 시간 동안",
+          "source_row": 269
+        },
+        {
+          "id": "S08-4",
+          "label": "사냥 4개 보너스",
+          "when": "실제로 속박이 적용된 대상에게 남은 시간 동안",
+          "source_row": 275
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_buff",
+      "kind": "강화 발동 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_buff/FB_FX_Shared_buff.FB_FX_Shared_buff",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_buff/T_FX_Shared_buff.T_FX_Shared_buff",
+      "frames": 6,
+      "width": 32,
+      "height": 32,
+      "duration": 0.3,
+      "looping": false,
+      "anchor": "소유자 발밑",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N005",
+          "label": "행군용 양철 그릇",
+          "when": "유물 조건 효과가 새로 활성화되는 순간",
+          "source_row": 11
+        },
+        {
+          "id": "N020",
+          "label": "올가미 고리",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 40
+        },
+        {
+          "id": "N022",
+          "label": "추적 렌즈",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 42
+        },
+        {
+          "id": "N024",
+          "label": "구리 찻잔",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 46
+        },
+        {
+          "id": "N025",
+          "label": "매듭 물주머니",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 47
+        },
+        {
+          "id": "N029",
+          "label": "빈 족쇄",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 54
+        },
+        {
+          "id": "N038",
+          "label": "붉은 매듭끈",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 69
+        },
+        {
+          "id": "N049",
+          "label": "안쪽 주머니",
+          "when": "유물 조건 효과가 새로 활성화되는 순간",
+          "source_row": 83
+        },
+        {
+          "id": "N062",
+          "label": "갈대 목걸이",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 106
+        },
+        {
+          "id": "N068",
+          "label": "땀받이 천",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 114
+        },
+        {
+          "id": "N082",
+          "label": "구리 박차",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 136
+        },
+        {
+          "id": "N090",
+          "label": "예비 방패띠",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 148
+        },
+        {
+          "id": "N091",
+          "label": "차오른 저수병",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 149
+        },
+        {
+          "id": "N100",
+          "label": "푸른 봉인패",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 165
+        },
+        {
+          "id": "N104",
+          "label": "접힌 성벽 문장",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 175
+        },
+        {
+          "id": "N108",
+          "label": "붉은 진자",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 184
+        },
+        {
+          "id": "N109",
+          "label": "은빛 치유 차임",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 187
+        },
+        {
+          "id": "N117",
+          "label": "마지막 군기",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 211
+        },
+        {
+          "id": "S12-2",
+          "label": "혈맹 2개 보너스",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 292
+        },
+        {
+          "id": "S12-5",
+          "label": "혈맹 5개 보너스",
+          "when": "강화 또는 면역이 새로 활성화되는 순간",
+          "source_row": 298
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_mana",
+      "kind": "마나 회복 입자",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_mana/FB_FX_Shared_mana.FB_FX_Shared_mana",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_mana/T_FX_Shared_mana.T_FX_Shared_mana",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 발밑→중심",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N006",
+          "label": "보온 수통",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 12
+        },
+        {
+          "id": "N026",
+          "label": "순환 물레",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 48
+        },
+        {
+          "id": "N031",
+          "label": "은빛 수의",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 57
+        },
+        {
+          "id": "N033",
+          "label": "납작한 차임",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 61
+        },
+        {
+          "id": "N051",
+          "label": "푸른 셈구슬",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 85
+        },
+        {
+          "id": "N064",
+          "label": "숨 고르는 방울",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 108
+        },
+        {
+          "id": "N069",
+          "label": "푸른 회복솜",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 115
+        },
+        {
+          "id": "N072",
+          "label": "잠잠한 분필",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 118
+        },
+        {
+          "id": "N075",
+          "label": "쪼개진 버드나무핀",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 121
+        },
+        {
+          "id": "N084",
+          "label": "속삭이는 뿔피리",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 139
+        },
+        {
+          "id": "N107",
+          "label": "마나 도가니",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 183
+        },
+        {
+          "id": "N116",
+          "label": "큰 순환서",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 207
+        },
+        {
+          "id": "N120",
+          "label": "심판의 저울",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 217
+        },
+        {
+          "id": "N129",
+          "label": "이상한 띠의 검",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 243
+        },
+        {
+          "id": "S03-2",
+          "label": "야전 식기 2개 보너스",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 257
+        },
+        {
+          "id": "S09-2",
+          "label": "순환 2개 보너스",
+          "when": "마나 회복량이 실제로 양수인 순간",
+          "source_row": 276
+        },
+        {
+          "id": "S10-5",
+          "label": "혼불 5개 보너스",
+          "when": "강화된 유령탄 파동이 적을 맞히고 마나 회복이 성공할 때",
+          "source_row": 286
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_stamina",
+      "kind": "스태미나 회복 입자",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stamina/FB_FX_Shared_stamina.FB_FX_Shared_stamina",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stamina/T_FX_Shared_stamina.T_FX_Shared_stamina",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 발밑→중심",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N006",
+          "label": "보온 수통",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 13
+        },
+        {
+          "id": "N026",
+          "label": "순환 물레",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 49
+        },
+        {
+          "id": "N039",
+          "label": "응급 브로치",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 70
+        },
+        {
+          "id": "N042",
+          "label": "붉은 흉터 인장",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 76
+        },
+        {
+          "id": "N050",
+          "label": "녹색 들돌",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 84
+        },
+        {
+          "id": "N060",
+          "label": "휘어진 풍향계",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 100
+        },
+        {
+          "id": "N066",
+          "label": "처음의 팔찌",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 110
+        },
+        {
+          "id": "N074",
+          "label": "빈 구리 주전자",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 120
+        },
+        {
+          "id": "N081",
+          "label": "느린 숨씨앗",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 134
+        },
+        {
+          "id": "N090",
+          "label": "예비 방패띠",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 147
+        },
+        {
+          "id": "N120",
+          "label": "심판의 저울",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 218
+        },
+        {
+          "id": "N124",
+          "label": "아서의 망토",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 228
+        },
+        {
+          "id": "N129",
+          "label": "이상한 띠의 검",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 244
+        },
+        {
+          "id": "N132",
+          "label": "트루흐 트루이스의 면도칼",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 252
+        },
+        {
+          "id": "S08-2",
+          "label": "사냥 2개 보너스",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 273
+        },
+        {
+          "id": "S09-2",
+          "label": "순환 2개 보너스",
+          "when": "스태미나 회복량이 실제로 양수인 순간",
+          "source_row": 277
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_stagger",
+      "kind": "그로기 충격 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stagger/FB_FX_Shared_stagger.FB_FX_Shared_stagger",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stagger/T_FX_Shared_stagger.T_FX_Shared_stagger",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "대상 몸통",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N007",
+          "label": "구리 접지못",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 14
+        },
+        {
+          "id": "N009",
+          "label": "폭풍 코일",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 19
+        },
+        {
+          "id": "N017",
+          "label": "돌 추",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 36
+        },
+        {
+          "id": "N018",
+          "label": "공성종",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 37
+        },
+        {
+          "id": "N019",
+          "label": "지진의 인장",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 39
+        },
+        {
+          "id": "N058",
+          "label": "흔들리는 쇠구슬",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 97
+        },
+        {
+          "id": "N092",
+          "label": "묵직한 돌주머니",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 150
+        },
+        {
+          "id": "N121",
+          "label": "롱고미니아드",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 222
+        },
+        {
+          "id": "N130",
+          "label": "발린의 검",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 246
+        },
+        {
+          "id": "S07-2",
+          "label": "공성 2개 보너스",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 270
+        },
+        {
+          "id": "S07-4",
+          "label": "공성 4개 보너스",
+          "when": "추가 그로기 타격이 실제로 적용된 순간",
+          "source_row": 272
+        }
+      ]
+    },
+    {
+      "name": "FX_N008_chain",
+      "kind": "연쇄 연결광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N008/VFX/FX_N008_chain/FB_FX_N008_chain.FB_FX_N008_chain",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N008/VFX/FX_N008_chain/T_FX_N008_chain.T_FX_N008_chain",
+      "frames": 8,
+      "width": 64,
+      "height": 16,
+      "duration": 0.24,
+      "looping": false,
+      "anchor": "두 대상 사이",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N008",
+          "label": "전하 포크",
+          "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
+          "source_row": 15
+        }
+      ]
+    },
+    {
+      "name": "FX_N008_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N008/VFX/FX_N008_impact/FB_FX_N008_impact.FB_FX_N008_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N008/VFX/FX_N008_impact/T_FX_N008_impact.T_FX_N008_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N008",
+          "label": "전하 포크",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 16
+        }
+      ]
+    },
+    {
+      "name": "FX_N009_beam",
+      "kind": "직선 광선",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N009/VFX/FX_N009_beam/FB_FX_N009_beam.FB_FX_N009_beam",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N009/VFX/FX_N009_beam/T_FX_N009_beam.T_FX_N009_beam",
+      "frames": 8,
+      "width": 96,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "발사 위치에서 조준 방향",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N009",
+          "label": "폭풍 코일",
+          "when": "사용 성공 후 조준 방향의 실제 공격 경로에 1회",
+          "source_row": 17
+        }
+      ]
+    },
+    {
+      "name": "FX_N009_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N009/VFX/FX_N009_impact/FB_FX_N009_impact.FB_FX_N009_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N009/VFX/FX_N009_impact/T_FX_N009_impact.T_FX_N009_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N009",
+          "label": "폭풍 코일",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 18
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_shieldSpawn",
+      "kind": "보호막 생성",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_shieldSpawn/FB_FX_Shared_shieldSpawn.FB_FX_Shared_shieldSpawn",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_shieldSpawn/T_FX_Shared_shieldSpawn.T_FX_Shared_shieldSpawn",
+      "frames": 8,
+      "width": 48,
+      "height": 48,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N010",
+          "label": "벽돌 버클",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 20
+        },
+        {
+          "id": "N011",
+          "label": "경면 갑판",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 24
+        },
+        {
+          "id": "N012",
+          "label": "수호 말뚝",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 27
+        },
+        {
+          "id": "N027",
+          "label": "쌍둥이 저수정",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 50
+        },
+        {
+          "id": "N041",
+          "label": "핏줄 호박석",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 72
+        },
+        {
+          "id": "N052",
+          "label": "가죽 완장",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 86
+        },
+        {
+          "id": "N061",
+          "label": "손거울 조각",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 103
+        },
+        {
+          "id": "N067",
+          "label": "둥근 수호패",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 111
+        },
+        {
+          "id": "N078",
+          "label": "멈춤의 쇠방울",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 126
+        },
+        {
+          "id": "N094",
+          "label": "모래 없는 시계종",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 152
+        },
+        {
+          "id": "N104",
+          "label": "접힌 성벽 문장",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 172
+        },
+        {
+          "id": "N107",
+          "label": "마나 도가니",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 180
+        },
+        {
+          "id": "N111",
+          "label": "여왕의 반사경",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 190
+        },
+        {
+          "id": "N114",
+          "label": "검은 생명 씨앗",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 198
+        },
+        {
+          "id": "N116",
+          "label": "큰 순환서",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 204
+        },
+        {
+          "id": "N117",
+          "label": "마지막 군기",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 208
+        },
+        {
+          "id": "S05-2",
+          "label": "장벽 2개 보너스",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 261
+        },
+        {
+          "id": "S09-4",
+          "label": "순환 4개 보너스",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 279
+        },
+        {
+          "id": "S12-5",
+          "label": "혈맹 5개 보너스",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 294
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_shieldLoop",
+      "kind": "보호막 유지",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_shieldLoop/FB_FX_Shared_shieldLoop.FB_FX_Shared_shieldLoop",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_shieldLoop/T_FX_Shared_shieldLoop.T_FX_Shared_shieldLoop",
+      "frames": 6,
+      "width": 48,
+      "height": 48,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "소유자 중심",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N010",
+          "label": "벽돌 버클",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 21
+        },
+        {
+          "id": "N011",
+          "label": "경면 갑판",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 25
+        },
+        {
+          "id": "N012",
+          "label": "수호 말뚝",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 28
+        },
+        {
+          "id": "N027",
+          "label": "쌍둥이 저수정",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 51
+        },
+        {
+          "id": "N041",
+          "label": "핏줄 호박석",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 73
+        },
+        {
+          "id": "N052",
+          "label": "가죽 완장",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 87
+        },
+        {
+          "id": "N061",
+          "label": "손거울 조각",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 104
+        },
+        {
+          "id": "N067",
+          "label": "둥근 수호패",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 112
+        },
+        {
+          "id": "N078",
+          "label": "멈춤의 쇠방울",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 127
+        },
+        {
+          "id": "N094",
+          "label": "모래 없는 시계종",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 153
+        },
+        {
+          "id": "N104",
+          "label": "접힌 성벽 문장",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 173
+        },
+        {
+          "id": "N107",
+          "label": "마나 도가니",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 181
+        },
+        {
+          "id": "N111",
+          "label": "여왕의 반사경",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 191
+        },
+        {
+          "id": "N114",
+          "label": "검은 생명 씨앗",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 199
+        },
+        {
+          "id": "N116",
+          "label": "큰 순환서",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 205
+        },
+        {
+          "id": "N117",
+          "label": "마지막 군기",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 209
+        },
+        {
+          "id": "S05-2",
+          "label": "장벽 2개 보너스",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 262
+        },
+        {
+          "id": "S09-4",
+          "label": "순환 4개 보너스",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 280
+        },
+        {
+          "id": "S12-5",
+          "label": "혈맹 5개 보너스",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 295
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_shieldBreak",
+      "kind": "보호막 파괴",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_shieldBreak/FB_FX_Shared_shieldBreak.FB_FX_Shared_shieldBreak",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_shieldBreak/T_FX_Shared_shieldBreak.T_FX_Shared_shieldBreak",
+      "frames": 8,
+      "width": 48,
+      "height": 48,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N010",
+          "label": "벽돌 버클",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 22
+        },
+        {
+          "id": "N011",
+          "label": "경면 갑판",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 26
+        },
+        {
+          "id": "N012",
+          "label": "수호 말뚝",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 29
+        },
+        {
+          "id": "N027",
+          "label": "쌍둥이 저수정",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 52
+        },
+        {
+          "id": "N041",
+          "label": "핏줄 호박석",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 74
+        },
+        {
+          "id": "N052",
+          "label": "가죽 완장",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 88
+        },
+        {
+          "id": "N061",
+          "label": "손거울 조각",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 105
+        },
+        {
+          "id": "N067",
+          "label": "둥근 수호패",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 113
+        },
+        {
+          "id": "N078",
+          "label": "멈춤의 쇠방울",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 128
+        },
+        {
+          "id": "N094",
+          "label": "모래 없는 시계종",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 154
+        },
+        {
+          "id": "N104",
+          "label": "접힌 성벽 문장",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 174
+        },
+        {
+          "id": "N107",
+          "label": "마나 도가니",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 182
+        },
+        {
+          "id": "N111",
+          "label": "여왕의 반사경",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 192
+        },
+        {
+          "id": "N114",
+          "label": "검은 생명 씨앗",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 200
+        },
+        {
+          "id": "N116",
+          "label": "큰 순환서",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 206
+        },
+        {
+          "id": "N117",
+          "label": "마지막 군기",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 210
+        },
+        {
+          "id": "S05-2",
+          "label": "장벽 2개 보너스",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 263
+        },
+        {
+          "id": "S09-4",
+          "label": "순환 4개 보너스",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 281
+        },
+        {
+          "id": "S12-5",
+          "label": "혈맹 5개 보너스",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 296
+        }
+      ]
+    },
+    {
+      "name": "FX_N011_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N011/VFX/FX_N011_impact/FB_FX_N011_impact.FB_FX_N011_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N011/VFX/FX_N011_impact/T_FX_N011_impact.T_FX_N011_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N011",
+          "label": "경면 갑판",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 23
+        }
+      ]
+    },
+    {
+      "name": "FX_N013_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N013/VFX/FX_N013_impact/FB_FX_N013_impact.FB_FX_N013_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N013/VFX/FX_N013_impact/T_FX_N013_impact.T_FX_N013_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N013",
+          "label": "독초 표본",
+          "when": "지속 피해가 처음 부착되는 순간의 적용 섬광 1회. 매초 틱에는 반복하지 않음",
+          "source_row": 30
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_dotPoison",
+      "kind": "지속 피해 부착 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_dotPoison/FB_FX_Shared_dotPoison.FB_FX_Shared_dotPoison",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_dotPoison/T_FX_Shared_dotPoison.T_FX_Shared_dotPoison",
+      "frames": 6,
+      "width": 32,
+      "height": 32,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "대상 발밑",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N013",
+          "label": "독초 표본",
+          "when": "지속 피해가 적용된 대상에게 남은 지속 시간 동안",
+          "source_row": 31
+        },
+        {
+          "id": "N056",
+          "label": "가시바늘 통",
+          "when": "지속 피해가 적용된 대상에게 남은 지속 시간 동안",
+          "source_row": 94
+        },
+        {
+          "id": "N103",
+          "label": "부식의 잉크주사기",
+          "when": "지속 피해가 적용된 대상에게 남은 지속 시간 동안",
+          "source_row": 171
+        },
+        {
+          "id": "S06-2",
+          "label": "독초 2개 보너스",
+          "when": "지속 피해가 적용된 대상에게 남은 지속 시간 동안",
+          "source_row": 267
+        }
+      ]
+    },
+    {
+      "name": "FX_N015_field",
+      "kind": "지속 장판 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N015/VFX/FX_N015_field/FB_FX_N015_field.FB_FX_N015_field",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N015/VFX/FX_N015_field/T_FX_N015_field.T_FX_N015_field",
+      "frames": 8,
+      "width": 64,
+      "height": 64,
+      "duration": 0.8,
+      "looping": true,
+      "anchor": "장판 중심 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N015",
+          "label": "맹독 향로",
+          "when": "장판 생성 후 바닥의 고정 위치에서 효과 지속 시간 동안",
+          "source_row": 33
+        }
+      ]
+    },
+    {
+      "name": "FX_N019_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N019/VFX/FX_N019_area/FB_FX_N019_area.FB_FX_N019_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N019/VFX/FX_N019_area/T_FX_N019_area.T_FX_N019_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N019",
+          "label": "지진의 인장",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 38
+        }
+      ]
+    },
+    {
+      "name": "FX_N021_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N021/VFX/FX_N021_impact/FB_FX_N021_impact.FB_FX_N021_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N021/VFX/FX_N021_impact/T_FX_N021_impact.T_FX_N021_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N021",
+          "label": "뼈 호루라기",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 41
+        }
+      ]
+    },
+    {
+      "name": "FX_N023_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N023/VFX/FX_N023_projectile/FB_FX_N023_projectile.FB_FX_N023_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N023/VFX/FX_N023_projectile/T_FX_N023_projectile.T_FX_N023_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N023",
+          "label": "포획 쇠뇌",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 43
+        }
+      ]
+    },
+    {
+      "name": "FX_N023_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N023/VFX/FX_N023_impact/FB_FX_N023_impact.FB_FX_N023_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N023/VFX/FX_N023_impact/T_FX_N023_impact.T_FX_N023_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N023",
+          "label": "포획 쇠뇌",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 44
+        }
+      ]
+    },
+    {
+      "name": "FX_N028_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N028/VFX/FX_N028_impact/FB_FX_N028_impact.FB_FX_N028_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N028/VFX/FX_N028_impact/T_FX_N028_impact.T_FX_N028_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N028",
+          "label": "묘지의 밀랍 열쇠",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 53
+        }
+      ]
+    },
+    {
+      "name": "FX_N030_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N030/VFX/FX_N030_projectile/FB_FX_N030_projectile.FB_FX_N030_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N030/VFX/FX_N030_projectile/T_FX_N030_projectile.T_FX_N030_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N030",
+          "label": "작은 납골함",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 55
+        }
+      ]
+    },
+    {
+      "name": "FX_N030_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N030/VFX/FX_N030_impact/FB_FX_N030_impact.FB_FX_N030_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N030/VFX/FX_N030_impact/T_FX_N030_impact.T_FX_N030_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N030",
+          "label": "작은 납골함",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 56
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_evade",
+      "kind": "회피 성공 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_evade/FB_FX_Shared_evade.FB_FX_Shared_evade",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_evade/T_FX_Shared_evade.T_FX_Shared_evade",
+      "frames": 6,
+      "width": 48,
+      "height": 48,
+      "duration": 0.3,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N031",
+          "label": "은빛 수의",
+          "when": "확률 회피 성공 이벤트가 발생한 순간",
+          "source_row": 58
+        },
+        {
+          "id": "N057",
+          "label": "눈녹은 장식핀",
+          "when": "확률 회피 성공 이벤트가 발생한 순간",
+          "source_row": 96
+        },
+        {
+          "id": "N060",
+          "label": "휘어진 풍향계",
+          "when": "확률 회피 성공 이벤트가 발생한 순간",
+          "source_row": 101
+        },
+        {
+          "id": "N098",
+          "label": "안개 매듭",
+          "when": "확률 회피 성공 이벤트가 발생한 순간",
+          "source_row": 162
+        },
+        {
+          "id": "N111",
+          "label": "여왕의 반사경",
+          "when": "확률 회피 성공 이벤트가 발생한 순간",
+          "source_row": 193
+        }
+      ]
+    },
+    {
+      "name": "FX_N032_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N032/VFX/FX_N032_projectile/FB_FX_N032_projectile.FB_FX_N032_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N032/VFX/FX_N032_projectile/T_FX_N032_projectile.T_FX_N032_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N032",
+          "label": "혼불 랜턴",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 59
+        }
+      ]
+    },
+    {
+      "name": "FX_N032_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N032/VFX/FX_N032_impact/FB_FX_N032_impact.FB_FX_N032_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N032/VFX/FX_N032_impact/T_FX_N032_impact.T_FX_N032_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N032",
+          "label": "혼불 랜턴",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 60
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_heal",
+      "kind": "체력 회복 입자",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_heal/FB_FX_Shared_heal.FB_FX_Shared_heal",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_heal/T_FX_Shared_heal.T_FX_Shared_heal",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 발밑→중심",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N035",
+          "label": "치유의 손종",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 63
+        },
+        {
+          "id": "N037",
+          "label": "휴대 오르간",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 68
+        },
+        {
+          "id": "N040",
+          "label": "맹약의 반지",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 71
+        },
+        {
+          "id": "N063",
+          "label": "말라붙은 씨앗",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 107
+        },
+        {
+          "id": "N080",
+          "label": "접은 구급붕대",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 133
+        },
+        {
+          "id": "N089",
+          "label": "온기의 심장석",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 146
+        },
+        {
+          "id": "N095",
+          "label": "붉은 유리 플라곤",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 155
+        },
+        {
+          "id": "N109",
+          "label": "은빛 치유 차임",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 185
+        },
+        {
+          "id": "N114",
+          "label": "검은 생명 씨앗",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 201
+        },
+        {
+          "id": "N126",
+          "label": "루네드의 반지",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 234
+        },
+        {
+          "id": "N131",
+          "label": "피 흘리는 성창",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 250
+        },
+        {
+          "id": "S03-2",
+          "label": "야전 식기 2개 보너스",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 256
+        },
+        {
+          "id": "S11-5",
+          "label": "성가 5개 보너스",
+          "when": "강화된 파동이 적을 맞히고 체력 회복이 성공할 때",
+          "source_row": 291
+        },
+        {
+          "id": "S12-3",
+          "label": "혈맹 3개 보너스",
+          "when": "체력 회복량이 실제로 양수인 순간",
+          "source_row": 293
+        }
+      ]
+    },
+    {
+      "name": "FX_N036_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N036/VFX/FX_N036_impact/FB_FX_N036_impact.FB_FX_N036_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N036/VFX/FX_N036_impact/T_FX_N036_impact.T_FX_N036_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N036",
+          "label": "화음 수정",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 64
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_charge",
+      "kind": "강화 충전 표시",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_charge/FB_FX_Shared_charge.FB_FX_Shared_charge",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_charge/T_FX_Shared_charge.T_FX_Shared_charge",
+      "frames": 1,
+      "width": 16,
+      "height": 16,
+      "duration": 0,
+      "looping": false,
+      "anchor": "소유자 옆 작은 부유 위치",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N036",
+          "label": "화음 수정",
+          "when": "다음 적중 강화가 충전된 동안, 소비·시간 만료 시 제거",
+          "source_row": 65
+        },
+        {
+          "id": "N076",
+          "label": "솜 심지",
+          "when": "다음 적중 강화가 충전된 동안, 소비·시간 만료 시 제거",
+          "source_row": 123
+        },
+        {
+          "id": "N096",
+          "label": "기억하는 프리즘",
+          "when": "다음 적중 강화가 충전된 동안, 소비·시간 만료 시 제거",
+          "source_row": 157
+        },
+        {
+          "id": "S11-3",
+          "label": "성가 3개 보너스",
+          "when": "다음 적중 강화가 충전된 동안, 소비·시간 만료 시 제거",
+          "source_row": 289
+        }
+      ]
+    },
+    {
+      "name": "FX_N037_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N037/VFX/FX_N037_area/FB_FX_N037_area.FB_FX_N037_area",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N037/VFX/FX_N037_area/T_FX_N037_area.T_FX_N037_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N037",
+          "label": "휴대 오르간",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 66
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_dotPhysical",
+      "kind": "지속 피해 부착 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_dotPhysical/FB_FX_Shared_dotPhysical.FB_FX_Shared_dotPhysical",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_dotPhysical/T_FX_Shared_dotPhysical.T_FX_Shared_dotPhysical",
+      "frames": 6,
+      "width": 32,
+      "height": 32,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "대상 발밑",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N037",
+          "label": "휴대 오르간",
+          "when": "지속 피해가 적용된 대상에게 남은 지속 시간 동안",
+          "source_row": 67
+        }
+      ]
+    },
+    {
+      "name": "FX_N042_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N042/VFX/FX_N042_impact/FB_FX_N042_impact.FB_FX_N042_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N042/VFX/FX_N042_impact/T_FX_N042_impact.T_FX_N042_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N042",
+          "label": "붉은 흉터 인장",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 75
+        }
+      ]
+    },
+    {
+      "name": "FX_N053_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N053/VFX/FX_N053_impact/FB_FX_N053_impact.FB_FX_N053_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N053/VFX/FX_N053_impact/T_FX_N053_impact.T_FX_N053_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N053",
+          "label": "납작한 납탄",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 89
+        }
+      ]
+    },
+    {
+      "name": "FX_N054_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N054/VFX/FX_N054_impact/FB_FX_N054_impact.FB_FX_N054_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N054/VFX/FX_N054_impact/T_FX_N054_impact.T_FX_N054_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N054",
+          "label": "깨진 석판",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 90
+        }
+      ]
+    },
+    {
+      "name": "FX_N055_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N055/VFX/FX_N055_impact/FB_FX_N055_impact.FB_FX_N055_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N055/VFX/FX_N055_impact/T_FX_N055_impact.T_FX_N055_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N055",
+          "label": "짧은 붉은 초",
+          "when": "지속 피해가 처음 부착되는 순간의 적용 섬광 1회. 매초 틱에는 반복하지 않음",
+          "source_row": 91
+        }
+      ]
+    },
+    {
+      "name": "FX_N056_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N056/VFX/FX_N056_impact/FB_FX_N056_impact.FB_FX_N056_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N056/VFX/FX_N056_impact/T_FX_N056_impact.T_FX_N056_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N056",
+          "label": "가시바늘 통",
+          "when": "지속 피해가 처음 부착되는 순간의 적용 섬광 1회. 매초 틱에는 반복하지 않음",
+          "source_row": 93
+        }
+      ]
+    },
+    {
+      "name": "FX_N059_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N059/VFX/FX_N059_projectile/FB_FX_N059_projectile.FB_FX_N059_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N059/VFX/FX_N059_projectile/T_FX_N059_projectile.T_FX_N059_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N059",
+          "label": "길 잃은 추",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 98
+        }
+      ]
+    },
+    {
+      "name": "FX_N059_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N059/VFX/FX_N059_impact/FB_FX_N059_impact.FB_FX_N059_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N059/VFX/FX_N059_impact/T_FX_N059_impact.T_FX_N059_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N059",
+          "label": "길 잃은 추",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 99
+        }
+      ]
+    },
+    {
+      "name": "FX_N061_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N061/VFX/FX_N061_area/FB_FX_N061_area.FB_FX_N061_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N061/VFX/FX_N061_area/T_FX_N061_area.T_FX_N061_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N061",
+          "label": "손거울 조각",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 102
+        }
+      ]
+    },
+    {
+      "name": "FX_N065_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N065/VFX/FX_N065_impact/FB_FX_N065_impact.FB_FX_N065_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N065/VFX/FX_N065_impact/T_FX_N065_impact.T_FX_N065_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N065",
+          "label": "붉은 눈 바늘",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 109
+        }
+      ]
+    },
+    {
+      "name": "FX_N070_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N070/VFX/FX_N070_impact/FB_FX_N070_impact.FB_FX_N070_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N070/VFX/FX_N070_impact/T_FX_N070_impact.T_FX_N070_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N070",
+          "label": "녹슨 가시단추",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 116
+        }
+      ]
+    },
+    {
+      "name": "FX_N076_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N076/VFX/FX_N076_impact/FB_FX_N076_impact.FB_FX_N076_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N076/VFX/FX_N076_impact/T_FX_N076_impact.T_FX_N076_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N076",
+          "label": "솜 심지",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 122
+        }
+      ]
+    },
+    {
+      "name": "FX_N077_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N077/VFX/FX_N077_impact/FB_FX_N077_impact.FB_FX_N077_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N077/VFX/FX_N077_impact/T_FX_N077_impact.T_FX_N077_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N077",
+          "label": "주머니 투석구",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 124
+        }
+      ]
+    },
+    {
+      "name": "FX_N078_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N078/VFX/FX_N078_area/FB_FX_N078_area.FB_FX_N078_area",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N078/VFX/FX_N078_area/T_FX_N078_area.T_FX_N078_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N078",
+          "label": "멈춤의 쇠방울",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 125
+        }
+      ]
+    },
+    {
+      "name": "FX_N079_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N079/VFX/FX_N079_projectile/FB_FX_N079_projectile.FB_FX_N079_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N079/VFX/FX_N079_projectile/T_FX_N079_projectile.T_FX_N079_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N079",
+          "label": "얼음 먹물병",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 130
+        }
+      ]
+    },
+    {
+      "name": "FX_N079_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N079/VFX/FX_N079_impact/FB_FX_N079_impact.FB_FX_N079_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N079/VFX/FX_N079_impact/T_FX_N079_impact.T_FX_N079_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N079",
+          "label": "얼음 먹물병",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 131
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_immunity",
+      "kind": "상태 면역 윤곽",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_immunity/FB_FX_Shared_immunity.FB_FX_Shared_immunity",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_immunity/T_FX_Shared_immunity.T_FX_Shared_immunity",
+      "frames": 6,
+      "width": 48,
+      "height": 48,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "소유자 중심",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N082",
+          "label": "구리 박차",
+          "when": "새로 받는 기절·속박 면역 효과가 유지되는 동안",
+          "source_row": 135
+        },
+        {
+          "id": "N100",
+          "label": "푸른 봉인패",
+          "when": "새로 받는 기절·속박 면역 효과가 유지되는 동안",
+          "source_row": 164
+        },
+        {
+          "id": "N109",
+          "label": "은빛 치유 차임",
+          "when": "새로 받는 기절·속박 면역 효과가 유지되는 동안",
+          "source_row": 186
+        },
+        {
+          "id": "S12-5",
+          "label": "혈맹 5개 보너스",
+          "when": "새로 받는 기절·속박 면역 효과가 유지되는 동안",
+          "source_row": 297
+        }
+      ]
+    },
+    {
+      "name": "FX_N083_field",
+      "kind": "지속 장판 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N083/VFX/FX_N083_field/FB_FX_N083_field.FB_FX_N083_field",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N083/VFX/FX_N083_field/T_FX_N083_field.T_FX_N083_field",
+      "frames": 8,
+      "width": 64,
+      "height": 64,
+      "duration": 0.8,
+      "looping": true,
+      "anchor": "장판 중심 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N083",
+          "label": "터진 기름주머니",
+          "when": "장판 생성 후 바닥의 고정 위치에서 효과 지속 시간 동안",
+          "source_row": 137
+        }
+      ]
+    },
+    {
+      "name": "FX_N084_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N084/VFX/FX_N084_area/FB_FX_N084_area.FB_FX_N084_area",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N084/VFX/FX_N084_area/T_FX_N084_area.T_FX_N084_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N084",
+          "label": "속삭이는 뿔피리",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 138
+        }
+      ]
+    },
+    {
+      "name": "FX_N085_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N085/VFX/FX_N085_impact/FB_FX_N085_impact.FB_FX_N085_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N085/VFX/FX_N085_impact/T_FX_N085_impact.T_FX_N085_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N085",
+          "label": "맞물린 사슬잠금쇠",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 140
+        }
+      ]
+    },
+    {
+      "name": "FX_N086_chain",
+      "kind": "연쇄 연결광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N086/VFX/FX_N086_chain/FB_FX_N086_chain.FB_FX_N086_chain",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N086/VFX/FX_N086_chain/T_FX_N086_chain.T_FX_N086_chain",
+      "frames": 8,
+      "width": 64,
+      "height": 16,
+      "duration": 0.24,
+      "looping": false,
+      "anchor": "두 대상 사이",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N086",
+          "label": "번개 자석",
+          "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
+          "source_row": 141
+        }
+      ]
+    },
+    {
+      "name": "FX_N086_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N086/VFX/FX_N086_impact/FB_FX_N086_impact.FB_FX_N086_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N086/VFX/FX_N086_impact/T_FX_N086_impact.T_FX_N086_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N086",
+          "label": "번개 자석",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 142
+        }
+      ]
+    },
+    {
+      "name": "FX_N087_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N087/VFX/FX_N087_projectile/FB_FX_N087_projectile.FB_FX_N087_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N087/VFX/FX_N087_projectile/T_FX_N087_projectile.T_FX_N087_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N087",
+          "label": "갈라진 수정 렌즈",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 143
+        }
+      ]
+    },
+    {
+      "name": "FX_N087_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N087/VFX/FX_N087_impact/FB_FX_N087_impact.FB_FX_N087_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N087/VFX/FX_N087_impact/T_FX_N087_impact.T_FX_N087_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N087",
+          "label": "갈라진 수정 렌즈",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 144
+        }
+      ]
+    },
+    {
+      "name": "FX_N088_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N088/VFX/FX_N088_area/FB_FX_N088_area.FB_FX_N088_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N088/VFX/FX_N088_area/T_FX_N088_area.T_FX_N088_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N088",
+          "label": "여섯 면의 램프",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 145
+        }
+      ]
+    },
+    {
+      "name": "FX_N093_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N093/VFX/FX_N093_impact/FB_FX_N093_impact.FB_FX_N093_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N093/VFX/FX_N093_impact/T_FX_N093_impact.T_FX_N093_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N093",
+          "label": "균열 표식",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 151
+        }
+      ]
+    },
+    {
+      "name": "FX_N096_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N096/VFX/FX_N096_impact/FB_FX_N096_impact.FB_FX_N096_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N096/VFX/FX_N096_impact/T_FX_N096_impact.T_FX_N096_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N096",
+          "label": "기억하는 프리즘",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 156
+        }
+      ]
+    },
+    {
+      "name": "FX_N097_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N097/VFX/FX_N097_impact/FB_FX_N097_impact.FB_FX_N097_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N097/VFX/FX_N097_impact/T_FX_N097_impact.T_FX_N097_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N097",
+          "label": "불꽃 실타래",
+          "when": "지속 피해가 처음 부착되는 순간의 적용 섬광 1회. 매초 틱에는 반복하지 않음",
+          "source_row": 158
+        }
+      ]
+    },
+    {
+      "name": "FX_N098_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N098/VFX/FX_N098_area/FB_FX_N098_area.FB_FX_N098_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N098/VFX/FX_N098_area/T_FX_N098_area.T_FX_N098_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N098",
+          "label": "안개 매듭",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 160
+        }
+      ]
+    },
+    {
+      "name": "FX_N101_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N101/VFX/FX_N101_projectile/FB_FX_N101_projectile.FB_FX_N101_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N101/VFX/FX_N101_projectile/T_FX_N101_projectile.T_FX_N101_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N101",
+          "label": "접이식 연발 쇠뇌",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 166
+        }
+      ]
+    },
+    {
+      "name": "FX_N101_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N101/VFX/FX_N101_impact/FB_FX_N101_impact.FB_FX_N101_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N101/VFX/FX_N101_impact/T_FX_N101_impact.T_FX_N101_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N101",
+          "label": "접이식 연발 쇠뇌",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 167
+        }
+      ]
+    },
+    {
+      "name": "FX_N102_chain",
+      "kind": "연쇄 연결광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N102/VFX/FX_N102_chain/FB_FX_N102_chain.FB_FX_N102_chain",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N102/VFX/FX_N102_chain/T_FX_N102_chain.T_FX_N102_chain",
+      "frames": 8,
+      "width": 64,
+      "height": 16,
+      "duration": 0.24,
+      "looping": false,
+      "anchor": "두 대상 사이",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N102",
+          "label": "번갯불 약병",
+          "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
+          "source_row": 168
+        }
+      ]
+    },
+    {
+      "name": "FX_N103_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N103/VFX/FX_N103_projectile/FB_FX_N103_projectile.FB_FX_N103_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N103/VFX/FX_N103_projectile/T_FX_N103_projectile.T_FX_N103_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N103",
+          "label": "부식의 잉크주사기",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 169
+        }
+      ]
+    },
+    {
+      "name": "FX_N103_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N103/VFX/FX_N103_impact/FB_FX_N103_impact.FB_FX_N103_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N103/VFX/FX_N103_impact/T_FX_N103_impact.T_FX_N103_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N103",
+          "label": "부식의 잉크주사기",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 170
+        }
+      ]
+    },
+    {
+      "name": "FX_N105_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N105/VFX/FX_N105_projectile/FB_FX_N105_projectile.FB_FX_N105_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N105/VFX/FX_N105_projectile/T_FX_N105_projectile.T_FX_N105_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N105",
+          "label": "삼면 별나침반",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 176
+        }
+      ]
+    },
+    {
+      "name": "FX_N105_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N105/VFX/FX_N105_impact/FB_FX_N105_impact.FB_FX_N105_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N105/VFX/FX_N105_impact/T_FX_N105_impact.T_FX_N105_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N105",
+          "label": "삼면 별나침반",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 177
+        }
+      ]
+    },
+    {
+      "name": "FX_N106_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N106/VFX/FX_N106_area/FB_FX_N106_area.FB_FX_N106_area",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N106/VFX/FX_N106_area/T_FX_N106_area.T_FX_N106_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N106",
+          "label": "향기 덫상자",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 178
+        }
+      ]
+    },
+    {
+      "name": "FX_N110_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N110/VFX/FX_N110_impact/FB_FX_N110_impact.FB_FX_N110_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N110/VFX/FX_N110_impact/T_FX_N110_impact.T_FX_N110_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N110",
+          "label": "세 번째 시침",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 188
+        }
+      ]
+    },
+    {
+      "name": "FX_N111_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N111/VFX/FX_N111_impact/FB_FX_N111_impact.FB_FX_N111_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N111/VFX/FX_N111_impact/T_FX_N111_impact.T_FX_N111_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N111",
+          "label": "여왕의 반사경",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 189
+        }
+      ]
+    },
+    {
+      "name": "FX_N112_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N112/VFX/FX_N112_area/FB_FX_N112_area.FB_FX_N112_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N112/VFX/FX_N112_area/T_FX_N112_area.T_FX_N112_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N112",
+          "label": "판결의 종",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 194
+        }
+      ]
+    },
+    {
+      "name": "FX_Shared_stun",
+      "kind": "기절 부착 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stun/FB_FX_Shared_stun.FB_FX_Shared_stun",
+      "texture": "/Game/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stun/T_FX_Shared_stun.T_FX_Shared_stun",
+      "frames": 6,
+      "width": 24,
+      "height": 24,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "대상 머리 위",
+      "shared": true,
+      "uses": [
+        {
+          "id": "N112",
+          "label": "판결의 종",
+          "when": "실제로 기절이 적용된 대상에게 남은 시간 동안",
+          "source_row": 195
+        },
+        {
+          "id": "N119",
+          "label": "폭풍의 심장",
+          "when": "실제로 기절이 적용된 대상에게 남은 시간 동안",
+          "source_row": 214
+        },
+        {
+          "id": "S05-3",
+          "label": "장벽 3개 보너스",
+          "when": "실제로 기절이 적용된 대상에게 남은 시간 동안",
+          "source_row": 265
+        }
+      ]
+    },
+    {
+      "name": "FX_N113_chain",
+      "kind": "연쇄 연결광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N113/VFX/FX_N113_chain/FB_FX_N113_chain.FB_FX_N113_chain",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N113/VFX/FX_N113_chain/T_FX_N113_chain.T_FX_N113_chain",
+      "frames": 8,
+      "width": 64,
+      "height": 16,
+      "duration": 0.24,
+      "looping": false,
+      "anchor": "두 대상 사이",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N113",
+          "label": "사슬 관",
+          "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
+          "source_row": 196
+        }
+      ]
+    },
+    {
+      "name": "FX_N113_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N113/VFX/FX_N113_impact/FB_FX_N113_impact.FB_FX_N113_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N113/VFX/FX_N113_impact/T_FX_N113_impact.T_FX_N113_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N113",
+          "label": "사슬 관",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 197
+        }
+      ]
+    },
+    {
+      "name": "FX_N115_warning",
+      "kind": "발동 예고 표식",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N115/VFX/FX_N115_warning/FB_FX_N115_warning.FB_FX_N115_warning",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N115/VFX/FX_N115_warning/T_FX_N115_warning.T_FX_N115_warning",
+      "frames": 6,
+      "width": 64,
+      "height": 64,
+      "duration": 0.6,
+      "looping": false,
+      "anchor": "공격 예정 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N115",
+          "label": "혜성 핵",
+          "when": "폭격 예정 위치를 정한 직후부터 실제 타격 직전까지",
+          "source_row": 202
+        }
+      ]
+    },
+    {
+      "name": "FX_N115_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N115/VFX/FX_N115_area/FB_FX_N115_area.FB_FX_N115_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N115/VFX/FX_N115_area/T_FX_N115_area.T_FX_N115_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N115",
+          "label": "혜성 핵",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 203
+        }
+      ]
+    },
+    {
+      "name": "FX_N118_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N118/VFX/FX_N118_area/FB_FX_N118_area.FB_FX_N118_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N118/VFX/FX_N118_area/T_FX_N118_area.T_FX_N118_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N118",
+          "label": "생명의 파동석",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 212
+        }
+      ]
+    },
+    {
+      "name": "FX_N119_field",
+      "kind": "지속 장판 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N119/VFX/FX_N119_field/FB_FX_N119_field.FB_FX_N119_field",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N119/VFX/FX_N119_field/T_FX_N119_field.T_FX_N119_field",
+      "frames": 8,
+      "width": 64,
+      "height": 64,
+      "duration": 0.8,
+      "looping": true,
+      "anchor": "장판 중심 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N119",
+          "label": "폭풍의 심장",
+          "when": "사용 성공 후 소유자를 따라가며 효과 지속 시간 동안",
+          "source_row": 213
+        }
+      ]
+    },
+    {
+      "name": "FX_N120_beam",
+      "kind": "직선 광선",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N120/VFX/FX_N120_beam/FB_FX_N120_beam.FB_FX_N120_beam",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N120/VFX/FX_N120_beam/T_FX_N120_beam.T_FX_N120_beam",
+      "frames": 8,
+      "width": 96,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "발사 위치에서 조준 방향",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N120",
+          "label": "심판의 저울",
+          "when": "사용 성공 후 조준 방향의 실제 공격 경로에 1회",
+          "source_row": 215
+        }
+      ]
+    },
+    {
+      "name": "FX_N120_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N120/VFX/FX_N120_impact/FB_FX_N120_impact.FB_FX_N120_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N120/VFX/FX_N120_impact/T_FX_N120_impact.T_FX_N120_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N120",
+          "label": "심판의 저울",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 216
+        }
+      ]
+    },
+    {
+      "name": "FX_N121_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N121/VFX/FX_N121_projectile/FB_FX_N121_projectile.FB_FX_N121_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N121/VFX/FX_N121_projectile/T_FX_N121_projectile.T_FX_N121_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N121",
+          "label": "롱고미니아드",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 219
+        }
+      ]
+    },
+    {
+      "name": "FX_N121_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N121/VFX/FX_N121_impact/FB_FX_N121_impact.FB_FX_N121_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N121/VFX/FX_N121_impact/T_FX_N121_impact.T_FX_N121_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N121",
+          "label": "롱고미니아드",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 220
+        }
+      ]
+    },
+    {
+      "name": "FX_N122_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N122/VFX/FX_N122_impact/FB_FX_N122_impact.FB_FX_N122_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N122/VFX/FX_N122_impact/T_FX_N122_impact.T_FX_N122_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N122",
+          "label": "카른웨난",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 223
+        }
+      ]
+    },
+    {
+      "name": "FX_N123_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N123/VFX/FX_N123_impact/FB_FX_N123_impact.FB_FX_N123_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N123/VFX/FX_N123_impact/T_FX_N123_impact.T_FX_N123_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N123",
+          "label": "위네브그르두헤르",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 224
+        }
+      ]
+    },
+    {
+      "name": "FX_N123_shieldSpawn",
+      "kind": "보호막 생성",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N123/VFX/FX_N123_shieldSpawn/FB_FX_N123_shieldSpawn.FB_FX_N123_shieldSpawn",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N123/VFX/FX_N123_shieldSpawn/T_FX_N123_shieldSpawn.T_FX_N123_shieldSpawn",
+      "frames": 8,
+      "width": 48,
+      "height": 48,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N123",
+          "label": "위네브그르두헤르",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 225
+        }
+      ]
+    },
+    {
+      "name": "FX_N123_shieldLoop",
+      "kind": "보호막 유지",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N123/VFX/FX_N123_shieldLoop/FB_FX_N123_shieldLoop.FB_FX_N123_shieldLoop",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N123/VFX/FX_N123_shieldLoop/T_FX_N123_shieldLoop.T_FX_N123_shieldLoop",
+      "frames": 6,
+      "width": 48,
+      "height": 48,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N123",
+          "label": "위네브그르두헤르",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 226
+        }
+      ]
+    },
+    {
+      "name": "FX_N123_shieldBreak",
+      "kind": "보호막 파괴",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N123/VFX/FX_N123_shieldBreak/FB_FX_N123_shieldBreak.FB_FX_N123_shieldBreak",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N123/VFX/FX_N123_shieldBreak/T_FX_N123_shieldBreak.T_FX_N123_shieldBreak",
+      "frames": 8,
+      "width": 48,
+      "height": 48,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N123",
+          "label": "위네브그르두헤르",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 227
+        }
+      ]
+    },
+    {
+      "name": "FX_N124_evade",
+      "kind": "회피 성공 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N124/VFX/FX_N124_evade/FB_FX_N124_evade.FB_FX_N124_evade",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N124/VFX/FX_N124_evade/T_FX_N124_evade.T_FX_N124_evade",
+      "frames": 6,
+      "width": 48,
+      "height": 48,
+      "duration": 0.3,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N124",
+          "label": "아서의 망토",
+          "when": "확률 회피 성공 이벤트가 발생한 순간",
+          "source_row": 229
+        }
+      ]
+    },
+    {
+      "name": "FX_N125_shieldSpawn",
+      "kind": "보호막 생성",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N125/VFX/FX_N125_shieldSpawn/FB_FX_N125_shieldSpawn.FB_FX_N125_shieldSpawn",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N125/VFX/FX_N125_shieldSpawn/T_FX_N125_shieldSpawn.T_FX_N125_shieldSpawn",
+      "frames": 8,
+      "width": 48,
+      "height": 48,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N125",
+          "label": "엑스칼리버의 칼집",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 230
+        }
+      ]
+    },
+    {
+      "name": "FX_N125_shieldLoop",
+      "kind": "보호막 유지",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N125/VFX/FX_N125_shieldLoop/FB_FX_N125_shieldLoop.FB_FX_N125_shieldLoop",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N125/VFX/FX_N125_shieldLoop/T_FX_N125_shieldLoop.T_FX_N125_shieldLoop",
+      "frames": 6,
+      "width": 48,
+      "height": 48,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N125",
+          "label": "엑스칼리버의 칼집",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 231
+        }
+      ]
+    },
+    {
+      "name": "FX_N125_shieldBreak",
+      "kind": "보호막 파괴",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N125/VFX/FX_N125_shieldBreak/FB_FX_N125_shieldBreak.FB_FX_N125_shieldBreak",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N125/VFX/FX_N125_shieldBreak/T_FX_N125_shieldBreak.T_FX_N125_shieldBreak",
+      "frames": 8,
+      "width": 48,
+      "height": 48,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N125",
+          "label": "엑스칼리버의 칼집",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 232
+        }
+      ]
+    },
+    {
+      "name": "FX_N126_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N126/VFX/FX_N126_impact/FB_FX_N126_impact.FB_FX_N126_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N126/VFX/FX_N126_impact/T_FX_N126_impact.T_FX_N126_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N126",
+          "label": "루네드의 반지",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 233
+        }
+      ]
+    },
+    {
+      "name": "FX_N126_evade",
+      "kind": "회피 성공 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N126/VFX/FX_N126_evade/FB_FX_N126_evade.FB_FX_N126_evade",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N126/VFX/FX_N126_evade/T_FX_N126_evade.T_FX_N126_evade",
+      "frames": 6,
+      "width": 48,
+      "height": 48,
+      "duration": 0.3,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N126",
+          "label": "루네드의 반지",
+          "when": "확률 회피 성공 이벤트가 발생한 순간",
+          "source_row": 235
+        }
+      ]
+    },
+    {
+      "name": "FX_N127_field",
+      "kind": "지속 장판 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N127/VFX/FX_N127_field/FB_FX_N127_field.FB_FX_N127_field",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N127/VFX/FX_N127_field/T_FX_N127_field.T_FX_N127_field",
+      "frames": 8,
+      "width": 64,
+      "height": 64,
+      "duration": 0.8,
+      "looping": true,
+      "anchor": "장판 중심 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N127",
+          "label": "폭풍 샘의 은그릇",
+          "when": "장판 생성 후 바닥의 고정 위치에서 효과 지속 시간 동안",
+          "source_row": 236
+        }
+      ]
+    },
+    {
+      "name": "FX_N128_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_area/FB_FX_N128_area.FB_FX_N128_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_area/T_FX_N128_area.T_FX_N128_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N128",
+          "label": "갤러해드의 흰 방패",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 238
+        }
+      ]
+    },
+    {
+      "name": "FX_N128_shieldSpawn",
+      "kind": "보호막 생성",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_shieldSpawn/FB_FX_N128_shieldSpawn.FB_FX_N128_shieldSpawn",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_shieldSpawn/T_FX_N128_shieldSpawn.T_FX_N128_shieldSpawn",
+      "frames": 8,
+      "width": 48,
+      "height": 48,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N128",
+          "label": "갤러해드의 흰 방패",
+          "when": "이 유물 또는 세트 단계의 보호막을 얻는 순간",
+          "source_row": 239
+        }
+      ]
+    },
+    {
+      "name": "FX_N128_shieldLoop",
+      "kind": "보호막 유지",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_shieldLoop/FB_FX_N128_shieldLoop.FB_FX_N128_shieldLoop",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_shieldLoop/T_FX_N128_shieldLoop.T_FX_N128_shieldLoop",
+      "frames": 6,
+      "width": 48,
+      "height": 48,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N128",
+          "label": "갤러해드의 흰 방패",
+          "when": "해당 출처의 보호막이 남아 있는 동안",
+          "source_row": 240
+        }
+      ]
+    },
+    {
+      "name": "FX_N128_shieldBreak",
+      "kind": "보호막 파괴",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_shieldBreak/FB_FX_N128_shieldBreak.FB_FX_N128_shieldBreak",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_shieldBreak/T_FX_N128_shieldBreak.T_FX_N128_shieldBreak",
+      "frames": 8,
+      "width": 48,
+      "height": 48,
+      "duration": 0.4,
+      "looping": false,
+      "anchor": "소유자 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N128",
+          "label": "갤러해드의 흰 방패",
+          "when": "해당 보호막이 피해로 소모될 때. 만료 시에는 유지 연출만 감쇠",
+          "source_row": 241
+        }
+      ]
+    },
+    {
+      "name": "FX_N129_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N129/VFX/FX_N129_area/FB_FX_N129_area.FB_FX_N129_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N129/VFX/FX_N129_area/T_FX_N129_area.T_FX_N129_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N129",
+          "label": "이상한 띠의 검",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 242
+        }
+      ]
+    },
+    {
+      "name": "FX_N130_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N130/VFX/FX_N130_impact/FB_FX_N130_impact.FB_FX_N130_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N130/VFX/FX_N130_impact/T_FX_N130_impact.T_FX_N130_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N130",
+          "label": "발린의 검",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 245
+        }
+      ]
+    },
+    {
+      "name": "FX_N131_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N131/VFX/FX_N131_projectile/FB_FX_N131_projectile.FB_FX_N131_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N131/VFX/FX_N131_projectile/T_FX_N131_projectile.T_FX_N131_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N131",
+          "label": "피 흘리는 성창",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 247
+        }
+      ]
+    },
+    {
+      "name": "FX_N131_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N131/VFX/FX_N131_impact/FB_FX_N131_impact.FB_FX_N131_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N131/VFX/FX_N131_impact/T_FX_N131_impact.T_FX_N131_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N131",
+          "label": "피 흘리는 성창",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 248
+        }
+      ]
+    },
+    {
+      "name": "FX_N131_dot",
+      "kind": "지속 피해 부착 루프",
+      "flipbook": "/Game/Game/Art/Items/Relics/Active/N131/VFX/FX_N131_dot/FB_FX_N131_dot.FB_FX_N131_dot",
+      "texture": "/Game/Game/Art/Items/Relics/Active/N131/VFX/FX_N131_dot/T_FX_N131_dot.T_FX_N131_dot",
+      "frames": 6,
+      "width": 32,
+      "height": 32,
+      "duration": 0.6,
+      "looping": true,
+      "anchor": "대상 발밑",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N131",
+          "label": "피 흘리는 성창",
+          "when": "지속 피해가 적용된 대상에게 남은 지속 시간 동안",
+          "source_row": 249
+        }
+      ]
+    },
+    {
+      "name": "FX_N132_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Passive/N132/VFX/FX_N132_area/FB_FX_N132_area.FB_FX_N132_area",
+      "texture": "/Game/Game/Art/Items/Relics/Passive/N132/VFX/FX_N132_area/T_FX_N132_area.T_FX_N132_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "N132",
+          "label": "트루흐 트루이스의 면도칼",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 251
+        }
+      ]
+    },
+    {
+      "name": "FX_S01_2_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S01/VFX/FX_S01_2_area/FB_FX_S01_2_area.FB_FX_S01_2_area",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S01/VFX/FX_S01_2_area/T_FX_S01_2_area.T_FX_S01_2_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S01-2",
+          "label": "화로 2개 보너스",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 253
+        }
+      ]
+    },
+    {
+      "name": "FX_S02_2_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S02/VFX/FX_S02_2_impact/FB_FX_S02_2_impact.FB_FX_S02_2_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S02/VFX/FX_S02_2_impact/T_FX_S02_2_impact.T_FX_S02_2_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S02-2",
+          "label": "서리 2개 보너스",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 254
+        }
+      ]
+    },
+    {
+      "name": "FX_S04_2_chain",
+      "kind": "연쇄 연결광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S04/VFX/FX_S04_2_chain/FB_FX_S04_2_chain.FB_FX_S04_2_chain",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S04/VFX/FX_S04_2_chain/T_FX_S04_2_chain.T_FX_S04_2_chain",
+      "frames": 8,
+      "width": 64,
+      "height": 16,
+      "duration": 0.24,
+      "looping": false,
+      "anchor": "두 대상 사이",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S04-2",
+          "label": "천둥 2개 보너스",
+          "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
+          "source_row": 258
+        }
+      ]
+    },
+    {
+      "name": "FX_S04_2_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S04/VFX/FX_S04_2_impact/FB_FX_S04_2_impact.FB_FX_S04_2_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S04/VFX/FX_S04_2_impact/T_FX_S04_2_impact.T_FX_S04_2_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S04-2",
+          "label": "천둥 2개 보너스",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 259
+        }
+      ]
+    },
+    {
+      "name": "FX_S05_3_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S05/VFX/FX_S05_3_area/FB_FX_S05_3_area.FB_FX_S05_3_area",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S05/VFX/FX_S05_3_area/T_FX_S05_3_area.T_FX_S05_3_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S05-3",
+          "label": "장벽 3개 보너스",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 264
+        }
+      ]
+    },
+    {
+      "name": "FX_S06_2_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S06/VFX/FX_S06_2_impact/FB_FX_S06_2_impact.FB_FX_S06_2_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S06/VFX/FX_S06_2_impact/T_FX_S06_2_impact.T_FX_S06_2_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S06-2",
+          "label": "독초 2개 보너스",
+          "when": "지속 피해가 처음 부착되는 순간의 적용 섬광 1회. 매초 틱에는 반복하지 않음",
+          "source_row": 266
+        }
+      ]
+    },
+    {
+      "name": "FX_S07_4_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S07/VFX/FX_S07_4_impact/FB_FX_S07_4_impact.FB_FX_S07_4_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S07/VFX/FX_S07_4_impact/T_FX_S07_4_impact.T_FX_S07_4_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S07-4",
+          "label": "공성 4개 보너스",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 271
+        }
+      ]
+    },
+    {
+      "name": "FX_S08_4_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S08/VFX/FX_S08_4_impact/FB_FX_S08_4_impact.FB_FX_S08_4_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S08/VFX/FX_S08_4_impact/T_FX_S08_4_impact.T_FX_S08_4_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S08-4",
+          "label": "사냥 4개 보너스",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 274
+        }
+      ]
+    },
+    {
+      "name": "FX_S09_4_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S09/VFX/FX_S09_4_area/FB_FX_S09_4_area.FB_FX_S09_4_area",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S09/VFX/FX_S09_4_area/T_FX_S09_4_area.T_FX_S09_4_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S09-4",
+          "label": "순환 4개 보너스",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 278
+        }
+      ]
+    },
+    {
+      "name": "FX_S10_2_projectile",
+      "kind": "이동 탄환",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S10/VFX/FX_S10_2_projectile/FB_FX_S10_2_projectile.FB_FX_S10_2_projectile",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S10/VFX/FX_S10_2_projectile/T_FX_S10_2_projectile.T_FX_S10_2_projectile",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.4,
+      "looping": true,
+      "anchor": "탄환 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S10-2",
+          "label": "혼불 2개 보너스",
+          "when": "유물 또는 세트 탄환이 이동하는 동안, 탄환마다 1개",
+          "source_row": 282
+        }
+      ]
+    },
+    {
+      "name": "FX_S10_2_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S10/VFX/FX_S10_2_impact/FB_FX_S10_2_impact.FB_FX_S10_2_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S10/VFX/FX_S10_2_impact/T_FX_S10_2_impact.T_FX_S10_2_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S10-2",
+          "label": "혼불 2개 보너스",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 283
+        }
+      ]
+    },
+    {
+      "name": "FX_S11_2_area",
+      "kind": "광역 파동",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S11/VFX/FX_S11_2_area/FB_FX_S11_2_area.FB_FX_S11_2_area",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S11/VFX/FX_S11_2_area/T_FX_S11_2_area.T_FX_S11_2_area",
+      "frames": 10,
+      "width": 64,
+      "height": 64,
+      "duration": 0.5,
+      "looping": false,
+      "anchor": "효과 발생 위치 바닥",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S11-2",
+          "label": "성가 2개 보너스",
+          "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
+          "source_row": 287
+        }
+      ]
+    },
+    {
+      "name": "FX_S11_3_impact",
+      "kind": "적중 섬광",
+      "flipbook": "/Game/Game/Art/Items/Relics/Sets/S11/VFX/FX_S11_3_impact/FB_FX_S11_3_impact.FB_FX_S11_3_impact",
+      "texture": "/Game/Game/Art/Items/Relics/Sets/S11/VFX/FX_S11_3_impact/T_FX_S11_3_impact.T_FX_S11_3_impact",
+      "frames": 8,
+      "width": 32,
+      "height": 32,
+      "duration": 0.32,
+      "looping": false,
+      "anchor": "피격 대상 중심",
+      "shared": false,
+      "uses": [
+        {
+          "id": "S11-3",
+          "label": "성가 3개 보너스",
+          "when": "실제 추가 피해가 적용된 대상의 접점에서 1회",
+          "source_row": 288
+        }
+      ]
+    }
+  ]
+}
