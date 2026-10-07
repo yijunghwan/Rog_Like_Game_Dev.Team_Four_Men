@@ -26,11 +26,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(WorldContext="WorldContextObject"))
 	static bool RemoveDamageOverTime(const UObject* WorldContextObject, FARDotHandle Handle);
 
-	UFUNCTION(BlueprintCallable, Category="AR|Combat")
+	/** Stagger only. Internal name and pins retained to preserve existing Blueprint connections. */
+	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(DisplayName="Apply Stagger Damage", Keywords="Stagger Groggy legacy"))
 	static FARStaggerResult ApplyStaggerAndGroggyDamage(const FARStaggerRequest& Request);
 
-	/** Connect Apply Combat Damage's Return Value directly. Groggy uses actual health loss; BaseGroggyDamage is ignored for compatibility. Non-Applied results do nothing. Does not deal HP damage or deduplicate repeated calls. */
-	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(DisplayName="Apply Stagger And Groggy Damage From Result", AutoCreateRefTerm="Source", AdvancedDisplay="Source,EffectName,BaseGroggyDamage", CPP_Default_BaseStaggerDamage="0.0", CPP_Default_StaggerMultiplier="1.0", CPP_Default_BaseGroggyDamage="0.0", CPP_Default_EffectName="None"))
+	/** Connect the damage result for stagger only. Legacy groggy outputs report the originating hit without applying it again. BaseGroggyDamage is ignored. Non-Applied results do nothing. Repeated calls do not deduplicate stagger. */
+	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(DisplayName="Apply Stagger Damage From Result", Keywords="Stagger Groggy legacy", AutoCreateRefTerm="Source", AdvancedDisplay="Source,EffectName,BaseGroggyDamage", CPP_Default_BaseStaggerDamage="0.0", CPP_Default_StaggerMultiplier="1.0", CPP_Default_BaseGroggyDamage="0.0", CPP_Default_EffectName="None"))
 	static FARStaggerResult ApplyStaggerAndGroggyDamageFromResult(const FARCombatDamageResult& DamageResult, float BaseStaggerDamage, float StaggerMultiplier, float BaseGroggyDamage, const FARSourceInfo& Source, FName EffectName);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Combat")

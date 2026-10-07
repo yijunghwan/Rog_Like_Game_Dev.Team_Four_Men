@@ -109,30 +109,9 @@ FARStaggerResult UARStaggerComponent::ApplyStaggerAndGroggyDamage(const FARStagg
 		}
 	}
 
-	// Health loss already includes defense, critical and damage amplification. Do not apply those
-	// factors or stagger power a second time. Snapshots keep later BP callbacks from changing this hit.
-	const FARDamageHitContext& Hit = Request.HitContext;
-	if (FMath::IsFinite(Hit.HealthDamageSnapshot) && FMath::IsFinite(Hit.GroggyDamageAmplificationSnapshot)
-		&& FMath::IsFinite(Hit.GroggyDamageResistanceSnapshot))
-	{
-		const double Amplification = FMath::Max(0.0, 1.0 + static_cast<double>(Hit.GroggyDamageAmplificationSnapshot) / 100.0);
-		const double Resistance = FMath::Clamp(static_cast<double>(Hit.GroggyDamageResistanceSnapshot), 0.0, 100.0);
-		const double RawGroggy = FMath::Max(0.0, static_cast<double>(Hit.HealthDamageSnapshot)) * Amplification * (1.0 - Resistance / 100.0);
-		Result.FinalGroggyDamage = RawGroggy >= static_cast<double>(MAX_int32) ? MAX_int32 : FMath::FloorToInt(RawGroggy);
-	}
-	if (bUseGroggyGauge && !bGroggyDepletedLocked && Result.FinalGroggyDamage > 0)
-	{
-		const float Before = CurrentGroggy;
-		CurrentGroggy = FMath::Max(0.0f, CurrentGroggy - Result.FinalGroggyDamage);
-		LastGroggyDamageAt = GetNow();
-		OnGroggyChanged.Broadcast(GetOwner(), CurrentGroggy, GetMaxGroggy(), CurrentGroggy - Before);
-		if (Before > 0.0f && CurrentGroggy <= 0.0f)
-		{
-			bGroggyDepletedLocked = true;
-			Result.bGroggyDepleted = true;
-			OnGroggyGaugeDepleted.Broadcast(GetOwner());
-		}
-	}
+	// Compatibility outputs report what the damage pipeline already did, not a second application.
+	Result.FinalGroggyDamage = Request.HitContext.GroggyDamageSnapshot;
+	Result.bGroggyDepleted = Request.HitContext.bGroggyDepletedSnapshot;
 	Result.CurrentGroggy = CurrentGroggy;
 	if (bBroadcastStaggered)
 	{
@@ -140,6 +119,41 @@ FARStaggerResult UARStaggerComponent::ApplyStaggerAndGroggyDamage(const FARStagg
 		OnStaggered.Broadcast(GetOwner(), Result);
 	}
 	return Result;
+}
+
+void UARStaggerComponent::ApplyGroggyFromHealthDamage(FARCombatDamageResult& DamageResult)
+{
+	if (!StatsComponent || !DamageResult.WasApplied() || !DamageResult.HitContext.IsUsable()
+		|| DamageResult.HitContext.Target != GetOwner()) return;
+
+	// Health loss already includes defense, critical and damage amplification. Do not apply those
+	// factors or stagger power a second time. Snapshots keep later BP callbacks from changing this hit.
+	FARDamageHitContext& Hit = DamageResult.HitContext;
+	if (FMath::IsFinite(Hit.HealthDamageSnapshot) && FMath::IsFinite(Hit.GroggyDamageAmplificationSnapshot)
+		&& FMath::IsFinite(Hit.GroggyDamageResistanceSnapshot))
+	{
+		const double Amplification = FMath::Max(0.0, 1.0 + static_cast<double>(Hit.GroggyDamageAmplificationSnapshot) / 100.0);
+		const double Resistance = FMath::Clamp(static_cast<double>(Hit.GroggyDamageResistanceSnapshot), 0.0, 100.0);
+		const double RawGroggy = FMath::Max(0.0, static_cast<double>(Hit.HealthDamageSnapshot)) * Amplification * (1.0 - Resistance / 100.0);
+		DamageResult.FinalGroggyDamage = RawGroggy >= static_cast<double>(MAX_int32) ? MAX_int32 : FMath::FloorToInt(RawGroggy);
+	}
+	Hit.GroggyDamageSnapshot = DamageResult.FinalGroggyDamage;
+	if (bUseGroggyGauge && !bGroggyDepletedLocked && DamageResult.FinalGroggyDamage > 0)
+	{
+		const float Before = CurrentGroggy;
+		CurrentGroggy = FMath::Max(0.0f, CurrentGroggy - DamageResult.FinalGroggyDamage);
+		LastGroggyDamageAt = GetNow();
+		const bool bDepleted = Before > 0.0f && CurrentGroggy <= 0.0f;
+		if (bDepleted)
+		{
+			bGroggyDepletedLocked = true;
+			DamageResult.bGroggyDepleted = true;
+			Hit.bGroggyDepletedSnapshot = true;
+		}
+		// Commit the lock and result before callbacks that may reset the gauge or submit damage.
+		OnGroggyChanged.Broadcast(GetOwner(), CurrentGroggy, GetMaxGroggy(), CurrentGroggy - Before);
+		if (bDepleted && IsValid(GetOwner())) OnGroggyGaugeDepleted.Broadcast(GetOwner());
+	}
 }
 
 FARSuperArmorHandle UARStaggerComponent::AddSuperArmor(const FARSuperArmorSpec& Spec, bool& bSuccess)

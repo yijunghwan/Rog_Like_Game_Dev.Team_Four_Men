@@ -37,7 +37,7 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	UFUNCTION(BlueprintCallable, Category="AR|Stagger")
+	UFUNCTION(BlueprintCallable, Category="AR|Stagger", meta=(DisplayName="Apply Stagger Damage", Keywords="Stagger Groggy legacy"))
 	FARStaggerResult ApplyStaggerAndGroggyDamage(const FARStaggerRequest& Request);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Stagger")
@@ -82,6 +82,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Groggy") bool bUseGroggyGauge = false;
 
 private:
+	friend class UARCombatSubsystem;
+	/** Internal damage-pipeline entry, deliberately not a manual Blueprint damage node. */
+	void ApplyGroggyFromHealthDamage(FARCombatDamageResult& DamageResult);
 	UFUNCTION() void HandleFinalStatChanged(AActor* Target, EARStatType StatType, float OldValue, float NewValue);
 	double GetNow() const;
 

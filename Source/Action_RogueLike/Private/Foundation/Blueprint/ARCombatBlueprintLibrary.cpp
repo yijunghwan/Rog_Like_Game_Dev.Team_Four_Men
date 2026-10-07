@@ -60,7 +60,7 @@ bool UARCombatBlueprintLibrary::RemoveDamageOverTime(const UObject* WorldContext
 
 FARStaggerResult UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamage(const FARStaggerRequest& Request)
 {
-	if (Request.HitContext.Target)
+	if (Request.HitContext.IsUsable())
 	{
 		if (UARStaggerComponent* Stagger = Request.HitContext.Target->FindComponentByClass<UARStaggerComponent>())
 		{
