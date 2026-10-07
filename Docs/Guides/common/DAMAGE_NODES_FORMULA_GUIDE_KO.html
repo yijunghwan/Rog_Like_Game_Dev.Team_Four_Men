@@ -124,7 +124,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <div class="chapter-body">
 <p>피해는 <strong>충돌 감지 → 대상 선택 → 피해 요청 → 시스템 판정·계산 → 실드/체력 차감 → 결과 확인</strong>으로 처리합니다. 이 문서는 특정 무기·유물 예제가 아니라 현재 프로젝트의 공통 피해 API 참고서입니다. 적 AI의 액션 시작·관리 절차는 별도 범위입니다.</p>
 <div class="scroll">
-<table class="fields"><thead><tr><th>필요한 작업</th><th>사용할 노드</th><th>주의할 점</th></tr></thead><tbody><tr><td>지금 한 번 피해 처리</td><td><a href="#apply-damage">Apply Combat Damage</a></td><td>Request에 공격자·피격자·수치를 넣음. 반복 횟수는 콘텐츠가 정함</td></tr><tr><td>시간에 걸쳐 반복 피해</td><td><a href="#apply-dot">Apply Damage Over Time</a></td><td>매 틱 피해량과 간격·기간 지정. 반환 Dot Handle 저장</td></tr><tr><td>팀·대상 가능 여부 사전 조회</td><td><a href="#can-damage">Can Damage Target</a></td><td>회피·치명타·최종 피해를 미리 확정하는 노드는 아님</td></tr><tr><td>피해 결과에 경직/그로기 추가</td><td><a href="#apply-stagger">Apply Stagger And Groggy Damage From Result</a></td><td>Return Value → Damage Result 연결. 성공 여부 내부 검사. DOT는 매 틱 체크 옵션</td></tr><tr><td>활성 DOT 조기 종료</td><td><a href="#remove-dot">Remove Damage Over Time</a></td><td>등록한 월드와 해당 Dot Handle 사용</td></tr><tr><td>피해량·성공 여부 확인</td><td><a href="#result">Break ARCombatDamageResult</a></td><td>Outcome과 Failure Reason을 함께 확인</td></tr><tr><td>현재 체력·마나·스태미나 회복</td><td><a href="#healing">Restore Health / Mana / Stamina</a></td><td>최대치까지만 더하고 실제 회복량을 반환</td></tr></tbody></table>
+<table class="fields"><thead><tr><th>필요한 작업</th><th>사용할 노드</th><th>주의할 점</th></tr></thead><tbody><tr><td>지금 한 번 피해 처리</td><td><a href="#apply-damage">Apply Combat Damage</a></td><td>Request에 공격자·피격자·수치를 넣음. 반복 횟수는 콘텐츠가 정함</td></tr><tr><td>시간에 걸쳐 반복 피해</td><td><a href="#apply-dot">Apply Damage Over Time</a></td><td>매 틱 피해량과 간격·기간 지정. 반환 Dot Handle 저장</td></tr><tr><td>팀·대상 가능 여부 사전 조회</td><td><a href="#can-damage">Can Damage Target</a></td><td>회피·치명타·최종 피해를 미리 확정하는 노드는 아님</td></tr><tr><td>피해 결과에 경직 추가</td><td><a href="#apply-stagger">Apply Stagger Damage From Result</a></td><td>Return Value → Damage Result 연결. 성공 여부 내부 검사. DOT는 매 틱 체크 옵션</td></tr><tr><td>활성 DOT 조기 종료</td><td><a href="#remove-dot">Remove Damage Over Time</a></td><td>등록한 월드와 해당 Dot Handle 사용</td></tr><tr><td>피해량·성공 여부 확인</td><td><a href="#result">Break ARCombatDamageResult</a></td><td>Outcome과 Failure Reason을 함께 확인</td></tr><tr><td>현재 체력·마나·스태미나 회복</td><td><a href="#healing">Restore Health / Mana / Stamina</a></td><td>최대치까지만 더하고 실제 회복량을 반환</td></tr></tbody></table>
 </div>
 <p class="note good"><strong>아이템 런타임 Self는 UObject입니다.</strong> Request.Attacker에는 <code>Get Item Owner</code>의 플레이어 Actor, Request.Target에는 실제 맞은 Actor를 연결합니다. 투사체 Actor의 엔진 Owner만 지정해도 Request.Attacker가 자동으로 채워지는 것은 아닙니다.</p>
 <details class="node" id="node-targets">
@@ -167,7 +167,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <details class="node" id="apply-damage">
 <summary><span class="tag">실행</span> Apply Combat Damage</summary>
 <div class="node-body">
-<p class="node-purpose"><strong>선택한 Actor에게 지금 한 번 피해를 적용하는 실행 노드입니다.</strong> 공격자·대상·기본 피해·계수·옵션을 받아 대상 검사부터 회피·무적·피해 공식·실드/HP 차감·전투 알림·흡혈까지 처리합니다. 충돌 탐색, 경직·그로기, 개별 상태 이상은 별도로 연결합니다.</p>
+<p class="node-purpose"><strong>선택한 Actor에게 지금 한 번 피해를 적용하는 실행 노드입니다.</strong> 공격자·대상·기본 피해·계수·옵션을 받아 대상 검사부터 회피·무적·피해 공식·실드/HP 차감·전투 알림·흡혈까지 처리합니다. Apply Groggy Damage 체크(기본 켜짐)로 실제 체력 피해 기반 그로기를 자동 적용합니다. 경직과 개별 상태 이상은 별도로 연결합니다.</p>
 <details class="pin-group" id="damage-name-limit"><summary>같은 피해 이름의 반복 피격 제한 · 기본 0.2초</summary><div class="pin-content"><p><strong>대상 + Damage Name</strong>의 Applied 피해가 다음 허용 시각을 기록합니다. 그 전의 제한 사용 요청은 <code>Outcome=Blocked / Failure Reason=Cooldown</code>이며 실드·체력 차감, 흡혈·온히트, 경직용 유효 타격이 발생하지 않습니다. 회피·무적·피해 0·무효 요청은 제한을 시작하지 않습니다.</p><p>공격자·출처·속성·직접/DOT가 달라도 같은 이름이면 공유합니다. 서로 다른 대상과 이름은 독립입니다. 공허·확정 명중도 이름 제한을 우회하지 않습니다. 이후 요청의 짧은 양수 간격으로 기존 제한을 단축하지 않습니다.</p><p><strong>None 이름 / 간격 0 / Ignore Damage Name Interval=True</strong>는 해당 요청의 검사·기록만 생략합니다. 기존 제한을 지우거나 연장하지 않습니다. 플레이어 피격 후 전체 무적과 다른 기능이며 별도 노드나 BP 타이머 없이 Request 안에서 지정합니다.</p><p>DOT는 등록 중복을 막는 것이 아니라 각 틱의 피해 적용을 제한합니다. 밀린 틱은 예정 시각 순서로 검사하므로 정상 간격의 틱을 한 프레임이라고 묶어 차단하지 않습니다.</p></div></details>
 <h3>입력 핀</h3>
 <p><strong>실행 입력(흰 핀)</strong> — 여기에 실행 흐름이 도달하면 피해를 한 번 요청합니다. 반복 호출하면 여러 번 요청합니다.</p>
@@ -309,6 +309,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <p><span class="pin-label">True일 때</span> 공격자 흡혈 스탯과 실제 Final Damage로 회복 계산</p>
 <p><span class="pin-label">False일 때 / 주의</span> 흡혈 미적용. 치명타/피해 적용과 별개</p>
 </div>
+<div class="pin-entry"><h4>Apply Groggy Damage = True</h4><p><span class="pin-label">용도</span> 정상 적용된 피해의 실제 체력 감소량을 기준으로 그로기를 자동 적용합니다. 기본 켜짐이며 별도 경직 노드가 필요하지 않습니다.</p><p><span class="pin-label">해제하면</span> 체력·실드 피해는 그대로이고 그로기만 생략합니다. 경직·온힛과 독립적입니다. 실드 피해, 초과 피해, 회피·무적·피해 이름 제한으로 거절된 피해는 그로기에 포함되지 않습니다.</p></div>
 <div class="pin-entry">
 <h4>Apply On Hit Effects = True</h4>
 <p><span class="pin-label">True일 때</span> Applied이면서 Direct이면 On Damage Hit 알림</p>
@@ -375,13 +376,13 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <p><span class="pin-label">확인 기준</span> 남은 HP로 제한된 결과</p>
 </div>
 <div class="pin-entry">
-<h4>Hit Context</h4>
+<h4>Final Groggy Damage / Groggy Depleted</h4><p>이번 피해 노드가 계산한 그로기 피해 / 실제 게이지 소진 여부입니다. 소진 후 반응은 On Groggy Gauge Depleted 이벤트에서 만듭니다.</p></div><div class="pin-entry"><h4>Hit Context</h4>
 <p><span class="pin-label">의미</span> 타격 식별·대상·전달 방식·속성·공격 스탯 일부</p>
-<p><span class="pin-label">확인 기준</span> 별도 경직/그로기 요청에 전달</p>
+<p><span class="pin-label">확인 기준</span> 별도 경직 요청에 전달. 그로기는 이 피해에서 이미 처리됨</p>
 <details class="node" id="hit-context">
 <summary><span class="tag">출력</span> 유효 타격·대상·경직력 기록 · Hit Context 내부값</summary>
 <div class="node-body">
-<p class="node-purpose">실제로 적용된 타격의 기록을 꺼내 읽습니다. 경직·그로기 노드에 전달할 근거이며 임의로 성공 기록을 만드는 용도가 아닙니다.</p>
+<p class="node-purpose">실제로 적용된 타격의 기록을 꺼내 읽습니다. 경직 노드에 전달할 근거이며 임의로 성공 기록을 만드는 용도가 아닙니다.</p>
 <div class="scroll">
 <div class="pin-list">
 <div class="pin-entry">
@@ -609,6 +610,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <p><span class="pin-label">True일 때</span> 공격자 흡혈 스탯과 실제 Final Damage로 회복 계산</p>
 <p><span class="pin-label">False일 때 / 주의</span> 흡혈 미적용. 치명타/피해 적용과 별개</p>
 </div>
+<div class="pin-entry"><h4>Apply Groggy Damage = True</h4><p><span class="pin-label">용도</span> 정상 적용된 피해의 실제 체력 감소량을 기준으로 그로기를 자동 적용합니다. 기본 켜짐이며 별도 경직 노드가 필요하지 않습니다.</p><p><span class="pin-label">해제하면</span> 체력·실드 피해는 그대로이고 그로기만 생략합니다. 경직·온힛과 독립적입니다. 실드 피해, 초과 피해, 회피·무적·피해 이름 제한으로 거절된 피해는 그로기에 포함되지 않습니다.</p></div>
 <div class="pin-entry">
 <h4>Apply On Hit Effects = True</h4>
 <p><span class="pin-label">True일 때</span> Applied이면서 Direct이면 On Damage Hit 알림</p>
@@ -643,16 +645,16 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <p><span class="pin-label">제작 기준</span> 아래 갱신의 매칭·비교 규칙 확인</p>
 </div>
 <div class="pin-entry">
-<h4>Apply Stagger And Groggy Each Tick = True</h4>
-<p><span class="pin-label">의미</span> 각 Applied 틱에 별도 경직/그로기 호출</p>
-<p><span class="pin-label">제작 기준</span> 새 Spec 기본 True. 켜면 유효 Hit Context를 자동 전달하고 해제하면 경직·그로기 모두 생략합니다. 기존 그래프에 저장된 False는 별도로 확인하세요.</p>
+<h4>Apply Stagger Each Tick = True</h4>
+<p><span class="pin-label">의미</span> 각 Applied 틱에 경직만 추가 적용</p>
+<p><span class="pin-label">제작 기준</span> 경직만 제어합니다. 그로기는 Damage Request 안의 Apply Groggy Damage(기본 True)로 따로 선택합니다. 기존 False는 이제 경직만 생략하므로 그로기를 원치 않는 DOT는 새 체크도 해제하세요.</p>
 </div>
 <div class="pin-entry">
 <h4>Stagger Template</h4>
 <p><span class="pin-label">의미</span> ARStaggerRequestTemplate</p>
 <p><span class="pin-label">제작 기준</span> 위 옵션이 True일 때만 사용. 체력 피해 계수와 독립</p>
 <details class="pin-group">
-<summary>매 틱 경직·그로기 수치 펼치기 · 피해량 / 배수 / 출처 / 효과 이름</summary>
+<summary>매 틱 경직 수치 펼치기 · 피해량 / 배수 / 출처 / 효과 이름</summary>
 <div class="pin-content">
 <p>타입: <code>ARStaggerRequestTemplate</code>. 위 매 틱 적용 옵션을 켰을 때만 사용합니다. Hit Context는 시스템이 해당 틱의 실제 피해 결과로 채웁니다.</p>
 <div class="pin-list">
@@ -663,10 +665,6 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 14px; backgroun
 <div class="pin-entry">
 <h4>Template.Stagger Multiplier = 1</h4>
 <p><span class="pin-label">의미</span> 경직 피해에만 곱하는 추가 배수. 1=그대로</p>
-</div>
-<div class="pin-entry">
-<h4>Template.Base Groggy Damage · 호환 필드(무시)</h4>
-<p><span class="pin-label">의미</span> 기존 BP 호환용 옛 필드이며 계산에서는 무시합니다. 실제 체력 감소량을 사용합니다. 0으로 두어도 그로기 비활성화가 아닙니다.</p>
 </div>
 <div class="pin-entry">
 <h4>Template.Source</h4>
@@ -788,44 +786,8 @@ NextTickAt += TickInterval</pre>
 <details class="chapter" id="stagger">
 <summary><span class="chapter-number">04</span> 경직·그로기 피해 노드와 공식</summary>
 <div class="chapter-body">
-<span id="stagger-result"></span><details class="node" id="apply-stagger">
-<summary><span class="tag">실행 · 권장</span> Apply Stagger And Groggy Damage From Result</summary>
-<div class="node-body">
-<p class="node-purpose"><strong>직접 피해 노드의 Return Value를 그대로 받아 경직·그로기를 추가합니다.</strong> 피해가 실제로 적용됐는지와 타격 기록의 유효성을 내부에서 확인하므로, 결과를 Break하거나 Outcome을 비교하는 Branch/Switch 또는 Make ARStaggerRequest가 필요 없습니다. HP 피해를 다시 주는 노드가 아닙니다.</p>
-<h3>연결 방법</h3>
-<div class="flow">Apply Combat Damage 흰 실행 출력 → 이 노드의 흰 실행 입력<br>Apply Combat Damage.Return Value → 이 노드의 Damage Result</div>
-<p>두 연결을 모두 이어주고 아래 기본 경직력·배율을 입력합니다. 그로기는 타격으로 실제 줄어든 체력에서 자동 계산합니다. 별도 Target이나 Action Handle 없이 실제 피해 결과의 대상과 공격 스탯 스냅샷을 사용합니다.</p>
-<h3>입력 핀</h3>
-<div class="pin-list">
-<div class="pin-entry"><h4>Damage Result</h4><p>타입: <code>ARCombatDamageResult</code>. Apply Combat Damage의 Return Value를 <strong>통째로 연결</strong>합니다. 직접 피해 요청(Request)이나 DOT 등록 핸들을 연결하는 핀이 아닙니다.</p>
-<details class="pin-group"><summary>피해 결과 안에서 확인하는 값 펼치기</summary><div class="pin-content">
-<p><strong>Outcome</strong> — Applied일 때만 처리합니다. Invalid / Queued / Evaded / Blocked이면 아무 효과도 적용하지 않습니다. Queued는 아직 완료되지 않은 요청이며 이 노드가 나중에 자동 재실행되지 않습니다.</p>
-<p><strong>Hit Context</strong> — 실제 Hit Id·Valid Hit·Target이 유효해야 합니다. Target에서 Stagger Component를 찾고, 그 타격 당시의 Stagger Power Snapshot·Groggy Damage Amplification Snapshot·Groggy Damage Resistance Snapshot·Health Damage Snapshot을 사용합니다.</p>
-<p>Final Damage / Shield Damage는 그로기 기준이 아닙니다. 실드만 맞아 실제 체력 감소가 0이면 일반 경직은 시도할 수 있지만 그로기는 0입니다. 내부 Health Damage Snapshot은 소수 체력까지 보존하며 피해 알림 전에 기록됩니다.</p>
-</div></details></div>
-<div class="pin-entry"><h4>Base Stagger Damage · 기본 0</h4><p>이번 타격의 기본 경직력입니다. 0이면 일반 경직을 시도하지 않습니다. 최종 경직력이 대상 저항보다 <strong>커야</strong> 경직이 발생합니다.</p></div>
-<div class="pin-entry"><h4>Stagger Multiplier · 기본 1</h4><p>경직력에만 곱하는 배율입니다. 1은 그대로이며 그로기 피해에는 적용하지 않습니다.</p></div>
-<div class="pin-entry"><h4>Base Groggy Damage · 고급 호환 핀</h4><p>기존 BP 연결 보존을 위해 남긴 옛 핀입니다. 현재 계산에서는 무시합니다. 0 또는 큰 수를 넣어도 그로기는 실제 체력 감소량·그로기 증폭·저항으로 결정됩니다. 새 그래프에서는 건드리지 마세요.</p></div>
-<div class="pin-entry"><h4>Source · 고급 핀</h4><p>타입: <code>ARSourceInfo</code>. 연결하지 않아도 됩니다. 노드 아래 고급 핀 펼침으로 확인합니다.</p>
-<details class="pin-group"><summary>출처 세부값 펼치기 · Category / Source Id / Display Name</summary><div class="pin-content"><p><strong>Category</strong> — Weapon / Relic / Buff / Other 출처 분류. 기본 Other.</p><p><strong>Source Id</strong> — 출처 식별 이름. 기본 None. 피해 이름별 간격 검사에 쓰는 Damage Name과 별개입니다.</p><p><strong>Display Name</strong> — 출처 표시 텍스트. 기본 빈 값. 현재 경직 공식은 출처 값으로 수치를 바꾸지 않습니다.</p></div></details></div>
-<div class="pin-entry"><h4>Effect Name · 기본 None · 고급 핀</h4><p>효과 이름입니다. 현재 경직 계산의 조건 분기·공식 키나 피해 이름 제한 키로 사용하지 않습니다.</p></div>
-</div>
-<h3>출력 핀</h3>
-<p><strong>실행 출력</strong> — 처리 또는 무시가 끝난 뒤 이어갑니다. 흰 실행선이 이어졌다는 것만으로 경직 성공을 뜻하지 않습니다.</p>
-<details class="pin-group"><summary>Return Value 펼치기 · 경직·그로기 적용 결과</summary><div class="pin-content">
-<p>타입: <code>ARStaggerResult</code>. 필요할 때만 Break로 분리해 확인합니다.</p>
-<p><strong>Valid Request</strong> — 피해 적용 결과·타격 기록·대상 컴포넌트 검사를 통과했는지. 무시된 결과는 False입니다.</p>
-<p><strong>Stagger Attempted / Staggered / Blocked By Super Armor</strong> — 양수 경직 시도 / 실제 경직 성공 / 슈퍼아머 차단 여부입니다.</p>
-<p><strong>Final Stagger Damage / Final Groggy Damage</strong> — 기존 공식으로 계산된 수치입니다. 경직 실패나 그로기 게이지 미사용 시 실제 적용과 다를 수 있습니다.</p>
-<p><strong>Groggy Depleted / Current Groggy</strong> — 이번 소진 여부 / 처리 후 게이지입니다. 무시된 요청의 기본 결과 Current Groggy=0은 대상의 실제 게이지 조회값이 아닙니다.</p>
-</div></details>
-<p class="note">같은 피해 결과로 한 번만 호출하세요. 기존 Hit Context 기반 노드나 On Damage Hit에서도 같은 타격의 경직을 적용하면 중복될 수 있습니다. 이 편의 노드는 피해 결과 재사용 자체를 자동 차단하지 않습니다.</p>
-<p class="struct-note">Damage Result는 구조체 통째 연결을 권장합니다. 구조체 핀을 분할할 수는 있지만 성공 여부·Hit Context를 수동으로 다시 조립할 필요가 없습니다. 경직력·배율은 개별 핀으로 입력하고 그로기는 실제 체력 감소량에서 계산합니다.</p>
-<h3>DOT는 체크 옵션 사용</h3>
-<p>Apply Damage Over Time의 Spec에서 <strong>Apply Stagger And Groggy Each Tick</strong>(새 Spec 기본 켜짐)을 체크하고 <strong>Stagger Template</strong>을 지정합니다. 경직 없이 그로기만 주려면 Base Stagger Damage=0으로 둡니다. 실제 적용된 틱만 내부에서 처리하고, 피해 이름 제한에 막힌 틱은 경직·그로기도 적용하지 않습니다. DOT의 Return Value는 등록 핸들이므로 Damage Result에 연결하지 않으며 같은 틱을 콘텐츠에서 다시 처리하지 않습니다.</p>
-</div>
-</details>
-<span id="apply-stagger-context"></span><details class="node" id="stagger-template"><summary><span class="tag">DOT 구조체</span>Stagger Template · DOT 경직 수치</summary><div class="node-body"><p>DOT의 Apply Stagger And Groggy Each Tick(새 Spec 기본 true)을 켠 뒤 지정할 경직 수치 구조체입니다. 그로기는 실제 체력 피해에서 계산합니다. 직접 피해에서는 위 From Result 노드의 개별 핀을 사용합니다.</p><dl class="pins"><dt>Base Stagger Damage</dt><dd>틱의 기본 경직력. 0이면 경직 시도 없음.</dd><dt>Stagger Multiplier</dt><dd>경직 피해 배율, 기본1. 그로기 피해 배율이 아닙니다.</dd><dt>Base Groggy Damage</dt><dd>호환용 옛 필드로 무시됩니다. 실제 체력 피해 × 그로기 증폭 × 저항 잔여 비율을 사용합니다. 0이어도 그로기를 끄지 않습니다.</dd><dt>Source / Effect Name</dt><dd>출처 구조체와 효과 이름. 피해 이름 제한을 대신하지 않습니다.</dd></dl><p class="note ">DOT 등록 핸들을 Damage Result에 연결하지 않습니다. 실제 적용된 틱의 경직 요청은 시스템이 처리하므로 같은 틱을 별도 콜백에서도 다시 처리하지 마세요. 저수준 Hit Context 요청 조립 노드는 새 콘텐츠의 일반 경로에서 안내하지 않습니다.</p></div></details>
+<span id="stagger-result"></span><details class="node" id="apply-stagger"><summary><span class="tag">실행 · 권장</span>Apply Stagger Damage From Result</summary><div class="node-body"><p>직접 피해 결과를 받아 경직만 적용하는 노드입니다. 체력 피해나 그로기 피해를 다시 적용하지 않습니다. 기존 이름 Apply Stagger And Groggy Damage From Result의 호환 변경입니다.</p><div class="flow">Apply Combat Damage 실행 출력 → 경직 노드 실행 입력<br>Damage Return Value → Damage Result</div><dl class="pins"><dt>Damage Result</dt><dd>정상 적중·타격 기록·대상 컴포넌트를 내부 검사합니다. Applied가 아닌 결과는 무시합니다. 구조체 통째 연결을 권장합니다.</dd><dt>Base Stagger Damage · 기본 0</dt><dd>기본 경직 피해입니다. 0이면 경직 시도 없음. 실제 체력 피해량과 독립적입니다.</dd><dt>Stagger Multiplier · 기본 1</dt><dd>경직 피해 배율. 그로기에 곱하지 않습니다.</dd><dt>Source / Effect Name · 고급 입력</dt><dd>경직 요청의 출처와 효과 이름. 피해 이름 제한이나 중복 제거를 대신하지 않습니다.</dd><dt>Return Value · 경직 결과</dt><dd>Valid Request / Stagger Attempted / Staggered / Blocked By Super Armor / Final Stagger Damage를 확인합니다. Staggered만 실제 경직 성공입니다.</dd><dt>호환 출력 Final Groggy Damage / Groggy Depleted</dt><dd>원래 피해 노드가 이미 처리한 그로기 결과를 보고할 뿐 다시 게이지를 깎거나 소진 이벤트를 호출하지 않습니다. 새 콘텐츠는 Damage Result 출력 또는 소진 이벤트를 사용하세요.</dd><dt>Current Groggy</dt><dd>이 경직 노드를 실행한 시점의 현재 게이지. 원래 타격 직후의 값과 다를 수 있습니다.</dd></dl><p class="note ">기존 함수명·경직 입력·반환 구조체는 유지하고 불필요한 Base Groggy Damage 입력만 제거했습니다. 연결되지 않은 기본값 핀은 노드 갱신에서 정리됩니다. 예전에 해당 입력에 선이나 기본값 외의 수치를 저장했다면 제거된 핀 오류가 남을 수 있으므로 그 옛 핀만 정리한 뒤 컴파일하세요. 같은 결과로 경직은 타격당 한 번만 호출하세요. 피해 콜백에서 대상이 파괴되면 후속 그로기/경직 처리는 생략됩니다.</p><h3>DOT의 두 체크는 독립적</h3><p>Spec → Damage Request → Apply Groggy Damage: 각 성공 틱의 그로기 적용. Spec → Apply Stagger Each Tick: 각 성공 틱의 경직 적용. 경직 없이 그로기만 주려면 경직 체크를 해제하세요. 둘 다 끄면 체력 피해만 줍니다. DOT Return Value는 등록 핸들이므로 경직 Damage Result에 연결하지 않습니다.</p><p class="note ">기존 콘텐츠 확인: 새 Apply Groggy Damage는 기본 켜짐입니다. 예전 DOT 체크가 꺼져 있어도 이제 그로기는 자동 적용됩니다. 그로기를 주지 않는 DOT·공격은 Damage Request의 새 체크를 해제하세요. BP 연결 보존과 기존 게임플레이의 완전 동일 보장은 다릅니다.</p><h3>피해 이벤트에서 결과를 읽을 때</h3><p>피해 노드의 Return Value와 전투 시스템의 On Damage Received / On Damage Hit에는 처리된 그로기 결과가 들어 있습니다. 체력 컴포넌트의 On Damage Applied는 그보다 먼저 호출되므로 이 이벤트 안에서는 아직 이번 그로기 결과가 계산되지 않았습니다. 그로기 소진 반응은 On Groggy Gauge Depleted를 사용하세요.</p></div></details>
+<span id="apply-stagger-context"></span><details class="node" id="stagger-template"><summary><span class="tag">DOT 구조체</span>Stagger Template · DOT 경직 수치</summary><div class="node-body"><p>Apply Stagger Each Tick이 켜졌을 때만 사용합니다. 그로기 체크와 독립적인 경직 설정입니다.</p><dl class="pins"><dt>Base Stagger Damage / Stagger Multiplier</dt><dd>기본 경직 피해와 배율. 기본 0 / 1.</dd><dt>Source / Effect Name</dt><dd>출처와 효과 이름.</dd></dl></div></details>
 <details class="node" id="stagger-formula">
 <summary><span class="tag">공식</span> 경직 공식 · 저항보다 엄격히 커야 발생</summary>
 <div class="node-body"><pre>K = max(0, 1 + HitContext.StaggerPowerSnapshot / 100)
@@ -844,7 +806,7 @@ AND FinalStaggerDamage &gt; 대상 StaggerResistance</pre>
 </details>
 <details class="node" id="groggy-formula">
 <summary><span class="tag">공식</span> 그로기 공식 · 경직과 독립된 게이지 감소</summary>
-<div class="node-body"><pre>G = max(0, 1 + HitContext.GroggyDamageAmplificationSnapshot / 100)
+<div class="node-body"><p>직접 피해와 DOT 모두 피해 Request의 Apply Groggy Damage가 켜졌을 때 피해 노드에서 자동 적용합니다. 별도 경직 노드 연결은 필요하지 않습니다.</p><pre>G = max(0, 1 + HitContext.GroggyDamageAmplificationSnapshot / 100)
 R = clamp(HitContext.GroggyDamageResistanceSnapshot, 0, 100) / 100
 H = max(0, HitContext.HealthDamageSnapshot)
 FinalGroggyDamage = floor(H × G × (1 - R))</pre>
@@ -1073,7 +1035,7 @@ B × max(0, 1 + A/100) × C</pre>
 <summary><span class="chapter-number">08</span> 증상별 조회 · 개발 점검표</summary>
 <div class="chapter-body">
 <div class="scroll">
-<table class="fields"><thead><tr><th>증상</th><th>먼저 확인할 것</th><th>항목</th></tr></thead><tbody><tr><td>피해가 전혀 없음</td><td>팀·대상 가능 여부, Target의 Health/Stats, Base+계수 합, 무적, Outcome/Failure Reason</td><td><a href="#can-damage">대상 검사</a> · <a href="#result">결과</a></td></tr><tr><td>값이 너무 큼/작음</td><td>계수 0.5와 퍼센트 50 혼동, 증가 합연산, 감소 남는 비율, 정수 내림</td><td><a href="#formula">공식</a></td></tr><tr><td>공허가 회피되거나 실드에 막힘</td><td>공허도 회피·실드가 별도 옵션이라는 점</td><td><a href="#attributes">속성</a></td></tr><tr><td>확정 명중인데 무적을 못 뚫음</td><td>Guaranteed Hit는 회피만 우회</td><td><a href="#evasion-invulnerability">무적·회피</a></td></tr><tr><td>DOT 등록 성공인데 즉시 피해 없음</td><td>첫 틱은 Interval 뒤. 기간보다 간격이 큰지, 기본 피해가 양수인지</td><td><a href="#dot-time">틱 시점</a></td></tr><tr><td>지속 피해로 설정했는데 한 번만 발생</td><td>Request.Delivery만 바꾸었는가? Apply Damage Over Time 등록 필요</td><td><a href="#apply-dot">DOT 등록</a></td></tr><tr><td>지속 피해가 예상보다 많이 겹침</td><td>Independent 중복 등록·Tick Interval·호출 횟수</td><td><a href="#dot-stack">중첩</a></td></tr><tr><td>DOT를 갱신해도 피해/옵션이 안 바뀜</td><td>RefreshSameName은 기존 정의 유지. 매칭과 비교 필드 확인</td><td><a href="#dot-stack">갱신</a></td></tr><tr><td>계속 갱신하니 틱이 안 나옴</td><td>갱신 때마다 NextTickAt이 현재+Interval로 이동</td><td><a href="#dot-stack">갱신</a></td></tr><tr><td>아이템 버려도 DOT가 남음</td><td>일반 DOT는 아이템/액션 소유로 자동 정리되지 않음</td><td><a href="#dot-snapshot">수명</a></td></tr><tr><td>HP 피해는 되는데 경직이 안 됨</td><td>별도 경직 호출, Template 기본 0, 엄격한 저항 비교, 슈퍼아머·면역</td><td><a href="#stagger-formula">경직</a></td></tr><tr><td>그로기 수치는 있는데 게이지가 안 줄음</td><td>게이지 사용 여부, 소진 잠금, 실제 체력 피해, 그로기 저항, 결과 연결/DOT 체크</td><td><a href="#groggy-formula">그로기</a></td></tr><tr><td>피해가 두 번 들어감</td><td>충돌 다중 콜백, 수락 이벤트와 True 경로 양쪽 요청</td><td><a href="#accept-target">히트박스</a></td></tr><tr><td>DOT 온히트가 안 나옴</td><td>On Damage Hit는 Direct만. DOT는 On Damage Received 확인</td><td><a href="#damage-events">알림</a></td></tr><tr><td>흡혈이 적거나 0</td><td>Apply Absorption, /1000 단위, 실제 차감량·소수 누적·공격자 상태</td><td><a href="#absorption">흡혈</a></td></tr><tr><td>Success인데 반환 피해가 0</td><td>Queued/회피 처리 Success 구분, 남은 소수 자원 내림</td><td><a href="#result">결과</a></td></tr><tr><td>DOT를 지우다가 다른 효과도 삭제</td><td>Category=All, SourceId/DotName=None 필터 범위</td><td><a href="#dot-management">제거 필터</a></td></tr></tbody></table>
+<table class="fields"><thead><tr><th>증상</th><th>먼저 확인할 것</th><th>항목</th></tr></thead><tbody><tr><td>피해가 전혀 없음</td><td>팀·대상 가능 여부, Target의 Health/Stats, Base+계수 합, 무적, Outcome/Failure Reason</td><td><a href="#can-damage">대상 검사</a> · <a href="#result">결과</a></td></tr><tr><td>값이 너무 큼/작음</td><td>계수 0.5와 퍼센트 50 혼동, 증가 합연산, 감소 남는 비율, 정수 내림</td><td><a href="#formula">공식</a></td></tr><tr><td>공허가 회피되거나 실드에 막힘</td><td>공허도 회피·실드가 별도 옵션이라는 점</td><td><a href="#attributes">속성</a></td></tr><tr><td>확정 명중인데 무적을 못 뚫음</td><td>Guaranteed Hit는 회피만 우회</td><td><a href="#evasion-invulnerability">무적·회피</a></td></tr><tr><td>DOT 등록 성공인데 즉시 피해 없음</td><td>첫 틱은 Interval 뒤. 기간보다 간격이 큰지, 기본 피해가 양수인지</td><td><a href="#dot-time">틱 시점</a></td></tr><tr><td>지속 피해로 설정했는데 한 번만 발생</td><td>Request.Delivery만 바꾸었는가? Apply Damage Over Time 등록 필요</td><td><a href="#apply-dot">DOT 등록</a></td></tr><tr><td>지속 피해가 예상보다 많이 겹침</td><td>Independent 중복 등록·Tick Interval·호출 횟수</td><td><a href="#dot-stack">중첩</a></td></tr><tr><td>DOT를 갱신해도 피해/옵션이 안 바뀜</td><td>RefreshSameName은 기존 정의 유지. 매칭과 비교 필드 확인</td><td><a href="#dot-stack">갱신</a></td></tr><tr><td>계속 갱신하니 틱이 안 나옴</td><td>갱신 때마다 NextTickAt이 현재+Interval로 이동</td><td><a href="#dot-stack">갱신</a></td></tr><tr><td>아이템 버려도 DOT가 남음</td><td>일반 DOT는 아이템/액션 소유로 자동 정리되지 않음</td><td><a href="#dot-snapshot">수명</a></td></tr><tr><td>HP 피해는 되는데 경직이 안 됨</td><td>별도 경직 호출, Template 기본 0, 엄격한 저항 비교, 슈퍼아머·면역</td><td><a href="#stagger-formula">경직</a></td></tr><tr><td>그로기 수치는 있는데 게이지가 안 줄음</td><td>게이지 사용 여부, 소진 잠금, 실제 체력 피해, 그로기 저항, Request의 Apply Groggy Damage 체크</td><td><a href="#groggy-formula">그로기</a></td></tr><tr><td>피해가 두 번 들어감</td><td>충돌 다중 콜백, 수락 이벤트와 True 경로 양쪽 요청</td><td><a href="#accept-target">히트박스</a></td></tr><tr><td>DOT 온히트가 안 나옴</td><td>On Damage Hit는 Direct만. DOT는 On Damage Received 확인</td><td><a href="#damage-events">알림</a></td></tr><tr><td>흡혈이 적거나 0</td><td>Apply Absorption, /1000 단위, 실제 차감량·소수 누적·공격자 상태</td><td><a href="#absorption">흡혈</a></td></tr><tr><td>Success인데 반환 피해가 0</td><td>Queued/회피 처리 Success 구분, 남은 소수 자원 내림</td><td><a href="#result">결과</a></td></tr><tr><td>DOT를 지우다가 다른 효과도 삭제</td><td>Category=All, SourceId/DotName=None 필터 범위</td><td><a href="#dot-management">제거 필터</a></td></tr></tbody></table>
 </div>
 <details class="node" id="checklist">
 <summary><span class="tag">점검</span> 구현 전후 체크리스트</summary>
