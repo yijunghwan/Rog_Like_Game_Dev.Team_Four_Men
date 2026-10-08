@@ -1,4 +1,5 @@
 #include "Foundation/Components/ARActionComponent.h"
+#include "UObject/StrongObjectPtr.h"
 
 #include "Foundation/Components/ARMovementControlComponent.h"
 #include "Foundation/Components/ARHealthComponent.h"
@@ -82,21 +83,25 @@ FARRequestStatus UARActionComponent::CanStartAction(const FARActionRequest& Requ
 
 FARActionHandle UARActionComponent::TryStartAction(const FARActionRequest& Request, FARRequestStatus& Status)
 {
+	const TStrongObjectPtr<UARActionComponent> OperationOwner(this);
 	Status = CanStartAction(Request);
+	if (!Status.IsSuccess()) return FARActionHandle();
 	FARActionHandle Handle;
-	if (!Status.IsSuccess())
-	{
-		return Handle;
-	}
 	Handle.Id = FGuid::NewGuid();
 	Handle.Owner = this;
 	Handle.Serial = NextActionSerial++;
 	FARActiveAction& Action = ActiveActions.AddDefaulted_GetRef();
 	Action.Handle = Handle;
 	Action.Request = Request;
+	// Acquisition broadcasts synchronously. Never retain an array reference across it.
 	if (Request.bBlockBasicMovementWhileActive && MovementComponent)
 	{
-		Action.MovementLockHandles.Add(MovementComponent->AcquireMovementLock(*FString::Printf(TEXT("Action.%lld"), Handle.Serial), EARMovementLockType::BasicMovementOnly));
+		SetActionBasicMovementBlocked(Handle, true);
+	}
+	if (!IsActionActive(Handle))
+	{
+		Status.Result = EARRequestResult::Rejected;
+		return FARActionHandle();
 	}
 	return Handle;
 }
@@ -255,25 +260,35 @@ bool UARActionComponent::SetActionRollBlocked(FARActionHandle Handle, bool bBloc
 
 bool UARActionComponent::SetActionBasicMovementBlocked(FARActionHandle Handle, bool bBlocked)
 {
+	const TStrongObjectPtr<UARActionComponent> OperationOwner(this);
 	FARActiveAction* Action = FindActiveAction(Handle);
-	if (!Action || !MovementComponent || Action->Request.bBlockBasicMovementWhileActive == bBlocked)
-	{
-		return Action != nullptr;
-	}
+	if (!Action || !MovementComponent) return Action != nullptr;
+	if (Action->Request.bBlockBasicMovementWhileActive == bBlocked
+		&& (!bBlocked || !Action->MovementLockHandles.IsEmpty())) return true;
 	Action->Request.bBlockBasicMovementWhileActive = bBlocked;
 	if (bBlocked)
 	{
-		Action->MovementLockHandles.Add(MovementComponent->AcquireMovementLock(*FString::Printf(TEXT("Action.%lld"), Handle.Serial), EARMovementLockType::BasicMovementOnly));
+		const FARMovementLockHandle Lock = MovementComponent->AcquireMovementLock(
+			*FString::Printf(TEXT("Action.%lld"), Handle.Serial), EARMovementLockType::BasicMovementOnly);
+		Action = FindActiveAction(Handle);
+		if (Action && Action->Request.bBlockBasicMovementWhileActive)
+		{
+			Action->MovementLockHandles.Add(Lock);
+		}
+		else
+		{
+			// The callback cancelled the action or changed its movement policy.
+			MovementComponent->ReleaseMovementLock(Lock);
+		}
 	}
 	else
 	{
-		for (const FARMovementLockHandle& Lock : Action->MovementLockHandles)
-		{
-			MovementComponent->ReleaseMovementLock(Lock);
-		}
-		Action->MovementLockHandles.Reset();
+		// Detach before releasing: callbacks may remove/grow ActiveActions or re-block this action.
+		const TArray<FARMovementLockHandle> Locks = MoveTemp(Action->MovementLockHandles);
+		for (const FARMovementLockHandle& Lock : Locks) MovementComponent->ReleaseMovementLock(Lock);
 	}
-	return true;
+	Action = FindActiveAction(Handle);
+	return Action && Action->Request.bBlockBasicMovementWhileActive == bBlocked;
 }
 
 bool UARActionComponent::RegisterActionHitbox(FARActionHandle Handle, AActor* HitboxActor)
@@ -309,34 +324,40 @@ FARStatModifierHandle UARActionComponent::ApplyActionStatModifier(FARActionHandl
 
 FARSuperArmorHandle UARActionComponent::ApplyActionSuperArmor(FARActionHandle Handle, const FARSuperArmorSpec& Spec, bool& bSuccess)
 {
+	const TStrongObjectPtr<UARActionComponent> OperationOwner(this);
 	bSuccess = false;
+	if (!FindActiveAction(Handle) || !IsValid(StaggerComponent)) return FARSuperArmorHandle();
+	const FARSuperArmorHandle Effect = StaggerComponent->AddSuperArmor(Spec, bSuccess);
+	if (!bSuccess) return Effect;
+	// The effect's change event may have ended this action or removed the effect.
 	FARActiveAction* Action = FindActiveAction(Handle);
-	if (!Action || !StaggerComponent)
+	if (Action && IsValid(StaggerComponent) && StaggerComponent->IsSuperArmorHandleActive(Effect))
 	{
-		return FARSuperArmorHandle();
+		Action->SuperArmorHandles.Add(Effect);
+		return Effect;
 	}
-	FARSuperArmorHandle Armor = StaggerComponent->AddSuperArmor(Spec, bSuccess);
-	if (bSuccess)
-	{
-		Action->SuperArmorHandles.Add(Armor);
-	}
-	return Armor;
+	if (IsValid(StaggerComponent)) StaggerComponent->RemoveSuperArmor(Effect);
+	bSuccess = false;
+	return FARSuperArmorHandle();
 }
 
 FARCCImmunityHandle UARActionComponent::ApplyActionCCImmunity(FARActionHandle Handle, const FARCCImmunitySpec& Spec, bool& bSuccess)
 {
+	const TStrongObjectPtr<UARActionComponent> OperationOwner(this);
 	bSuccess = false;
+	if (!FindActiveAction(Handle) || !IsValid(StatusEffectComponent)) return FARCCImmunityHandle();
+	const FARCCImmunityHandle Effect = StatusEffectComponent->AddCCImmunity(Spec, bSuccess);
+	if (!bSuccess) return Effect;
+	// The effect's change event may have ended this action or removed the effect.
 	FARActiveAction* Action = FindActiveAction(Handle);
-	if (!Action || !StatusEffectComponent)
+	if (Action && IsValid(StatusEffectComponent) && StatusEffectComponent->IsCCImmunityHandleActive(Effect))
 	{
-		return FARCCImmunityHandle();
+		Action->CCImmunityHandles.Add(Effect);
+		return Effect;
 	}
-	FARCCImmunityHandle Immunity = StatusEffectComponent->AddCCImmunity(Spec, bSuccess);
-	if (bSuccess)
-	{
-		Action->CCImmunityHandles.Add(Immunity);
-	}
-	return Immunity;
+	if (IsValid(StatusEffectComponent)) StatusEffectComponent->RemoveCCImmunity(Effect);
+	bSuccess = false;
+	return FARCCImmunityHandle();
 }
 
 bool UARActionComponent::IsActionActive(FARActionHandle Handle) const

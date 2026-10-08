@@ -1074,7 +1074,7 @@ B × max(0, 1 + A/100) × C</pre>
 <div id="no-results" class="note" hidden>일치하는 항목이 없습니다. 노드의 영문 이름이나 더 짧은 검색어로 찾아보세요.</div>
 <details class="chapter" id="damage-timing"><summary>예약 공격·주기 회복·DOT 구분</summary><div class="chapter-body"><p>스킬/적의 선딜·반복 직접 피해·반복 회복은 <code>Set Action Timer by Event</code>, 무기/유물 보유 중 주기 회복은 <code>Set Item Timer by Event</code>를 사용하세요. 실제 피해/회복은 Event 콜백에서 적용하며 마지막 스킬 단계 뒤 End Action을 호출합니다.</p><p>등록한 DOT는 이미 자체 기간·틱 간격을 처리합니다. 틱마다 DOT 등록 노드를 다시 부르는 타이머를 추가하지 마세요. 동일 Damage Name 제한도 피해 요청의 설정이며 별도 BP 타이머가 필요 없습니다. 타이머 제거는 이미 등록한 독립 DOT·실드·보정을 제거하지 않습니다.</p><p><a href="../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#managed-timers">타이머 핀·수명·콜백 연결</a> · <a href="../precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html">효과 수명과 제거</a></p></div></details>
 <details class="chapter" id="time-groups"><summary>시간 그룹 · 기능과 설정</summary><div class="chapter-body"><p><code>World</code>와 <code>Player</code>라는 시간 그룹이 있습니다. 선택형 기본값은 World이며 게임 Pause 시 두 그룹 모두 멈춥니다. 시간 기준은 아이템/액션의 자동 정리 수명과 별개입니다.</p><p>직접 피해는 즉시 처리하며 DOT의 기간·틱과 동일 Damage Name 제한은 World 기준입니다. 선딜 타이머는 그룹 선택이 가능하고, 대상 실드의 기간은 플레이어/그 외 대상의 자체 시간 기준을 따릅니다.</p><p><a href="../precautions/TIME_GROUP_GUIDE_KO.html">그룹 설정 위치·제어 노드·호환과 주의점</a></p></div></details>
-</main>
+<p class="note" id="callback-safety-patch"><strong>2026-10-09 공통 안전성 보강:</strong> 기존 피해·사망 이벤트의 결과 Hit Context에서 타격 당시 위치·회전·속도와 공격 출처를 읽을 수 있습니다. 액션 생성/보호 효과 적용 중 취소, 비용 콜백의 아이템 제거, 소모품 슬롯 재진입도 보호합니다. <a href="../../Foundation/COMMON_CALLBACK_SAFETY_PATCH.md">새 결과 필드·연결 방법·콜백 처리 계약</a>을 확인하세요.</p></main>
 <footer>
 <div class="wrap">
 <p>표의 기본값은 C++ 선언 기준입니다. 저장된 데이터 에셋·블루프린트의 값은 다를 수 있습니다. 문서는 게임 코드나 에셋을 변경하지 않습니다.</p>

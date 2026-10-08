@@ -64,6 +64,10 @@ bool UARHealthComponent::ApplyResolvedDamage(FARCombatDamageResult& InOutResult)
 		return false;
 	}
 
+	// Also support native resolved-damage callers that bypass the combat subsystem.
+	if (!InOutResult.HitContext.Target) InOutResult.HitContext.Target = GetOwner();
+	InOutResult.HitContext.CaptureSpatialSnapshots();
+
 	const float ShieldBefore = GetCurrentShield();
 	const float RequestedShieldDamage = FMath::Max(0, InOutResult.ShieldDamage);
 	const float ActualShieldDamage = ConsumeShieldLifo(RequestedShieldDamage);

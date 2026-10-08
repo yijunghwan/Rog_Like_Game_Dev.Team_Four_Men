@@ -36,4 +36,11 @@ if controller:
     cls = unreal.BlueprintEditorLibrary.generated_class(controller)
     unreal.log("KEY_ROUTE controller_context={}".format(
         unreal.get_default_object(cls).get_editor_property("player_mapping_context")))
+for path in unreal.EditorAssetLibrary.list_assets("/Game/Game/Objects/Items/Relics/Active/", recursive=True, include_folder=False):
+    asset = unreal.EditorAssetLibrary.load_asset(path)
+    if isinstance(asset, unreal.ARItemDefinition):
+        for skill in asset.get_editor_property("skill_definitions"):
+            unreal.log("KEY_ROUTE RELIC={} id={} mode={} local_skill={} tag={}".format(
+                path, skill.get_editor_property("skill_id"), skill.get_editor_property("input_mode"),
+                skill.get_editor_property("slot_skill_index"), skill.get_editor_property("input_tag")))
 unreal.log("KEY_ROUTE inspection complete; no assets modified or saved")
