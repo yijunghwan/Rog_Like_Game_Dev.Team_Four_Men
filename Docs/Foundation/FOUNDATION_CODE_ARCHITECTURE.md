@@ -8,6 +8,8 @@
 
 > **현행 보완 (2026-09-30):** `UARStaggerComponent`는 슈퍼아머 핸들을, `UARStatusEffectComponent`는 CC 면역 핸들을 소유한다. 무기·유물 런타임과 Action은 각각 자신이 발급받은 핸들을 수명 종료 시 자동 회수한다. 기절·속박은 자동 CC이며 향후 상태 Definition은 `bIsCrowdControl`로 분류한다. 이 보장 효과는 `Tenacity` 스탯 수정치와 별개다.
 
+
+> **현행 그로기 연결 (2026-10-09 / 0.1.6 기반):** 직접 피해와 DOT는 `Damage Request → Apply Groggy Damage` 체크(기본 true)에서 실제 체력 감소량 기반 그로기를 자동 적용한다. `Apply Stagger Damage` / `Apply Stagger Damage From Result`는 경직만 적용한다. DOT의 `Apply Stagger Each Tick`은 경직만 제어하며 그로기 체크와 독립적이다. 옛 `Base Groggy Damage` 입력은 제거되었다. 내부 C++ 함수명과 호환 결과 출력은 유지하지만 그로기를 다시 차감하지 않는다. 현행 연결은 [피해 가이드](../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#apply-stagger)와 [전체 노드 검색](../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html)을 기준으로 한다.
 > **상태:** 구현 전 코드 설계서  
 > **상위 문서:** `FOUNDATION_SYSTEM_PLAN.md`  
 > **Blueprint 계약:** `FOUNDATION_BLUEPRINT_PLAN.md`  
@@ -399,7 +401,7 @@ Stun은 Action 취소와 실제 이동 잠금을, Root는 이동/구르기 잠�
 
 | 공개 함수 | 역할 |
 |---|---|
-| `ApplyStaggerAndGroggyDamage(Request)` | 기본 경직/그로기 수치를 별도 공식으로 해결 |
+| `ApplyStaggerAndGroggyDamage(Request)` (BP 표시: Apply Stagger Damage) | 경직만 적용. 그로기는 피해 요청에서 자동 계산하며 호환 출력은 기존 타격 결과를 보고 |
 | `AddSuperArmor(Spec)` | 출처와 지속시간을 가진 슈퍼아머 등록 |
 | `RemoveSuperArmor`, `RemoveSuperArmorBySource` | 슈퍼아머 제거 |
 | `IsSuperArmorActive` | 읽기 전용 확인 |
@@ -486,7 +488,7 @@ Loadout Component는 등록·소유권과 후보 열거의 유일한 소유자�
 
 Damage Request는 공격자/환경 출처, 대상, 전달 방식, 속성, 기본 피해, 공격력/주문력 계수, 치명타/회피/증감식/방어력 무시/보호막 무시/**흡수 적용**/적중시 효과/필중 여부, 출처 ID와 표시 이름을 담는다.
 
-경직과 그로기는 Damage Request에 숨기지 않는다. 공격 BP는 피해 Return Value를 `Apply Stagger And Groggy Damage From Result`에 바로 전달하고 기본 경직력·배율·그로기 수치를 개별 지정할 수 있다. 기존 저수준 `FARStaggerRequest` 경로도 유지한다. 따라서 **경직력은 자동 경직을 만들지 않고, 공격이 제공한 기본 경직 피해 또는 기본 그로기 피해를 강화할 뿐이다.** 공격력·주문력도 스킬이 계수를 지정할 때만 참여하며, 계수 없는 깡 피해도 가능하다.
+그로기는 Damage Request의 `Apply Groggy Damage` 체크(기본 true)로 직접 피해·DOT의 실제 체력 감소량에서 자동 계산한다. 일반 경직은 별도이며, 공격 BP는 피해 Return Value를 `Apply Stagger Damage From Result`에 전달하고 기본 경직 피해·배율을 지정한다. 저수준 `FARStaggerRequest` 경로도 유지한다. **경직력은 일반 경직 계산에만 참여하며 그로기 피해에는 곱하지 않는다.** 공격력·주문력은 스킬이 피해 계수를 지정할 때 참여하고, 계수 없는 고정 피해도 가능하다. 옛 Base Groggy Damage 입력은 제거되었으므로 그로기 유무는 피해 요청의 체크로 설정한다.
 
 ### `UARCombatSubsystem`
 
@@ -506,7 +508,7 @@ DOT 첫 틱은 `TickInterval` 뒤에 들어가고 기본 간격은 0.25초다. �
 
 피해 요청은 `DamageNameInterval=0.2`와 `bIgnoreDamageNameInterval=false`를 기본으로 제공한다. 유효 DamageName은 대상 + 이름별 다음 허용 시각을 Subsystem의 약한 대상 참조 맵에 기록한다. 성공한 Applied 피해가 제한을 시작하며 자동 정리/피해 이벤트 전에 기록해 재진입 요청도 막는다. 다른 공격자·속성·전달 방식도 같은 이름이면 공유한다. 제한 중 요청은 Blocked/Cooldown, 무효·회피·무적·피해0은 시간을 소비하지 않는다. None/0초/무시 체크는 검사·기록을 생략하고 기존 제한은 유지한다. DOT catch-up은 예정 시각으로 안정 정렬 후 검사하며, 간격상 허용되는 틱만 적용한다. 갱신 정의에는 피해 이름·제한 간격·무시 체크도 포함한다. 만료·소멸 대상과 월드 종료 시 기록을 제거한다.
 
-DOT Instance는 최종 피해를 저장하지 않고 원본 Request를 보관해 매 틱 캐시된 최신 스탯으로 다시 계산한다. 공격자 참조가 사라지는 순간 마지막 유효 공격 스탯을 Snapshot하여 남은 틱을 계속 처리한다. `FARDamageOverTimeSpec`은 선택적 `FARStaggerRequestTemplate`을 가질 수 있으며, 존재하면 각 성공 틱의 Hit Context로 경직·그로기 요청을 실행한다. 활성 DOT 수와 한 프레임 밀린 틱 수가 설정 임계값을 넘으면 경고하되 합의된 틱을 버리지는 않는다.
+DOT Instance는 최종 피해를 저장하지 않고 원본 Request를 보관해 매 틱 캐시된 최신 스탯으로 다시 계산한다. 공격자 참조가 사라지면 마지막 유효 공격 스탯 Snapshot으로 남은 틱을 계속 처리한다. `DamageRequest.bApplyGroggyDamage`는 실제 체력 피해 기반 그로기 자동 적용을 제어한다. `Apply Stagger Each Tick`(내부 호환명 bApplyStaggerAndGroggyEachTick)이 켜져 있을 때는 각 성공 틱의 Hit Context와 StaggerTemplate으로 일반 경직만 추가 적용한다. 두 체크는 독립적이다. 활성 DOT 수와 한 프레임 밀린 틱 수가 설정 임계값을 넘으면 경고하되 합의된 틱을 버리지는 않는다.
 
 ### `AARActionHitboxActor`
 
@@ -546,7 +548,7 @@ Combat Subsystem의 한 요청은 검증·계산·보호막/체력 반영·자�
 - `Apply Combat Damage`
 - `Apply Damage Over Time` / `Remove Damage Over Time`
 - `Apply Stagger And Groggy Damage`
-- `Apply Stagger And Groggy Damage From Result`: Damage Result와 개별 기본 경직력/배율/그로기 수치를 받아 Applied + 유효 Hit Context일 때 기존 경직 처리에 위임한다. BP의 Break/Branch/Make Request가 필요 없다. 기존 Request 기반 노드·저장 그래프는 유지한다. DOT는 기존 매 틱 체크 옵션을 사용한다.
+- `Apply Stagger Damage From Result`: Damage Result와 기본 경직 피해/배율을 받아 Applied + 유효 Hit Context일 때 경직만 처리한다. 내부 함수명 ApplyStaggerAndGroggyDamageFromResult와 호환 그로기 결과 출력은 유지하지만 Base Groggy Damage 입력은 제거되었다. 그로기는 피해 요청의 체크로 자동 처리하고 이 노드에서는 다시 차감하지 않는다. BP의 Break/Branch/Make Request 없이 피해 결과를 연결할 수 있다. 같은 결과에 경직 노드는 한 경로에서 한 번만 호출한다.
 - `Apply Super Armor` / `Remove Super Armor`
 - `Apply Status Effect`
 

@@ -10,6 +10,24 @@
 #include "Foundation/Interaction/ARWorldItemDropSubsystem.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Foundation/Items/ARConsumableInstance.h"
+#include "UObject/StrongObjectPtr.h"
+
+UARConsumableComponent::FScopedSlotMutation::FScopedSlotMutation(UARConsumableComponent& InOwner)
+	: Owner(InOwner), OwnerPin(&InOwner)
+{
+	check(!Owner.bMutatingSlots);
+	Owner.bMutatingSlots = true;
+}
+
+UARConsumableComponent::FScopedSlotMutation::~FScopedSlotMutation()
+{
+	Owner.bMutatingSlots = false;
+	if (Owner.bSlotSynchronizationPending && !Owner.bEndingPlay)
+	{
+		Owner.bSlotSynchronizationPending = false;
+		Owner.SynchronizeSlotCount();
+	}
+}
 
 UARConsumableComponent::UARConsumableComponent()
 {
@@ -36,53 +54,59 @@ void UARConsumableComponent::BeginPlay()
 
 void UARConsumableComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (StatsComponent)
+	bEndingPlay = true;
+	bSlotSynchronizationPending = false;
+	if (StatsComponent) StatsComponent->OnFinalStatChanged.RemoveDynamic(this, &UARConsumableComponent::HandleFinalStatChanged);
+	// Detach all slots before callbacks, and pin remaining instances across explicit GC.
+	TArray<TStrongObjectPtr<UARConsumableInstance>> PendingRemoval;
+	for (UARConsumableInstance* Instance : Slots)
 	{
-		StatsComponent->OnFinalStatChanged.RemoveDynamic(this, &UARConsumableComponent::HandleFinalStatChanged);
-	}
-	for (int32 Index = 0; Index < Slots.Num(); ++Index)
-	{
-		RemoveSlotInstance(Index, EARConsumableRemovalReason::OwnerDestroyed);
+		if (IsValid(Instance) && !Instance->IsUnreachable()) PendingRemoval.Emplace(Instance);
 	}
 	Slots.Reset();
+	DesiredSlotCount = 0;
+	for (const TStrongObjectPtr<UARConsumableInstance>& Instance : PendingRemoval)
+		Instance->UnregisterFromSlot(EARConsumableRemovalReason::OwnerDestroyed);
 	Super::EndPlay(EndPlayReason);
 }
 
 FARConsumableAcquisitionResult UARConsumableComponent::TryAcquireConsumable(UARItemDefinition* Definition)
 {
 	FARConsumableAcquisitionResult Result;
-	if (!ValidateDefinition(Definition, Result.Status))
+	if (bMutatingSlots)
 	{
+		Result.Status.Result = EARRequestResult::Blocked;
 		return Result;
 	}
+	if (!ValidateDefinition(Definition, Result.Status)) return Result;
+	FScopedSlotMutation Mutation(*this);
 	int32 SlotIndex = INDEX_NONE;
 	for (int32 Index = 0; Index < FMath::Min(DesiredSlotCount, Slots.Num()); ++Index)
 	{
-		if (!Slots[Index])
-		{
-			SlotIndex = Index;
-			break;
-		}
+		if (!Slots[Index]) { SlotIndex = Index; break; }
 	}
 	if (SlotIndex == INDEX_NONE)
 	{
 		Result.Status.Result = EARRequestResult::SlotFull;
 		return Result;
 	}
-	UARConsumableInstance* Instance = NewObject<UARConsumableInstance>(this, Definition->RuntimeBehaviorClass.Get());
-	if (!Instance)
+	TStrongObjectPtr<UARConsumableInstance> Instance(NewObject<UARConsumableInstance>(this, Definition->RuntimeBehaviorClass.Get()));
+	if (!Instance.IsValid())
 	{
 		Result.Status.Result = EARRequestResult::Rejected;
 		return Result;
 	}
 	Instance->InitializeInstance(PlayerOwner, Definition);
+	Slots[SlotIndex] = Instance.Get(); // Reserve before registration callbacks; EndPlay can now find it.
 	Instance->RegisterInSlot(SlotIndex);
-	if (!Instance->IsRegistered())
+	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed()
+		|| !Slots.IsValidIndex(SlotIndex) || Slots[SlotIndex] != Instance.Get() || !Instance->IsRegistered())
 	{
+		if (Slots.IsValidIndex(SlotIndex) && Slots[SlotIndex] == Instance.Get())
+			RemoveSlotInstance(SlotIndex, EARConsumableRemovalReason::Manual);
 		Result.Status.Result = EARRequestResult::Rejected;
 		return Result;
 	}
-	Slots[SlotIndex] = Instance;
 	Result.SlotIndex = SlotIndex;
 	Result.InstanceId = Instance->GetInstanceId();
 	Result.Status.Result = EARRequestResult::Success;
@@ -94,16 +118,13 @@ FARRequestStatus UARConsumableComponent::TryUseConsumableSlot(int32 SlotIndex, U
 {
 	FARRequestStatus Status;
 	UsedDefinition = nullptr;
-	if (!PlayerOwner)
+	if (bMutatingSlots) { Status.Result = EARRequestResult::Blocked; return Status; }
+	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed())
 	{
 		Status.Result = EARRequestResult::InvalidOwner;
 		return Status;
 	}
-	if (PlayerOwner->GetHealthComponent()->IsDead())
-	{
-		Status.Result = EARRequestResult::Dead;
-		return Status;
-	}
+	if (PlayerOwner->GetHealthComponent()->IsDead()) { Status.Result = EARRequestResult::Dead; return Status; }
 	const UARUIManagerComponent* UI = PlayerOwner->GetUIManagerComponent();
 	if (PlayerOwner->IsGameplayInputManuallyBlocked()
 		|| (UI && UI->IsScreenOpen() && UI->GetCurrentScreen() != EARUIScreen::Inventory))
@@ -111,21 +132,25 @@ FARRequestStatus UARConsumableComponent::TryUseConsumableSlot(int32 SlotIndex, U
 		Status.Result = EARRequestResult::Blocked;
 		return Status;
 	}
-	if (!Slots.IsValidIndex(SlotIndex) || SlotIndex >= DesiredSlotCount || !Slots[SlotIndex])
+	if (!Slots.IsValidIndex(SlotIndex) || SlotIndex >= DesiredSlotCount || !IsValid(Slots[SlotIndex]))
 	{
 		Status.Result = EARRequestResult::InvalidHandle;
 		return Status;
 	}
-	UARConsumableInstance* Instance = Slots[SlotIndex];
+	FScopedSlotMutation Mutation(*this);
+	TStrongObjectPtr<UARConsumableInstance> Instance(Slots[SlotIndex].Get());
 	FGameplayTag FailureTag;
-	if (!Instance->CanUseConsumable(FailureTag))
+	if (!Instance->CanUseConsumable(FailureTag)) { Status.Result = EARRequestResult::Rejected; return Status; }
+	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed()
+		|| !Instance->IsRegistered() || !Slots.IsValidIndex(SlotIndex) || Slots[SlotIndex] != Instance.Get())
 	{
 		Status.Result = EARRequestResult::Rejected;
 		return Status;
 	}
 	UsedDefinition = Instance->GetConsumableDefinition();
+	Slots[SlotIndex] = nullptr; // Consume exactly this instance before executing its effect.
 	Instance->ExecuteConsumableUse();
-	RemoveSlotInstance(SlotIndex, EARConsumableRemovalReason::Used);
+	Instance->UnregisterFromSlot(bEndingPlay ? EARConsumableRemovalReason::OwnerDestroyed : EARConsumableRemovalReason::Used);
 	Status.Result = EARRequestResult::Success;
 	BroadcastSlotsChanged();
 	return Status;
@@ -135,15 +160,19 @@ FARRequestStatus UARConsumableComponent::DropConsumableSlot(int32 SlotIndex, FAR
 {
 	FARRequestStatus Status;
 	DropRequest = FARConsumableDropRequest();
-	if (!Slots.IsValidIndex(SlotIndex) || !Slots[SlotIndex])
+	if (bMutatingSlots) { Status.Result = EARRequestResult::Blocked; return Status; }
+	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed())
 	{
-		Status.Result = EARRequestResult::InvalidHandle;
-		return Status;
+		Status.Result = EARRequestResult::InvalidOwner; return Status;
 	}
+	if (!Slots.IsValidIndex(SlotIndex) || !IsValid(Slots[SlotIndex]))
+	{
+		Status.Result = EARRequestResult::InvalidHandle; return Status;
+	}
+	FScopedSlotMutation Mutation(*this);
 	if (!TrySpawnDropForSlot(SlotIndex, false, DropRequest))
 	{
-		Status.Result = EARRequestResult::Rejected;
-		return Status;
+		Status.Result = EARRequestResult::Rejected; return Status;
 	}
 	RemoveSlotInstance(SlotIndex, EARConsumableRemovalReason::Dropped);
 	Status.Result = EARRequestResult::Success;
@@ -216,7 +245,7 @@ bool UARConsumableComponent::GetConsumableDefinitionDisplayData(const UARItemDef
 
 bool UARConsumableComponent::ValidateDefinition(const UARItemDefinition* Definition, FARRequestStatus& Status) const
 {
-	if (!PlayerOwner)
+	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed())
 	{
 		Status.Result = EARRequestResult::InvalidOwner;
 		return false;
@@ -235,6 +264,9 @@ bool UARConsumableComponent::ValidateDefinition(const UARItemDefinition* Definit
 
 void UARConsumableComponent::SynchronizeSlotCount()
 {
+	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed()) return;
+	if (bMutatingSlots) { bSlotSynchronizationPending = true; return; }
+	FScopedSlotMutation Mutation(*this);
 	DesiredSlotCount = StatsComponent
 		? FMath::Max(0, FMath::FloorToInt(StatsComponent->GetFinalStat(EARStatType::MaxConsumableSlots)))
 		: 0;
@@ -247,21 +279,25 @@ void UARConsumableComponent::SynchronizeSlotCount()
 		int32 RequiredStorageCount = DesiredSlotCount;
 		for (int32 Index = Slots.Num() - 1; Index >= DesiredSlotCount; --Index)
 		{
+			if (bEndingPlay || !Slots.IsValidIndex(Index)) return;
 			if (Slots[Index])
 			{
 				FARConsumableDropRequest DropRequest;
 				if (TrySpawnDropForSlot(Index, true, DropRequest))
 				{
 					RemoveSlotInstance(Index, EARConsumableRemovalReason::SlotReduced);
+					if (bEndingPlay) return;
 					OnConsumableDropRequested.Broadcast(DropRequest);
 				}
 				else
 				{
+					if (bEndingPlay) return;
 					RequiredStorageCount = FMath::Max(RequiredStorageCount, Index + 1);
 					UE_LOG(LogARItems, Error, TEXT("Consumable overflow drop failed at slot %d. Item retained for retry."), Index);
 				}
 			}
 		}
+		if (bEndingPlay) return;
 		Slots.SetNum(RequiredStorageCount);
 	}
 	else
@@ -273,27 +309,26 @@ void UARConsumableComponent::SynchronizeSlotCount()
 
 void UARConsumableComponent::BroadcastSlotsChanged()
 {
-	OnConsumableSlotsChanged.Broadcast(GetConsumableSlots());
+	if (!bEndingPlay) OnConsumableSlotsChanged.Broadcast(GetConsumableSlots());
 }
 
 void UARConsumableComponent::RemoveSlotInstance(int32 SlotIndex, EARConsumableRemovalReason Reason)
 {
-	if (!Slots.IsValidIndex(SlotIndex) || !Slots[SlotIndex])
-	{
-		return;
-	}
-	Slots[SlotIndex]->UnregisterFromSlot(Reason);
+	if (!Slots.IsValidIndex(SlotIndex) || !IsValid(Slots[SlotIndex])) return;
+	TStrongObjectPtr<UARConsumableInstance> Instance(Slots[SlotIndex].Get());
 	Slots[SlotIndex] = nullptr;
+	Instance->UnregisterFromSlot(Reason);
 }
 
 bool UARConsumableComponent::TrySpawnDropForSlot(int32 SlotIndex, bool bCausedBySlotReduction, FARConsumableDropRequest& DropRequest)
 {
 	DropRequest = FARConsumableDropRequest();
-	if (!Slots.IsValidIndex(SlotIndex) || !Slots[SlotIndex] || !GetOwner())
+	if (bEndingPlay || !Slots.IsValidIndex(SlotIndex) || !IsValid(Slots[SlotIndex]) || !IsValid(GetOwner()) || GetOwner()->IsActorBeingDestroyed())
 	{
 		return false;
 	}
-	DropRequest.Definition = Slots[SlotIndex]->GetConsumableDefinition();
+	TStrongObjectPtr<UARConsumableInstance> Instance(Slots[SlotIndex].Get());
+	DropRequest.Definition = Instance->GetConsumableDefinition();
 	DropRequest.SuggestedLocation = GetOwner()->GetActorLocation() + GetOwner()->GetActorForwardVector() * DropForwardDistance;
 	DropRequest.PreviousSlotIndex = SlotIndex;
 	DropRequest.bCausedBySlotReduction = bCausedBySlotReduction;
@@ -302,6 +337,13 @@ bool UARConsumableComponent::TrySpawnDropForSlot(int32 SlotIndex, bool bCausedBy
 	if (!DropSubsystem || !DropSubsystem->TrySpawnConsumablePickup(
 		DropRequest.Definition, DropRequest.SuggestedLocation, DroppedConsumablePickupClass, GetOwner(), SpawnedPickup))
 	{
+		return false;
+	}
+	if (bEndingPlay || !IsValid(GetOwner()) || GetOwner()->IsActorBeingDestroyed()
+		|| !Slots.IsValidIndex(SlotIndex) || Slots[SlotIndex] != Instance.Get())
+	{
+		if (IsValid(SpawnedPickup)) SpawnedPickup->Destroy();
+		DropRequest = FARConsumableDropRequest();
 		return false;
 	}
 	DropRequest.SpawnedPickup = SpawnedPickup;

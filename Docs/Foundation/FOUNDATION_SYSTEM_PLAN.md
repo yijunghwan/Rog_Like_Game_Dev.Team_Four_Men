@@ -1,6 +1,6 @@
 # 전투 기반 시스템 계획서
 
-> **현행 그로기 패치 (2026-10-06):** 그로기는 실제 체력 감소량(실드·초과 피해 제외)을 기준으로 `floor(HP 감소량 × max(0, 1 + GroggyDamageAmplification/100) × (1 - GroggyDamageResistance/100))`로 계산한다. 경직력/스킬 피해 계수는 다시 곱하지 않는다. 저항은 기본 0%, 최종 0~100%, 저장 번호 52이고 기존 번호는 유지한다. 직접 피해는 기존 From Result 연결, DOT는 Each Tick 체크 경로를 유지하며 새 DOT Spec은 기본 true다. 기존 BaseGroggyDamage 필드/핀은 호환용으로 남지만 무시한다. 그로기 소진 이벤트·잠금·회복 방식과 일반 경직 공식은 유지한다. [현행 공식·연결](../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#groggy-formula).
+> **현행 그로기 연결 (2026-10-09 / 0.1.6 기반):** 직접 피해와 DOT는 `Damage Request → Apply Groggy Damage` 체크(기본 true)에서 실제 체력 감소량 기반 그로기를 자동 적용한다. `Apply Stagger Damage` / `Apply Stagger Damage From Result`는 경직만 적용한다. DOT의 `Apply Stagger Each Tick`은 경직만 제어하며 그로기 체크와 독립적이다. 옛 `Base Groggy Damage` 입력은 제거되었다. 내부 C++ 함수명과 호환 결과 출력은 유지하지만 그로기를 다시 차감하지 않는다. 현행 연결은 [피해 가이드](../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#apply-stagger)와 [전체 노드 검색](../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html)을 기준으로 한다.
 
 > **현행 추가 (2026-10-03):** Money는 플레이어 전용 스탯(기본0)이고 자동 수입·결제·돈 UI는 없다. 일반 Apply Stat Modifier의 Permanent Flat은 대상 기본값에 Value를 직접 더하며 버프 기록/핸들/만료 없음. 성공 시 빈 핸들이므로 Success로 판정한다. 기본 돈 잔액 부족 차감은 실패. 기존 보정 연산과 안전 범위는 유지하며 아이템·액션 귀속/DA 기본 효과에서는 사용하지 않는다. 대상 객체 수명에만 유지하고 자동 저장/새 객체 이전은 없다. [필드 참고](../Guides/common/OBJECT_STAT_GUIDE_KO.html#permanent-flat).
 
@@ -716,7 +716,7 @@ MP는 초당 재생량을 소수점까지 누적해 처리한다.
 × (1 - Clamp(대상 그로기 피해 저항, 0, 100) ÷ 100))
 ```
 
-그로기 피해는 실드·초과 피해를 제외한 실제 체력 감소량을 기반으로 계산한다. 치명타·속성 방어·일반 피해 증폭/감소는 체력 감소량에 이미 포함되므로 다시 곱하지 않는다. 경직력도 그로기에 영향을 주지 않는다. 옛 BaseGroggyDamage는 호환용으로 남지만 무시하므로 0으로 그로기를 끄지 않는다. 직접 피해는 결과를 From Result 노드에 연결해야 처리하고 DOT는 Each Tick 체크를 사용한다(새 Spec 기본 true). 실제 양수 그로기 피해가 적용된 틱만 마지막 그로기 피해 시점을 갱신한다.
+그로기 피해는 실드·초과 피해를 제외한 실제 체력 감소량을 기반으로 계산한다. 치명타·속성 방어·일반 피해 증폭/감소는 체력 감소량에 이미 포함되므로 다시 곱하지 않는다. 경직력도 그로기에 영향을 주지 않는다. 직접 피해와 DOT 모두 Damage Request의 Apply Groggy Damage 체크(기본 true)로 자동 처리한다. 옛 Base Groggy Damage 입력은 제거되었으므로 그로기를 끄려면 이 체크를 해제한다. 별도 From Result 연결은 그로기가 아니라 일반 경직을 적용할 때만 필요하다. DOT의 Apply Stagger Each Tick은 경직만 제어하며 그로기 체크와 독립적이다. 실제 양수 그로기 피해가 적용된 틱만 마지막 그로기 피해 시점을 갱신한다.
 
 `StaggerComponent` Details 패널의 그로기 상태 설정은 아래와 같다.
 
@@ -1119,7 +1119,7 @@ DOT 등록 개수/갱신 정책은 이 제한과 별개다. 제한은 실제 틱
 
 `Apply Stagger and Groggy Damage`는 `On Damage Hit` 또는 `Apply Combat Damage`가 반환한 `DamageHitContext`, 기본 경직 피해, 공격별 경직 배율, 출처 분류·이름과 로그용 이름을 입력으로 받는다. 유효한 적중 맥락이 아닌 경우에는 아무 처리도 하지 않는다. 이 규칙으로 회피·일반 무적에 막힌 공격이 경직·그로기만 적용하는 실수를 방지한다.
 
-직접 피해 BP의 권장 편의 노드는 `Apply Stagger And Groggy Damage From Result`다. `Apply Combat Damage`의 Return Value를 Damage Result 핀에, 흰 실행 출력을 실행 입력에 연결하고 기본 경직력·배율을 개별 입력한다. 그로기는 실제 체력 감소량과 타격 시 증폭/저항 스냅샷에서 계산하며 옛 Base Groggy Damage는 무시한다. Applied 및 유효 Hit Context 검사를 내부에서 수행하므로 외부 Break/Branch/Switch/Make Request가 필요 없다. Source/Effect Name은 고급 입력이다. 회피·차단(피해 이름 제한 포함)·무효·Queued 결과나 소멸한 대상은 아무 처리도 하지 않으며 HP 피해를 다시 주지 않는다. Queued 요청의 완료 결과를 나중에 자동 추적하지는 않는다. 기존 Request 기반 API와 핀은 유지하되 그로기 계산 규칙은 실제 체력 피해 기준으로 바뀐다. DOT는 Spec의 매 틱 경직·그로기 체크와 Template을 사용하며, 성공 틱 외에 추가 호출하지 않는다. 동일 타격 결과를 여러 경직 경로에서 재사용하면 중복될 수 있으므로 한 경로에서 한 번만 호출한다.
+직접 피해 BP의 일반 경직 편의 노드는 `Apply Stagger Damage From Result`다. `Apply Combat Damage`의 Return Value를 Damage Result 핀에, 실행 출력을 실행 입력에 연결하고 Base Stagger Damage·Stagger Multiplier를 입력한다. 그로기는 피해 노드가 실제 체력 감소량과 타격 시 증폭/저항 스냅샷으로 이미 계산하며 이 노드에서는 다시 처리하지 않는다. 옛 Base Groggy Damage 입력은 제거되었다. Applied 및 유효 Hit Context 검사는 내부에서 수행하고 Source/Effect Name은 고급 입력이다. 회피·차단·무효·Queued 결과나 소멸한 대상은 경직을 처리하지 않으며 HP 피해를 다시 주지 않는다. Queued 요청의 완료 결과를 나중에 자동 추적하지는 않는다. 기존 내부 함수명·경직 입력·결과 출력은 유지한다. DOT는 Damage Request의 Apply Groggy Damage로 그로기를, Apply Stagger Each Tick과 Template으로 경직을 독립 설정한다. 동일 타격 결과의 경직 노드는 한 경로에서 한 번만 호출한다.
 
 DOT 틱이 경직·그로기 피해를 주어야 하면 `FARDamageOverTimeSpec`에 선택적 `FARStaggerRequestTemplate`을 함께 저장한다. 중앙 처리기는 각 틱의 유효한 `DamageHitContext`로 템플릿을 실행한다. 템플릿이 없으면 DOT는 체력 피해만 적용한다. 이 방식으로 DOT를 부여한 런타임 아이템이 제거되거나 시전자가 사망한 뒤에도 남은 틱의 규칙이 유지된다.
 
