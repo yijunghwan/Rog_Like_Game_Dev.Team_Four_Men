@@ -379,6 +379,10 @@ FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDa
 				Result.HitContext.Target = Request.Target;
 				Result.HitContext.Delivery = Request.Delivery;
 				Result.HitContext.Attribute = Request.Attribute;
+				Result.HitContext.SourceSnapshot = Request.Source;
+				Result.HitContext.DamageNameSnapshot = Request.DamageName;
+				Result.HitContext.AttackTagSnapshot = Request.AttackTag;
+				Result.HitContext.CaptureSpatialSnapshots();
 				OnDamageBlocked.Broadcast(Request.Target, Result);
 				return Result;
 			}
@@ -424,6 +428,10 @@ FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDa
 	Result.HitContext.Target = Request.Target;
 	Result.HitContext.Delivery = Request.Delivery;
 	Result.HitContext.Attribute = Request.Attribute;
+	Result.HitContext.SourceSnapshot = Request.Source;
+	Result.HitContext.DamageNameSnapshot = Request.DamageName;
+	Result.HitContext.AttackTagSnapshot = Request.AttackTag;
+	Result.HitContext.CaptureSpatialSnapshots();
 	Result.HitContext.StaggerPowerSnapshot = Offense.StaggerPower;
 	Result.HitContext.GroggyDamageAmplificationSnapshot = Offense.GroggyDamageAmplification;
 	Result.HitContext.GroggyDamageResistanceSnapshot = TargetStats->GetFinalStat(EARStatType::GroggyDamageResistance);

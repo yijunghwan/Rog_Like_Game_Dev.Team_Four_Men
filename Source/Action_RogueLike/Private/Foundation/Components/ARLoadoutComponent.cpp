@@ -338,18 +338,27 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 {
 	FARRequestStatus Status;
 	GroupHandle = FARSkillGroupHandle();
-	if (bEndingPlay || bDispatchingSkillExecution || !PlayerOwner || PlayerOwner->IsGameplayInputBlocked()
+	if (bEndingPlay || bDispatchingSkillExecution || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed() || PlayerOwner->IsGameplayInputBlocked()
 		|| !ActionComponent || ActionComponent->IsOtherSkillActionBlocked())
 	{
 		Status.Result = EARRequestResult::Blocked;
 		return Status;
 	}
 	TGuardValue<bool> DispatchGuard(bDispatchingSkillExecution, true);
-	Candidates.Sort([](const FARRegisteredSkillRecord& A, const FARRegisteredSkillRecord& B)
+	const TStrongObjectPtr<UARLoadoutComponent> TransactionOwner(this);
+	// Copy records and pin instances before any reflected callback can remove skills or collect objects.
+	TArray<FARRegisteredSkillRecord> StableCandidates;
+	TArray<TStrongObjectPtr<UARLoadoutItemInstance>> PinnedInstances;
+	for (const FARRegisteredSkillRecord* Candidate : Candidates)
+	{
+		StableCandidates.Add(*Candidate);
+		PinnedInstances.Emplace(Candidate->Instance.Get());
+	}
+	StableCandidates.Sort([](const FARRegisteredSkillRecord& A, const FARRegisteredSkillRecord& B)
 	{
 		return A.Definition.InputPriority < B.Definition.InputPriority;
 	});
-	if (Candidates.IsEmpty())
+	if (StableCandidates.IsEmpty())
 	{
 		Status.Result = EARRequestResult::InvalidDefinition;
 		return Status;
@@ -359,20 +368,20 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 	PendingGroup.Id = FGuid::NewGuid();
 	float ReservedMana = 0.0f;
 	float ReservedStamina = 0.0f;
-	TArray<FARRegisteredSkillRecord*> Accepted;
+	TArray<FARRegisteredSkillRecord> Accepted;
 	TMap<FGuid, float> CalculatedCooldowns;
 	int32 Start = 0;
-	while (Start < Candidates.Num())
+	while (Start < StableCandidates.Num())
 	{
-		const int32 Priority = Candidates[Start]->Definition.InputPriority;
+		const int32 Priority = StableCandidates[Start].Definition.InputPriority;
 		int32 End = Start;
-		while (End < Candidates.Num() && Candidates[End]->Definition.InputPriority == Priority) ++End;
+		while (End < StableCandidates.Num() && StableCandidates[End].Definition.InputPriority == Priority) ++End;
 		bool bGroupValid = true;
 		float GroupMana = 0.0f;
 		float GroupStamina = 0.0f;
 		for (int32 Index = Start; Index < End; ++Index)
 		{
-			FARRegisteredSkillRecord* Skill = Candidates[Index];
+			const FARRegisteredSkillRecord* Skill = &StableCandidates[Index];
 			if (GetNow(Skill->Definition.CooldownTimeGroup) < Skill->CooldownEndsAt)
 			{
 				Status.Result = EARRequestResult::Cooldown;
@@ -380,7 +389,7 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 				break;
 			}
 			FGameplayTag FailureTag;
-			if (!Skill->Instance->CanExecuteItemSkill(Skill->Definition.SkillId, FailureTag))
+			if (!IsValid(Skill->Instance) || !Skill->Instance->IsRegistered() || !Skill->Instance->CanExecuteItemSkill(Skill->Definition.SkillId, FailureTag))
 			{
 				Status.Result = EARRequestResult::Rejected;
 				bGroupValid = false;
@@ -424,7 +433,7 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 		}
 		ReservedMana += GroupMana;
 		ReservedStamina += GroupStamina;
-		for (int32 Index = Start; Index < End; ++Index) Accepted.Add(Candidates[Index]);
+		for (int32 Index = Start; Index < End; ++Index) Accepted.Add(StableCandidates[Index]);
 		Start = End;
 	}
 	if (Accepted.IsEmpty())
@@ -436,43 +445,86 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 	FARSourceInfo CostSource;
 	CostSource.Category = EARModifierSourceCategory::Other;
 	CostSource.SourceId = TEXT("SkillGroup");
-	float NewValue = 0.0f;
-	if (ReservedMana > 0.0f && !ManaComponent->TryConsume(ReservedMana, CostSource, NewValue))
-	{
-		Status.Result = EARRequestResult::NotEnoughResource;
-		return Status;
-	}
-	if (ReservedStamina > 0.0f && !StaminaComponent->TryConsume(ReservedStamina, CostSource, NewValue))
-	{
-		if (ReservedMana > 0.0f) ManaComponent->Restore(ReservedMana, CostSource);
-		Status.Result = EARRequestResult::NotEnoughResource;
-		return Status;
-	}
-
-	GroupHandle = PendingGroup;
+	bool bManaPaid = false;
+	bool bStaminaPaid = false;
 	TArray<FARActionHandle> StartedHandles;
 	StartedHandles.Reserve(Accepted.Num());
-	for (FARRegisteredSkillRecord* Skill : Accepted)
+	const auto CandidatesStillRegistered = [&]()
 	{
-		FARActionRequest ActionRequest = Skill->Definition.ActionRequest;
-		ActionRequest.SkillGroupHandle = GroupHandle;
-		ActionRequest.OwningItemInstanceId = Skill->Instance->GetInstanceId();
-		FARRequestStatus ActionStatus;
-		const FARActionHandle ActionHandle = ActionComponent->TryStartAction(ActionRequest, ActionStatus);
-		if (!ActionHandle.IsValid())
+		if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed()
+			|| PlayerOwner->IsGameplayInputBlocked() || !IsValid(ActionComponent)) return false;
+		for (const FARRegisteredSkillRecord& Candidate : Accepted)
 		{
-			for (const FARActionHandle& StartedHandle : StartedHandles)
-			{
-				ActionComponent->CancelAction(StartedHandle, EARActionCancelReason::Manual);
-			}
-			if (ReservedMana > 0.0f) ManaComponent->Restore(ReservedMana, CostSource);
-			if (ReservedStamina > 0.0f) StaminaComponent->Restore(ReservedStamina, CostSource);
-			UE_LOG(LogARAction, Error, TEXT("Skill transaction rolled back because action commit failed for %s."), *Skill->Definition.SkillId.ToString());
-			GroupHandle = FARSkillGroupHandle();
-			Status.Result = EARRequestResult::Rejected;
+			const FARRegisteredSkillRecord* Current = FindSkill(Candidate.Handle);
+			if (!Current || Current->Instance != Candidate.Instance || !IsValid(Candidate.Instance)
+				|| !Candidate.Instance->IsRegistered()) return false;
+		}
+		for (const FARActionHandle& Handle : StartedHandles)
+		{
+			if (!ActionComponent->IsActionActive(Handle)) return false;
+		}
+		return true;
+	};
+	const auto Rollback = [&]()
+	{
+		if (IsValid(ActionComponent))
+		{
+			for (const FARActionHandle& Handle : StartedHandles)
+				ActionComponent->CancelAction(Handle, EARActionCancelReason::Manual);
+		}
+		// Never dispatch restore callbacks into a destroyed/ending player.
+		if (!bEndingPlay && IsValid(PlayerOwner) && !PlayerOwner->IsActorBeingDestroyed())
+		{
+			if (bManaPaid && IsValid(ManaComponent)) ManaComponent->Restore(ReservedMana, CostSource);
+			if (!bEndingPlay && IsValid(PlayerOwner) && !PlayerOwner->IsActorBeingDestroyed()
+				&& bStaminaPaid && IsValid(StaminaComponent)) StaminaComponent->Restore(ReservedStamina, CostSource);
+		}
+		GroupHandle = FARSkillGroupHandle();
+	};
+	if (!CandidatesStillRegistered())
+	{
+		Status.Result = EARRequestResult::Rejected;
+		return Status;
+	}
+	float NewValue = 0.0f;
+	if (ReservedMana > 0.0f)
+	{
+		bManaPaid = ManaComponent->TryConsume(ReservedMana, CostSource, NewValue);
+		if (!bManaPaid)
+		{
+			Status.Result = EARRequestResult::NotEnoughResource;
 			return Status;
 		}
-		StartedHandles.Add(ActionHandle);
+	}
+	if (!CandidatesStillRegistered())
+	{
+		Rollback(); Status.Result = EARRequestResult::Rejected; return Status;
+	}
+	if (ReservedStamina > 0.0f)
+	{
+		bStaminaPaid = StaminaComponent->TryConsume(ReservedStamina, CostSource, NewValue);
+		if (!bStaminaPaid)
+		{
+			Rollback(); Status.Result = EARRequestResult::NotEnoughResource; return Status;
+		}
+	}
+	if (!CandidatesStillRegistered())
+	{
+		Rollback(); Status.Result = EARRequestResult::Rejected; return Status;
+	}
+	GroupHandle = PendingGroup;
+	for (const FARRegisteredSkillRecord& Skill : Accepted)
+	{
+		FARActionRequest ActionRequest = Skill.Definition.ActionRequest;
+		ActionRequest.SkillGroupHandle = GroupHandle;
+		ActionRequest.OwningItemInstanceId = Skill.Instance->GetInstanceId();
+		FARRequestStatus ActionStatus;
+		const FARActionHandle ActionHandle = ActionComponent->TryStartAction(ActionRequest, ActionStatus);
+		if (ActionHandle.IsValid()) StartedHandles.Add(ActionHandle);
+		if (!ActionHandle.IsValid() || !CandidatesStillRegistered())
+		{
+			Rollback(); Status.Result = EARRequestResult::Rejected; return Status;
+		}
 	}
 
 	FARActiveSkillGroupRecord& Group = ActiveSkillGroups.Add(GroupHandle.Id);
@@ -481,7 +533,8 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 	ExecutionsToDispatch.Reserve(Accepted.Num());
 	for (int32 Index = 0; Index < Accepted.Num(); ++Index)
 	{
-		FARRegisteredSkillRecord* Skill = Accepted[Index];
+		FARRegisteredSkillRecord* Skill = FindSkill(Accepted[Index].Handle);
+		check(Skill); // All callbacks completed and registration was revalidated before commit.
 		Skill->CooldownTotal = CalculatedCooldowns.FindChecked(Skill->Handle.Id);
 		Skill->CooldownEndsAt = GetNow(Skill->Definition.CooldownTimeGroup) + Skill->CooldownTotal;
 		RememberAndShareCooldown(*Skill);

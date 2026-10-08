@@ -1,4 +1,5 @@
 #include "Foundation/Items/ARLoadoutItemInstance.h"
+#include "UObject/StrongObjectPtr.h"
 
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARStatsComponent.h"
@@ -197,6 +198,7 @@ FTimerHandle UARLoadoutItemInstance::SetGroupedItemTimerByEvent(FTimerDynamicDel
 
 FARSuperArmorHandle UARLoadoutItemInstance::ApplyItemSuperArmor(const FARSuperArmorSpec& Spec, bool& bSuccess)
 {
+	const TStrongObjectPtr<UARLoadoutItemInstance> OperationOwner(this);
 	bSuccess = false;
 	if (!bRegistered || !ItemOwner.IsValid() || !ItemOwner->GetStaggerComponent())
 	{
@@ -212,6 +214,13 @@ FARSuperArmorHandle UARLoadoutItemInstance::ApplyItemSuperArmor(const FARSuperAr
 	const FARSuperArmorHandle Handle = Stagger->AddSuperArmor(OwnedSpec, bSuccess);
 	if (bSuccess)
 	{
+		if (!bRegistered || !ItemOwner.IsValid() || ItemOwner->IsActorBeingDestroyed()
+			|| !IsValid(Stagger) || !Stagger->IsSuperArmorHandleActive(Handle))
+		{
+			if (IsValid(Stagger)) Stagger->RemoveSuperArmor(Handle);
+			bSuccess = false;
+			return {};
+		}
 		OwnSuperArmorHandles.Add(Handle);
 	}
 	return Handle;
@@ -230,6 +239,7 @@ bool UARLoadoutItemInstance::RemoveOwnItemSuperArmor(FARSuperArmorHandle Handle)
 
 FARCCImmunityHandle UARLoadoutItemInstance::ApplyItemCCImmunity(const FARCCImmunitySpec& Spec, bool& bSuccess)
 {
+	const TStrongObjectPtr<UARLoadoutItemInstance> OperationOwner(this);
 	bSuccess = false;
 	if (!bRegistered || !ItemOwner.IsValid() || !ItemOwner->GetStatusEffectComponent())
 	{
@@ -245,6 +255,13 @@ FARCCImmunityHandle UARLoadoutItemInstance::ApplyItemCCImmunity(const FARCCImmun
 	const FARCCImmunityHandle Handle = Status->AddCCImmunity(OwnedSpec, bSuccess);
 	if (bSuccess)
 	{
+		if (!bRegistered || !ItemOwner.IsValid() || ItemOwner->IsActorBeingDestroyed()
+			|| !IsValid(Status) || !Status->IsCCImmunityHandleActive(Handle))
+		{
+			if (IsValid(Status)) Status->RemoveCCImmunity(Handle);
+			bSuccess = false;
+			return {};
+		}
 		OwnCCImmunityHandles.Add(Handle);
 	}
 	return Handle;

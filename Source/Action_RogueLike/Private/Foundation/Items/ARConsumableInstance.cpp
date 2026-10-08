@@ -17,7 +17,7 @@ void UARConsumableInstance::InitializeInstance(AARPlayerCharacter* InOwner, UARI
 
 void UARConsumableInstance::RegisterInSlot(int32 InSlotIndex)
 {
-	if (bRegistered || !ConsumableOwner.IsValid() || !Definition || InSlotIndex < 0)
+	if (bRegistered || !ConsumableOwner.IsValid() || ConsumableOwner->IsActorBeingDestroyed() || !Definition || InSlotIndex < 0)
 	{
 		return;
 	}
@@ -32,13 +32,13 @@ void UARConsumableInstance::UnregisterFromSlot(EARConsumableRemovalReason Reason
 	{
 		return;
 	}
-	ReceiveConsumableUnregistered(Reason);
-	bRegistered = false;
+	bRegistered = false; // Recursive removal/new uses cannot dispatch cleanup twice.
+	if (!IsUnreachable() && !HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed)) ReceiveConsumableUnregistered(Reason);
 	SlotIndex = INDEX_NONE;
 }
 
 bool UARConsumableInstance::CanUseConsumable_Implementation(FGameplayTag& FailureTag) const
 {
 	FailureTag = FGameplayTag();
-	return bRegistered && ConsumableOwner.IsValid();
+	return bRegistered && ConsumableOwner.IsValid() && !ConsumableOwner->IsActorBeingDestroyed();
 }

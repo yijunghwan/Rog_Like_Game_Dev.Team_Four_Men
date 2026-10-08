@@ -105,6 +105,8 @@ def page(url, category, title, lead, sections, sources=()):
     path = GUIDES/url
     toc = ''.join(link('#'+key, text) for key,text,_ in sections)
     footer = ' · '.join(link(rel(path, ROOT/source), label) for source,label in sources)
+    patch_pages = {'common/DAMAGE_NODES_FORMULA_GUIDE_KO.html', 'hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html', 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html'}
+    patch_note = '<p class="note" id="callback-safety-patch"><strong>2026-10-09 공통 안전성 보강:</strong> 기존 피해·사망 이벤트의 결과 Hit Context에서 타격 당시 위치·회전·속도와 공격 출처를 읽을 수 있습니다. 액션 생성/보호 효과 적용 중 취소, 비용 콜백의 아이템 제거, 소모품 슬롯 재진입도 보호합니다. <a href="../../Foundation/COMMON_CALLBACK_SAFETY_PATCH.md">새 결과 필드·연결 방법·콜백 처리 계약</a>을 확인하세요.</p>' if str(url).replace('\\', '/') in patch_pages else ''
     return f'''<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Action RogueLike</title><link rel="stylesheet" href="{rel(path,GUIDES/'assets/guide.css')}"></head>
@@ -113,6 +115,7 @@ def page(url, category, title, lead, sections, sources=()):
 <nav class="local-toc" aria-label="이 문서 목차"><div class="wrap">{toc}</div></nav>
 <main class="wrap"><div class="guide-tools"><label for="node-search">노드·내용 찾기</label><input id="node-search" type="search" placeholder="노드 이름, 핀, 증상…" autocomplete="off"><button id="clear-search" type="button">검색 지우기</button><button id="expand-all" type="button">모두 펼치기</button><button id="collapse-all" type="button">모두 접기</button></div><p id="search-result" class="search-result" role="status" aria-live="polite"></p>
 {''.join(html for _,_,html in sections)}
+{patch_note}
 </main><footer><div class="wrap"><p>게임 코드·에셋을 자동 수정하지 않는 개발 참고서입니다. 엔진 기본 노드와 프로젝트 AR 노드를 구분하고, 실제 레벨에서 성공·실패·취소를 검증하세요.</p><p>{footer}</p></div></footer><script src="{rel(path,GUIDES/'assets/guide.js')}"></script></body></html>'''
 
 def save(url, text):

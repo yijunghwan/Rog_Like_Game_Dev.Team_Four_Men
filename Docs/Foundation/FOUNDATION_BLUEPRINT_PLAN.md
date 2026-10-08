@@ -8,6 +8,8 @@
 
 > **현행 보완 (2026-09-30):** 유물/무기 런타임에서 `Apply Item Super Armor`와 `Apply Item CC Immunity`를 사용하면 아이템 제거 시 자동 해제된다. 스킬 행동에만 붙일 때는 `Apply Action Super Armor` / `Apply Action CC Immunity`를 사용한다. CC 면역은 강인함 100 수정치가 아니라 새 CC의 적용을 사전에 차단하는 별도 보장 효과다. 지속시간 `-1`은 무기한이고, 이미 걸린 상태를 지우지는 않는다.
 
+
+> **현행 그로기 연결 (2026-10-09 / 0.1.6 기반):** 직접 피해와 DOT는 `Damage Request → Apply Groggy Damage` 체크(기본 true)에서 실제 체력 감소량 기반 그로기를 자동 적용한다. `Apply Stagger Damage` / `Apply Stagger Damage From Result`는 경직만 적용한다. DOT의 `Apply Stagger Each Tick`은 경직만 제어하며 그로기 체크와 독립적이다. 옛 `Base Groggy Damage` 입력은 제거되었다. 내부 C++ 함수명과 호환 결과 출력은 유지하지만 그로기를 다시 차감하지 않는다. 현행 연결은 [피해 가이드](../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#apply-stagger)와 [전체 노드 검색](../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html)을 기준으로 한다.
 > **상태:** 구현 전 Blueprint 계약서  
 > **상위 문서:** `FOUNDATION_SYSTEM_PLAN.md`, `FOUNDATION_CODE_ARCHITECTURE.md`  
 > **목적:** 콘텐츠 개발자가 Blueprint에서 무엇을 만들고, 어떤 C++ 노드에 어떤 값을 넣으며, 어떤 결과·이벤트를 받아야 하는지 정의한다. 이 문서는 실제 Blueprint 에셋을 아직 만들지 않는다.
@@ -85,7 +87,7 @@ Blueprint가 하는 일은 다음과 같다.
 
 적 BP의 공격 Event Graph는 반드시 `Try Start Action`으로 시작한다. `AARBaseEnemy`는 기본적으로 `AARAIController`를 사용하며, NavMesh 추적은 AI Controller의 `AR AI Move To Actor`/`AR AI Move To Location` 또는 Behavior Tree의 `Move To`로 요청한다. 두 경로 모두 공통 `Can Basic Move` 판정을 거친다. 경직·속박·기절·사망으로 기본 이동이 잠기면 진행 중인 경로 요청을 중단한다. 제한이 풀려도 이전 요청을 자동 재개하지 않으므로 AI가 목표를 다시 판단해 이동을 요청해야 한다. 길 찾기와 무관한 단순 방향 이동은 `Request Basic Move`, 행동이 소유한 돌진 등은 `Request Action Move`/`Request Action Velocity`를 사용한다. 적별 타깃 탐색, 추적/공격 선택, 외형은 각 적 자식 BP에 둔다.
 
-CC 콘텐츠를 만들 때 `DA_Status_Root`는 기본 이동·구르기 차단, 전체 이동·스킬 그룹 허용을 권장한다. `DA_Status_Stun`은 기본/전체 이동·구르기·스킬 그룹 차단과 `Stun` 사유의 기존 Action 취소를 권장한다. 이 에셋은 아직 생성 전이며 실제 공격에서 `Apply Status Effect`로 적용해야 한다. 경직은 `Apply Stagger And Groggy Damage`가 별도로 판정한다. 모든 공격/스킬을 Action Component 경유로 시작해야 상태 제한과 각 행동의 취소 정책이 적용된다.
+CC 콘텐츠를 만들 때 `DA_Status_Root`는 기본 이동·구르기 차단, 전체 이동·스킬 그룹 허용을 권장한다. `DA_Status_Stun`은 기본/전체 이동·구르기·스킬 그룹 차단과 `Stun` 사유의 기존 Action 취소를 권장한다. 이 에셋은 아직 생성 전이며 실제 공격에서 `Apply Status Effect`로 적용해야 한다. 경직은 `Apply Stagger Damage`가 별도로 판정한다. 모든 공격/스킬을 Action Component 경유로 시작해야 상태 제한과 각 행동의 취소 정책이 적용된다.
 
 ### 3.3 `BP_LoadoutItemPickup`
 
@@ -191,8 +193,8 @@ Runtime BP는 월드 Actor가 아니다. 장착 중인 플레이어의 런타임
 | `Set Item UI State` | State ID, 현재/최대값 | 성공 여부 | 게이지/숫자/스택 UI 갱신 |
 | `Try Start Action` | Owner, Action 설정 | Started, Handle, 실패 이유 | 스킬 생명주기 시작 |
 | `Apply Combat Damage` | Damage Request | Damage Result | 실제 피해 요청 |
-| `Apply Stagger And Groggy Damage` | Stagger Request | Stagger Result | 별도 경직/그로기 요청 |
-| `Apply Stagger And Groggy Damage From Result` | Damage Result, Base Stagger Damage, Stagger Multiplier, Base Groggy Damage, Source, Effect Name | Stagger Result | 직접 피해 Return Value를 통째 연결. Applied/유효 타격 검사는 내부 처리. 기존 Request 조립 불필요 |
+| `Apply Stagger Damage` | Stagger Request | Stagger Result | 경직만 추가 적용. 그로기는 원래 피해 요청에서 자동 처리 |
+| `Apply Stagger Damage From Result` | Damage Result, Base Stagger Damage, Stagger Multiplier, Source, Effect Name | Stagger Result | 경직만 적용. 직접 피해 Return Value를 통째 연결. 그로기는 원래 피해 요청의 체크에서 자동 적용하며 결과 출력은 재차감 없이 보고 |
 
 아이템의 Definition에 이미 들어 있는 고정 Modifier는 C++ 등록 흐름이 자동 적용한다. Runtime BP는 “장착 직후 항상 적용되는 고정 스탯”을 다시 Apply하지 않는다.
 
@@ -308,8 +310,8 @@ DOT Spec은 Damage Request 외에 지속시간, Tick Interval, DOT Name, 독립 
 
 | 노드 | 입력 | 출력 | 동작 |
 |---|---|---|---|
-| `Make Stagger Request` | Attacker, Target, Base Stagger Damage, Stagger Multiplier, Base Groggy Damage, Source | Request Struct | 경직/그로기 요청 구성 |
-| `Apply Stagger And Groggy Damage` | Stagger Request | `FARStaggerResult` | 경직력 계수와 대상 저항/슈퍼아머 처리 |
+| `Make ARStaggerRequest` (구조체 조립) | Hit Context, Template(Base Stagger Damage, Stagger Multiplier, Source, Effect Name) | Request Struct | 저수준 경직 요청 구성. 일반 공격은 Apply Stagger Damage From Result 권장; Base Groggy Damage 입력 없음 |
+| `Apply Stagger Damage` | Stagger Request | `FARStaggerResult` | 경직력 계수와 대상 저항/슈퍼아머 처리 |
 | `Apply Super Armor` | Target, Source ID, Duration | SuperArmor Handle | 일반 경직만 막는 관리형 슈퍼아머 |
 | `Remove Super Armor` | Target, Handle/Source | Success/Count | 슈퍼아머 제거 |
 | `Is Super Armor Active` | Target | bool | 읽기 전용 |
@@ -389,8 +391,8 @@ Execute Item Skill(SkillId, Handle)
 → Register Action Hitbox(Handle, Hitbox)
 → Overlap마다 Make Damage Request
 → Apply Combat Damage
-→ 필요 시 Make Stagger Request
-→ Apply Stagger And Groggy Damage
+→ 일반 경직도 필요할 때만 피해 Return Value를 Apply Stagger Damage From Result에 연결
+→ Base Stagger Damage / Stagger Multiplier로 경직 적용 (그로기는 피해 노드에서 이미 자동 적용)
 → Action Delay(후딜)
 → End Action(Handle)
 ```
@@ -420,7 +422,7 @@ AI 공격 선택
 → Action Delay(선딜)
 → Hitbox Spawn/Register
 → Apply Combat Damage
-→ Apply Stagger And Groggy Damage
+→ Base Stagger Damage / Stagger Multiplier로 경직 적용 (그로기는 피해 노드에서 이미 자동 적용)
 → Action Delay(후딜)
 → End Action
 
@@ -496,7 +498,7 @@ Widget 생성 직후 `Get HUD Snapshot`을 한 번 호출해 초기 화면을 �
 - [ ] Definition에는 정적 정보만, Runtime BP에는 런타임 상태만 있는가?
 - [ ] 모든 취소 가능한 공격/차지/돌진이 `Try Start Action`으로 시작하는가?
 - [ ] 모든 공격 Delay/Hitbox/임시 버프가 Action Handle 아래에 있는가?
-- [ ] 피해는 `Apply Combat Damage`, 경직/그로기는 별도 `Apply Stagger And Groggy Damage`를 쓰는가?
+- [ ] 피해는 `Apply Combat Damage`, 경직/그로기는 별도 `Apply Stagger Damage`를 쓰는가?
 - [ ] 공격력/주문력/경직력 계수를 사용하지 않는 깡 피해도 Base 값으로 정상 처리되는가?
 - [ ] OnHit 추가 피해가 자기 자신을 무한 호출하지 않는가?
 - [ ] Item 제거 시 이벤트 구독, Modifier, Spawn Actor, UI 상태를 정리하는가?

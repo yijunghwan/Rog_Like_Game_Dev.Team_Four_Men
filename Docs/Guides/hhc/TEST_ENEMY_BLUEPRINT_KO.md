@@ -73,7 +73,7 @@
 
 현재 게이지 회복은 사용자 작성 `Delay` 뒤 `Reset Groggy Gauge`로 최대치에 채우는 방식입니다. 상태가 실제 제거되는 순간을 추적하는 방식은 아니므로, 기절 시간·Delay를 다르게 설정하거나 외부에서 기절을 조기 해제하면 서로 어긋날 수 있습니다. 정확한 해제 시점을 따르려면 별도로 자기 기절의 핸들과 `On Status Removed`를 비교하는 구조를 사용하세요. CC 면역 때문에 자기 기절이 거절되는 경우의 회복 정책도 별도로 결정해야 합니다.
 
-일반 HP 피해만 주면 그로기 게이지는 깎이지 않습니다. 플레이어 공격에 `Apply Stagger And Groggy Damage From Result`와 양수 Base Groggy Damage를 연결해야 그로기 소진을 시험할 수 있습니다. 이 작업에서는 기존 GUN 그래프를 변경하지 않습니다.
+현재 직접 피해와 DOT는 `Damage Request → Apply Groggy Damage` 체크(기본 true)가 켜져 있으면 실제 체력 감소량을 기준으로 그로기를 자동 적용합니다. 실드가 흡수한 피해와 초과 피해는 제외하며, 그로기 피해 증폭과 그로기 피해 저항을 반영합니다. 별도 경직 노드를 연결하지 않아도 그로기 게이지를 깎을 수 있습니다. 그로기를 주지 않는 공격은 해당 체크를 끄세요. 일반 경직도 필요할 때만 `Apply Combat Damage`의 Return Value를 `Apply Stagger Damage From Result`에 연결하고 Base Stagger Damage와 Stagger Multiplier를 지정합니다. 옛 `Base Groggy Damage` 입력은 제거되었으며, 경직 노드의 그로기 결과 출력은 이미 처리한 결과를 보고할 뿐 게이지를 다시 차감하지 않습니다. DOT의 `Apply Stagger Each Tick`은 경직만 제어하므로 그로기 체크와 별도로 설정하세요. [현행 피해·그로기 연결](../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#apply-stagger)을 참고하세요. 이번 문서 정정으로 기존 GUN·적 그래프는 변경하지 않습니다.
 
 `On Character Death`에 연결된 이벤트는 `Destroy Actor`를 호출합니다. 공통 사망 처리에서 먼저 액션 취소·이동 정지가 실행됩니다. 사망 연출/드롭은 현재 넣지 않습니다.
 

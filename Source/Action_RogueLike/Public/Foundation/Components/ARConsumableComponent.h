@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Foundation/Items/ARConsumableTypes.h"
+#include "UObject/StrongObjectPtr.h"
 #include "ARConsumableComponent.generated.h"
 
 class AARPlayerCharacter;
@@ -58,6 +59,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Consumable|Drop", meta=(ClampMin="0.0")) float DropForwardDistance = 96.0f;
 
 private:
+	/** Reserve slot mutations across callbacks; process stat-driven resizing after commit. */
+	struct FScopedSlotMutation
+	{
+		explicit FScopedSlotMutation(UARConsumableComponent& InOwner);
+		~FScopedSlotMutation();
+		UARConsumableComponent& Owner;
+		TStrongObjectPtr<UARConsumableComponent> OwnerPin;
+	};
 	bool ValidateDefinition(const UARItemDefinition* Definition, FARRequestStatus& Status) const;
 	void SynchronizeSlotCount();
 	void BroadcastSlotsChanged();
@@ -70,4 +79,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UARStatsComponent> StatsComponent;
 	UPROPERTY(Transient) TArray<TObjectPtr<UARConsumableInstance>> Slots;
 	int32 DesiredSlotCount = 0;
+	bool bMutatingSlots = false;
+	bool bSlotSynchronizationPending = false;
+	bool bEndingPlay = false;
 };

@@ -53,6 +53,21 @@ struct ACTION_ROGUELIKE_API FARDamageHitContext
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) int32 GroggyDamageSnapshot = 0;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) bool bGroggyDepletedSnapshot = false;
 
+	/** Value snapshots remain readable after either actor is destroyed. Actor origins, not collision contact points. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) bool bHasTargetSpatialSnapshot = false;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FVector TargetLocationSnapshot = FVector::ZeroVector;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FRotator TargetRotationSnapshot = FRotator::ZeroRotator;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FVector TargetVelocitySnapshot = FVector::ZeroVector;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) bool bHasAttackerSpatialSnapshot = false;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FVector AttackerLocationSnapshot = FVector::ZeroVector;
+	/** Original request metadata, also supplied through the unchanged death event's KillingDamage. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FARSourceInfo SourceSnapshot;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FName DamageNameSnapshot = NAME_None;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FGameplayTag AttackTagSnapshot;
+
+	/** Capture once, before callbacks; missing actors leave their availability flag false. */
+	void CaptureSpatialSnapshots();
+
 	bool IsUsable() const { return bValidHit && HitId.IsValid() && ::IsValid(Target.Get()); }
 };
 
