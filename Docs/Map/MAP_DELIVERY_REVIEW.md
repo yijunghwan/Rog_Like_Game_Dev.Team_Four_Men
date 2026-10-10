@@ -39,3 +39,13 @@ Python으로 Scripts/MapDelivery/verify_map_assets.py를 실행하면 105개 파
 UnrealEditor-Cmd에서 팀 프로젝트를 지정하고 -run=pythonscript -script=Scripts/MapDelivery/validate_map_blueprints.py로 Blueprint 로드·컴파일 검사를 실행할 수 있다. 에셋 저장은 하지 않고 결과는 Saved/MapDelivery에 기록한다.
 
 배포용 새 릴리스 버전 및 main/update 반영은 담당자의 통합·검토 후 확정한다.
+
+## Git 업로드 결과
+
+- 별도 브랜치: map/map-system-handoff-2026-10-10.
+- 기능·문서 커밋: f6cc691. 선택적 테스트 레벨 커밋: 7d988b0.
+- LFS 105개 원본 객체, 약 9.2MB 전송 완료.
+- 새 커밋 범위의 git lfs fsck --objects 통과.
+- 부분 복제 저장소의 일반 --pointers 검사는 기존 기준본 blob 미수신으로 실패했다. 대신 변경 파일 105개 각각의 커밋 blob을 읽어 canonical LFS 포인터, SHA256, 원본 크기를 직접 검사해 모두 통과했다.
+- main=c1aacc7dd1536da310279c0d510937ae4e6c6558, update=bdf153eeb6353dd5a77412f846b29a866d39c9f8을 업로드 전후 확인했다. 이번 작업에서 두 브랜치 변경 없음.
+- PR 생성·병합·태그 생성 없음. 두 콘텐츠 커밋 다음의 검증 기록 커밋은 문서만 변경한다.
