@@ -1,6 +1,14 @@
 # 엑스칼리버 제작·수정 인계
 
-공유 버전: **0.3.0** · `feature/excalibur` · update 대상 PR용. 아래 표현·자동 투척 후속을 게임 Content·Config·문서로 공유한다. 각 작업 당시의 「커밋/푸시 없음」은 작업 시점 기록이다. 독립 HTML 설명서·갤러리·원본 도트·제작 도구는 별도 전달한다. 최종 원격 공유 결과는 프로젝트 루트 `유물_작업검증.md`와 Git 기록을 확인한다.
+최신0.3.1: [AA1S 실제 후퇴 경로](EXCALIBUR_AA1S_RETREAT_PATH_KO.md). 실제 위치를 샘플링한4월드구간에 잔상을 남긴다. 이동/벽/취소223+기존회귀220=443체크 PASS. 이전 검풍·방향·룬 패치도 함께 공유하며 재생성 마지막은 `repair_rune_presentation.py → repair_aa1s_retreat_path.py`다. 아래 「푸시 없음」은 각 작업 당시 기록이며 최종 결과는 루트검증/Git를 따른다.
+
+최신 방향 보정: [AA1S 검풍 방향](EXCALIBUR_AA1S_DIRECTION_FIX_KO.md). 새 검풍의 잘못된 +90도를 제거했다. 마우스 쪽 검풍/반대쪽 실제 후퇴를8방향 GPU와 원본프레임으로 대조했다. 방향·이동65+픽셀8+기존회귀220=293체크 PASS, Visual 한 함수만 변경/다른35그래프 및3106보호파일 동일. 기존 룬 효과 유지. `repair_aa1s_wind.py`도 직접AimYaw로 생성한다. 커밋/푸시 없음.
+
+최신 표현 후속: [보유 룬·완성 입자](EXCALIBUR_RUNE_PRESENTATION_KO.md). 원본 룬22픽셀의 단계별 점등·점멸,4자루 진입 강조와 검신을 따라가는 작은 푸른 도트를 적용했다. 재생성의 마지막에 `repair_rune_presentation.py`를 실행한다. 실제PIE367체크+GPU픽셀4대조 PASS/촬영11장,3107파일 중 예정4에셋만 차이. 커밋/푸시하지 않았다.
+
+최신 로컬 수정: [AA1S 베기 검풍 복구](EXCALIBUR_AA1S_WIND_FIX_KO.md). Visual의 AA1SSlash 레이어와 Attack 취소 시 표시해제를 추가했다. 재생성 마지막에 `repair_aa1s_wind.py`를 실행한다. 이전0.3.0 공유 이후의 로컬 수정이며 아직 커밋/푸시하지 않았다.
+
+공유 버전: **0.3.1** · `feature/excalibur` · update 대상 PR용. 엑스칼리버 VFX 후속을 게임 Content·문서로 공유한다. 각 작업 당시의 「커밋/푸시 없음」은 작업 시점 기록이다. 독립 HTML 설명서·갤러리·원본 도트·제작 도구는 별도 전달한다. 최종 원격 공유 결과는 프로젝트 루트 `유물_작업검증.md`와 Git 기록을 확인한다.
 
 최신 기능 후속: [자동 투척 일시정지](EXCALIBUR_AUTO_THROW_PAUSE_KO.md). AAA1S 회전/2S 차징 중 남은 자동 투척 시간만 보존하고 마지막 조건 해제 뒤 재개한다. 정지 중 획득 갱신은 남은5초, 충전/패시브/UI 반복 타이머는 유지한다. Runtime BP 전용이며 재생성의 마지막에 `repair_auto_throw_pause.py`를 적용한다. 이번 작업은 로컬 적용이고 커밋/푸시하지 않았다.
 
