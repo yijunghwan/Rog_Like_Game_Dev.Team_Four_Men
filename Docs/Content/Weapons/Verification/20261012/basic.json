@@ -1,0 +1,61 @@
+{
+  "success": true,
+  "checks": [
+    {
+      "name": "first attack accepted",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "early repeated input does not restart current pose",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "late input buffered",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "buffer starts second attack through native input",
+      "passed": true,
+      "detail": 2
+    },
+    {
+      "name": "buffer consumed once",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "second attack ends without repeating",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "combo remains after 0.9 second pause",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "third attack accepted after pause",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "paused attack is third combo stage",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "attack accepted after grace expires",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "expired combo restarts at first stage",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "error": null
+}

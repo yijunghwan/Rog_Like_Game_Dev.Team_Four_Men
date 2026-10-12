@@ -1,0 +1,158 @@
+{
+  "success": true,
+  "checks": [
+    {
+      "name": "game mode spawned and possessed trial player",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "trial setup acquired weapon automatically",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "trial runtime registered",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "trial five native skill slots",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "trial provides one X use",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "existing controller has mapping context",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "native binding MouseLeft",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "physical key mapped MouseLeft",
+      "passed": true,
+      "detail": [
+        "<Struct 'Key' (0x0000012BE39BE008) {}>"
+      ]
+    },
+    {
+      "name": "native binding MouseRight",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "physical key mapped MouseRight",
+      "passed": true,
+      "detail": [
+        "<Struct 'Key' (0x0000012BE39BC388) {}>"
+      ]
+    },
+    {
+      "name": "native binding Shift",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "physical key mapped Shift",
+      "passed": true,
+      "detail": [
+        "<Struct 'Key' (0x0000012BE39BD828) {}>"
+      ]
+    },
+    {
+      "name": "native binding Q",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "physical key mapped Q",
+      "passed": true,
+      "detail": [
+        "<Struct 'Key' (0x0000012BE39B3AA8) {}>"
+      ]
+    },
+    {
+      "name": "native binding X",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "physical key mapped X",
+      "passed": true,
+      "detail": [
+        "<Struct 'Key' (0x0000012BE39B7A08) {}>"
+      ]
+    },
+    {
+      "name": "dedicated state widget in viewport",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "charge UI starts at zero",
+      "passed": true,
+      "detail": "충전: 0"
+    },
+    {
+      "name": "trial native basic input",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "trial basic hits visible target",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "trial basic attack execution ends",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "combo grace does not block movement or roll",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "only nonblocking combo guard remains during grace",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "trial real charging timer",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "trial UI receives charge change",
+      "passed": true,
+      "detail": "충전: 1"
+    }
+  ],
+  "mappings": {
+    "MouseLeft": [
+      "<Struct 'Key' (0x0000012BE39BE008) {}>"
+    ],
+    "MouseRight": [
+      "<Struct 'Key' (0x0000012BE39BC388) {}>"
+    ],
+    "Shift": [
+      "<Struct 'Key' (0x0000012BE39BD828) {}>"
+    ],
+    "Q": [
+      "<Struct 'Key' (0x0000012BE39B3AA8) {}>"
+    ],
+    "X": [
+      "<Struct 'Key' (0x0000012BE39B7A08) {}>"
+    ]
+  },
+  "error": null
+}
