@@ -1,6 +1,6 @@
 # Action_RogueLike — Team Four Men
 
-현재 버전: **0.3.0** · [버전 파일](VERSION) · [변경 기록](CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 버전: **0.3.1** · [버전 파일](VERSION) · [변경 기록](CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
 팀 저장소: https://github.com/yijunghwan/Rog_Like_Game_Dev.Team_Four_Men
 
@@ -10,7 +10,13 @@ Unreal Engine 5.8 기반 싱글플레이 액션 로그라이크의 공통 개발
 
 현재는 **개발자 통합·검증 단계**입니다. 기능과 참고 문서를 공유하는 저장소이며, 최종 게임 패키지나 안정성이 보증된 정식 릴리스가 아닙니다. 배포 전 확인 사항은 아래에 공개합니다.
 
-이번 0.3.0 콘텐츠: **엑스칼리버 · 도트 탑뷰 표현 · 자동 투척 일시정지**
+이번 0.3.1 패치: **엑스칼리버 VFX 버그 수정**
+
+- AA1S의 베기 검풍을 별도 연결하고 불필요한90도 회전을 제거했습니다. 후퇴 잔상은 실제 이동 위치를 샘플링한 월드 경로를 따라 남습니다. 취소하면 표시도 즉시 정리합니다.
+- 호수가의 여인의 축복은 본체의 원본 룬 픽셀만 단계별 점등·점멸하며,4자루 완성 시 일회성 강조와 작은 푸른 도트 입자를 표시합니다. 피해·이동·비용·쿨타임·공통 시스템은 유지합니다.
+- 작업 기록과 검증은 [AA1S 검풍](Docs/Content/Weapons/EXCALIBUR_AA1S_WIND_FIX_KO.md), [방향](Docs/Content/Weapons/EXCALIBUR_AA1S_DIRECTION_FIX_KO.md), [후퇴 경로](Docs/Content/Weapons/EXCALIBUR_AA1S_RETREAT_PATH_KO.md), [룬 표현](Docs/Content/Weapons/EXCALIBUR_RUNE_PRESENTATION_KO.md)을 참고하세요. 독립 HTML은 별도 공유합니다.
+
+이전 0.3.0 콘텐츠: **엑스칼리버 · 도트 탑뷰 표현 · 자동 투척 일시정지**
 
 - 3차 엑스칼리버의 평타·기사왕의 검술·마법검·횃불빛·계승/원탁, 전용 UI·픽업·시험 맵을 포함합니다. 봉인된 칼리번·칼리번의 진화 기능과 기본 무기 스탯 확정은 별도입니다.
 - 도트 탑뷰에 맞춰 시간 기반 안티앨리어싱·모션 블러·심도 흐림을 끄고 무기 노출을 안정화했습니다. 계승 테두리·원탁 12표식·기사별 꼬리·황금 잔상·거대검 후광과 AAA1S 장판 방향을 연결했습니다.
