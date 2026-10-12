@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-12",
+  "reports": {
+    "rules": {
+      "passed": 65,
+      "path": "Saved/MagicRoundFix_20261012/rules_pie.json"
+    },
+    "basic": {
+      "passed": 11,
+      "path": "Saved/VisualRepair_20261012/basic_continuity.json"
+    },
+    "round": {
+      "passed": 11,
+      "path": "Saved/Excalibur/round_pie.json"
+    },
+    "skills": {
+      "passed": 33,
+      "path": "Saved/Excalibur/skills_pie.json"
+    },
+    "trial": {
+      "passed": 25,
+      "path": "Saved/Excalibur/trial_pie.json"
+    }
+  },
+  "functional_checks": 145,
+  "protected_file_count": 188,
+  "protected_changed": [],
+  "render_report_success": true,
+  "render_images": 14,
+  "render_process_exit_code": 1,
+  "known_pre_script_engine_condition_failed": 15,
+  "shipping_tested": false
+}

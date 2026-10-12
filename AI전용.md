@@ -1,5 +1,7 @@
 # AI전용 — Action_RogueLike 개발 안내
 
+엑스칼리버 콘텐츠 후속 작업은 [전용 에이전트 인계](Docs/Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md)를 먼저 읽는다. 제작 도구는 프로젝트 밖 Excalibur_Production_Tools로 분리했으며 Git clone에는 포함하지 않는다.
+
 이 문서는 이 프로젝트에서 작업하는 다른 개발자의 AI 에이전트를 위한 시작 안내서다. 작업을 맡길 때 이 파일을 먼저 읽도록 전달한다. 콘텐츠 제작법과 공통 시스템의 경계, 참고 문서, 검증 방법을 설명한다.
 
 기준일: 2026-10-04. 엔진 연결 설정은 `Action_RogueLike.uproject`의 UE 5.8이다. 이번 기준 검사는 UE 5.8.2 / Windows에서 수행했다. 이후 코드와 설정이 달라졌다면 실제 파일을 다시 확인한다. 이 문서가 미래의 구현 상태나 배포 안전성을 보증하지 않는다.

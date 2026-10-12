@@ -1,0 +1,66 @@
+{
+  "success": true,
+  "blueprints": [
+    {
+      "asset": "/Game/Game/Objects/Items/Weapons/Excalibur/Actors/BP_Excalibur_Attack.BP_Excalibur_Attack",
+      "graphs": 72,
+      "nodes": 2144
+    },
+    {
+      "asset": "/Game/Game/Objects/Items/Weapons/Excalibur/Actors/BP_Excalibur_GroundField.BP_Excalibur_GroundField",
+      "graphs": 5,
+      "nodes": 106
+    },
+    {
+      "asset": "/Game/Game/Objects/Items/Weapons/Excalibur/Actors/BP_Excalibur_MagicSword.BP_Excalibur_MagicSword",
+      "graphs": 18,
+      "nodes": 558
+    },
+    {
+      "asset": "/Game/Game/Objects/Items/Weapons/Excalibur/Actors/BP_Excalibur_OwnerEffects.BP_Excalibur_OwnerEffects",
+      "graphs": 15,
+      "nodes": 503
+    },
+    {
+      "asset": "/Game/Game/Objects/Items/Weapons/Excalibur/Actors/BP_Excalibur_Visual.BP_Excalibur_Visual",
+      "graphs": 32,
+      "nodes": 1262
+    },
+    {
+      "asset": "/Game/Game/Objects/Items/Weapons/Excalibur/BP_Excalibur_Pickup.BP_Excalibur_Pickup",
+      "graphs": 2,
+      "nodes": 4
+    },
+    {
+      "asset": "/Game/Game/Objects/Items/Weapons/Excalibur/Effects/BP_Excalibur_KingShake.BP_Excalibur_KingShake",
+      "graphs": 1,
+      "nodes": 0
+    },
+    {
+      "asset": "/Game/Game/Objects/Items/Weapons/Excalibur/RunTime/BP_Excalibur_W.BP_Excalibur_W",
+      "graphs": 49,
+      "nodes": 1350
+    },
+    {
+      "asset": "/Game/Game/Objects/Items/Weapons/Excalibur/UI/WBP_ExcaliburState.WBP_ExcaliburState",
+      "graphs": 2,
+      "nodes": 267
+    },
+    {
+      "asset": "/Game/Game/Tests/Weapons/Excalibur/BP_ExcaliburTrialSetup.BP_ExcaliburTrialSetup",
+      "graphs": 3,
+      "nodes": 133
+    }
+  ],
+  "art": {
+    "Textures": 325,
+    "Sprites": 325,
+    "Flipbooks": 21,
+    "Materials": 2
+  },
+  "catalog_errors": [],
+  "dimensions_cm": {
+    "knight_width": 75.0,
+    "kings_radius": 250.0
+  }
+}

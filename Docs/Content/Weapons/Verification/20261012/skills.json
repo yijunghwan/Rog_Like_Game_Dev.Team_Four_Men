@@ -1,0 +1,174 @@
+{
+  "success": true,
+  "checks": [
+    {
+      "name": "acquire fixture weapon",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001F393766500) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "native input Q",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001F393769FE0) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "Q spends one held sword",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "projectile hit restores mana",
+      "passed": true,
+      "detail": 10.0
+    },
+    {
+      "name": "projectile hit restores stamina",
+      "passed": true,
+      "detail": 65.0
+    },
+    {
+      "name": "native input Shift",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001F3A1AB0A60) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "native action Shift",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "early release waits minimum one second",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "normal torch ends action",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "normal torch deals damage",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "ten second torch buff remains",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "native input Shift",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001F3A1AB2320) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "native action Shift",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "full charge commits and ends action at three seconds",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "committed release waits additional delay",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "independent full torch deals damage",
+      "passed": true,
+      "detail": [
+        10047.0,
+        9925.0
+      ]
+    },
+    {
+      "name": "native input X",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001F3A1AB3200) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "native action X",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "inheritance activated",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "world slowed to point four",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "inheritance fills four held swords",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "existing held swords become golden",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "inheritance fixes lightning at thirty",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "native input X",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001F3A1ABF3E0) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "native action X",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "round recast extends inheritance",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "round ends inheritance",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "world rate restored",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "round clears lightning",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "round clears held swords",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "recoil drains mana",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "seven second recoil active",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "recoil duration expired",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "error": null
+}

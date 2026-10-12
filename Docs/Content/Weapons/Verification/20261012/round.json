@@ -1,0 +1,250 @@
+{
+  "success": true,
+  "checks": [
+    {
+      "name": "acquire",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "native X input",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "inheritance active",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "native X input",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "saved approved dimensions",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "all twelve knight logical hits",
+      "passed": true,
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "name": "king thirteenth logical hit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "round applies damage",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "round completion ends inheritance",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "round completion restores world",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "round action ends",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "hit_knights": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "saved_dimensions": {
+    "width": 75,
+    "radius": 250
+  },
+  "diagnostics": [
+    {
+      "index": 2,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD02A0E110) {x: 144.652368, y: 129.881075, z: 0.000001}>",
+      "previous": "<Struct 'Vector' (0x000002AD02A0E2C0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 0,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD02A05510) {x: 79.712450, y: 150.169569, z: -0.000000}>",
+      "previous": "<Struct 'Vector' (0x000002AD02A056C0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 1,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD02A05F10) {x: 163.286362, y: 85.427256, z: 0.000001}>",
+      "previous": "<Struct 'Vector' (0x000002AD02A060C0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 3,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD02A08710) {x: 210.562348, y: 42.652448, z: 0.000002}>",
+      "previous": "<Struct 'Vector' (0x000002AD02A088C0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 5,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD33A7F510) {x: 93.788239, y: 137.565679, z: 0.000000}>",
+      "previous": "<Struct 'Vector' (0x000002AD33A7F6C0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 4,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD33A62310) {x: -65.360477, y: 106.178306, z: -0.000002}>",
+      "previous": "<Struct 'Vector' (0x000002AD33A624C0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 6,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD33A7EB10) {x: 89.540526, y: 32.404211, z: 0.000000}>",
+      "previous": "<Struct 'Vector' (0x000002AD33A7ECC0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 7,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD33A7D710) {x: 253.947122, y: 43.764377, z: 0.000002}>",
+      "previous": "<Struct 'Vector' (0x000002AD33A7D8C0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 9,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD33A7B910) {x: 73.318102, y: 0.055650, z: -0.000000}>",
+      "previous": "<Struct 'Vector' (0x000002AD33A7BAC0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 8,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD33A7CD10) {x: 76.303073, y: 0.905515, z: -0.000000}>",
+      "previous": "<Struct 'Vector' (0x000002AD33A7CEC0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 11,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD4079AF10) {x: 70.553526, y: -9.363235, z: -0.000000}>",
+      "previous": "<Struct 'Vector' (0x000002AD4079B0C0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    },
+    {
+      "index": 10,
+      "kind": 50,
+      "origin": "<Struct 'Vector' (0x000002AD33A75F10) {x: 82.726725, y: -0.930485, z: 0.000000}>",
+      "previous": "<Struct 'Vector' (0x000002AD33A760C0) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "target": "<Struct 'Vector' (0x000002AD50179280) {x: 80.000000, y: 0.000000, z: 0.000000}>",
+      "staged": true,
+      "width": 75.0,
+      "player": true,
+      "hits": [
+        "<Object '/Temp/UEDPIE_0_Untitled_1.Untitled:PersistentLevel.ARBaseEnemy_0' (0x000002AD33CA7800) Class 'ARBaseEnemy'>"
+      ]
+    }
+  ],
+  "error": null
+}
