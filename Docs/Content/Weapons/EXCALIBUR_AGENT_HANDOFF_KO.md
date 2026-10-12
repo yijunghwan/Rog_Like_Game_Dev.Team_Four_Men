@@ -1,5 +1,11 @@
 # 엑스칼리버 제작·수정 인계
 
+공유 버전: **0.3.0** · `feature/excalibur` · update 대상 PR용. 아래 표현·자동 투척 후속을 게임 Content·Config·문서로 공유한다. 각 작업 당시의 「커밋/푸시 없음」은 작업 시점 기록이다. 독립 HTML 설명서·갤러리·원본 도트·제작 도구는 별도 전달한다. 최종 원격 공유 결과는 프로젝트 루트 `유물_작업검증.md`와 Git 기록을 확인한다.
+
+최신 기능 후속: [자동 투척 일시정지](EXCALIBUR_AUTO_THROW_PAUSE_KO.md). AAA1S 회전/2S 차징 중 남은 자동 투척 시간만 보존하고 마지막 조건 해제 뒤 재개한다. 정지 중 획득 갱신은 남은5초, 충전/패시브/UI 반복 타이머는 유지한다. Runtime BP 전용이며 재생성의 마지막에 `repair_auto_throw_pause.py`를 적용한다. 이번 작업은 로컬 적용이고 커밋/푸시하지 않았다.
+
+최신 표현 수정은 [도트 탑뷰 적용·검증](EXCALIBUR_PIXEL_PRESENTATION_KO.md)을 먼저 확인한다(2026-10-12 후속). 렌더 설정과 노출 독립 머티리얼, 원탁12표식/계승 테두리/개별 꼬리/거대검 후광 및 장판 방향을 적용했다. 재생성 마지막은 `repair_magic_round_rules.py → repair_pixel_presentation.py → stabilize_pixel_exposure.py`이며, 앞서 `export_pixel_presentation.cjs`로 프레임을 컴파일한다. 이 작업은 로컬 변경이며 별도 커밋/푸시하지 않았다.
+
 2026-10-12 · UE 5.8 · `feature/excalibur` · 대상: **3차 엑스칼리버**
 
 다음 에이전트는 프로젝트 루트의 `AGENTS.md`, `유물_작업검증.md`, `AI전용.md`, `TEAM_DEVELOPMENT_RULES.md`를 먼저 읽는다. 모든 실행 호출 전 검증 파일을 실제로 다시 읽는다. 공통 C++·캐릭터·다른 담당자의 기존 변경을 수정하지 않는다. 이 문서의 최신 규칙은 같은 날짜의 앞선 연출 보강 기록보다 우선한다.
