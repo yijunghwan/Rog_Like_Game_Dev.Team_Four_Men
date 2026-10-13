@@ -60,3 +60,7 @@ __pycache__/
 *.pem
 *.key
 *.keystore
+
+# Local Excalibur production tools (external directory junction; never upload)
+/Scripts/Weapons/Excalibur/
+/Scripts/Weapons/Excalibur

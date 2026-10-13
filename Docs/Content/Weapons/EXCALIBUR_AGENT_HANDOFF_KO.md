@@ -1,0 +1,110 @@
+# 엑스칼리버 제작·수정 인계
+
+최신0.3.1: [AA1S 실제 후퇴 경로](EXCALIBUR_AA1S_RETREAT_PATH_KO.md). 실제 위치를 샘플링한4월드구간에 잔상을 남긴다. 이동/벽/취소223+기존회귀220=443체크 PASS. 이전 검풍·방향·룬 패치도 함께 공유하며 재생성 마지막은 `repair_rune_presentation.py → repair_aa1s_retreat_path.py`다. 아래 「푸시 없음」은 각 작업 당시 기록이며 최종 결과는 루트검증/Git를 따른다.
+
+최신 방향 보정: [AA1S 검풍 방향](EXCALIBUR_AA1S_DIRECTION_FIX_KO.md). 새 검풍의 잘못된 +90도를 제거했다. 마우스 쪽 검풍/반대쪽 실제 후퇴를8방향 GPU와 원본프레임으로 대조했다. 방향·이동65+픽셀8+기존회귀220=293체크 PASS, Visual 한 함수만 변경/다른35그래프 및3106보호파일 동일. 기존 룬 효과 유지. `repair_aa1s_wind.py`도 직접AimYaw로 생성한다. 커밋/푸시 없음.
+
+최신 표현 후속: [보유 룬·완성 입자](EXCALIBUR_RUNE_PRESENTATION_KO.md). 원본 룬22픽셀의 단계별 점등·점멸,4자루 진입 강조와 검신을 따라가는 작은 푸른 도트를 적용했다. 재생성의 마지막에 `repair_rune_presentation.py`를 실행한다. 실제PIE367체크+GPU픽셀4대조 PASS/촬영11장,3107파일 중 예정4에셋만 차이. 커밋/푸시하지 않았다.
+
+최신 로컬 수정: [AA1S 베기 검풍 복구](EXCALIBUR_AA1S_WIND_FIX_KO.md). Visual의 AA1SSlash 레이어와 Attack 취소 시 표시해제를 추가했다. 재생성 마지막에 `repair_aa1s_wind.py`를 실행한다. 이전0.3.0 공유 이후의 로컬 수정이며 아직 커밋/푸시하지 않았다.
+
+공유 버전: **0.3.1** · `feature/excalibur` · update 대상 PR용. 엑스칼리버 VFX 후속을 게임 Content·문서로 공유한다. 각 작업 당시의 「커밋/푸시 없음」은 작업 시점 기록이다. 독립 HTML 설명서·갤러리·원본 도트·제작 도구는 별도 전달한다. 최종 원격 공유 결과는 프로젝트 루트 `유물_작업검증.md`와 Git 기록을 확인한다.
+
+최신 기능 후속: [자동 투척 일시정지](EXCALIBUR_AUTO_THROW_PAUSE_KO.md). AAA1S 회전/2S 차징 중 남은 자동 투척 시간만 보존하고 마지막 조건 해제 뒤 재개한다. 정지 중 획득 갱신은 남은5초, 충전/패시브/UI 반복 타이머는 유지한다. Runtime BP 전용이며 재생성의 마지막에 `repair_auto_throw_pause.py`를 적용한다. 이번 작업은 로컬 적용이고 커밋/푸시하지 않았다.
+
+최신 표현 수정은 [도트 탑뷰 적용·검증](EXCALIBUR_PIXEL_PRESENTATION_KO.md)을 먼저 확인한다(2026-10-12 후속). 렌더 설정과 노출 독립 머티리얼, 원탁12표식/계승 테두리/개별 꼬리/거대검 후광 및 장판 방향을 적용했다. 재생성 마지막은 `repair_magic_round_rules.py → repair_pixel_presentation.py → stabilize_pixel_exposure.py`이며, 앞서 `export_pixel_presentation.cjs`로 프레임을 컴파일한다. 이 작업은 로컬 변경이며 별도 커밋/푸시하지 않았다.
+
+2026-10-12 · UE 5.8 · `feature/excalibur` · 대상: **3차 엑스칼리버**
+
+다음 에이전트는 프로젝트 루트의 `AGENTS.md`, `유물_작업검증.md`, `AI전용.md`, `TEAM_DEVELOPMENT_RULES.md`를 먼저 읽는다. 모든 실행 호출 전 검증 파일을 실제로 다시 읽는다. 공통 C++·캐릭터·다른 담당자의 기존 변경을 수정하지 않는다. 이 문서의 최신 규칙은 같은 날짜의 앞선 연출 보강 기록보다 우선한다.
+
+## 바로 시험하기
+
+Unreal Content Browser에서 `/Game/Game/Tests/Weapons/Excalibur/L_ExcaliburTrial`을 열어 **Play**한다. 시험 설정 Actor가 기존 플레이어에 무기와 임시 스탯을 지급한다. Simulate와 실제 소유 플레이는 다르다.
+
+- 좌클릭: 평타. 우클릭: 기사왕의 검술. Shift: 서른 개의 횃불과 같은 빛. Q: 마법검 투척. X: 계승/원탁.
+- 1스킬은 처음 충전0, 기본10 Player초마다 충전1. 시험 시간을 줄이려면 전용 시험 설정 또는 무기 BP를 조절한다.
+- 계승 사용권은 같은 플레이어/DA 최초 획득 때1회. 반복 획득으로 다시 지급하지 않는다. 층당 보충은 층 담당자의 `GrantInheritanceUses` 연결이 필요하다.
+- 기본 스탯과 최종 cm/px는 미정이다. 현재 시험 도트 크기는3.125cm, 몸 그림은 별도32×32 임시 Proxy다.
+
+## 최신 수정 규칙
+
+### 마법검
+
+보유 상한4. `HeldSwords` 배열의 유효한 Actor가 실제 보유 스택이며 비행 중인 검은 배열에서 빠진다.
+
+자동 사출은 **Player5초**다. 다음 두 조건이 모두 시계를 다시5초로 잡는다.
+
+1. 검 획득·수동/자동 투척·검 제거로 보유 수가 바뀜.
+2. 검술의 유효 피해 적중으로 검 획득이 시도됨. 이미4개여도 갱신하며5번째 검은 생성하지 않는다.
+
+1S/A1S/AA1S의 사용/빗나감은 갱신하지 않는다. 해당 검술의 실제 성공 피해만 `PerformHit → ResetAutoThrowTimer`를 호출하고 획득 게이트를 통과한다. A1S는 두 타격 각각 최대1회 생성이다. 같은 타격이 여러 적에게 닿는 것은 여러 자루 생성이 아니다.
+
+AAA1S는 기존 합의대로 **공격 회전 시작(시작+1.5초)**에 검1개 획득을 시도한다. 꽂기(0.6초)에는 생성하지 않는다. 격발이 빗나가도 회전은 시작되므로 이 획득은 별도 시작 조건이다. 이미4개면 수는 유지하고 시계만 갱신한다. 회전 중 다시 사용하면 회전 종료 시각을 새+5초로 연장하며 기존 회전 진행/이번 바퀴 적중 집합은 유지한다.
+
+회전·비행·장판·추가 온힛 피해 자체는 획득 시계를 갱신하거나 검을 추가하지 않는다. 새 검은 현재 공통 회전의 남은 시간에 합류하고 물리 슬롯0/2/1/3 중 빈 곳을 사용한다. 계승 중 황금검은 투척과 동시에 보충되어4개를 유지한다. 투척 쿨타임1초와 Player2초 수명/정상 비행 속도는 유지한다.
+
+파괴된 보유 Actor는 런타임의 `SyncHeldSwordCount`가 역순으로 정리한다. 자동 시계/보유 수를 UI 전용 변수와 따로 중복 관리하지 않는다.
+
+### 평타 콤보
+
+평타 완료 뒤 **1.0 Player초** 유지(종전1.2초에서 단축), 공속과 무관하다. 종료 직전0.2초 입력 예약과0.18초 복귀/0.08초 동작 연결은 유지한다.
+
+구르기가 성공하면 시전 중/평타 사이의 콤보와 예약 입력을 지운다. 다른 스킬 승인에도 지운다. 1스킬은 먼저 A/AA/AAA를 읽어 연계 형태를 선택한 뒤0으로 소비한다. 실패/쿨타임 차단 입력은 성공한 스킬 사용으로 취급하지 않는다.
+
+평타 사이의 구르기/다른 등록 스킬은 `ComboGuard`라는 보호·이동·비용 없는 감시 액션과 기존 `OnActionCancelled`를 사용한다. 이 감시 액션은 콤보 유지 중 액션 개수에1개 추가되지만 행동을 차단하지 않는다. Roll 사유는 즉시 `ClearCombo`; OtherSkill은 동기 입력 분기의 기본공격 연속/검술 단계를 소비한 뒤 정리하며 다른 아이템 입력은 다음0.03초 무기 타이머에서 정리한다. 같은 프레임의 콤보 입력을 Tick에서 먼저 지워 연계를 끊지 않도록 주의한다. 만료·해제 때 감시 액션과 구독을 정리한다.
+
+취소된 실행의 `FinishCombo`가 이미 초기화한 단계를 뒤늦게 복구하면 안 된다. 기존 CC/수동 취소 후의 짧은 유지 규칙은 별도로 보존한다.
+
+### 원탁과 도트 크기
+
+소환 용 문양64×64와 원128×128, 출격 전12검은 **플레이어 중심**이다. `RoundCenter`는 공격 표적이며 소환 위치로 재사용하지 않는다. 각 단계에서 표적 중심을 조회한 뒤 비행 궤적은 고정한다. 마지막 왕의 일격은 표적 위치에서 발생한다.
+
+문양의 최종 덮어쓰기는 `UpdateBlade → UpdateExtraVisuals 반환 → ShowRoyalSigils`에서 매 프레임 실행한다. 이전처럼 조건 분기의 말단에만 붙이면 초기 소환 프레임에서 표적 원이 다시 나타난다.
+
+본체검32×64와 기사검12종32×64는 모두 동일 cm/px다. 기사검 추가1.25배 확대를 제거했고 `KnightVisualScale=1.0`/`MotionPixelSize=Visual.PixelSize`다. 검마다 실제 그림의 폭과 형상이 다르므로 보이는 폭이 같아야 하는 것은 아니다. 원탁 물리 대검128×256도 같은 PixelSize라 더 큰 원본 도트 수만큼 커진다. 사거리 대응 검풍·오오라·실루엣의 연출 스케일과 무기 원본의 도트 배율을 혼동하지 않는다.
+
+원탁 기사검 판정 폭75cm, 왕의 일격 원형반경250cm는 승인된 시험값이다. 평타/검술/횃불 해당 범위와 검풍은 `S=max(Range,0)/BaseRange` 선형 배율. 원탁 폭·마법검 공전/비행은 별도 규칙이다.
+
+## 실제 에셋과 함수
+
+- `/Game/Game/Objects/Items/Weapons/Excalibur/DA/DA_Excalibur`: 비용/입력/스킬 정의/UI 상태 정의.
+- `/Game/Game/Objects/Items/Weapons/Excalibur/RunTime/BP_Excalibur_W`: 등록/해제, 스킬별 진입 함수, 콤보/충전/보유 검/자동 사출. `GrantHeldSword`, `BeginSwordOrbit`, `TryLaunchHeldSword`, `ResetAutoThrowTimer`, `SyncHeldSwordCount`, `ClearCombo`가 이번 핵심이다.
+- `Actors/BP_Excalibur_Attack`: 실행별 핸들/시계, 판정/피해/이동, 원탁12경로와 왕의 일격.
+- `Actors/BP_Excalibur_Visual`: 검/룬/열기/검풍/소환 문양. 평시 자세가 실행 자세를 덮어쓰지 않게 한다.
+- `Actors/BP_Excalibur_MagicSword`, `BP_Excalibur_GroundField`: 보유·회전·독립 비행/독립 장판.
+- `Actors/BP_Excalibur_OwnerEffects`: 플레이어 수명의 버프·계승·감속 복구·반동·전용UI.
+- 무기 루트의 `BP_Excalibur_Pickup`, `UI`, `Effects`; 아트는 `/Game/Game/Art/Items/Weapons/Excalibur`.
+
+## 제작 도구: 프로젝트 밖, Git 제외
+
+실제 도구 폴더:
+
+`C:/Users/ghksd/Desktop/Action_RogLike/game_dev/Excalibur_Production_Tools`
+
+프로젝트의 `Scripts/Weapons/Excalibur`는 이 폴더를 가리키는 **로컬 Windows 디렉터리 연결(junction)**이다. 사본이 아니다. 기존 생성기의 모듈/경로를 유지하려는 호환 연결이며 Git에 포함하지 않는다. 다른 PC에서는 이 폴더를 별도로 받아 `Connect-Project.ps1`로 연결한다. Git clone만으로 제작기 Python을 받을 수 없다. **저장된 BP/DA/uasset은 Python 없이 정상 실행·수동 수정할 수 있다.**
+
+도구별 역할:
+
+- `rebuild_visual_repair.py`: 기존 무기 콘텐츠 전체 재작성. 마지막 순서는 `repair_visual_parity.py → repair_magic_round_rules.py`다. 앞선 수동 수정은 덮어써지므로 대상 BP 백업 후 실행한다.
+- `run_magic_round_repair.py`: 이번 규칙만 갱신하는 진입점. 최종 규칙 보강 후 피해 함수를 연결한다.
+- `refresh_giant_material.py`: 거대검 빛/머티리얼 부분 갱신 후 최신 규칙 재적용.
+- `bp_authoring.py`: 그래프/핀/함수/컴파일/저장 도우미.
+- `test_magic_round_rules.py`, `test_basic_continuity.py`, `test_excalibur_round.py`: 새 규칙/연타/13판정 시험.
+- `test_excalibur_{pie,skills,boundaries,death,trial,walls}.py`: 기존 통합/경계 시험.
+- `test_excalibur_render.py`: 실제 Unreal SceneCapture. 브라우저 미리보기가 아니다.
+- `run_saved_weapon_audit.py`: 저장 에셋 컴파일/카탈로그 검사. 촬영/PIE와 동시에 저장하지 않는다.
+- `Inputs/art_import.json`: 재생성용 임포트 매니페스트 보관본. 프로젝트 `Saved/Excalibur/art_import.json`은 최초 제작 시 기록이다.
+- `tool_manifest.json`: 분리 시 도구/입력 파일 SHA256 목록.
+
+갤러리 입력은 프로젝트와 같은 상위 폴더의 `Weapon_Design_Gallery`에서 읽는다. `BasicAttacks`, `SkillOne`, `SkillTwo`, `Inheritance`의 확정 동작 JSON 및 원본 아트가 전체 재생성에 필요하다. 갤러리/도구는 별도 로컬 자료다. `ArtSource` 원본은 Git/외부 업로드하지 않는다. 생성된 게임 Content 아트 uasset은 참조 보존을 위해 Git LFS로 공유한다.
+
+에디터/PIE를 닫고 `.uproject`를 명시해 UE5.8 `UnrealEditor-Cmd.exe -ExecutePythonScript=...`로 제작기/검증기를 실행한다. 기능 시험은 `-nullrhi`, 실제 렌더는 `-RenderOffscreen`을 사용한다. 대화형 에디터를 켠 채 다른 프로세스에서 같은 uasset을 저장하지 않는다. 필요할 때는 닫힌 에디터에서 정식 Editor 빌드(`-NoHotReload`)를 한다. `ARItemInstance` 시작 충돌을 Content 삭제/클래스 이름 변경으로 해결하지 않는다.
+
+## 검증과 남은 범위
+
+이번 실제 결과는 [최신 검증 결과](EXCALIBUR_MAGIC_ROUND_FIX_VALIDATION_KO.md)를 확인한다. 과거 전체 연출 비교는 [전체 비교서](EXCALIBUR_ANIMATION_PARITY_AUDIT_KO.md), 상세 스킬 수치/타이밍은 [확정 구현 계획](EXCALIBUR_IMPLEMENTATION_PLAN.md), 사용법은 [Blueprint 안내](EXCALIBUR_BLUEPRINT_USAGE_KO.md)다.
+
+Source/Config·기존 테스트 적/맵/플레이어는 이번 수정 전 SHA를 보존한다. 별도로 남아 있던 사용자 변경은 이번 커밋 대상이 아니다. 무기 자체의 Content/Config 태그/인계 문서만 공유한다. 버전0.2.1을 새 정식 릴리스로 재선언하거나 main/update에 직접 푸시하지 않는다.
+
+남은 것은 실제 사람의 조작감/밸런스/최종 캐릭터와 UI 통합, 미제공 SFX, 최종 cm/px, 층당 사용권 지급, 봉인된 칼리번·칼리번의 별도 런타임/진화, SaveGame/새 Player Actor 보존, 여러 아이템의 월드감속 소유권, Shipping 패키징 시험이다. 현재 Blueprint 시제품을 이 범위까지 완료했다고 주장하지 않는다.

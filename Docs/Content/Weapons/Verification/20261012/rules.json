@@ -1,0 +1,331 @@
+{
+  "success": true,
+  "checks": [
+    {
+      "name": "saved runtime acquired",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "combo grace is one Player second",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "accepted E in startup",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC6055D680) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "native 1S hit confirmed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "full-cap hit retains four swords",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "full-cap skill1 hit postpones automatic launch",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "accepted E in hit_end",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC60245440) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "skill1 use without hit does not reset timer",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "idle deadline automatically launches exactly one",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "auto reduction restarts five seconds",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "accepted E in miss",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC60246F60) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "AAA insertion does not grant before orbit starts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "AAA orbit start grants one sword even without target",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "all four swords orbit including new sword",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "orbit slots are unique",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "orbit/on-hit damage does not reset acquisition timer",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "full-cap AAA rotation refresh does not add a fifth sword",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rotation refresh preserves shared phase",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "full-cap AAA acquisition refreshes auto timer",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "manual orbit throw consumes one sword",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "manual stack change restarts timer",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "repeated acquisition capped at four",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "full-cap acquisition refreshes timeout",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "destroyed held actor purged from stack array",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "external stack loss refreshes timeout",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "accepted MouseLeft in purge",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC6024C300) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "completed basic stores combo stage",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "grace guard observes roll between attacks",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "native roll accepted",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "native roll immediately clears completed combo",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "roll clears attack buffer",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "accepted MouseLeft in roll_end",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC60246CE0) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "attack after roll restarts stage one",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "accepted Q in basic_throw",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC602441E0) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "accepted sword throw clears combo",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "accepted MouseLeft in basic_link_start",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC6024BE20) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "accepted E in basic_link",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC60244240) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "skill1 still consumes A combo before clearing",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "skill1 consumes and clears combo",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "accepted X in inherit_start",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC6024FBE0) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "accepted X in inherit",
+      "passed": true,
+      "detail": "<Struct 'ARRequestStatus' (0x000001EC60243420) {result: Success, message: \"\"}>"
+    },
+    {
+      "name": "twelve knight actors spawned",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "player Sigil visible",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "player Sigil centered independently of target",
+      "passed": true,
+      "detail": "<Struct 'Vector' (0x000001EC4BCD0A10) {x: 0.000000, y: 0.000000, z: 4.000000}>"
+    },
+    {
+      "name": "round Sigil native pixel scale",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "player CastRing visible",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "player CastRing centered independently of target",
+      "passed": true,
+      "detail": "<Struct 'Vector' (0x000001EC4BCD0650) {x: 0.000000, y: 0.000000, z: 3.000000}>"
+    },
+    {
+      "name": "round CastRing native pixel scale",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "dragon sigil selected",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 0 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 1 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 2 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 3 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 4 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 5 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 6 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 7 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 8 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 9 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 10 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knight 11 same cm per pixel",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "inheritance starts with four golden swords",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "golden throw immediately restores four",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "round still ends inheritance on completion",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no leaked combo/action guard",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "error": null
+}
