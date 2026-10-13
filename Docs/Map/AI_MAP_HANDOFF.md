@@ -1,5 +1,7 @@
 # RogueLike 맵 시스템 AI 인수인계
 
+> 2026-10-13 후속: 현재 팀 프로젝트의 저장 맵은 기존 `BP_test_Player` / `ARPlayerCharacter`에 연결했다. [팀 플레이어 연결 기록](TEAM_PLAYER_INTEGRATION_KO.md)을 먼저 확인한다. 해당 문서의 변경된 PlayerRef·문·스폰 계약이 아래 원본 테스트 Pawn 설명보다 우선한다. 실제 팀 적·층 진행은 미연결이며 기존 캐릭터·공통 C++를 교체하지 않았다.
+
 기준일: 2026-10-10 (Asia/Seoul)
 
 ## 1. 용도와 근거
