@@ -176,7 +176,7 @@ Player에 Apply Stat Modifier, Category=Weapon, Source Id=Excalibur.Avalon.Count
 
 On Damage Received에서 Subject=Player, Hit Context.Health Damage Snapshot>0이면−5. Result.Health Damage 정수 표시값은 쓰지 않는다. 계승 고정 상태면 감소를 건너뛴다. Player10초 비활동 감소는 아이템 시계의 Deadline으로 다시 센다.
 
-### 호수가의 축복
+### 호숫가의 축복
 
 보유 수의 원본은 대기/회전 MagicSword Actor 배열이다. Flying은 배열에서 뺀다. 검 생성 Bool은 1S/A1S/AA1S의 **Swing별** 최초 성공에만1개; A1S 두 Swing을 분리한다. 여러 대상 성공을 검 여러 개로 바꾸지 않는다. AAA1S/장판/화상에서는 생성하지 않는다.
 
