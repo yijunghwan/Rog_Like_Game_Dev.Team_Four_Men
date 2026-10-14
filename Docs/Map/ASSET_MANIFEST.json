@@ -1,0 +1,737 @@
+{
+  "date": "2026-10-10",
+  "engine": "5.8.2",
+  "base_branch": "update",
+  "runtime_roots": [
+    "/Game/Map/BP_RoomManager",
+    "/Game/Map/BP_RoomBase_XY",
+    "/Game/Map/BP_TestPlayer_Child_XY"
+  ],
+  "files": [
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/0/3Q/U0TA9KBT47L4Z5QXYPY2O4.uasset",
+      "group": "optional_sample",
+      "bytes": 67736,
+      "sha256": "5556e3fbe706c765640094a00d0bac330ae2887b4034e1f99011c7566897ba11"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/0/5R/IM3VDAN3O7V12QTEMTZP5A.uasset",
+      "group": "optional_sample",
+      "bytes": 3615,
+      "sha256": "8a7d00502bec481699edfcc58625db403bc20ace32a38aa33e11d07658a0bdee"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/0/6Q/ITUFS1NQ1HYVU2C8RXTB4X.uasset",
+      "group": "optional_sample",
+      "bytes": 71350,
+      "sha256": "92ed3858477c9a4acbfff822a19cd0366755e44eb9b4c4391c5461c78903fb6e"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/0/77/8QVYTE0EE03W06NR5AEGIV.uasset",
+      "group": "optional_sample",
+      "bytes": 71719,
+      "sha256": "e20c84e015c76582b0bab191303d6eaa27b3041f3d4caeef7a61cb4a9e8181e1"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/0/PT/MDDP1G15XK3NJ40AWM829C.uasset",
+      "group": "optional_sample",
+      "bytes": 71294,
+      "sha256": "439bf7b48077c3eb5178174030681ac7f43a5f98055c1cc01eecad00671326a8"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/0/XF/UK9A91I194DC2I261MCOSF.uasset",
+      "group": "optional_sample",
+      "bytes": 71788,
+      "sha256": "499d168e105453841723276a8335739164ff04a690cb23189126104aa25109d3"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/0/XH/GHHCBTHDSTYF10F9OVDE10.uasset",
+      "group": "optional_sample",
+      "bytes": 71862,
+      "sha256": "6008682299c4a8e849f1573e809fc225099b81f86bbf489052dae783d0f75d25"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/1/1G/25JN7WS6IE94AAOWR7F8TS.uasset",
+      "group": "optional_sample",
+      "bytes": 71736,
+      "sha256": "170208fb1e1f02b2a510a452672ab3b6138220364830a98272b1cf161b9e6ca4"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/1/7E/YC6COWB6D36UN97RYD1T9R.uasset",
+      "group": "optional_sample",
+      "bytes": 70756,
+      "sha256": "ee6c538980fc96813d756b0f47edbc1127495034817cbb7816e1dbbdadf9a60f"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/1/B1/BM41PNWG2XVOIRIP1BARXL.uasset",
+      "group": "optional_sample",
+      "bytes": 71760,
+      "sha256": "8064aaf49d16a074888ede5deed7f06275c911922394dec70fb0f7b2f3dfce0e"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/1/B5/UKB977SS2JV2Z6Y4PDT3SY.uasset",
+      "group": "optional_sample",
+      "bytes": 71799,
+      "sha256": "c256cbe0542c095f0aa2412c42c08826e3c9ff46d09b3ecbd7310f724c3c3cbe"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/1/BN/DZTMWWDOR92E1FOORNWPTS.uasset",
+      "group": "optional_sample",
+      "bytes": 72190,
+      "sha256": "649362e845ba1a08f83d87b7110203936ca83cc2cdc8ab00b3de4eb28dc2ecae"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/1/NL/6X17WD1XWVAWIBZJ0UZHWN.uasset",
+      "group": "optional_sample",
+      "bytes": 72125,
+      "sha256": "3006625954b096033186dd68dc5df306d0fc7fa608c4fb77df775841a9140c29"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/1/QF/P8FT9GRX3PKQJN1AAVLCIQ.uasset",
+      "group": "optional_sample",
+      "bytes": 71356,
+      "sha256": "891d2c967f9bd4c4a0f24dcae8df059dd17be6f7e37c45d2ff31a39d4dde716d"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/1/SK/VG4D3V0WWA04SBPAMTME02.uasset",
+      "group": "optional_sample",
+      "bytes": 56316,
+      "sha256": "7c210ed3a550298fc2acbefdae36a16403e0e544fa18c9ab548a3bfbfa8eef56"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/2/A4/MGXMOGLXEOWAJ82HYFOXHS.uasset",
+      "group": "optional_sample",
+      "bytes": 71373,
+      "sha256": "711024199c88c59d2b082956e0c395e5d2569f7555fb1bae5d3c7c8049cded19"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/2/IO/J5UXFQM42WEB6MM4U66DKD.uasset",
+      "group": "optional_sample",
+      "bytes": 72087,
+      "sha256": "b2c23f942813a16736fcba39a7114441ca4b295669b05ff19cb9b688c8fc98ef"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/3/5X/T3SLC338A5AJS9TQBYYJIB.uasset",
+      "group": "optional_sample",
+      "bytes": 58466,
+      "sha256": "e71048688331bbe3f89e56d7957ba063fa0d4b41d18a668c1c013234d7a2d8e6"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/3/B6/6BAFGHXNID77YXWG3P434B.uasset",
+      "group": "optional_sample",
+      "bytes": 71217,
+      "sha256": "b9f7001e25b86e3f4786e10263cf8af1baea609e256127b139248b38fe1bd2e9"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/3/FO/ZX324ZR1M8QPH2IV2RJHYE.uasset",
+      "group": "optional_sample",
+      "bytes": 71711,
+      "sha256": "1f01f1cfc60137eab73b70ecff0ac18d9176c561679cc1e7931adbfce186d2ba"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/3/NR/X0ZC4IZNVMVLLU6FIMZFQ1.uasset",
+      "group": "optional_sample",
+      "bytes": 72382,
+      "sha256": "9a808aca3064599a75a478deb5632649982d3b3baf7cfb72bea7e52ef641924f"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/4/OZ/Y69S3F2B9MV68FA8RT5C6U.uasset",
+      "group": "optional_sample",
+      "bytes": 71691,
+      "sha256": "3f9ccfe7dfa7ca7695c3708c4f0681e0a5ed39b195df1af3ba2e36c637dbd490"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/4/U9/3QLBH0TR0UX2LXG7LC07K4.uasset",
+      "group": "optional_sample",
+      "bytes": 71266,
+      "sha256": "0cbc81d4eb791621a1877df928f5497db2c4c107a66302c74227acb00cbc7660"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/4/Y5/EB0R8EM0WUCAI0GVRHTG3X.uasset",
+      "group": "optional_sample",
+      "bytes": 70128,
+      "sha256": "a47ee3ffb388ab5f2bfabd0f93c2cc572de88e7df5bc436e1b9077d44fe0d856"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/5/2L/M3JKPM992JLXI7KH8GA7DU.uasset",
+      "group": "optional_sample",
+      "bytes": 71020,
+      "sha256": "a6c8cf8168d5e3769dbf560e4a7bc9e94f57022fd2dae6838bafff27aae0d099"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/5/O2/NHUJT0G96UQOLJLQG9RX95.uasset",
+      "group": "optional_sample",
+      "bytes": 4401,
+      "sha256": "2315c4f1ed70610630d8a36713977dafb14975a919cd4c7ccac8f256d862e9e7"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/5/OI/1NK5P3WG3L77ABFZ6I8SJZ.uasset",
+      "group": "optional_sample",
+      "bytes": 68263,
+      "sha256": "a2b0eec9f8dfc565d2fe59ec2d7e9516c6ac257099c48ad7c470bc73f65449f0"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/5/TZ/884UK64KFC36661DD1TNV2.uasset",
+      "group": "optional_sample",
+      "bytes": 71912,
+      "sha256": "cb40f7b14036592093ef4b07d9b03c62127d25ad6676823ddfddd4fd81457263"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/5/VR/XC8LC5L1SRMUZB9JCXM0MJ.uasset",
+      "group": "optional_sample",
+      "bytes": 72359,
+      "sha256": "34a207e170d7f3d550d02c8c02c3753e7d598ff609146c610c9f154ea925e10d"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/6/3D/6EJJDKJJV22IXM91DLKQB2.uasset",
+      "group": "optional_sample",
+      "bytes": 72116,
+      "sha256": "d88a9e4d6fda70069a5c7ee9083178c3a39e43a05d11f901920eb2fac3541c33"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/6/5E/IBYJLTGAHUILPMYN8M7DTB.uasset",
+      "group": "optional_sample",
+      "bytes": 56176,
+      "sha256": "b69f1d71ef99a3565442541b08a64dbcfba10b588599c3809ac1ebb82da6bf90"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/6/7V/TKPEHY4XZ0V3F8VVHWM1JJ.uasset",
+      "group": "optional_sample",
+      "bytes": 71886,
+      "sha256": "443adf66a2e97fcb632487769e01efb127d2a2bff1b36f2ef7e08a7db01b4c33"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/6/QF/4HEDPFRM3ZTQVSXW9FC5DH.uasset",
+      "group": "optional_sample",
+      "bytes": 3943,
+      "sha256": "c33d07a6a41c9bc48f4ea56f859456a198c0f0a5b0e02c2b61a19aa8a6f6be50"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/6/QM/KEROOL3ML8OEXC7QMAKA58.uasset",
+      "group": "optional_sample",
+      "bytes": 70528,
+      "sha256": "b1ad67226a8ed1987269c8136f338b82932325ef2f295742916f1d6c23441222"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/6/VQ/L0UV8QS5A10FXEGGMDY50L.uasset",
+      "group": "optional_sample",
+      "bytes": 71505,
+      "sha256": "43547e835fb6e1842cf83887974f5c05b7c31b4933213858815d2bd3231b43c9"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/6/Z2/5P6BSIZGJ10XA08KKQYWKK.uasset",
+      "group": "optional_sample",
+      "bytes": 69807,
+      "sha256": "51a361bc9428a95be9230f2e5477dd57d8393c3f829d0e7ddc7ade5abc0936cd"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/7/T6/M6ZBJ0A04FZCBULOWB03P4.uasset",
+      "group": "optional_sample",
+      "bytes": 72295,
+      "sha256": "c0105b001df39cc26f11d359220f102dddf476ade75b9ab19adc167f11224d57"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/8/NU/QCZQT3ODJ1X1IRO0PMFN7X.uasset",
+      "group": "optional_sample",
+      "bytes": 70912,
+      "sha256": "e5bdbcae1c846cdc23ccacb40ebc86d32080639ca43b3909cd23582206e56d31"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/8/RT/U45D6DHHTSCY0XHA5GKTAM.uasset",
+      "group": "optional_sample",
+      "bytes": 72045,
+      "sha256": "4cef65b815472d35d191cd97798b47f4abd60ad86ee695c47f28597cddcafb44"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/9/2Q/2FN9DSF85FRV39OGCWJ6PG.uasset",
+      "group": "optional_sample",
+      "bytes": 67005,
+      "sha256": "bf3b2cedc7e45ebb2f3dc9dca146bf5970d0cceacc8102450b726c57330fce87"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/9/33/0N6U60AAU18Z4DQV29ANQV.uasset",
+      "group": "optional_sample",
+      "bytes": 4237,
+      "sha256": "d95c73a8ea0297d50df61bc07bcf17d3a05754897dc73368d3e0c0ac03671147"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/9/84/LWU7BE1OJ7TYGHUZKQ5G4I.uasset",
+      "group": "optional_sample",
+      "bytes": 71661,
+      "sha256": "c6d68e11480d3bac2bbb0051bb4af93e646cdf5040aff57a0668475e4f23881c"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/9/XZ/HS1WXKO6Y6PBJYFMAQUMMP.uasset",
+      "group": "optional_sample",
+      "bytes": 66728,
+      "sha256": "d867be2811d835a20e1a29d51ae91fa8ba47603a7f16b921bb6caf4e9a27ebc7"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/9/ZA/1F084Y4K6FOFUMKO9KOZHC.uasset",
+      "group": "optional_sample",
+      "bytes": 10433,
+      "sha256": "99636ae5dc72ed375b0a914910114832ec6f1d1a2a385d9508969de86ce1e4f4"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/A/GF/62G28YA5K4HFBRBG0YXFP3.uasset",
+      "group": "optional_sample",
+      "bytes": 71956,
+      "sha256": "e2ccf9573339a2e083f3d3f2b940b31d42a16acd8387068fbf54840ed714e146"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/A/I0/KG3R0F9BJIQYKJ2LMFT5SZ.uasset",
+      "group": "optional_sample",
+      "bytes": 70030,
+      "sha256": "5668cdaa37ae431bc1ec8f4a3363b9bff6c52cee4cec43102c6131eb54638ffd"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/A/I5/AW8AFW67X8LKJ1FSHZH2HR.uasset",
+      "group": "optional_sample",
+      "bytes": 71846,
+      "sha256": "679db19d2bc19fb2c5e65605b917c21d11d526ba807d971ed0b73718e5b303a4"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/A/K9/GLEEUK9W13ZIM48LPALZIV.uasset",
+      "group": "optional_sample",
+      "bytes": 741591,
+      "sha256": "714e8965b8c617e677dff33a71b906b865fb8fa9aeec590bf529b43c07dec20f"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/A/S4/V735JOUISB9MSZOCRNH55X.uasset",
+      "group": "optional_sample",
+      "bytes": 54801,
+      "sha256": "5709f8266a49adacc2393333358205b2f983ecb7e3f4693c0fa46b5d428663d5"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/A/V0/YIWVMG2LK1ZR62CYZVKJOO.uasset",
+      "group": "optional_sample",
+      "bytes": 71026,
+      "sha256": "1fe1f898417d1cddba3480522ef73e4c17d91c5e9b49f945b4aced91e3254cd1"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/A/YP/1G6EH4VXE33FLPEA27PN7K.uasset",
+      "group": "optional_sample",
+      "bytes": 55012,
+      "sha256": "098ea8e83191bb8a458a40521b3e4f6047118a7ae36c80cb6eeec08505c1cf2f"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/B/8O/JGSGAKW1QKSDE19QNM2HKE.uasset",
+      "group": "optional_sample",
+      "bytes": 71758,
+      "sha256": "3d7686317818448696317c2c1d76a643a20d025948ed4eaef7b657558f19bea5"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/B/C4/SOE2GMZ0ZEX7XO6IFY0E95.uasset",
+      "group": "optional_sample",
+      "bytes": 5060,
+      "sha256": "f81d453d7fa39aee0efa39c7776fe35a398135b2e72575ff77225b692c235158"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/B/R3/R7BK4DRHYMDM7S2MSA7APZ.uasset",
+      "group": "optional_sample",
+      "bytes": 71836,
+      "sha256": "f0c732a572e0d5218806f101a20423e746ae3be7dfa113fca8af4b44376f9976"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/B/RH/L8G3EMSROZJ2PNWL2ZP71Y.uasset",
+      "group": "optional_sample",
+      "bytes": 70697,
+      "sha256": "e72e3a73b982a0a705c1f48e274c1c51ab5654df8dceef2b3264a861a93b54d3"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/B/Y3/MQ3DZ5CZCY8B5JFSCLK2NN.uasset",
+      "group": "optional_sample",
+      "bytes": 55268,
+      "sha256": "d153ea0bf6c1692c53be4bf5c133a26033c3f1c7691d3d5bc1f1600672971e81"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/C/82/6X8VETN5B2XBGYCP483AA4.uasset",
+      "group": "optional_sample",
+      "bytes": 69604,
+      "sha256": "9e6f9aa9212aea82ceb8b0e9bf814f036b3cdfc264d8f3cd942079db0dfc4a81"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/C/8R/QWH961QQMOFVTKMQ7KKJ74.uasset",
+      "group": "optional_sample",
+      "bytes": 49043,
+      "sha256": "d13b7c2525182310b23a22791e4b331663cc43a4d40c6d3e7daceeba5224f1b4"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/C/HH/9S1ZDGKIEIFNEBNFH8G9YT.uasset",
+      "group": "optional_sample",
+      "bytes": 71177,
+      "sha256": "e74f0c17fbc9c6f2ed741a33c03ca3e5a5714258dbfb1866b55c4b1d875e29cd"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/C/IM/WV0Q9BKXSL3XFH2RKLOU6Q.uasset",
+      "group": "optional_sample",
+      "bytes": 71560,
+      "sha256": "d26d61334344e5a38bd62488d1bd5eb93bf4a411ef7cd5264c0a57a8b731fb54"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/C/M0/AWOX58HLOZ2LQXKBCUD75T.uasset",
+      "group": "optional_sample",
+      "bytes": 68141,
+      "sha256": "1d8f0b4ee576a9eea86354852b26d7b394b1ebd0696efbefc7ff30e1bcd66017"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/C/T9/R913268P4D9OT069CHJ0RV.uasset",
+      "group": "optional_sample",
+      "bytes": 57915,
+      "sha256": "323ede991f1af5fb3eadc2eb80d993c96daad3bc52079326a3ee577bcc0ae40a"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/D/13/ZA2314RLS0V0QT10D3IJE6.uasset",
+      "group": "optional_sample",
+      "bytes": 71177,
+      "sha256": "746d863fcbbbb8a75f72d73859bfd9e2d96833e00995a7776ee7b850d3526504"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/D/98/3MX6FJ85TK9AFKJ3AJ0BX9.uasset",
+      "group": "optional_sample",
+      "bytes": 2345,
+      "sha256": "dbdf2490986ecfffc851c43b6f551308307624ca49274d1c2a16b526934142de"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/D/N2/NLPLQJUY0CPAPB1V7WEMF2.uasset",
+      "group": "optional_sample",
+      "bytes": 71632,
+      "sha256": "8a34f20abde9b1629ed868374d3308d84c817e588e8f2472538b5592c62d88d4"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/E/0X/ODL92KMZZRNR4M08NXYG0G.uasset",
+      "group": "optional_sample",
+      "bytes": 71814,
+      "sha256": "4b4e83262a6d69fc28715fea943e7b0cc73c99b3e3ba933aaca2423d11d4518e"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/E/2M/ZTAAKP4LFUCNG1TM6IT106.uasset",
+      "group": "optional_sample",
+      "bytes": 6150,
+      "sha256": "cbb958634afe5da649da585f936f4f250ddd743d37cc3202d25d9dabe916b2e0"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/E/6D/V03PIWYK3XZPSF2ZTRL7T7.uasset",
+      "group": "optional_sample",
+      "bytes": 5521,
+      "sha256": "23cc64b7bd4cf34c93585d5936d2908c0d64d5a60f067e1d0c7770ded2d9f2b6"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/E/ML/F91MFAFOAF163VPYGYP4PX.uasset",
+      "group": "optional_sample",
+      "bytes": 49068,
+      "sha256": "4e706be0e6ceba413e6713c85da9f60d50ea44994598057c50599e215518f82f"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/E/PL/6XXLZ478TBZA7DWTVNIZAJ.uasset",
+      "group": "optional_sample",
+      "bytes": 71969,
+      "sha256": "3ea3ae82bf5f69ce250489e3c3f25b1e374e674ed9eb800e4ffe028836a41183"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/E/QQ/2XZ898H9F2AIQ9R0WIBGDM.uasset",
+      "group": "optional_sample",
+      "bytes": 49046,
+      "sha256": "0a863382fa14cb0a4e634ed5b001fb83e6bd6c44a9562fad7bfd9aa5ab1d7044"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/E/S7/F698SKN5ZYJIU1BB5LPTP5.uasset",
+      "group": "optional_sample",
+      "bytes": 49039,
+      "sha256": "697c06a0098e17b6ea31053abb6ab64ad4fdf5a5ef406ed9ed2812c2fbde15cb"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/E/TB/PTM66OGZ9SW1A2YF3OOA1K.uasset",
+      "group": "optional_sample",
+      "bytes": 71059,
+      "sha256": "debc3c1874ad5c290a66f48867dea6ae657c2cedd4e18596238812bc0d08bd70"
+    },
+    {
+      "path": "Content/__ExternalActors__/LevelTestXY/E/XN/NY56HMBN76TG1O5MS7TQDH.uasset",
+      "group": "optional_sample",
+      "bytes": 55312,
+      "sha256": "480ac10af9ab2e010b42bdbd886f19fe04f7cca96f472492647e4a30ac446024"
+    },
+    {
+      "path": "Content/__ExternalObjects__/LevelTestXY/2/OR/EGLN4QM5F0UR12JCGDF0QY.uasset",
+      "group": "optional_sample",
+      "bytes": 1850,
+      "sha256": "38534915008025e3c4335161e92c842789b42757b096ad00e146589c4cb21507"
+    },
+    {
+      "path": "Content/__ExternalObjects__/LevelTestXY/7/14/NE4ARR485DOMO8LGV9269H.uasset",
+      "group": "optional_sample",
+      "bytes": 1964,
+      "sha256": "72f582c6f2de482595ed3c41307eefd40d7f08e9921e30e0c45f295d5be95907"
+    },
+    {
+      "path": "Content/__ExternalObjects__/LevelTestXY/7/78/4QWD7EGDA52E452I71HY09.uasset",
+      "group": "optional_sample",
+      "bytes": 1928,
+      "sha256": "8faba5c6d66fb92c51eb7c7d6334756fbb8caaaa7b2657f68a2aafd61d62c0da"
+    },
+    {
+      "path": "Content/__ExternalObjects__/LevelTestXY/9/10/LN9DX83STV6X5ZRLWODWJ1.uasset",
+      "group": "optional_sample",
+      "bytes": 1779,
+      "sha256": "3a0f75cb940bbdff266e8399b9f99b5fdbb18f6df63e0c2811e685fcb2fad6a2"
+    },
+    {
+      "path": "Content/__ExternalObjects__/LevelTestXY/B/UG/YZIBDRHYMP2XY4NIQZSWP9.uasset",
+      "group": "optional_sample",
+      "bytes": 1836,
+      "sha256": "a5f7f320d7bf88c41d227337a940145126bf2fadd94d70f5eca5ac264c7d04a8"
+    },
+    {
+      "path": "Content/LevelTest_HLOD0_Instancing.uasset",
+      "group": "optional_sample",
+      "bytes": 1538,
+      "sha256": "c961f0a0389adcc68974bb6f80003b28cee4892a56739150accecaebaefbd6df"
+    },
+    {
+      "path": "Content/LevelTestXY.umap",
+      "group": "optional_sample",
+      "bytes": 13101,
+      "sha256": "580e17a7027f8741974638f251de232570ecb1d1752d348f5357aa3915100599"
+    },
+    {
+      "path": "Content/Map/BP_DebugEnemy.uasset",
+      "group": "runtime",
+      "bytes": 30349,
+      "sha256": "4f6a65b61e3038933235564d6331961c3cad32c6b40fd2e5d7eeb6e0a0df8f4c"
+    },
+    {
+      "path": "Content/Map/BP_RoomBase_XY.uasset",
+      "group": "runtime",
+      "bytes": 1611753,
+      "sha256": "012884a67c5c7cb07f6a06c496a0585899da33425144bb4f6b8e8832f21f4b68"
+    },
+    {
+      "path": "Content/Map/BP_RoomBase.uasset",
+      "group": "runtime",
+      "bytes": 454448,
+      "sha256": "e0d94e9f54e64491a0f5c3d935cae0ee18e4212d368161c59d9af6c8c2abe014"
+    },
+    {
+      "path": "Content/Map/BP_RoomManager.uasset",
+      "group": "runtime",
+      "bytes": 1425395,
+      "sha256": "e03112d4dbf0c64363a51ec1d77162332746d862d7ce9f15e04542ec0db43390"
+    },
+    {
+      "path": "Content/Map/BP_TestPlayer_Child_XY.uasset",
+      "group": "runtime",
+      "bytes": 39314,
+      "sha256": "988b7c3185c81c57c8b5a235cb3e63f887913d92b9a5733b089e25f9eeed0040"
+    },
+    {
+      "path": "Content/Map/BP_TestPlayer.uasset",
+      "group": "runtime",
+      "bytes": 99363,
+      "sha256": "d3bca26075c8601eb445b1c85b98c2fc52126dc4098c7dccc876ed756d6f31c0"
+    },
+    {
+      "path": "Content/Map/Debug_Player_Circle_Sprite.uasset",
+      "group": "runtime",
+      "bytes": 13034,
+      "sha256": "63c50503878d1f873ac24770edd2d2495395f5ab306326dcec21de25e3f6e96f"
+    },
+    {
+      "path": "Content/Map/Debug_Player_Circle.png",
+      "group": "runtime",
+      "bytes": 1318,
+      "sha256": "b1b9051efbeb17a174b232aff3efe4445f49105521df43146bb0151bee107ee0"
+    },
+    {
+      "path": "Content/Map/Debug_Player_Circle.uasset",
+      "group": "runtime",
+      "bytes": 14073,
+      "sha256": "95e64516615aae8ee055c38c7f9cdc7ba7f828d7d902a7781ff228d69c347759"
+    },
+    {
+      "path": "Content/Map/Door/BP_Door_Down.uasset",
+      "group": "runtime",
+      "bytes": 34943,
+      "sha256": "5560715f28eef10c2b6d7682386df1f250c0ba191fb5981a04fb9ab4a144adb9"
+    },
+    {
+      "path": "Content/Map/Door/BP_Door_Left.uasset",
+      "group": "runtime",
+      "bytes": 33926,
+      "sha256": "82fdc4aaa0e78bda72fab7527222944f4a730062c1c62cb55f82a9667a438020"
+    },
+    {
+      "path": "Content/Map/Door/BP_Door_Right.uasset",
+      "group": "runtime",
+      "bytes": 33953,
+      "sha256": "c92bd036eb8b09d8f5f8228611b75cfec402fc34b5d4f399b684ba902432ea09"
+    },
+    {
+      "path": "Content/Map/Door/BP_Door_Up.uasset",
+      "group": "runtime",
+      "bytes": 33880,
+      "sha256": "962a98a9f0e8d8f6bcff1bdc1fdca71210664ae3a8e877c4d5156293fc13edd7"
+    },
+    {
+      "path": "Content/Map/Door/BP_Door.uasset",
+      "group": "runtime",
+      "bytes": 65094,
+      "sha256": "7f69b1cbd9e058fce0e971b2dbb23eaf53e2b82d4cda801b594f448395dcf9c8"
+    },
+    {
+      "path": "Content/Map/E_Direction.uasset",
+      "group": "runtime",
+      "bytes": 3148,
+      "sha256": "a06ede7d4dd5ccd6fb796af3cd6fc45eeb001f1b0e692cdfea129e4c7225c429"
+    },
+    {
+      "path": "Content/Map/E_RoomType.uasset",
+      "group": "runtime",
+      "bytes": 3821,
+      "sha256": "7f360d5efc4498ae5fe20c88c37ac1caca5022e0a00c658c2d9f6f1353e23709"
+    },
+    {
+      "path": "Content/Map/NewPaperTileMap.uasset",
+      "group": "runtime",
+      "bytes": 33066,
+      "sha256": "78ce0710adf76ab77217ce98f9515094e4492488907c4e3ed09be512bf89e9ed"
+    },
+    {
+      "path": "Content/PixelArt/Tiles/Doors/dungeon_door_closedref_wallblend_v20_split_open_8frames_all_directions_32px_TileSet.uasset",
+      "group": "runtime",
+      "bytes": 29887,
+      "sha256": "85c6873d0da1b5dda7fff5dbe157b901173a51b688fc5b7840f23e210ed1c1c4"
+    },
+    {
+      "path": "Content/PixelArt/Tiles/Doors/dungeon_door_closedref_wallblend_v20_split_open_8frames_all_directions_32px.png",
+      "group": "runtime",
+      "bytes": 5906,
+      "sha256": "87145d52db73f3ab0ace85e6dc96729566044f42d9afd7da7286b086803f544f"
+    },
+    {
+      "path": "Content/PixelArt/Tiles/Doors/dungeon_door_closedref_wallblend_v20_split_open_8frames_all_directions_32px.uasset",
+      "group": "runtime",
+      "bytes": 25488,
+      "sha256": "5cad616278656829c449e5f56be0f598d101f8f98ad8d0657bf6881df2065644"
+    },
+    {
+      "path": "Content/PixelArt/Tiles/dungeon_tileset_32px_TileSet.uasset",
+      "group": "runtime",
+      "bytes": 29415,
+      "sha256": "1a5af382dd69f592f9baa35d3f59cf9fed12a0551c294d66e55a3396334b39b5"
+    },
+    {
+      "path": "Content/PixelArt/Tiles/dungeon_tileset_32px.png",
+      "group": "runtime",
+      "bytes": 3286,
+      "sha256": "34cec40767b09eb68942cc10fba532cf865d3af6c9b30089ce9686fa90487266"
+    },
+    {
+      "path": "Content/PixelArt/Tiles/dungeon_tileset_32px.uasset",
+      "group": "runtime",
+      "bytes": 17816,
+      "sha256": "8b1a91207e67a718dbcd6cda6785d60478257654891ff0ce90f91ea8e03ee477"
+    },
+    {
+      "path": "Content/PixelArt/Tiles/TM_Room_Debug_15x15.uasset",
+      "group": "runtime",
+      "bytes": 18382,
+      "sha256": "3652c56ef9c84f3c8db8e578e83b1cb8d85aecbcff556f9c155072afaf151e3a"
+    }
+  ],
+  "missing_soft_references": {
+    "/Game/Map/Door/OLD_BP_Door_Down": [
+      {
+        "package": "/Game/Map/Door/BP_Door_Down",
+        "kind": "soft"
+      }
+    ],
+    "/Game/Map/Door/OLD_BP_Door_Left": [
+      {
+        "package": "/Game/Map/Door/BP_Door_Left",
+        "kind": "soft"
+      }
+    ],
+    "/Game/Map/Door/OLD_BP_Door_Right": [
+      {
+        "package": "/Game/Map/Door/BP_Door_Right",
+        "kind": "soft"
+      }
+    ],
+    "/Game/Map/Door/OLD_BP_Door_Up": [
+      {
+        "package": "/Game/Map/Door/BP_Door_Up",
+        "kind": "soft"
+      }
+    ]
+  },
+  "source_blueprint_validation": [
+    {
+      "package": "/Game/Map/BP_DebugEnemy",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/BP_RoomBase",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/BP_RoomBase_XY",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/BP_RoomManager",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/BP_TestPlayer",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/BP_TestPlayer_Child_XY",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/Door/BP_Door",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/Door/BP_Door_Down",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/Door/BP_Door_Left",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/Door/BP_Door_Right",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    },
+    {
+      "package": "/Game/Map/Door/BP_Door_Up",
+      "loaded": true,
+      "compile_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+    }
+  ],
+  "engine_references": [
+    "/Engine/BasicShapes/BasicShapeMaterial",
+    "/Engine/BasicShapes/Cube",
+    "/Engine/EditorBlueprintResources/StandardMacros",
+    "/Paper2D/TranslucentUnlitSpriteMaterial"
+  ],
+  "script_references": [
+    "/Script/InputCore",
+    "/Script/InterchangeEngine",
+    "/Script/NavigationSystem",
+    "/Script/Paper2D"
+  ]
+}

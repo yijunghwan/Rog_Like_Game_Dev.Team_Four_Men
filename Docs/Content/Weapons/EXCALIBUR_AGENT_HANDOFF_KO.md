@@ -1,5 +1,11 @@
 # 엑스칼리버 제작·수정 인계
 
+최신 공유0.3.2: [원탁 극저속·슬림 검풍·맵 연결](EXCALIBUR_032_KO.md). 원탁 재시전만 World0.001, 이전 해방 감속은 유지하고 종료/취소/사망 정리로 복구. 검풍은 실제 판정 폭과 분리한 고정 두께, 길이만 사거리 비례. 아래 판정폭·미푸시·0.3.1 표기는 당시 기록. feature/map-integration에 공유하며 맵 최종cm/px는 미확정. 사용자 요청으로 이번 최종판은 최소검사만 하고 전체회귀/GPU촬영/Shipping은 생략. 재생성 마지막은 export_thrust_wind.cjs → repair_thrust_wind.py → patch_round_time_freeze.py.
+
+2026-10-14 추가 표현 후속: [평타3·1S 검풍 실제 적용](EXCALIBUR_THRUST_WIND_KO.md). 은백색 평타 검풍을 실제 판정 폭에 가깝게 두껍게 하고 금빛1S와 구분, Visual 표현 레이어만 추가. 이전 원탁/룬/AA1S/쿨다운 후속 모두 보존. 재생성 마지막에 `export_thrust_wind.cjs → repair_thrust_wind.py` 적용. 로컬만 저장, 버전/커밋/푸시 없음.
+
+2026-10-14 최우선 후속: [연계 쿨다운·자동사출7초](EXCALIBUR_RHYTHM_AND_MAGIC_TIMER_KO.md). 1스킬 사용 간격=각 실제 액션 EndTime/TimeScale, 충전10초/CDR 유지. 회전/2S 종료 뒤 새7초, AAA 회전 시작 검 지급 제거. 아래5초/남은 시간 보존/AAA1개 지급은 이전 기록. 재생성 마지막에 `Scripts/Weapons/patch_excalibur_rhythm.py` 적용. 이름은 호숫가의 여인의 축복. 현재 feature/map-integration/0.3.1, 커밋·푸시 없음. 원탁 후속은 [원탁 잔상 수정](EXCALIBUR_KING_VFX_REVIEW_KO.md).
+
 최신0.3.1: [AA1S 실제 후퇴 경로](EXCALIBUR_AA1S_RETREAT_PATH_KO.md). 실제 위치를 샘플링한4월드구간에 잔상을 남긴다. 이동/벽/취소223+기존회귀220=443체크 PASS. 이전 검풍·방향·룬 패치도 함께 공유하며 재생성 마지막은 `repair_rune_presentation.py → repair_aa1s_retreat_path.py`다. 아래 「푸시 없음」은 각 작업 당시 기록이며 최종 결과는 루트검증/Git를 따른다.
 
 최신 방향 보정: [AA1S 검풍 방향](EXCALIBUR_AA1S_DIRECTION_FIX_KO.md). 새 검풍의 잘못된 +90도를 제거했다. 마우스 쪽 검풍/반대쪽 실제 후퇴를8방향 GPU와 원본프레임으로 대조했다. 방향·이동65+픽셀8+기존회귀220=293체크 PASS, Visual 한 함수만 변경/다른35그래프 및3106보호파일 동일. 기존 룬 효과 유지. `repair_aa1s_wind.py`도 직접AimYaw로 생성한다. 커밋/푸시 없음.

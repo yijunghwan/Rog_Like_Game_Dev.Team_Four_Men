@@ -18,4 +18,4 @@ Source/Config/Content/ArtSource/uproject3107파일 중 이번 단계는 Visual B
 
 기록·백업은 Saved/AA1SRetreatPath_20261013. 외부 제작기 repair_aa1s_retreat_path.py를 룬 보강 뒤 마지막에 적용한다. 게임은 저장된 BP만으로 실행한다.
 
-0.3.1에는 이전 AA1S 검풍/방향/룬 VFX 수정분도 포함한다. 사용자 맵·캐릭터·공통 문서 변경, ArtSource/외부 제작기/독립 HTML은 Git 제외. 별도 설명 HTML의 호수가의 여인의 축복 설명만 갱신했다.
+0.3.1에는 이전 AA1S 검풍/방향/룬 VFX 수정분도 포함한다. 사용자 맵·캐릭터·공통 문서 변경, ArtSource/외부 제작기/독립 HTML은 Git 제외. 별도 설명 HTML의 호숫가의 여인의 축복 설명만 갱신했다.
