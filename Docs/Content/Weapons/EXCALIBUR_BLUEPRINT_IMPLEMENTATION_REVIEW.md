@@ -202,7 +202,7 @@ On Damage Received에서 Subject=Player, Hit Context.Health Damage Snapshot>0이
 
 ### 완충 복합 피해
 
-원탁은 Void 한 요청에 AP/SP 두 계수를 합칠 수 있으므로 두 속성 피해 요청이 필요 없다. 원탁13타 OnHit=false, 왕의 일격만 Guaranteed Critical=true와 Ignore Shield=true를 사용한다.
+원탁은 Void 한 요청에 AP/SP 두 계수를 합칠 수 있으므로 두 속성 피해 요청이 필요 없다. 2026-10-16 사용자 변경으로 원탁13타 OnHit=true, 왕의 일격 AP6+SP6/Guaranteed Critical=true/Ignore Shield=true다. 기존13타 OnHit=false·왕5+5는 이전 규칙이다. [최초 X 완충/반동0 및 검증](EXCALIBUR_ROUND_ONHIT_CHARGES_KO.md).
 
 2스킬 완충은 서로 다른 Fire/Physical이므로 기존8절대로 대표 성분에 OnHit=true, 성공 뒤 나머지 성분에 OnHit=false로 요청한다. 대표 Critical을 두 번째 요청의 확정 치명타에 공유한다. 두 성분 Ignore Shield=true, 의도된 두 요청은 이름 제한을 무시한다. AP 또는 SP가0이면 양수 성분을 대표로 선택한다. 첫 요청의 콜백/추가 피해가 대상 사망을 일으키면 후속 성분은 실패할 수 있다. 경직은 대표 성공 결과로 Base1×5 한 번, 그로기는 성분별 실제 HP 감소/내림이다. 실드 제거는 Applied 확인 뒤 유효 Target.Health에만 수행한다.
 
@@ -264,7 +264,7 @@ Released에서1초 미만이면 해제 예약 표시 후1초에 일반 격발,1~
 
 한 재시전 Action Handle에서 검12개+왕의13타+보호를 관리한다. 목표 Actor는 최초 선택, 단계1.3/2.0/2.7에 현재 피격 중심·AP/SP를 조회해 궤적 고정. 왕의 목표는3.25, 피해 AP/SP는4.42. 빈 공간/대상 상실은 기존 마지막 위치 정책이다. 대형 적의 조준은 Capsule 중심을 기본으로 하고 필요할 때만 콘텐츠 Scene Component/태그 또는 BP Interface 기준점을 선택한다. 기존 공통 약점 노드가 있다고 가정하지 않는다.
 
-검별 Actor Set과 공격 활성시각으로13타를 보장하고 시각 잔류 동작에는 추가 피해를 주지 않는다. 원탁 주 피해는 OnHit=false이므로 회복빛/벼락/충전 감소를 연결하지 않는다. 정적 기사검12개의 차이는 궤적·색·속도 데이터로 유지한다. 검날 매립, 룬 맥동, 짧은 낙하 잔상, 파편 파장, UI와 분리한 화면 떨림은 콘텐츠 시각 BP에서 구현한다.
+검별 Actor Set과 공격 활성시각으로13개 논리 타격을 구분하고 시각 잔류 동작에는 추가 피해를 주지 않는다. 2026-10-16 이후 원탁 주 피해는 OnHit=true이므로 벼락/충전 감소/보유 검·불 버프 추가 피해 등은 기존 개별 조건을 따른다. 원탁 고유 회복을 별도로 추가하지 않는다. 정적 기사검12개의 차이는 궤적·색·속도 데이터로 유지한다. 검날 매립, 룬 맥동, 짧은 낙하 잔상, 파편 파장, UI와 분리한 화면 떨림은 콘텐츠 시각 BP에서 구현한다.
 
 ## 10. Player 시계와 외형 동기화
 
