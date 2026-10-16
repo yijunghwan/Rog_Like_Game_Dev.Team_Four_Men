@@ -1,12 +1,14 @@
 # AI전용 — Action_RogueLike 개발 안내
 
-엑스칼리버 콘텐츠 후속 작업은 [전용 에이전트 인계](Docs/Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md)를 먼저 읽는다. 제작 도구는 프로젝트 밖 Excalibur_Production_Tools로 분리했으며 Git clone에는 포함하지 않는다.
+먼저 루트 [AGENTS.md](../../AGENTS.md)와 [현재 작업·검증 기록](../History/작업_기록_검증.md)의 실행 전 확인을 읽는다. 이 문서는 AI 개발 시작 안내이며 개별 콘텐츠 작업 로그는 아니다. 전체 문서 위치는 [문서 목차](../README.md)에서 확인한다.
+
+유물 작업은 기존 담당자의 루트 [유물_작업검증.md](../../유물_작업검증.md)도 읽는다. 해당 문서는 유지하며 무기 콘텐츠 기록과 구분한다.
 
 이 문서는 이 프로젝트에서 작업하는 다른 개발자의 AI 에이전트를 위한 시작 안내서다. 작업을 맡길 때 이 파일을 먼저 읽도록 전달한다. 콘텐츠 제작법과 공통 시스템의 경계, 참고 문서, 검증 방법을 설명한다.
 
 기준일: 2026-10-04. 엔진 연결 설정은 `Action_RogueLike.uproject`의 UE 5.8이다. 이번 기준 검사는 UE 5.8.2 / Windows에서 수행했다. 이후 코드와 설정이 달라졌다면 실제 파일을 다시 확인한다. 이 문서가 미래의 구현 상태나 배포 안전성을 보증하지 않는다.
 
-팀 저장소의 현재 버전은 [VERSION](VERSION), 공유 변경 기록은 [CHANGELOG.md](CHANGELOG.md), main/update 운용과 버전 확정 절차는 [TEAM_DEVELOPMENT_RULES.md](TEAM_DEVELOPMENT_RULES.md)를 먼저 확인한다. 초기 버전은 0.1.0-alpha.1이며 기존 저장소의 Git 이력을 복제한 저장소가 아니다.
+팀 저장소의 현재 버전은 [VERSION](../../VERSION), 공유 변경 기록은 [CHANGELOG.md](../History/CHANGELOG.md), main/update 운용과 버전 확정 절차는 [TEAM_DEVELOPMENT_RULES.md](../../TEAM_DEVELOPMENT_RULES.md)를 먼저 확인한다. 초기 버전은 0.1.0-alpha.1이며 기존 저장소의 Git 이력을 복제한 저장소가 아니다.
 
 ## 1. 작업을 시작하기 전에
 
@@ -23,23 +25,24 @@
 
 프로젝트 내부 링크는 다른 개발자 PC에서도 사용할 수 있도록 상대 경로다. HTML 파일은 브라우저에서 열어 개발 중 참고한다.
 
-- [가이드 메인 페이지](Docs/Guides/가이드%20메인%20페이지.html)
-- [전체 Blueprint 노드 검색](Docs/Guides/common/BLUEPRINT_NODE_SEARCH_KO.html): 노드 용도, Target, 입력·출력 핀, 관련 상세 가이드 검색.
+- [가이드 메인 페이지](../Guides/가이드%20메인%20페이지.html)
+- [전체 Blueprint 노드 검색](../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html): 노드 용도, Target, 입력·출력 핀, 관련 상세 가이드 검색.
 
 | 작업 | 먼저 읽을 문서 |
 | --- | --- |
-| 공통 스탯·효과 | [객체별 스탯](Docs/Guides/common/OBJECT_STAT_GUIDE_KO.html), [스탯 조작·생명주기](Docs/Guides/precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html) |
-| 피해·DOT·실드·회복 | [피해 노드·공식](Docs/Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html) |
-| CC·경직 | [CC·경직](Docs/Guides/common/CC_STAGGER_GUIDE_KO.html); 그로기는 적 가이드에서 확인 |
-| 무기·유물·소모품 DA | [아이템 데이터 에셋](Docs/Guides/nsh/ITEM_ASSET_CREATION_GUIDE_KO.html) |
-| 아이템 런타임 | [런타임 기본](Docs/Guides/nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html), [아이템 스킬 제작](Docs/Guides/nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html) |
-| 액션·비용·시간 | [액션 생명주기](Docs/Guides/precautions/ACTION_LIFECYCLE_GUIDE_KO.html), [스킬 우선순위](Docs/Guides/precautions/SKILL_PRIORITY_GUIDE_KO.html), [시간 그룹](Docs/Guides/precautions/TIME_GROUP_GUIDE_KO.html) |
-| 적 클래스 설정 | [적 전체](Docs/Guides/hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html), [상속·디테일 설정](Docs/Guides/hhc/ENEMY_DETAILS_GUIDE_KO.html) |
-| 적 이동·공격 | [적 이동](Docs/Guides/hhc/ENEMY_MOVEMENT_GUIDE_KO.html), [적 액션](Docs/Guides/hhc/ENEMY_ACTION_GUIDE_KO.html), [이동 점검](Docs/Guides/precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html) |
-| 환경·상점·드롭 | [적 스폰](Docs/Guides/environment/ENEMY_SPAWN_GUIDE_KO.html), [아이템 검색](Docs/Guides/environment/ITEM_SEARCH_GUIDE_KO.html), [픽업 소환](Docs/Guides/environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html) |
-| 조작키 | [기본 조작](Docs/Guides/common/BASIC_CONTROLS_GUIDE_KO.html) |
+| 공통 스탯·효과 | [객체별 스탯](../Guides/common/OBJECT_STAT_GUIDE_KO.html), [스탯 조작·생명주기](../Guides/precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html) |
+| 피해·DOT·실드·회복 | [피해 노드·공식](../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html) |
+| CC·경직 | [CC·경직](../Guides/common/CC_STAGGER_GUIDE_KO.html); 그로기는 적 가이드에서 확인 |
+| 무기·유물·소모품 DA | [아이템 데이터 에셋](../Guides/nsh/ITEM_ASSET_CREATION_GUIDE_KO.html) |
+| 아이템 런타임 | [런타임 기본](../Guides/nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html), [아이템 스킬 제작](../Guides/nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html) |
+| 액션·비용·시간 | [액션 생명주기](../Guides/precautions/ACTION_LIFECYCLE_GUIDE_KO.html), [스킬 우선순위](../Guides/precautions/SKILL_PRIORITY_GUIDE_KO.html), [시간 그룹](../Guides/precautions/TIME_GROUP_GUIDE_KO.html) |
+| 적 클래스 설정 | [적 전체](../Guides/hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html), [상속·디테일 설정](../Guides/hhc/ENEMY_DETAILS_GUIDE_KO.html) |
+| 적 이동·공격 | [적 이동](../Guides/hhc/ENEMY_MOVEMENT_GUIDE_KO.html), [적 액션](../Guides/hhc/ENEMY_ACTION_GUIDE_KO.html), [이동 점검](../Guides/precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html) |
+| 환경·상점·드롭 | [적 스폰](../Guides/environment/ENEMY_SPAWN_GUIDE_KO.html), [아이템 검색](../Guides/environment/ITEM_SEARCH_GUIDE_KO.html), [픽업 소환](../Guides/environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html) |
+| 조작키 | [기본 조작](../Guides/common/BASIC_CONTROLS_GUIDE_KO.html) |
+| 플레이어 외형·상태 표시 | [플레이어 디자인](../Content/Player/README.md); 실제 캐릭터 코드·에셋 변경은 별도 승인 범위 확인 |
 
-`Docs/Foundation`은 설계·계약과 과거 기록을 포함한다. 일부 문서의 '구현 전', 테스트 수, 완성도 등은 과거 상태다. 최신 구현 여부를 그 문구만으로 판단하지 않는다. 기존 작업 환경의 `Docs/AGENT_HANDOFF_CURRENT.md`는 로컬 인계 기록으로 팀 공유본에서 제외했다. 팀 작업은 이 안내서와 팀 개발 규칙·공유 변경 기록을 기준으로 시작한다.
+`Docs/Foundation`은 설계·계약과 과거 기록을 포함한다. 일부 문서의 '구현 전', 테스트 수, 완성도 등은 과거 상태다. 최신 구현 여부를 그 문구만으로 판단하지 않는다. 이전 `Docs/AGENT_HANDOFF_CURRENT.md`는 `Docs/Archive/Local`로 옮긴 로컬 과거 기록이며 팀 공유본에서 제외한다. [과거 문서 보관 안내](../Archive/README_KO.md)와 현재 상태인 [작업 기록·검증](../History/작업_기록_검증.md)을 구분한다. 개별 유물은 [유물 콘텐츠](../Content/Relics/README.md), 엑스칼리버는 [전용 인계](../Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md)를 추가로 읽는다. 엑스칼리버 외부 제작 도구는 Git clone에 포함되지 않는다.
 
 ## 3. 역할과 폴더 구조
 
@@ -47,7 +50,7 @@
 
 ```text
 Action_RogueLike/
-├─ AI전용.md                       이 안내서
+├─ Docs/AI/AI전용.md                이 안내서
 ├─ Action_RogueLike.uproject        엔진·모듈·플러그인 설정
 ├─ Source/Action_RogueLike/
 │  ├─ Public/Foundation/           공개 클래스·구조체·Blueprint API
@@ -62,6 +65,8 @@ Action_RogueLike/
 │  ├─ UI/                          본편 UI
 │  └─ Art/                         임포트한 게임 아트
 ├─ ArtSource/                      편집 원본
+├─ Docs/History/                   작업·검증·버전 기록
+├─ Docs/Content/                   콘텐츠별 기획·상세 이력
 ├─ Docs/Guides/                    분야별 HTML 참고서
 └─ Scripts/                        빌드·문서 생성·검증 도구
 ```

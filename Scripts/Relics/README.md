@@ -1,6 +1,6 @@
 # 유물 콘텐츠 구현·검증
 
-현재 작업 표기: `0.2.0-relics-sets-1`(로컬 묶음 표기, 팀 VERSION 변경 아님). 개별 핵심 효과 132/132종. 실행 전에 [유물 작업 검증](../../유물_작업검증.md)을 읽는다.
+현재 작업 표기: `0.2.0-relics-sets-1`(로컬 묶음 표기, 팀 VERSION 변경 아님). 개별 핵심 효과 132/132종. 실행 전에 기존 [유물 작업 검증](../../유물_작업검증.md)과 [프로젝트 작업·검증](../../Docs/History/작업_기록_검증.md)을 읽는다. [유물 콘텐츠 문서](../../Docs/Content/Relics/README.md)는 보조 참고 자료다.
 
 ## 폴더 구조
 
@@ -87,7 +87,7 @@ Content Browser에서 N043을 예로 찾는 위치:
 프로젝트 루트의 PowerShell에서 실행한다. 기존 에셋은 덮어쓰지 않고 명세와 맞는지 검사한다. 생성하려면 아래 명령의 `--check`만 제거한다.
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" -run=pythonscript "-script=$taskProject/Scripts/Relics/create_relic_batch.py --check" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
@@ -131,7 +131,7 @@ N001~N006 및 N010의 개별 효과와 S01/S02/S03의 2세트 기본 효과를 �
 검사에서는 저장하지 않는 임시 맵과 공개 API로 만든 시험 액터만 사용한다. 일반 PIE 검증에서는 사용자가 변경한 `Test_Level.umap`과 캐릭터 에셋을 저장하거나 되돌리지 않는다. 위 폴더 통일에서 사용자가 승인한 시험 픽업 제거만 예외다. 총 신규 에셋은 187개, 개별 핵심 효과는 16종까지 구현했으며 전체 132종 완료를 의미하지 않는다.
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" -run=pythonscript "-script=$taskProject/Scripts/Relics/create_effect_relic_batch.py --check" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
@@ -139,13 +139,13 @@ $taskProject = (Resolve-Path .).Path
 실제 효과 재검증은 아래 스크립트를 각각 `-ExecutePythonScript`로 실행한다. 통과 후에는 새로운 동작 변경이나 실패가 있을 때 필요한 검사만 반복한다.
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" "-ExecutePythonScript=$taskProject/Scripts/Relics/test_effect_relics_pie.py" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" "-ExecutePythonScript=$taskProject/Scripts/Relics/test_relic_sets_ranges_pie.py" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
@@ -177,13 +177,13 @@ N007·N008·N011·N012·N013·N014의 개별 효과를 기존 공개 노드로 �
 시험 액터 설정 검사도 체크 수에 포함한다. 저장하지 않는 임시 맵과 공개 API를 사용했으며 사용자 `Test_Level.umap`을 덮어쓰지 않았다. 두 번째·세 번째 묶음 합계는 270개 체크다. 신규 유물 에셋은 **211개**(텍스처 132·DA 22·픽업 22·스프라이트 22·런타임 BP 13), 개별 핵심 효과 구현은 **22/132종**이다. 실제 캐릭터 조작·화면 연출·전체 세트·패키지 검증은 별도다.
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" -run=pythonscript "-script=$taskProject/Scripts/Relics/create_relic_combat_batch.py --check" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" "-ExecutePythonScript=$taskProject/Scripts/Relics/test_relic_combat_pie.py" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
@@ -222,13 +222,13 @@ $taskProject = (Resolve-Path .).Path
 시험 액터 설정 검사도 체크 수에 포함한다. 저장하지 않는 임시 맵을 사용해 사용자 `Test_Level.umap`을 덮어쓰지 않았다. 신규 유물 에셋은 **271개**(텍스처 132·DA 37·픽업 37·스프라이트 37·런타임 BP 28), 개별 핵심 효과는 **37/132종**이다. 실제 캐릭터 조작·화면 연출·전체 세트·패키지 검증은 별도다. ArtSource 추적 없음·ignore 유지, 커밋·푸시·PR 없음.
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" -run=pythonscript "-script=$taskProject/Scripts/Relics/create_relic_expansion_batch.py --check" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" "-ExecutePythonScript=$taskProject/Scripts/Relics/test_relic_expansion_pie.py" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
@@ -270,13 +270,13 @@ $taskProject = (Resolve-Path .).Path
 시험 액터 설정 검사도 체크 수에 포함한다. 저장하지 않는 임시 맵을 사용했다. 사용자 `Test_Level.umap`의 SHA256은 작업 시작과 같으며 캐릭터·Source·Config·공통 시스템을 수정하지 않았다. 신규 유물 에셋은 **331개**(텍스처 132·DA 52·픽업 52·스프라이트 52·런타임 BP 43), 개별 핵심 효과는 **52/132종**이다. 첫 스탯 묶음 스프라이트 9개는 `S_Relic_Nxxx`, 이후 43개는 `SPR_Relic_Nxxx`다. ArtSource 추적 없음·ignore 유지, 커밋·푸시·PR 없음. 실제 캐릭터 조작·화면 연출·전체 세트·패키지 검증은 별도다.
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" -run=pythonscript "-script=$taskProject/Scripts/Relics/create_relic_reaction_batch.py --check" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" "-ExecutePythonScript=$taskProject/Scripts/Relics/test_relic_reaction_pie.py" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
@@ -314,13 +314,13 @@ $taskProject = (Resolve-Path .).Path
 N051/N058/N085/N110의 발동 간격 중 적중 누적 여부는 사용자가 2026-10-05에 미누적으로 확정했고, 아래 추가 구현·검증을 마쳤다.
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" -run=pythonscript "-script=$taskProject/Scripts/Relics/create_relic_resource_batch.py --check" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```
 
 ```powershell
-Get-Content -LiteralPath .\유물_작업검증.md -Encoding UTF8
+Get-Content -LiteralPath .\Docs\History\작업_기록_검증.md -Encoding UTF8
 $taskProject = (Resolve-Path .).Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "$taskProject/Action_RogueLike.uproject" "-ExecutePythonScript=$taskProject/Scripts/Relics/test_relic_resource_pie.py" -unattended -nop4 -NullRHI -nosound -nosplash -NoLoadStartupPackages
 ```

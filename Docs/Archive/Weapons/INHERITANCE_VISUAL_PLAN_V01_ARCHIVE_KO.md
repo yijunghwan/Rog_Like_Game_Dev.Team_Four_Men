@@ -1,6 +1,6 @@
 # X — 계승 / 재시전 원탁의 기사들 · 연출 제작 계획
 
-2026-10-11 사용자 확정: 기존 ‘해방’ 표시명을 **계승**으로 변경한다. 재시전 명칭은 **원탁의 기사들**이다. [기능·수명 기준](EXCALIBUR_IMPLEMENTATION_PLAN.md)의10절을 따른다. 사용자 제작 승인에 따라 [계승·원탁 HTML v01](../../../../Weapon_Design_Gallery/Inheritance/index.html?v=01)에 전체 흐름을 제작했다. v01 외형은 검토 시안이며 Unreal 게임 구현 완료나 사용자 외형 확정이 아니다.
+2026-10-11 사용자 확정: 기존 ‘해방’ 표시명을 **계승**으로 변경한다. 재시전 명칭은 **원탁의 기사들**이다. [기능·수명 기준](../../Content/Weapons/EXCALIBUR_IMPLEMENTATION_PLAN.md)의10절을 따른다. 사용자 제작 승인에 따라 [계승·원탁 HTML v01](../../../../Weapon_Design_Gallery/Inheritance/index.html?v=01)에 전체 흐름을 제작했다. v01 외형은 검토 시안이며 Unreal 게임 구현 완료나 사용자 외형 확정이 아니다.
 
 ## 최초 X 시전 — Player0.3초
 

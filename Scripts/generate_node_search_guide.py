@@ -415,6 +415,15 @@ PURPOSE_EXTRA = {
 }
 
 def describe(name, typ, func='', owner=''):
+    if func in ('ReceiveRollStarted', 'ReceiveRollEnded', 'ReceiveRollCancelled'):
+        roll_pins = {
+            'Direction': '이번 구르기에 실제 사용한 정규화된 월드 XY 방향. WASD 입력 우선, 없으면 조준 방향이며 MouseOnly/강제 마우스 모드는 조준 방향입니다. 시작 방향으로 모션을 고정합니다.',
+            'Duration': '시작 때 확정된 실제 구르기 지속시간(Player 초). 현재 Roll Duration 설정을 다시 읽거나 확정 회피 보호시간으로 해석하지 않습니다.',
+            'Distance': '시작 때 적용한 요청 구르기 거리(Unreal 단위/cm). 벽에 막힌 뒤 실제 이동한 누적 거리가 아닙니다. Distance / Duration은 충돌 전 설정 속도입니다.',
+            'ActionHandle': '이번 구르기의 액션 핸들. 시작에서 저장하고 종료/취소에서 현재 모션 핸들과 비교합니다. 다른 실행의 알림으로 새 모션을 끄지 않습니다.',
+            'Reason': '실제 구르기 취소 사유. 기본 기절 Stun·속박 Root·경직 Stagger 등을 구분하며 수동 중단은 기존 Manual 사유입니다.',
+        }
+        if name in roll_pins: return roll_pins[name]
     if name == 'Duration' and func == 'ActionDelay':
         return '액션에 귀속된 대기 시간(초). 유효한 액션에서 0 이하는 즉시 완료하며 액션 종료·취소 시 대기는 Cancelled입니다.'
     if name == 'Duration' and func == 'ApplyCrowdControl':
@@ -574,6 +583,8 @@ def render_node(n,structs):
     if n['name'] in ('ReceiveItemSkillCancelled','ReceiveActionCancelled','OnActionCancelled'):
         warning+='<p class="note">실제 액션 취소 알림입니다. Set Action Timer by Event와 Action Delay는 자동 정리됩니다. 일반 Set Timer by Event·독립 Actor는 별도 정리하세요. Set Item Timer by Event는 아이템 해제에 귀속되며 스킬 취소만으로 멈추지 않습니다. 정상 종료 알림이 아닙니다.</p>'
     if n['name']=='ExecuteItemSkill':warning+='<p class="note">입력·비용 판정과 액션 시작 후 호출됩니다. 이 스킬에서 Try Start Action을 다시 하지 말고 전달된 Action Handle을 사용해 정상 완료에서 End Action 하세요.</p>'
+    if n['name'] in ('ReceiveRollStarted','ReceiveRollEnded','ReceiveRollCancelled'):
+        warning+='<p class="note">AARPlayerCharacter 자식 플레이어 BP에 직접 놓는 이벤트이며 Bind/Assign이나 무기 인터페이스 메시지가 아닙니다. Try Start Roll은 기존 실행 요청입니다. 시작 실패는 알리지 않고, 시작을 알린 실행은 정상 종료 또는 취소를 한 번 알립니다. EndPlay/파괴 중에는 새 시각 이벤트를 보내지 않으므로 외부 연출은 자체 EndPlay에서 정리하세요. 확정 회피와 몸체 모션의 시간은 별개입니다.</p>'
     if n['name'] in ('SetGroupedActionTimerByEvent','SetGroupedItemTimerByEvent'):
         warning+='<p class="note">실행 출력은 예약 직후이며 효과는 Event 콜백에 연결합니다. 같은 수명·같은 Event 재등록은 기존 예약을 교체합니다. Time≤0이면 그 예약을 제거하고 Success=false입니다. Time Group은 수명이 아닙니다. 자동 제거는 이미 적용한 일반 효과·독립 Actor·Bool을 되돌리지 않습니다.</p>'
     if is_struct:body=nested(n['name'],structs)
@@ -589,10 +600,12 @@ def render_node(n,structs):
     if n['name']=='SetGroupedItemTimerByEvent':related='../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#managed-timers'
     if n['name'] in ['CalculateSkillCooldown','SetItemSkillCooldown']:related='../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html#cooldown-policy'
     if n['name'] in ['ReceiveItemFirstAcquired','HasAcquiredItemDefinition','GetRememberedItemSkillCooldown','ClearItemAcquisitionAndCooldownRecords']:related='../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#item-memory'
+    if n['name'] in ('ReceiveRollStarted','ReceiveRollEnded','ReceiveRollCancelled'):related='BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events'
     links='<a href="'+e(related)+'">관련 제작 가이드</a> · ' if related else ''
     source=os.path.relpath(ROOT/n['source'],OUT.parent).replace('\\','/')
     technical='<details class="declaration"><summary>개발자용 선언·원본 보기</summary><p><a href="'+e(source)+'">'+e(n['source'])+'</a> · 줄 '+str(n['line'])+'</p><pre>'+e(n['signature'] or n['name'])+'</pre></details>'
     aliases=n['label']+' '+n['name']
+    if n['name'] in ('ReceiveRollStarted','ReceiveRollEnded','ReceiveRollCancelled'):aliases+=' 구르기 애니메이션 시작 종료 취소'
     if is_struct:aliases+=' Make '+words(n['name'][1:])+' Break '+words(n['name'][1:])
     return '<details class="node node-entry" id="'+e(n['id'])+'" data-kind="'+e(n['kind'])+'" data-category="'+e(n['category'])+'" data-legacy="'+str(n['hidden']).lower()+'" data-name="'+e(aliases)+'" data-owner="'+e(n['owner'])+'"><summary><span><strong>'+e(n['label'])+'</strong><span class="node-meta">'+e(n['kind']+' · '+n['category']+' · '+n['owner'])+'</span></span></summary><div class="node-body"><p class="node-purpose">'+e(desc)+'</p><p class="note good">'+e(target)+'</p>'+warning+body+'<p>'+links+'<a href="#'+e(n['id'])+'">이 노드 바로가기</a></p>'+technical+'</div></details>'
 
