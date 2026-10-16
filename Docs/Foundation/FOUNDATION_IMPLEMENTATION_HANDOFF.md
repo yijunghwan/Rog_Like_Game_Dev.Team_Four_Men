@@ -27,9 +27,9 @@
 - `FindItemByKey`, `FindItemsByAdditionalTag`, `CountOwnedItemsByAdditionalTag`, `TryAcquireItem`, `ValidateItemCatalog`가 현행 조회·검증 진입점이다. Asset Manager 등록은 `ARItem` 단일 유형이다.
 - 사용자 요청에 따라 테스트 유물 에셋 5개는 Windows 휴지통으로 이동했고 테스트 전용 C++ 클래스/태그를 제거했다. 새 실제 아이템 에셋은 아직 없다.
 - Unreal Editor Win64 Development 빌드 성공, `AR.Foundation` 테스트 30/30 통과. 저장된 실제 아이템 에셋의 카탈로그 조회·에디터 픽업 동작은 콘텐츠 제작 후 추가 검증이 필요하다. 이번 변경은 커밋·푸시하지 않았다.
-- 제작 설명은 [아이템 에셋 제작 가이드](../Guides/ITEM_ASSET_CREATION_GUIDE_KO.html)를 우선한다. 기존 전체 노드 카탈로그의 아이템 표는 이전 스냅샷이므로 그대로 따라 만들면 안 된다.
+- 제작 설명은 [아이템 에셋 제작 가이드](../Guides/nsh/ITEM_ASSET_CREATION_GUIDE_KO.html)를 우선한다. 기존 전체 노드 카탈로그의 아이템 표는 이전 스냅샷이므로 그대로 따라 만들면 안 된다.
 
-> 다음 에이전트는 먼저 [최신 작업 인계 요약](../AGENT_HANDOFF_CURRENT.md)을 읽는다. 이 파일은 전체 구현 이력이며, 날짜별 보완 기록과 최신 검증 결과를 함께 확인해야 한다.
+> 다음 에이전트는 먼저 [현재 개발 시작 안내](../AI/AI전용.md)와 [최신 작업 상태·검증](../History/작업_기록_검증.md)을 읽는다. 이 파일은 전체 구현 이력이며 과거 수치·당시 검증 결과를 현재 상태로 해석하지 않는다. 구형 로컬 인계 기록은 [과거 문서 보관](../Archive/README_KO.md)으로 분리했다.
 
 **기록일:** 2026-09-23  
 **프로젝트:** Unreal Engine 5.8 / Paper2D / 32×32 기본 캐릭터·타일 기반 탑뷰 액션 로그라이크

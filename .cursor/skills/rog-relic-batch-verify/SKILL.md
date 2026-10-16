@@ -6,8 +6,8 @@ disable-model-invocation: true
 
 # 유물 묶음 재개·검증
 
-1. 저장소 루트의 `유물_작업검증.md`를 실제로 읽고 현재 묶음·사용자 확정사항·금지 범위를 확인한다. 이후 **각** 쉘·스크립트·빌드·테스트·Unreal·Git 호출 전에 다시 읽는다. 파일 읽기 자체는 예외다.
-2. `AI전용.md`, `TEAM_DEVELOPMENT_RULES.md`, 해당 `Docs/Guides`와 `Scripts/Relics/README.md`를 참고한다. 현재 실행 가능한 노드는 공개 헤더와 구현에서 확인한다.
+1. 기존 유물 담당자의 루트 `유물_작업검증.md`와 프로젝트의 `Docs/History/작업_기록_검증.md`를 실제로 읽고 현재 작업·금지 범위를 확인한다. `Docs/Content/Relics`는 보조 참고 자료다. 이후 **각** 쉘·스크립트·빌드·테스트·Unreal·Git 호출 전에 작업 기록을 다시 읽는다. 파일 읽기 자체는 예외다.
+2. `Docs/AI/AI전용.md`, `TEAM_DEVELOPMENT_RULES.md`, 해당 `Docs/Guides`와 `Scripts/Relics/README.md`를 참고한다. 현재 실행 가능한 노드는 공개 헤더와 구현에서 확인한다.
 3. Git 변경을 확인하고 기존 사용자 맵·캐릭터 에셋을 보존한다. 캐릭터·공통 시스템·C++를 유물 작업에 섞지 않는다. 필요한 공통 기능은 담당자 요청 사항으로 기록한다.
 4. `Scripts/Relics/relic_manifest.json`의 N번호·예약 Item Id·T1~T4·승인 효과와 생성기 대상을 맞춘다. 미확정 수치나 게임 규칙은 질문하고, 무관한 확정 작업은 진행한다.
 5. 에셋 생성 뒤 별도 Unreal 프로세스에서 해당 생성기의 `--check`를 실행한다. BP 컴파일, DA·아이콘·픽업 참조와 전체 카탈로그 결과를 읽는다. 종료 코드와 성공 보고서를 함께 확인한다.

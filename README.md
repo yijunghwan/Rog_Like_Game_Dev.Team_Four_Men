@@ -1,6 +1,6 @@
 # Action_RogueLike — Team Four Men
 
-현재 버전: **0.3.2** · [버전 파일](VERSION) · [변경 기록](CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 버전: **0.3.3** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
 팀 저장소: https://github.com/yijunghwan/Rog_Like_Game_Dev.Team_Four_Men
 
@@ -65,11 +65,11 @@ Unreal Engine 5.8 기반 싱글플레이 액션 로그라이크의 공통 개발
 
 ## 시작할 때 읽을 문서
 
-- **AI와 함께 작업한다면:** [AI전용.md](AI전용.md)를 먼저 읽도록 전달하세요. 제작 순서, 공통 API 사용 규칙, 정리 책임, 검증 방법이 있습니다.
+- **AI와 함께 작업한다면:** [AI전용.md](Docs/AI/AI전용.md)를 먼저 읽도록 전달하세요. 제작 순서, 공통 API 사용 규칙, 정리 책임, 검증 방법이 있습니다.
 - **개발 참고서:** [가이드 메인 페이지](Docs/Guides/가이드%20메인%20페이지.html)를 내려받은 프로젝트에서 브라우저로 여세요. 노드 설명과 구조체 핀을 펼쳐 보며 참고할 수 있습니다.
 - **노드 찾기:** [전체 Blueprint 노드 검색](Docs/Guides/common/BLUEPRINT_NODE_SEARCH_KO.html)에서 용도와 입력·출력을 검색하세요.
 
-GitHub의 HTML 파일 보기는 실행되는 가이드 페이지가 아닙니다. 저장소를 받은 뒤 로컬에서 HTML을 여세요. AI에게도 `AI전용.md`만 따로 전달하기보다 관련 `Docs/Guides`와 코드를 함께 제공하는 것이 좋습니다.
+GitHub의 HTML 파일 보기는 실행되는 가이드 페이지가 아닙니다. 저장소를 받은 뒤 로컬에서 HTML을 여세요. AI에게도 `Docs/AI/AI전용.md`만 따로 전달하기보다 관련 `Docs/Guides`와 코드를 함께 제공하는 것이 좋습니다.
 
 | 제작 분야 | 참고 문서 |
 | --- | --- |
@@ -130,6 +130,8 @@ GitHub의 HTML 파일 보기는 실행되는 가이드 페이지가 아닙니다
 
 ## 폴더와 공유 범위
 
+문서 전체 위치는 [Docs 문서 목차](Docs/README.md)를 확인하세요. `Docs/AI`는 AI 안내, `Docs/History`는 작업·검증·버전 이력, `Docs/Content`는 개별 콘텐츠 기획입니다.
+
 ```text
 Source/             공통 C++와 에디터 전용 코드
 Config/             태그·충돌·Asset Manager 등 프로젝트 설정
@@ -137,7 +139,7 @@ Content/Game/       BP·DA·입력·맵·UI·게임 아트
 ArtSource/          아트 편집 원본
 Docs/Guides/        로컬 HTML 개발 참고서
 Scripts/            빌드·문서 생성·검증 도구
-AI전용.md            AI 에이전트용 개발 안내
+Docs/AI/AI전용.md            AI 에이전트용 개발 안내
 ```
 
 - 코드·설정·스크립트·문서는 GitHub에서 관리합니다.
@@ -167,7 +169,7 @@ node Scripts/test_guide_controls.js
 git diff --check
 ```
 
-Unreal 자동 테스트는 `AR.` 이름 공간을 사용합니다. 실행 명령과 보고서 위치는 [AI전용.md](AI전용.md)의 검증 항목을 참고하세요. 콘텐츠는 정상 사용뿐 아니라 비용 부족·연타·CC 취소·아이템 해제·소유자 파괴·레벨 종료와 시간 배율 변경을 함께 확인하세요.
+Unreal 자동 테스트는 `AR.` 이름 공간을 사용합니다. 실행 명령과 보고서 위치는 [AI전용.md](Docs/AI/AI전용.md)의 검증 항목을 참고하세요. 콘텐츠는 정상 사용뿐 아니라 비용 부족·연타·CC 취소·아이템 해제·소유자 파괴·레벨 종료와 시간 배율 변경을 함께 확인하세요.
 
 HTML을 수정할 때는 `Scripts`의 해당 생성기에도 변경을 반영해야 재생성으로 수정 내용이 사라지지 않습니다. 에셋 생성·이름 변경·재배치 스크립트는 읽기 전용 검사가 아니므로 실행 전에 대상과 쓰기 범위를 확인하세요.
 

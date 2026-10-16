@@ -48,6 +48,7 @@ __pycache__/
 
 # Local-only development notes and scripting caches.
 /Docs/AGENT_HANDOFF_CURRENT.md
+/Docs/Archive/Local/
 .pytest_cache/
 .mypy_cache/
 

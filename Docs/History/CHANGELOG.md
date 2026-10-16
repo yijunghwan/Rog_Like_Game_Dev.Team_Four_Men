@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 0.3.3 — 구르기 애니메이션 이벤트·엑스칼리버 대기 개선 (2026-10-16, PR 검토용)
+
+- 플레이어 BP용 `On Roll Started(Direction, Duration, Distance, Action Handle)`, `On Roll Ended`, `On Roll Cancelled` 이벤트를 추가한다. 기존 구르기 방향 우선순위/비용/쿨다운/확정회피는 유지하며 시작 실패·중도 취소·재진입·소유자 종료를 구분한다.
+- 엑스칼리버 대기는 승인한 A 방식으로 기존 상대 기울기/그립을 마우스 방향에 맞춰 회전한다. 별도 손 도트와 방향별 앞뒤 가림을 추가하고 공격·스킬·복귀 중 손을 숨긴다. 기존 공격/스킬 판정과 런타임은 유지한다.
+- 플레이어 제작 계획·구르기 BP 가이드/전체 노드 검색을 정리하고 작업·검사/버전 기록은 Docs/History, AI 안내는 Docs/AI, 과거 문서는 Docs/Archive로 구분한다. 사용자 최종 선택으로 루트 유물_작업검증.md의 로컬 정리 변경은 이번 공유에서 제외하여 기존 공유 원문을 유지한다.
+- 기존 검증: 정식 Development Editor 빌드·플레이어 자동 검사6건 통과, 엑스칼리버 저장 BP 재로드·임시 PIE 281단언 통과. 이번 푸시에서는 소스/가이드·Git/LFS·공유 목록만 제한 검사하며 전체 빌드·전체 게임 회귀·Shipping/패키지는 다시 수행하지 않는다. 기존 엔진 시작 Condition failed15건과 GPU 외형 검증 한계는 관련 문서를 따른다.
+- 새 플레이어 몸체·애니메이션/무기 BP 인터페이스는 아직 게임 미적용이다. ArtSource·외부 Player_Design_Gallery·로컬 인계/캐시/로그는 제외한다. 기존 사용자 맵·적·테스트 플레이어·타일 수정과 사용하지 않는 v1 검풍 에셋은 포함하지 않는다.
+- VERSION/README0.3.3으로 맞춰 feature/player-design 작업 브랜치를 공유한다. main/update 직접 쓰기·PR 생성·릴리스 태그는 별도 승인 범위다.
+
 ## 0.3.2 — 엑스칼리버 VFX 변경 및 맵 연결 (2026-10-14, PR 검토용)
 
 - 원탁 재시전 구간만 World0.001/Player 정상, 종료·취소·사망/EndPlay의 기존 계승 종료 경로에서 복구. 최초 해방 감속·피해/판정/코스트/동작은 유지한다.
@@ -22,7 +31,7 @@
 - 0.2.1 기반의 3차 엑스칼리버 콘텐츠를 MINOR 증가로 구분한다. 이전 공유한 평타·검술·패시브·마법검·횃불빛·계승/원탁, 전용 UI·픽업·시험 맵과 이번 표현·타이머 변경을 함께 검토한다.
 - 렌더 기본값을 도트 탑뷰에 맞추고, 기존 맵 자동 노출은 유지하되 무기·이펙트 머티리얼의 밝기를 분리한다. 계승 테두리·원탁12표식·기사별 색상 꼬리·본체 황금 잔상·거대검 후광/입자와 AAA1S 장판 방향·8fps 루프를 연결한다.
 - AAA1S 공격 회전 또는2S 차징 중 자동 투척 카운트만 일시정지하고 남은 Player 시간을 복원한다. 겹친 조건은 마지막 해제 뒤 재개하며 정지 중 획득 갱신은 남은5초를 반영한다. 수동Q·충전·벼락·UI 반복 타이머·독립 비행/장판은 추가 정지하지 않는다.
-- 검증 근거: 자동 투척 실제PIE62체크 + 회귀80체크 = 142체크,6관련BP컴파일 통과. 앞선 표현 작업은 스킬33체크·저장BP10개·연속렌더 촬영을 별도로 확인했다. 승인 원본과 기존 보호Source/맵/캐릭터의 해시 보존 결과는 [표현 기록](Docs/Content/Weapons/EXCALIBUR_PIXEL_PRESENTATION_KO.md), [타이머 기록](Docs/Content/Weapons/EXCALIBUR_AUTO_THROW_PAUSE_KO.md)을 따른다. 이번 Git 공유에서는 새 게임 실행·Shipping 검증을 수행하지 않는다.
+- 검증 근거: 자동 투척 실제PIE62체크 + 회귀80체크 = 142체크,6관련BP컴파일 통과. 앞선 표현 작업은 스킬33체크·저장BP10개·연속렌더 촬영을 별도로 확인했다. 승인 원본과 기존 보호Source/맵/캐릭터의 해시 보존 결과는 [표현 기록](../Content/Weapons/EXCALIBUR_PIXEL_PRESENTATION_KO.md), [타이머 기록](../Content/Weapons/EXCALIBUR_AUTO_THROW_PAUSE_KO.md)을 따른다. 이번 Git 공유에서는 새 게임 실행·Shipping 검증을 수행하지 않는다.
 - VERSION·README·작업 지침의 공유 버전을0.3.0으로 갱신한다. 이번 신규 커밋은 엑스칼리버 Content·렌더 Config·관련 문서만 포함하고, 기존 테스트 맵·플레이어·적 및 공통 패치 문서의 로컬 변경은 보존·제외한다. Source/C++ 변경은 없다.
 - 독립 HTML 설명서와 갤러리·ArtSource 원본·외부 제작 도구·빌드/캐시는 사용자 선택대로 별도 공유한다. `feature/excalibur`에 푸시하며 update 대상 PR 및 이후 main 승인·릴리스 태그는 별도다.
 
@@ -30,8 +39,8 @@
 
 - 3차 무기 DA/런타임, 평타·검술·마법검·횃불빛·계승/원탁, 아트·전용UI·시험맵을 추가한다. 공통 C++/캐릭터 변경 없이 콘텐츠 노드로 구현했다.
 - 보유 마법검4개 상한/풀스택 적중 자동 사출 갱신/AAA 회전 시작 획득을 보강했다. 평타 콤보1.0초와 구르기·다른 스킬 초기화, 플레이어 중심 원탁 문양, 무기 동일 도트 크기를 적용한다.
-- 제작 도구는 프로젝트 밖으로 분리하고 Git에서 제외한다. 다른 에이전트용 경로·재생성·검증·남은 연동은 [인계 문서](Docs/Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md)를 따른다.
-- 이번 콘텐츠 공유는 VERSION0.2.1의 재릴리스/main 승인/Shipping 완료를 뜻하지 않는다. 상세 검증은 [기록](Docs/Content/Weapons/EXCALIBUR_MAGIC_ROUND_FIX_VALIDATION_KO.md)을 따른다.
+- 제작 도구는 프로젝트 밖으로 분리하고 Git에서 제외한다. 다른 에이전트용 경로·재생성·검증·남은 연동은 [인계 문서](../Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md)를 따른다.
+- 이번 콘텐츠 공유는 VERSION0.2.1의 재릴리스/main 승인/Shipping 완료를 뜻하지 않는다. 상세 검증은 [기록](../Content/Weapons/EXCALIBUR_MAGIC_ROUND_FIX_VALIDATION_KO.md)을 따른다.
 
 ## 0.2.1 — 객체 처리 안전성 및 사망·타격 정보 보강 (2026-10-09, PR 검토용)
 
@@ -41,7 +50,7 @@
 - 기존 피해·사망 결과 Hit Context에 위치·회전·속도와 출처 스냅샷을 추가한다. 기존 이벤트/노드 인자는 유지한다.
 - 검증: Development Editor/Win64 게임 빌드, 공통 자동 검사93개, 기존 BP292개 무저장 컴파일, 문서/링크/노드 검색 검사 통과.
 - 공통 패치는 개별 유물 BP/DA 효과를 변경하지 않는다. 이번 PR에는 앞서 보존한 테스트 적/총 투사체/맵/플레이어4개와 엑스칼리버 기획서·입력 검사 도구 변경도 함께 포함한다. 최신 원격0.2.0 기준 병합 시뮬레이션 충돌0.
-- VERSION·README를0.2.1로 갱신하고 현재 feature/excalibur를 update 대상 PR용으로 공유한다. update/main 병합·배포 태그 생성은 별도다. N086의 즉시 삭제 연쇄는 해당 유물의 새 스냅샷 연결까지 미해결이다. 자세한 계약은 [공통 패치 안내](Docs/Foundation/COMMON_CALLBACK_SAFETY_PATCH.md).
+- VERSION·README를0.2.1로 갱신하고 현재 feature/excalibur를 update 대상 PR용으로 공유한다. update/main 병합·배포 태그 생성은 별도다. N086의 즉시 삭제 연쇄는 해당 유물의 새 스냅샷 연결까지 미해결이다. 자세한 계약은 [공통 패치 안내](../Foundation/COMMON_CALLBACK_SAFETY_PATCH.md).
 
 
 ## 0.2.0 — 유물·세트·연출 콘텐츠 (2026-10-08, 통합 검토)

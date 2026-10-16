@@ -1,0 +1,29 @@
+# 문서 안내
+
+0.3.3 공유 범위: 사용자 요청으로 루트 유물_작업검증.md의 정리 변경은 커밋에서 제외한다. 원격 파일은 기존 원문을 유지하며, 아래 엑스칼리버 분리 설명은 로컬 정리 이력이다. 새 Docs 기록/안내와 나머지 문서 이동은 함께 공유한다.
+
+문서는 목적별로 구분한다. AI 안내·작업 검증·버전 변경·콘텐츠 기획을 하나의 파일에 섞지 않는다.
+
+```text
+Docs/
+├─ AI/                    AI 개발 시작 안내
+├─ History/               작업 기록·검사 결과·버전 업데이트
+├─ Guides/                개발자가 보는 HTML 노드·제작 가이드
+├─ Foundation/            공통 시스템 설계·계약·구현 이력
+├─ Content/
+│  ├─ Relics/             유물 제작 규칙·개별 상세 이력
+│  ├─ Weapons/            무기 기획·연출·구현·검증
+│  └─ Player/             플레이어 외형·동작·상태 표시
+├─ Map/                   맵 제작·통합 안내
+└─ Archive/               사용하지 않는 과거 문서
+```
+
+- AI에게 작업을 맡길 때: [AI전용](AI/AI전용.md). 자동 작업 규칙의 진입점 AGENTS.md는 프로젝트 루트에 유지한다.
+- 현재 작업 상태·실행 전 확인·검사 근거: [작업 기록·검증](History/작업_기록_검증.md).
+- 유물 담당자의 기존 작업 문서는 루트 [유물_작업검증.md](../유물_작업검증.md)를 유지한다. 엑스칼리버 전용 기록만 분리했으며 다른 개발자의 유물 기록을 대체·삭제하지 않는다.
+- 버전별 업데이트: [CHANGELOG](History/CHANGELOG.md). 현재 버전 값은 루트 [VERSION](../VERSION) 하나를 사용한다.
+- 실제 제작·노드 사용법: [HTML 가이드 메인](Guides/가이드%20메인%20페이지.html).
+- 플레이어 디자인 작업: [Docs/Content/Player](Content/Player/README.md).
+- 플레이어 몸체 모션: [제작 현황·남은 애니메이션](Content/Player/PLAYER_ANIMATION_STATUS_KO.md), [구르기 이벤트 안내](Content/Player/PLAYER_ROLL_EVENTS_KO.md), [구르기 HTML 노드 가이드](Guides/common/BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events).
+- Git·브랜치·버전 규칙: 루트 [팀 개발 규칙](../TEAM_DEVELOPMENT_RULES.md).
+- 콘텐츠 효과·수치는 Content, 수행한 검사와 미해결 사항은 History에 기록한다. 과거 문서의 당시 상태를 현재 구현으로 간주하지 않는다.
