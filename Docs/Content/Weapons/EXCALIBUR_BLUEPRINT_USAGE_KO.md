@@ -118,7 +118,7 @@ SFX 파일은 제공되지 않아 연결하지 않았다. 원래 2스킬/원탁/
 | `walls_pie.json` | 8항목: 실제 WorldStatic 벽의 근접/투척 피해 차단·검 삭제·액션 종료 |
 | `Render/report.json` | 실제 Unreal SceneCapture 이미지 11장 및 Widget/Caption 상태. HTML 시안 캡처가 아니다 |
 
-이 기록은 검증 시점의 콘텐츠 시험이다. 모든 적/맵/장비 조합, 직접 사람 조작과 밸런스·최종 출시 품질을 보증하지 않는다. 최신 통합 결과는 [작업 검증 기록](../../../유물_작업검증.md)이 우선한다.
+이 기록은 검증 시점의 콘텐츠 시험이다. 모든 적/맵/장비 조합, 직접 사람 조작과 밸런스·최종 출시 품질을 보증하지 않는다. 최신 통합 결과는 [작업 검증 기록](../../History/작업_기록_검증.md)이 우선한다.
 
 관련: [확정 계획](EXCALIBUR_IMPLEMENTATION_PLAN.md), [기존 노드 제작 점검](EXCALIBUR_BLUEPRINT_IMPLEMENTATION_REVIEW.md), [키·효과·상세 판정 HTML](../../../../Weapon_Design_Gallery/ImplementationGuide/index.html).
 

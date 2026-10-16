@@ -489,6 +489,9 @@ def purpose(name: str, category: str, kind: str) -> str:
         "ReceiveShieldBroken": "피해/수동 제거로 총 실드가 양수→0이면 받는 직접 이벤트; 만료 제외",
         "ReceiveDamageApplied": "자신에게 피해가 적용되면 결과를 받는 직접 이벤트",
         "ReceiveActionCancelled": "취소된 액션 핸들·사유를 받는 직접 이벤트; 정상 종료 제외",
+        "ReceiveRollStarted": "구르기 시작 성공 후 실제 방향·지속시간·거리·액션 핸들을 받는 플레이어 직접 이벤트",
+        "ReceiveRollEnded": "시작을 알린 구르기의 정상 종료 후 같은 핸들을 받는 플레이어 직접 이벤트",
+        "ReceiveRollCancelled": "시작을 알린 구르기의 중도 취소 후 같은 핸들·취소 사유를 받는 플레이어 직접 이벤트",
         "ReceiveStatusRemoved": "제거된 상태 정보와 정확한 핸들을 받는 직접 이벤트",
     }
     if name in character_hooks:
