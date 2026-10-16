@@ -89,7 +89,7 @@ def tick(dt):
    S['attack_start']=now(p);S['phase']='attack';return
   t=now(p)-S['attack_start'];hand=prop(v,'IdleGripHand')
   if prop(v,'MotionKind')==1:
-   check(not prop(hand,'visible'),'Actual basic hides idle hand');S['attack_seen']=True
+   check(bool(prop(hand,'visible'))==S['action_hand_enabled'],'Actual basic hand matches installed presentation');S['attack_seen']=True
   if S.get('attack_seen') and t>.1 and prop(v,'MotionKind')==0 and not prop(v,'Returning'):
    # TickVisual clears Returning after UpdateBlade, so hand presentation resumes
    # on the next weapon timer tick, not in the same tail of that execution.
@@ -100,6 +100,7 @@ def tick(dt):
   S['error']=traceback.format_exc();unreal.log_error(S['error']);finish(False)
 try:
  asset=a.bp('Visual');a.compile_bp(asset)
+ S['action_hand_enabled']='UpdateActionGripHand' in {g.get_name() for g in a.B.list_graphs(asset)}
  check(bool(unreal.load_asset('/Game/Game/Art/Items/Weapons/Excalibur/Sprites/S_excalibur_idle_hand_4x4')),'Saved hand sprite reload')
  tex=unreal.load_asset('/Game/Game/Art/Items/Weapons/Excalibur/Textures/T_excalibur_idle_hand_4x4')
  check(prop(tex,'filter')==unreal.TextureFilter.TF_NEAREST,'Nearest hand texture')
