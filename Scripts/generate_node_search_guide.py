@@ -366,6 +366,7 @@ PIN.update({
 })
 
 PURPOSE_EXTRA = {
+    'ApplyDamageOverTimeWithOptions':'선택형 DOT 확장. 비중첩 갱신/중첩 갱신/독립 실행을 선택하며 기존 피해 예약은 기본 유지합니다. 기존 노드는 자동 변환하지 않고 Options가 Spec.StackPolicy보다 우선합니다.',
     'ReceiveItemFirstAcquired':'대상 플레이어에게 같은 DA 획득 이력이 없을 때 한 번 실행합니다. 기존 On Item Registered보다 먼저 실행되며, 최초에도 기존 등록 이벤트는 유지됩니다. 기록 초기화 뒤 다음 획득은 다시 최초입니다. 스킬 등록 전 이벤트이며 BP 변수 자동 복원 기능은 아닙니다.',
     'HasAcquiredItemDefinition':'플레이어의 DA별 최초 획득 이력을 조회합니다. 현재 보유 여부나 유물 등장 제외 배열과는 별도입니다.',
     'GetRememberedItemSkillCooldown':'버린 상태에서도 플레이어별 DA+Skill Id 쿨타임을 조회합니다. 종료 시각은 원래 World/Player 기준으로 계속 흐릅니다. 유효한 스킬에 기록이 없거나 만료되면 Return Value=True, Ready=True, Remaining/Total=0입니다. 잘못된 조회는 False와 중립 출력입니다.',
@@ -412,9 +413,16 @@ PURPOSE_EXTRA = {
     'RemoveOwnItemSuperArmor':'이 아이템이 적용한 슈퍼아머 핸들 하나를 조기 회수합니다.',
     'TryAcquireItem':'DA 유형에 따라 플레이어의 장비/소모품 획득 요청을 처리합니다. 월드 픽업을 생성하는 함수가 아닙니다.',
     'ValidateItemCatalog':'아이템 카탈로그의 ID·유형·정의 중복 등 저작 오류를 검사합니다. 에셋을 자동 수정하지 않습니다.',
+    'GetCalculatedRollDuration':'다음 구르기 시간 조회. Use Roll Speed Stat=true면 거리÷속도, false면 기존 Roll Duration. 잘못된 값은0입니다.',
+    'GetActiveRollProgress':'활성 구르기의 실제 루트 모션 진행률0~1. 별도 BP 타이머 없이 몸체 애니메이션을 맞춥니다. 비활성이면0입니다.',
+    'IsRolling':'공통 구르기 액션이 현재 활성인지 조회합니다. 새 구르기를 시작하거나 취소하지 않습니다.',
 }
 
 def describe(name, typ, func='', owner=''):
+    if owner == 'FARDotApplyOptions':
+        detail = {'ReapplyPolicy':'Independent=독립, RefreshDuration=비중첩 기간 갱신(기본), StackAndRefreshDuration=스택 추가+전체 기간 갱신.', 'bResetTickOnRefresh':'기본 False(체크 해제): 갱신 시 기존 피해 예약 유지. True일 때만 현재+간격으로 다시 예약. Independent에는 무관.', 'MaxStacks':'중첩 갱신의 최대 스택. 기본1, 콘텐츠가 상한을 지정. 상한에서는 추가 없이 기간만 갱신.'}
+        if name in detail:return detail[name]
+    if name == 'Options' and func == 'ApplyDamageOverTimeWithOptions':return 'ARDotApplyOptions: Spec.StackPolicy보다 우선하는 선택형 정책. 구조체 분할/Make로 설정. 기본은 비중첩 갱신·피해 예약 유지.'
     if func in ('ReceiveRollStarted', 'ReceiveRollEnded', 'ReceiveRollCancelled'):
         roll_pins = {
             'Direction': '이번 구르기에 실제 사용한 정규화된 월드 XY 방향. WASD 입력 우선, 없으면 조준 방향이며 MouseOnly/강제 마우스 모드는 조준 방향입니다. 시작 방향으로 모션을 고정합니다.',
@@ -601,6 +609,7 @@ def render_node(n,structs):
     if n['name'] in ['CalculateSkillCooldown','SetItemSkillCooldown']:related='../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html#cooldown-policy'
     if n['name'] in ['ReceiveItemFirstAcquired','HasAcquiredItemDefinition','GetRememberedItemSkillCooldown','ClearItemAcquisitionAndCooldownRecords']:related='../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#item-memory'
     if n['name'] in ('ReceiveRollStarted','ReceiveRollEnded','ReceiveRollCancelled'):related='BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events'
+    if n['name'] in ('GetCalculatedRollDuration','GetActiveRollProgress','IsRolling'):related='../../Content/Player/PLAYER_LOCAL_0332_KO.md'
     links='<a href="'+e(related)+'">관련 제작 가이드</a> · ' if related else ''
     source=os.path.relpath(ROOT/n['source'],OUT.parent).replace('\\','/')
     technical='<details class="declaration"><summary>개발자용 선언·원본 보기</summary><p><a href="'+e(source)+'">'+e(n['source'])+'</a> · 줄 '+str(n['line'])+'</p><pre>'+e(n['signature'] or n['name'])+'</pre></details>'

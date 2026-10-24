@@ -1,5 +1,9 @@
 # Action_RogueLike — Team Four Men
 
+로컬 인게임 패치 **0.3.3.3** / HTML 연출 **0.3.3.0**. 달리기 재생 속도·마우스 검 대기·X 및 효과 앞뒤 보정은 [로컬 패치 기록](LOCAL_PATCHES.md) 및 [최신 표시 설정](Docs/Content/Player/PLAYER_LOCAL_0333_KO.md)을 따른다. 구르기·먼지의 기본 연결은 [0.3.3.2 안내](Docs/Content/Player/PLAYER_LOCAL_0332_KO.md)에 보존했다. 기본 VERSION0.3.3과 공유 릴리스는 그대로다.
+
+엑스칼리버 AAA·1S의 현재 로컬 아트는 [2026-10-25 확정32×32 검풍](Docs/Content/Weapons/EXCALIBUR_THRUST32_KO.md)이다. 플레이어 양옆을 감싸고 뒤끝이 열린1S/은백색 AAA, 전방200cm와 최신HTML·원본 묶음이 연결돼 있다. VERSION0.3.3과 팀 공유 상태는 유지하며 A1S 개선은 다음 작업이다.
+
 현재 버전: **0.3.3** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
 팀 저장소: https://github.com/yijunghwan/Rog_Like_Game_Dev.Team_Four_Men

@@ -228,6 +228,29 @@ float AARPlayerCharacter::GetRollCooldownRemaining() const
 	return GetWorld() ? FMath::Max(0.0, RollCooldownEndsAt - UARTimeSubsystem::Now(this, EARTimeGroup::Player)) : 0.0f;
 }
 
+float AARPlayerCharacter::GetCalculatedRollDuration() const
+{
+	const float Distance = GetStatsComponent()->GetFinalStat(EARStatType::RollDistance);
+	const float Speed = GetStatsComponent()->GetFinalStat(EARStatType::RollSpeed);
+	const float Duration = bUseRollSpeedStat && FMath::IsFinite(Speed) && Speed > 0.0f
+		? Distance / Speed : (bUseRollSpeedStat ? 0.0f : RollDuration);
+	return FMath::IsFinite(Distance) && Distance > 0.0f && FMath::IsFinite(Duration)
+		&& Duration > SMALL_NUMBER ? Duration : 0.0f;
+}
+
+bool AARPlayerCharacter::IsRolling() const
+{
+	return ActiveRollHandle.IsValid() && GetActionComponent()->IsActionActive(ActiveRollHandle);
+}
+
+float AARPlayerCharacter::GetActiveRollProgress() const
+{
+	if (!IsRolling()) return 0.0f;
+	const TSharedPtr<FRootMotionSource> Motion = GetCharacterMovement()->GetRootMotionSourceByID(RollRootMotionId);
+	return Motion.IsValid() && Motion->Duration > SMALL_NUMBER
+		? FMath::Clamp(Motion->GetTime() / Motion->Duration, 0.0f, 1.0f) : 1.0f;
+}
+
 bool AARPlayerCharacter::TryStartRoll(bool bForceMouseDirection)
 {
 	if (bStartingRoll || bRollEndingPlay || !IsValid(this) || IsActorBeingDestroyed()
@@ -235,7 +258,7 @@ bool AARPlayerCharacter::TryStartRoll(bool bForceMouseDirection)
 		|| !GetMovementControlComponent()->CanMoveAtAll() || GetRollCooldownRemaining() > 0.0f) return false;
 	const TStrongObjectPtr<AARPlayerCharacter> OperationOwner(this);
 	TGuardValue<bool> StartingGuard(bStartingRoll, true);
-	const float Duration = RollDuration;
+	const float Duration = GetCalculatedRollDuration();
 	const float Distance = GetStatsComponent()->GetFinalStat(EARStatType::RollDistance);
 	if (!FMath::IsFinite(Duration) || Duration <= 0.0f || !FMath::IsFinite(Distance) || Distance <= 0.0f) return false;
 
@@ -293,6 +316,9 @@ bool AARPlayerCharacter::TryStartRoll(bool bForceMouseDirection)
 	Motion->Priority = 1000;
 	Motion->AccumulateMode = ERootMotionAccumulateMode::Override;
 	Motion->Duration = Duration;
+	// A roll finishes with zero velocity; preserve only its remaining travel on the
+	// last physics tick instead of ConstantForce's full-tick momentum default.
+	if (bUseRollSpeedStat) Motion->Settings.UnSetFlag(ERootMotionSourceSettingsFlags::DisablePartialEndTick);
 	Motion->Force = Direction * (Distance / Duration);
 	Motion->FinishVelocityParams.Mode = ERootMotionFinishVelocityMode::SetVelocity;
 	Motion->FinishVelocityParams.SetVelocity = FVector::ZeroVector;
