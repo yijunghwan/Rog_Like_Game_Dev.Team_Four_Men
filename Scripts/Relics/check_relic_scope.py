@@ -17,7 +17,7 @@ def main():
     root = Path(__file__).resolve().parents[2]
     baseline = json.loads((root / args.baseline).read_text(encoding='utf-8'))
     allowed = set(json.loads((root / args.allow_changes).read_text(encoding='utf-8'))) if args.allow_changes else set()
-    if any(not name.startswith('Content/Game/Objects/Items/Relics/') or not name.endswith('.uasset') for name in allowed):
+    if any(not name.startswith(('Content/Game/Objects/Items/Relics/', 'Content/Game/Art/Items/Relics/')) or not name.endswith('.uasset') for name in allowed):
         raise RuntimeError('Only relic-content assets may be exempted from the baseline')
     changed = [name for name, digest in baseline.items()
                if not (root / name).is_file()

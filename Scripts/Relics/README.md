@@ -1,5 +1,9 @@
 # 유물 콘텐츠 구현·검증
 
+상세 참고서: [구현 유물 132종 HTML](../../Docs/Guides/nsh/RELIC_CONTENT_REFERENCE_KO.html). 132종 효과·예외·비용·쿨다운·연결 연출·에셋 경로·직접 시험과12세트24단계를 설명한다. 기존 가이드 메인 페이지의 아이템 목록에서도 연다. 번호/이름/내용 검색·티어/타입/세트 필터·전체 펼치기·인쇄를 지원한다.
+
+문서 생성은 `generate_relic_content_guide.py`, 저장 DA/BP에서 읽은 문서용 데이터는 `relic_guide_snapshot.json`이다. 변경 뒤 Unreal Python commandlet로 생성기의 `--snapshot`을 실행하고 일반 Python으로 HTML을 생성한다. `--check`는 포함 수·구조·현행 파일 SHA·생성 결과를 검증한다. snapshot은 에셋을 저장/컴파일하지 않는다. ArtSource 원본 이미지/프레임은 문서에 넣지 않는다.
+
 현재 작업 표기: `0.2.0-relics-sets-1`(로컬 묶음 표기, 팀 VERSION 변경 아님). 개별 핵심 효과 132/132종. 실행 전에 기존 [유물 작업 검증](../../유물_작업검증.md)과 [프로젝트 작업·검증](../../Docs/History/작업_기록_검증.md)을 읽는다. [유물 콘텐츠 문서](../../Docs/Content/Relics/README.md)는 보조 참고 자료다.
 
 ## 폴더 구조
@@ -536,3 +540,43 @@ S04~S12의 21개 단계를 추가해 기존 S01~S03와 함께 **12세트·24단�
 - 보호 기준은 기존2173파일 전체 스냅샷에 이번 동기화 전 로컬 백업 SHA와 새 main Source/Config를 겹쳐 만든 derived_pre_migration.json. 보호2163파일 SHA·신규0·ArtSource ignore/추적0·nsh·Git whitespace 검사 통과. 백업과 달라진 내용은 허용된10개 유물BP 및 제작기/검사기/기록으로 한정했다.
 - 근거 Saved/Relics/main_sync_20261007의 before/local_files, dot_apply/dot_check, relic_pie/visual_pie, all_relics/saved_bindings, ui_check, scope/final.json. 자동 검사 Saved/Automation/MainSync016/index.json, 로그 Main016*.log 및 BuildEditor.log. test_relic_groggy_015_pie.py라는 기존 파일명은 유지하지만 현재0.1.6 자동 적용을 검사한다.
 - 기존 대기인 N086의 즉시 삭제된 적 처치 후 연쇄는 이번 main에도 위치 스냅샷 기능이 없어 해결되지 않았다. 공통 코드/기획을 임의로 바꾸지 않는다.
+
+
+## 2026-10-16 · 팀 main 0.3.2 수신
+
+- 작업 브랜치0.2.0에 main8b51c66 반영, 로컬 유물 설명 작업 보존. 유물132종 자체 에셋 수정 없음, ArtSource 추적0·업로드 없음.
+- 빌드·공통93·유물PIE169·연출PIE65·BP286컴파일/258연결·132종/676핵심·121연출/965프레임 통과. 수신 후 보호3350파일 SHA 동일. 레이아웃 경고1건은 로그에 보존했다.
+- N086용 피해 전 위치 스냅샷 API가0.2.1부터 제공되지만 유물 BP 새 연결은 미실행. 원탁(World0.001/Player1)과 World 기준 유물 효과 주기의 조합도 화면 검수가 필요하다.
+- 상세는 [작업 기록](../../Docs/Content/Relics/유물_제작_상세기록.md)의 2026-10-16 항목, 근거는 Saved/Relics/main_sync_20261016. 0.3.3 별도 브랜치·수동 화면/전 조합/최종 패키지·새 커밋/푸시는 당시 범위에서 제외했다.
+
+
+## 2026-10-16 · N086 위치 스냅샷 연결 완료
+
+- `BP_Relic_N086.HandleDamageHit`가 원래 대상 Actor 대신 `HitContext.TargetLocationSnapshot`을 사용한다. 사망 콜백에서 이동·즉시 삭제되어도 타격 당시 위치에서 탐색·벽 판정·번개 연결광을 처리한다. 250cm 최근접1명·위력55%·간격4초 유지, N008·공통 시스템은 보존했다.
+- N086 전용 PIE51개·기존 연출PIE65개·저장 재로드/컴파일·132종/676핵심/24단계·문서 생성/SHA 통과, 보호3349파일 동일·신규0·ArtSource 추적0. 수정 전 실패를 같은 즉시 삭제 시험으로 보존했다. 수동 화면·전체 조합·패키징은 미검증이다.
+- `fix_relic_n086_snapshot.py --apply`로 N086만 이행, 기본 실행은 검사. 회귀는 `test_relic_n086_snapshot_pie.py`. 근거 Saved/Relics/n086_snapshot_20261016, 자세한 내용은 상세 기록의 같은 날짜 항목을 따른다. 이전 N086 API/연결 대기 안내는 이 완료 기록으로 대체한다.
+
+
+## 2026-10-16 · 유물 픽셀 기준·보호막 방향 적용
+
+- 원본32×32px=100×100cm, PPU0.32. 유물Sprite132+VFX965프레임에 적용했다. 일반 연출은 기본 배율1, 장판·파동·광선·연쇄·예고 표식은 기존 판정 cm에 맞춰 배율을 보정했다. 원본 PNG·UI 이미지 픽셀·사거리·판정·피해는 유지한다.
+- 보호막 생성/유지/파괴는 소유자 카메라의 오른쪽/위쪽 축에 정렬해 그림 아래가 화면 아래를 보게 한다. 캐릭터/카메라/맵/공통 코드 수정 없음.
+- migrate_relic_pixel_scale.py --apply 이행, 기본 실행/--check 저장 검사.1230에셋 저장·신규0,132BP 비연출 핀 보존. 재로드 수정0·BP286/카탈로그/965프레임·D3D12 PIE78·N086PIE51·보호2120SHA·문서 생성/전체22HTML1989링크 통과. 실제 방향 비교는 Saved/Relics/pixel_scale_20261016/shield_orientation.png(왼쪽 이전/오른쪽 수정, 같은 방패 이미지의 진단 장면).
+- 초기 캡처의 Static 테스트 컴포넌트 문제를 수정한 로그와 백업은 같은 폴더에 보존했다. 사람의 원래 맵 플레이·전 조합·패키징은 별도다. 현재 기준은 상세 HTML에도 반영했다.
+
+
+## 2026-10-16 · 실제 픽셀 밀도 후속 수정
+
+- 모든121연출을 점검해 범위형31종284프레임을 실제32px/m 해상도로 재추출했다. 장판 N015/N083/N119/N127은128/96/160/192px, N009의650cm 광선은208px다. 작은 완성 PNG 확대 대신 기존 AI 고해상도 마스터를 사용하며 원본은 별도 보존한다.
+- 가변 길이 광선/연쇄7종은 유물 전용 M_RelicPixelDensity로 현재 길이의 픽셀 간격도 보정한다. 정수 픽셀 반올림 뒤 미세 배율로 기존cm를 유지하며 피해/판정/비용/수명·캐릭터/공통 코드/맵은 바꾸지 않는다. 아트 버전0.2.0-relics-vfx-2.
+- 제작: resize_relic_vfx.py → migrate_relic_vfx_density.py --apply. 저장 검사: migrate_relic_vfx_density.py --check, create_relic_vfx.py --check. 실제 재생: test_relic_vfx_density_pie.py. 실행 전 항상 루트 검증 파일을 읽는다.
+- 기존351에셋 수정·신규 머티리얼1개, 재로드 변경0·BP286/258연결·965프레임·D3D12 PIE97·GPU 픽셀 격자 비교14·보호2999SHA·카탈로그/문서 통과. ArtSource Git 추적0/외부 업로드 없음, 커밋/푸시 없음. 수동 원래 맵·패키징은 별도다.
+- 근거/백업 Saved/Relics/density32_20261016, 초기 오류와 보완은 상세 기록의 같은 날짜 후속 항목 참조.
+
+## 2026-10-24 · 유물 아트 가독성 보정
+
+- 아이콘8종(N013/037/056/099/105/116/121/131)과 N019/N127 장판·N123/N125 보호막6종을 재제작했다. 아이콘32px, 장판141/192px, 보호막48px로 적용하며 효과·수치·거리·판정은 유지한다.
+- 연쇄/광선7종은 resize_relic_vfx.py의 끝점 추출을 보정했다. 새 그림이 이전 PaperSprite 렌더 영역에 잘리는 문제는 선택한 스프라이트의 SourceBoundingBox 렌더 영역으로 해결했다. 프레임 수/시간/루프/화면 아래 정렬은 유지한다.
+- 선택 재임포트는 refresh_relic_art.py --icons ... --vfx ...; --check는 저장 검사만 수행한다. preview_relic_vfx.py는 실제 병합 명세에서121종·965프레임 미리보기를 갱신한다. 순수 래스터 회귀는 test_relic_vfx_raster.py다.
+- 기존149아트 에셋 저장·신규0, 재로드 수정0·121종/965프레임·밀도31종/284프레임/36연결·D3D12 PIE97·GPU14·설명서 검사 통과. 근거 Saved/Relics/art_quality_fix_20261024. 원래 맵 수동 플레이·모든 조합·패키징은 미검증이다.
+- 원본/이전 제작물은 ArtSource/Items/Relics/QualityRevision_20261024에 보존했다. ArtSource 추적0·외부 업로드/커밋/푸시 없음.
