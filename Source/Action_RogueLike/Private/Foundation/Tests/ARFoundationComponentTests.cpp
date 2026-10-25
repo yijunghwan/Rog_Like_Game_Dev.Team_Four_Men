@@ -2850,6 +2850,168 @@ bool FARDotRefreshTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+namespace ARDotOptionsTests
+{
+	struct FFixture
+	{
+		ARFoundationTests::FScopedTestWorld World;
+		AARPlayerCharacter* Attacker;
+		AARBaseEnemy* Target;
+		UARCombatSubsystem* Combat;
+		FARDamageOverTimeSpec Spec;
+		bool bApplied = false;
+		EARRequestResult Reason = EARRequestResult::Rejected;
+		FFixture()
+		{
+			Attacker = World.World->SpawnActor<AARPlayerCharacter>();
+			Target = World.World->SpawnActor<AARBaseEnemy>();
+			ARFoundationTests::BeginCombatActor(Attacker, 100.0f);
+			ARFoundationTests::BeginCombatActor(Target, 1000.0f);
+			Combat = World.World->GetSubsystem<UARCombatSubsystem>();
+			Spec = ARFoundationTests::MakeDotSpec(Attacker, Target, TEXT("OptionsBurn"), EARDotStackPolicy::RefreshSameName);
+			Spec.DamageRequest.Source.SourceId = TEXT("Test.DotOptions");
+			Spec.DamageRequest.bIgnoreDamageNameInterval = true;
+			Spec.DamageRequest.bApplyOnHitEffects = false;
+			Spec.DamageRequest.bApplyGroggyDamage = false;
+			Spec.bApplyStaggerAndGroggyEachTick = false;
+		}
+		FARDotHandle Apply(const FARDotApplyOptions& Options = FARDotApplyOptions())
+		{
+			return UARCombatBlueprintLibrary::ApplyDamageOverTimeWithOptions(World.World, Spec, Options, bApplied, Reason);
+		}
+		void Advance(float Seconds) { ARFoundationTests::AdvanceDotTime(World.World, Combat, Seconds); }
+		float HP() const { return Target->GetHealthComponent()->GetCurrentHealth(); }
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDotOptionsCompatibilityTest,
+	"AR.Foundation.Combat.DotOptions.Compatibility", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARDotOptionsCompatibilityTest::RunTest(const FString& Parameters)
+{
+	TestEqual(TEXT("Legacy Independent enum value"), static_cast<uint8>(EARDotStackPolicy::Independent), uint8(0));
+	TestEqual(TEXT("Legacy RefreshSameName enum value"), static_cast<uint8>(EARDotStackPolicy::RefreshSameName), uint8(1));
+	TArray<FName> Names;
+	for (TFieldIterator<FProperty> It(FARDamageOverTimeSpec::StaticStruct()); It; ++It) Names.Add(It->GetFName());
+	const TArray<FName> OldFields = {TEXT("DamageRequest"), TEXT("Duration"), TEXT("TickInterval"), TEXT("DotName"), TEXT("StackPolicy"), TEXT("bApplyStaggerAndGroggyEachTick"), TEXT("StaggerTemplate")};
+	TestTrue(TEXT("Legacy Spec fields and order unchanged"), Names == OldFields);
+	const UFunction* Old = UARCombatBlueprintLibrary::StaticClass()->FindFunctionByName(TEXT("ApplyDamageOverTime"));
+	TestNotNull(TEXT("Legacy BP function retained"), Old);
+	Names.Reset();
+	if (Old) for (TFieldIterator<FProperty> It(Old); It; ++It) if (It->HasAnyPropertyFlags(CPF_Parm)) Names.Add(It->GetFName());
+	const TArray<FName> OldPins = {TEXT("WorldContextObject"), TEXT("Spec"), TEXT("bSuccess"), TEXT("FailureReason"), TEXT("ReturnValue")};
+	TestTrue(TEXT("Legacy BP pins retained"), Names == OldPins);
+	const FARDotApplyOptions Defaults;
+	TestFalse(TEXT("New node defaults to preserving tick schedule"), Defaults.bResetTickOnRefresh);
+	TestEqual(TEXT("New node defaults to single duration refresh"), Defaults.ReapplyPolicy, EARDotReapplyPolicy::RefreshDuration);
+
+	ARDotOptionsTests::FFixture F;
+	const FARDotHandle Configured = F.Apply();
+	TestTrue(TEXT("Configured node applies"), F.bApplied && Configured.IsValid());
+	F.Advance(0.125f);
+	const FARDotHandle Legacy = F.Combat->ApplyDamageOverTime(F.Spec, F.bApplied, F.Reason);
+	TestTrue(TEXT("Legacy same name uses its own instance"), Legacy.IsValid() && Legacy != Configured);
+	F.Advance(0.0625f);
+	const FARDotHandle LegacyAgain = F.Combat->ApplyDamageOverTime(F.Spec, F.bApplied, F.Reason);
+	TestTrue(TEXT("Legacy refresh still returns legacy handle"), LegacyAgain == Legacy);
+	F.Advance(0.0625f);
+	TestEqual(TEXT("Legacy refresh cannot move configured quarter-second tick"), F.HP(), 990.0f);
+	TestEqual(TEXT("Legacy and opt-in domains remain separate"), F.Combat->GetActiveDamageOverTimeCount(F.Target), 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDotOptionsRefreshTest,
+	"AR.Foundation.Combat.DotOptions.RefreshPreservesTicks", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARDotOptionsRefreshTest::RunTest(const FString& Parameters)
+{
+	ARDotOptionsTests::FFixture F;
+	const FARDotHandle Original = F.Apply();
+	for (int32 I = 0; I < 8; ++I)
+	{
+		F.Advance(0.125f);
+		TestTrue(TEXT("Frequent refresh retains handle"), F.Apply() == Original && F.bApplied);
+	}
+	TestEqual(TEXT("Eight refreshes did not starve the four original ticks"), F.HP(), 960.0f);
+	TestEqual(TEXT("Refresh stays non-stacking"), F.Combat->GetActiveDamageOverTimeCount(F.Target), 1);
+	F.Advance(1.0f);
+	TestEqual(TEXT("Final refreshed lifetime has four more ticks"), F.HP(), 920.0f);
+	TestEqual(TEXT("Refreshed effect expires"), F.Combat->GetActiveDamageOverTimeCount(F.Target), 0);
+	F.Apply();
+	TestTrue(TEXT("New application after expiration gets new handle"), F.bApplied);
+	F.Advance(0.125f);TestEqual(TEXT("New DOT does not inherit stale due tick"), F.HP(), 920.0f);
+	F.Advance(0.125f);TestEqual(TEXT("New DOT waits its own quarter second"), F.HP(), 910.0f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDotOptionsResetTest,
+	"AR.Foundation.Combat.DotOptions.ExplicitReset", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARDotOptionsResetTest::RunTest(const FString& Parameters)
+{
+	ARDotOptionsTests::FFixture F;
+	FARDotApplyOptions Options; Options.bResetTickOnRefresh = true;
+	const FARDotHandle Original = F.Apply(Options);
+	F.Advance(0.125f);TestTrue(TEXT("Explicit reset refresh keeps handle"), F.Apply(Options) == Original);
+	F.Advance(0.125f);TestEqual(TEXT("Checked reset moves the previous quarter-second reservation"), F.HP(), 1000.0f);
+	F.Advance(0.125f);TestEqual(TEXT("Checked reset schedules first tick after refresh"), F.HP(), 990.0f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDotOptionsStackTest,
+	"AR.Foundation.Combat.DotOptions.StackAndRefresh", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARDotOptionsStackTest::RunTest(const FString& Parameters)
+{
+	ARDotOptionsTests::FFixture F;
+	FARDotApplyOptions Options; Options.ReapplyPolicy = EARDotReapplyPolicy::StackAndRefreshDuration; Options.MaxStacks = 2;
+	const FARDotHandle First = F.Apply(Options);
+	F.Advance(0.125f);const FARDotHandle Second = F.Apply(Options);
+	TestTrue(TEXT("New stack has own removable handle"), First.IsValid() && Second.IsValid() && First != Second);
+	F.Advance(0.125f);TestEqual(TEXT("First stack kept its old tick"), F.HP(), 990.0f);
+	F.Advance(0.125f);TestEqual(TEXT("Second stack has independent first-tick delay"), F.HP(), 980.0f);
+	const FARDotHandle Capped = F.Apply(Options);
+	TestTrue(TEXT("At cap return an existing handle"), F.bApplied && (Capped == First || Capped == Second));
+	TestEqual(TEXT("At cap refresh without adding a third stack"), F.Combat->GetActiveDamageOverTimeCount(F.Target), 2);
+	F.Advance(0.125f);TestEqual(TEXT("At-cap refresh kept the first stack reservation"), F.HP(), 970.0f);
+	F.Spec.DamageRequest.BaseDamage = 11.0f;
+	AddExpectedError(TEXT("Configured DOT OptionsBurn has mismatched"), EAutomationExpectedErrorFlags::Contains, 1);
+	TestFalse(TEXT("Mismatched reapplication fails atomically"), F.Apply(Options).IsValid() || F.bApplied);
+	F.Spec.DamageRequest.BaseDamage = 10.0f;
+	F.Advance(1.0f);
+	TestEqual(TEXT("Both refreshed stacks retained their schedules through common expiry"), F.HP(), 900.0f);
+	TestEqual(TEXT("All refreshed stacks expire together"), F.Combat->GetActiveDamageOverTimeCount(F.Target), 0);
+	F.Apply(Options);F.Apply(Options);
+	TestTrue(TEXT("Individual stack removal works"), F.Combat->RemoveDamageOverTime(F.Apply(Options)));
+	TestEqual(TEXT("One stack remains"), F.Combat->GetActiveDamageOverTimeCount(F.Target), 1);
+	TestEqual(TEXT("Source cleanup removes remaining configured stack"), F.Combat->RemoveDamageOverTimeBySource(F.Target, F.Spec.DamageRequest.Source.Category, F.Spec.DamageRequest.Source.SourceId), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARDotOptionsIndependentTest,
+	"AR.Foundation.Combat.DotOptions.IndependentAndValidation", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARDotOptionsIndependentTest::RunTest(const FString& Parameters)
+{
+	ARDotOptionsTests::FFixture F;
+	FARDotApplyOptions Options; Options.ReapplyPolicy = EARDotReapplyPolicy::Independent;
+	F.Spec.DotName = NAME_None;
+	F.Apply(Options);F.Apply(Options);
+	TestEqual(TEXT("Independent mode adds even with unnamed DOT"), F.Combat->GetActiveDamageOverTimeCount(F.Target), 2);
+	F.Advance(0.25f);TestEqual(TEXT("Independent instances both deal damage when name throttle bypassed"), F.HP(), 980.0f);
+	F.Advance(0.75f);TestEqual(TEXT("Independent instances each finish four ticks"), F.HP(), 920.0f);
+	Options.ReapplyPolicy = EARDotReapplyPolicy::RefreshDuration;
+	TestFalse(TEXT("Refresh requires a name"), F.Apply(Options).IsValid());
+	F.Spec.DotName = TEXT("OptionsBurn");Options.ReapplyPolicy = EARDotReapplyPolicy::StackAndRefreshDuration;Options.MaxStacks = 0;
+	TestFalse(TEXT("Stack cap zero rejected"), F.Apply(Options).IsValid());
+	Options.MaxStacks = 2;F.Spec.TickInterval = 0.0f;
+	TestFalse(TEXT("Invalid interval rejected before any effect"), F.Apply(Options).IsValid());
+	TestEqual(TEXT("Invalid definition result"), F.Reason, EARRequestResult::InvalidDefinition);
+	TestEqual(TEXT("Invalid requests did not add effects"), F.Combat->GetActiveDamageOverTimeCount(F.Target), 0);
+	F.Spec.TickInterval = 0.25f;Options.ReapplyPolicy = EARDotReapplyPolicy::RefreshDuration;
+	F.Apply(Options);
+	F.Spec.DamageRequest.Source.SourceId = TEXT("Test.OtherDotOptions");F.Apply(Options);
+	TestEqual(TEXT("Different source ids do not refresh each other"), F.Combat->GetActiveDamageOverTimeCount(F.Target), 2);
+	F.Attacker->Destroy();F.Advance(1.0f);
+	TestEqual(TEXT("Configured DOTs retain existing snapshot lifetime after attacker destruction"), F.HP(), 840.0f);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARShieldLifoAndExpiryTest,
 	"AR.Foundation.Health.ShieldLifoAndExpiry",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

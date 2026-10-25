@@ -17,6 +17,9 @@ struct FARActiveDotInstance
 	FAROffensiveStatSnapshot LastOffensiveSnapshot;
 	double ExpireAt = 0.0;
 	double NextTickAt = 0.0;
+	// Opt-in domain prevents legacy same-name refreshes from mutating configured instances.
+	bool bUsesApplyOptions = false;
+	FARDotApplyOptions ApplyOptions;
 };
 
 UCLASS()
@@ -38,6 +41,10 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="AR|Combat")
 	FARDotHandle ApplyDamageOverTime(const FARDamageOverTimeSpec& Spec, bool& bSuccess, EARRequestResult& FailureReason);
+
+	/** New optional policies; the legacy function and defaults are unchanged. */
+	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(DisplayName="Apply Damage Over Time (Options)", AutoCreateRefTerm="Options"))
+	FARDotHandle ApplyDamageOverTimeWithOptions(const FARDamageOverTimeSpec& Spec, const FARDotApplyOptions& Options, bool& bSuccess, EARRequestResult& FailureReason);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Combat")
 	bool RemoveDamageOverTime(FARDotHandle Handle);

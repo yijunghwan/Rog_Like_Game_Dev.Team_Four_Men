@@ -82,6 +82,7 @@ UARStatsComponent::UARStatsComponent()
 	BaseStats.Add(EARStatType::StaminaRecoveryDelay, 1.0f);
 	BaseStats.Add(EARStatType::RollStaminaCost, 20.0f);
 	BaseStats.Add(EARStatType::RollDistance, 350.0f);
+	BaseStats.Add(EARStatType::RollSpeed, 700.0f);
 	BaseStats.Add(EARStatType::RollEvasionDuration, 0.25f);
 	BaseStats.Add(EARStatType::MaxMana, 100.0f);
 	BaseStats.Add(EARStatType::MaxConsumableSlots, 3.0f);
@@ -636,6 +637,7 @@ float UARStatsComponent::ApplySafetyRules(EARStatType StatType, float Value) con
 	case EARStatType::MoveSpeed:
 	case EARStatType::CriticalDamage:
 	case EARStatType::RollStaminaCost:
+	case EARStatType::RollSpeed:
 		return FMath::Max(0.0f, Value);
 	case EARStatType::AttackSpeed: return FMath::Max(1.0f, Value);
 	case EARStatType::Evasion: return FMath::Clamp(Value, 0.0f, FMath::Min(MaxEvasion, 100.0f));

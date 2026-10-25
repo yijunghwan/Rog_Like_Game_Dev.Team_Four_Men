@@ -49,6 +49,17 @@ FARDotHandle UARCombatBlueprintLibrary::ApplyDamageOverTime(const UObject* World
 	return FARDotHandle();
 }
 
+FARDotHandle UARCombatBlueprintLibrary::ApplyDamageOverTimeWithOptions(const UObject* WorldContextObject, const FARDamageOverTimeSpec& Spec, const FARDotApplyOptions& Options, bool& bSuccess, EARRequestResult& FailureReason)
+{
+	if (UARCombatSubsystem* Combat = GetCombatSubsystem(WorldContextObject))
+	{
+		return Combat->ApplyDamageOverTimeWithOptions(Spec, Options, bSuccess, FailureReason);
+	}
+	bSuccess = false;
+	FailureReason = EARRequestResult::InvalidOwner;
+	return FARDotHandle();
+}
+
 bool UARCombatBlueprintLibrary::RemoveDamageOverTime(const UObject* WorldContextObject, FARDotHandle Handle)
 {
 	if (UARCombatSubsystem* Combat = GetCombatSubsystem(WorldContextObject))

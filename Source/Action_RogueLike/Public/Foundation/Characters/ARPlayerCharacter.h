@@ -62,6 +62,13 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="AR|Roll") bool TryStartRoll(bool bForceMouseDirection = false);
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetRollCooldownRemaining() const;
+	/** Preview of the next accepted roll. Invalid/nonpositive speed or distance returns zero. */
+	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetCalculatedRollDuration() const;
+	/** Uses the actual root-motion clock, not a second Blueprint timer. Zero when inactive. */
+	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetActiveRollProgress() const;
+	UFUNCTION(BlueprintPure, Category="AR|Roll") bool IsRolling() const;
+	/** Opt-in preserves existing pawns' RollDuration. Stats are snapshotted at acceptance. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Roll") bool bUseRollSpeedStat = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Roll") EARRollDirectionMode RollDirectionMode = EARRollDirectionMode::MovementOrMouse;
 
 	UFUNCTION(BlueprintCallable, Category="AR|Player") void SetGameplayInputBlocked(bool bBlocked);
@@ -150,6 +157,7 @@ private:
 	friend class FARPlayerDashCooldownTest;
 	friend class FARPlayerSkillInputPhasesTest;
 	friend class FARPlayerRollAnimationEventsTest;
+	friend class FARPlayerRollSpeedTest;
 	// Input Action identity -> accepted groups for that press. Release never re-resolves a tag or equipped slot.
 	TMap<const UInputAction*, TArray<FARSkillGroupHandle>> PressedSkillInputs;
 	FVector2D CurrentMoveInput = FVector2D::ZeroVector;
