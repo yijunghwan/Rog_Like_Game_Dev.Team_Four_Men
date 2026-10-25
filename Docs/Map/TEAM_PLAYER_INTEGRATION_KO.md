@@ -1,5 +1,7 @@
 # 현재 팀 플레이어로 맵 실행
 
+2026-10-25 현재 통합본 후속: 시작 맵을 `Test_Level2`로 지정하고 프로젝트 기본 및 `LevelTestXY`/기존 `Test_Level`/`L_ExcaliburTrial`의 GameMode를 테스트2의 기존 `/Game/Game/Tests/Blueprints/BP_TestPlayer`로 맞췄다. 이 게임모드는 이미 `/Game/Game/Objects/Characters/Player/BP_Player_Pixel`을 생성한다. 별도 게임모드를 만들거나 기존 게임모드/플레이어 에셋을 수정하지 않았다. 테스트2와 던전의 실제 자동 생성·빙의·이동·달리기/구르기25검사를 확인했다. 아래 예전 `BP_TestGameMode`/`BP_test_Player` 안내는 과거 연결 기록이다. 근거는 `Saved/PlayerDefaults_20261025`.
+
 연결·검증 기준: 2026-10-13. 공유 작업 브랜치: `feature/map-integration`. 2026-10-14 사용자 요청으로 현재 맵 연결 작업을 개발 중 저장본으로 공유한다. 버전 파일은 기존 `0.3.1`을 유지하며 정식 릴리스·main/update 반영·도트 배율 통일을 의미하지 않는다.
 
 ## 실행

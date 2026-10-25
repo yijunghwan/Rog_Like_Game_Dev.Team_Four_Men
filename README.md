@@ -1,10 +1,12 @@
 # Action_RogueLike — Team Four Men
 
-현재 폴더는 별도 로컬 통합본이다. `origin/update`의0.3.4에 플레이어·엑스칼리버 후속0.3.3.3을 합쳤다. [통합 범위·검사 상태](Docs/Integration/UPDATE034_INTEGRATION_KO.md)를 확인한다. 원래 프로젝트 폴더와 main/update는 그대로이며 이 통합 브랜치는 아직 공유 반영하지 않는다.
+현재 시작 맵은 `Test_Level2`다. 프로젝트 기본과 기존 테스트 맵·엑스칼리버 시험장·던전 `LevelTestXY`는 테스트2의 기존 `BP_TestPlayer` 게임모드를 재사용해 `BP_Player_Pixel`을 생성한다. 게임모드·플레이어 에셋은 그대로이며 시작 설정과3개 맵의 GameMode Override만 변경했다.
 
-현재 버전: **0.3.4** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+이 작업 브랜치는 0.3.3 이후의 플레이어·엑스칼리버 로컬 작업과 미정식0.3.4 작업분을 합친 **0.4.0**이다. [0.3.3 대비 패치노트](Docs/History/PATCH_NOTES_0_4_0_KO.md)와 [통합 검사 기록](Docs/Integration/UPDATE034_INTEGRATION_KO.md)을 확인한다. 원래 프로젝트 폴더는 유지하며 main/update 반영과 릴리스 태그 생성은 별도다.
 
-로컬 인게임 패치 **0.3.3.3** / HTML 연출 **0.3.3.0**. 달리기 재생 속도·마우스 검 대기·X 및 효과 앞뒤 보정은 [로컬 패치 기록](LOCAL_PATCHES.md) 및 [최신 표시 설정](Docs/Content/Player/PLAYER_LOCAL_0333_KO.md)을 따른다. 구르기·먼지의 기본 연결은 [0.3.3.2 안내](Docs/Content/Player/PLAYER_LOCAL_0332_KO.md)에 보존했다. 이 작업의 제작 기준은0.3.3이며 통합 브랜치의 VERSION은0.3.4다.
+현재 버전: **0.4.0** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+
+0.4.0에는 로컬 후속 **0.3.3.3**까지 포함했다. 별도 HTML 연출은 **0.3.3.0**으로 게임과 구분한다. 달리기·마우스 검 대기·효과 앞뒤는 [로컬 기록](LOCAL_PATCHES.md) 및 [표시 설정](Docs/Content/Player/PLAYER_LOCAL_0333_KO.md), 구르기·먼지 기본 연결은 [0.3.3.2 안내](Docs/Content/Player/PLAYER_LOCAL_0332_KO.md)를 따른다. 과거 문서의 버전은 제작 당시 이력이다.
 
 엑스칼리버 AAA·1S의 현재 로컬 아트는 [2026-10-25 확정32×32 검풍](Docs/Content/Weapons/EXCALIBUR_THRUST32_KO.md)이다. 플레이어 양옆을 감싸고 뒤끝이 열린1S/은백색 AAA, 전방200cm와 최신HTML·원본 묶음이 연결돼 있다. 0.3.3.1에서 중심·타이밍·A1S 첫타 수명을 보정했다. 세부는 로컬 패치 기록을 따른다.
 
