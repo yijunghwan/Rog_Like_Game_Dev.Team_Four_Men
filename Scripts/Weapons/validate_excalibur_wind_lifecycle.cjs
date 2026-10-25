@@ -1,0 +1,23 @@
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),cp=require('child_process');
+const project=path.resolve(__dirname,'../..'),workspace=path.dirname(project),out=path.join(project,'Saved/Excalibur_WindLifecycle_20261024');
+const read=p=>JSON.parse(fs.readFileSync(path.join(out,p),'utf8')),sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const checks=[],check=(name,v,details)=>{checks.push({name,success:!!v,details});if(!v)throw Error(name+' '+JSON.stringify(details));},report={checks};
+try{
+ const before=read('before.json'),patch=read('patch.json'),allowed=Object.fromEntries(['Visual','Attack'].map(r=>[path.join('Content/Game/Objects/Items/Weapons/Excalibur/Actors','BP_Excalibur_'+r+'.uasset'),r]));
+ const changed=Object.entries(before.files).filter(([p,h])=>!fs.existsSync(path.join(project,p))||sha(path.join(project,p))!==h).map(([p])=>p);
+ check('Only the two approved saved game assets changed',changed.length===2&&changed.every(p=>allowed[p]),changed);
+ check('Saved BP hashes match receipt',changed.every(p=>sha(path.join(project,p))===patch.hashes[allowed[p]]));
+ let added=[];for(const root of ['Content','Source','Config']){const walk=p=>{for(const d of fs.readdirSync(p,{withFileTypes:true})){const f=path.join(p,d.name);if(d.isDirectory())walk(f);else if(!Object.hasOwn(before.files,path.relative(project,f)))added.push(path.relative(project,f));}};walk(path.join(project,root));}
+ check('No new game/source/config files',added.length===0,added);check('Version unchanged',fs.readFileSync(path.join(project,'VERSION'),'utf8').trim()==='0.3.3');
+ for(const [file,min]of [['native.json',317],['html.json',149]]){const d=read(file);check(file,d.success&&!d.error&&d.checks.length>=min&&d.checks.every(c=>(c.passed??c.success)===true),{checks:d.checks.length});}
+ const native=read('native.json');check('All22 native scenarios',native.cases.length===22);check('Independent high-speed overlap',native.cases.find(c=>c.name==='Overlap').max_winds>=2);
+ for(const name of ['Cancel','Drop','Death'])check('Cleanup verified '+name,native.cases.find(c=>c.name===name).rows.at(-1).count===0);
+ const gpu=read('GPU/capture.json');check('Six actual GPU captures',gpu.success&&!gpu.error&&gpu.rows.length===6&&gpu.rows.every(r=>fs.existsSync(path.join(out,'GPU',r.capture))));check('All GPU winds use stable translucent material',gpu.rows.every(r=>r.winds.length>0&&r.winds.every(w=>w.material.includes('/M_Excalibur_PixelExposureStable.'))));
+ const python='C:/Users/ghksd/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe',code="from pathlib import Path;from PIL import Image;import json\np=Path("+JSON.stringify(path.join(out,'GPU').replaceAll('\\','/'))+");rows=[]\nfor f in sorted(p.glob('[0-9][0-9]_*.png')):\n im=Image.open(f).convert('RGB');px=list(im.get_flattened_data());bg=px[0];rows.append(dict(file=f.name,nonBackground=sum(x!=bg for x in px),bright=sum(max(x)>180 for x in px)))\nprint(json.dumps(rows))";
+ report.pixels=JSON.parse(cp.execFileSync(python,['-c',code],{encoding:'utf8'}));check('GPU captures contain visible bright winds',report.pixels.length===6&&report.pixels.every(r=>r.nonBackground>1000&&r.bright>300));
+ const dirs=[path.join(workspace,'엑스칼리버/현재확정시안/05_WindTiming_20261024'),path.join(project,'ArtSource/Items/Weapons/Excalibur/05_WindTiming_20261024')];
+ for(const dir of dirs){const policy=JSON.parse(fs.readFileSync(path.join(dir,'wind-policy.json'),'utf8'));check('Confirmed source policy '+dir,policy.policy.peakPlayerSeconds===.1&&policy.policy.minimumDecayStagePlayerSeconds===.04&&!policy.policy.residualCorrection);for(const row of policy.files)check('Current source matches bundle '+row.relative,sha(path.join(workspace,row.relative))===row.sha256&&sha(path.join(dir,'Sources/HTML-active',row.relative))===row.sha256);}
+ const excluded=cp.execFileSync('git',['-C',project,'check-ignore','--no-index','--','ArtSource/Items/Weapons/Excalibur/05_WindTiming_20261024/wind-policy.json'],{encoding:'utf8'});check('ArtSource remains Git excluded',excluded.includes('05_WindTiming'));
+ const errors=fs.readFileSync(path.join(project,'Saved/Logs/Excalibur_WindNative_20261024.log'),'utf8').split(/\r?\n/).filter(l=>/Blueprint Runtime Error|Accessed None|PIE: Error|LogScript: Warning:.*(?:None|접근)/i.test(l));check('No native BP access/runtime errors',errors.length===0,errors.slice(0,4));report.protectedFiles=patch.protectedFiles;report.success=true;
+}catch(e){report.success=false;report.error=e.stack;process.exitCode=1;}
+fs.writeFileSync(path.join(out,'validation.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

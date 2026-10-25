@@ -41,11 +41,11 @@ Apply Action Super Armor / Apply Action CC Immunity도 변경 이벤트 뒤에 �
 | Target Velocity Snapshot | 타격 당시 대상의 속도 |
 | Has Attacker Spatial Snapshot | 공격자 위치를 캡처했는지 확인. 공격자 없는 DOT 등은 false 가능 |
 | Attacker Location Snapshot | 타격 당시 공격자 Actor 원점의 월드 위치 |
-| Source Snapshot | 원래 피해 요청의 Source Category / Source Id / Source Object / Display Name |
+| Source Snapshot | 원래 피해 요청의 Source Category / Source Id / Display Name (현재 FARSourceInfo의3개 필드) |
 | Damage Name Snapshot | 원래 피해 요청의 Damage Name |
 | Attack Tag Snapshot | 원래 피해 요청의 Attack Tag |
 
-위치는 충돌 지점/접촉 법선이 아니라 Actor 원점이다. Source Object와 Attacker/Target 같은 UObject 참조는 삭제 이후 유효성을 보장하지 않는다. 삭제 이후 연출·연쇄의 기준점에는 위치 값과 캡처 여부 플래그를 사용한다. 위치가 (0,0,0)이어도 정상 위치일 수 있으므로 0인지로 캡처 성공을 판정하지 않는다.
+위치는 충돌 지점/접촉 법선이 아니라 Actor 원점이다. Attacker/Target 같은 UObject 참조는 삭제 이후 유효성을 보장하지 않는다. Source Snapshot에는 Source Object 필드가 없다(2026-10-11 현재 헤더 기준으로 문서 정정). 삭제 이후 연출·연쇄의 기준점에는 위치 값과 캡처 여부 플래그를 사용한다. 위치가 (0,0,0)이어도 정상 위치일 수 있으므로 0인지로 캡처 성공을 판정하지 않는다.
 
 피해 노드 Return Value / On Damage Hit / On Damage Received / On Damage Applied:
 

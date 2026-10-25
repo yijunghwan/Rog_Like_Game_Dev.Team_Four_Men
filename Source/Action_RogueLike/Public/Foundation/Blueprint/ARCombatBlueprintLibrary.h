@@ -23,6 +23,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(WorldContext="WorldContextObject"))
 	static FARDotHandle ApplyDamageOverTime(const UObject* WorldContextObject, const FARDamageOverTimeSpec& Spec, bool& bSuccess, EARRequestResult& FailureReason);
 
+	/** Opt-in DOT policies. Options override Spec.StackPolicy. Existing nodes are not migrated. */
+	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(WorldContext="WorldContextObject", DisplayName="Apply Damage Over Time (Options)", AutoCreateRefTerm="Options", Keywords="DOT Stack Refresh Preserve Tick"))
+	static FARDotHandle ApplyDamageOverTimeWithOptions(const UObject* WorldContextObject, const FARDamageOverTimeSpec& Spec, const FARDotApplyOptions& Options, bool& bSuccess, EARRequestResult& FailureReason);
+
 	UFUNCTION(BlueprintCallable, Category="AR|Combat", meta=(WorldContext="WorldContextObject"))
 	static bool RemoveDamageOverTime(const UObject* WorldContextObject, FARDotHandle Handle);
 

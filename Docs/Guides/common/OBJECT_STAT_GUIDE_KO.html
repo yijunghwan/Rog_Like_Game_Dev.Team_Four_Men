@@ -75,7 +75,8 @@ const stats = [
 ['StaminaRecoveryPerSecond','초당 스태미나 회복량','자원·플레이어','스태미나/초','소비 후 회복 지연이 지난 뒤 자동 재생되는 양입니다.','Stamina Component 필요. 사용 시 음수는 0으로 취급합니다.'],
 ['StaminaRecoveryDelay','스태미나 회복 지연','자원·플레이어','초','마지막 성공한 소비 이후 회복을 기다리는 시간입니다.','Stamina Component 필요. 사용 시 음수는 0으로 취급합니다.'],
 ['RollStaminaCost','구르기 스태미나 비용','자원·플레이어','스태미나','플레이어가 구르기/대시 한 번을 시작할 때 지불할 양입니다.','최종 최소 0. DA에 등록한 스킬 비용과 별개인 플레이어 구르기 경로입니다.'],
-['RollDistance','구르기 거리','자원·플레이어','uu (기본 cm)','플레이어 구르기/대시의 목표 이동 거리입니다.','Roll Duration 설정과 함께 이동을 결정합니다. 충돌·이동 잠금 때문에 실제 이동이 짧아질 수 있습니다.'],
+['RollDistance','구르기 거리','자원·플레이어','uu (기본 cm)','플레이어 구르기/대시의 목표 이동 거리입니다.','Use Roll Speed Stat=true면 거리÷Roll Speed로 시간 계산, false면 기존 Roll Duration을 사용합니다. 충돌 때문에 실제 이동은 짧아질 수 있습니다.'],
+['RollSpeed','구르기 속도','자원·플레이어','cm / Player초','Use Roll Speed Stat을 켠 플레이어의 구르기 이동 속도입니다.','저장 번호53 추가, 기존 번호 유지. 시작 시 거리·속도를 확정하고 진행 중 변경은 다음 구르기부터 적용합니다. 0이면 시작을 거절합니다.'],
 ['RollEvasionDuration','구르기 회피 보장 시간','자원·플레이어','초','구르기 시작 시 적용하는 회피 보장 효과의 지속시간입니다.','숫자 회피력 증가와 다릅니다. 실제 구르기 경로에서 사용하며 0이면 지속시간 0의 보장이 생성되지 않습니다.'],
 ['MaxMana','최대 MP','자원·플레이어','MP','Mana Component가 사용하는 최대량입니다.','최종 최소 0. 최대량 증가만으로 현재 MP를 즉시 회복하지 않습니다.'],
 ['ManaRecoveryPerSecond','초당 MP 회복량','자원·플레이어','MP/초','Mana Component가 매 프레임 자동 재생하는 양입니다.','기본 0. 스태미나와 달리 별도의 MP 회복 지연 스탯은 없습니다.'],
@@ -88,7 +89,7 @@ const contentKeys=new Set(['RecoveryPower','AttackSpeed','Range','Luck','Money']
 const groggyKeys=new Set(['GroggyDamageResistance','MaxGroggy','GroggyRecoveryDelay','GroggyRecoveryPerSecond']);
 const staminaKeys=new Set(['MaxStamina','StaminaRecoveryPerSecond','StaminaRecoveryDelay']);
 const manaKeys=new Set(['MaxMana','ManaRecoveryPerSecond']);
-const rollKeys=new Set(['RollStaminaCost','RollDistance','RollEvasionDuration']);
+const rollKeys=new Set(['RollStaminaCost','RollDistance','RollSpeed','RollEvasionDuration']);
 const outgoingKeys=new Set(['AttackPower','SpellPower','StaggerPower','CriticalChance','CriticalDamage','DefensePenetration','OverallDamageAmplification','DirectDamageAmplification','DamageOverTimeAmplification','PhysicalDamageAmplification','FireDamageAmplification','MagicDamageAmplification','GroggyDamageAmplification']);
 const profile={
 player:['플레이어 · ARPlayerCharacter','<p>ARBaseCharacter의 스탯·체력·상태이상·경직·액션·이동 제어에 MP·스태미나·Loadout·소모품 기능이 추가됩니다. 아래 “시스템 사용”도 실제 피해 요청이나 해당 기능을 실행할 때 적용된다는 뜻입니다.</p><p>사거리·공격 속도·회복력·행운은 콘텐츠가 읽어 동작에 반영해야 합니다. 그로기 게이지는 Stagger Component의 <code>Use Groggy Gauge</code> 설정에 따라 활성화됩니다.</p>'],
