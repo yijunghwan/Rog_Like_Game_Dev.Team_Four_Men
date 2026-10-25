@@ -1,10 +1,13 @@
 # Action_RogueLike — Team Four Men
 
-로컬 인게임 패치 **0.3.3.3** / HTML 연출 **0.3.3.0**. 달리기 재생 속도·마우스 검 대기·X 및 효과 앞뒤 보정은 [로컬 패치 기록](LOCAL_PATCHES.md) 및 [최신 표시 설정](Docs/Content/Player/PLAYER_LOCAL_0333_KO.md)을 따른다. 구르기·먼지의 기본 연결은 [0.3.3.2 안내](Docs/Content/Player/PLAYER_LOCAL_0332_KO.md)에 보존했다. 기본 VERSION0.3.3과 공유 릴리스는 그대로다.
+현재 폴더는 별도 로컬 통합본이다. `origin/update`의0.3.4에 플레이어·엑스칼리버 후속0.3.3.3을 합쳤다. [통합 범위·검사 상태](Docs/Integration/UPDATE034_INTEGRATION_KO.md)를 확인한다. 원래 프로젝트 폴더와 main/update는 그대로이며 이 통합 브랜치는 아직 공유 반영하지 않는다.
 
-엑스칼리버 AAA·1S의 현재 로컬 아트는 [2026-10-25 확정32×32 검풍](Docs/Content/Weapons/EXCALIBUR_THRUST32_KO.md)이다. 플레이어 양옆을 감싸고 뒤끝이 열린1S/은백색 AAA, 전방200cm와 최신HTML·원본 묶음이 연결돼 있다. VERSION0.3.3과 팀 공유 상태는 유지하며 A1S 개선은 다음 작업이다.
+현재 버전: **0.3.4** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
-현재 버전: **0.3.3** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+로컬 인게임 패치 **0.3.3.3** / HTML 연출 **0.3.3.0**. 달리기 재생 속도·마우스 검 대기·X 및 효과 앞뒤 보정은 [로컬 패치 기록](LOCAL_PATCHES.md) 및 [최신 표시 설정](Docs/Content/Player/PLAYER_LOCAL_0333_KO.md)을 따른다. 구르기·먼지의 기본 연결은 [0.3.3.2 안내](Docs/Content/Player/PLAYER_LOCAL_0332_KO.md)에 보존했다. 이 작업의 제작 기준은0.3.3이며 통합 브랜치의 VERSION은0.3.4다.
+
+엑스칼리버 AAA·1S의 현재 로컬 아트는 [2026-10-25 확정32×32 검풍](Docs/Content/Weapons/EXCALIBUR_THRUST32_KO.md)이다. 플레이어 양옆을 감싸고 뒤끝이 열린1S/은백색 AAA, 전방200cm와 최신HTML·원본 묶음이 연결돼 있다. 0.3.3.1에서 중심·타이밍·A1S 첫타 수명을 보정했다. 세부는 로컬 패치 기록을 따른다.
+
 
 팀 저장소: https://github.com/yijunghwan/Rog_Like_Game_Dev.Team_Four_Men
 
@@ -14,7 +17,14 @@ Unreal Engine 5.8 기반 싱글플레이 액션 로그라이크의 공통 개발
 
 현재는 **개발자 통합·검증 단계**입니다. 기능과 참고 문서를 공유하는 저장소이며, 최종 게임 패키지나 안정성이 보증된 정식 릴리스가 아닙니다. 배포 전 확인 사항은 아래에 공개합니다.
 
-이번 0.3.3 패치: **문서 정리·캐릭터 제작 전 구르기 BP 노드 추가·엑스칼리버 VFX 변경**
+이번 0.3.4 패치: **유물 연출32px/m·맵 치수·NPC/시설 화면 연결**
+
+- 유물/이펙트의 표시 배율과 실제 픽셀 밀도, 보호막 화면 아래 방향, 일부 아트 가독성을 보정했습니다. N086은 피해 전 위치 스냅샷을 사용해 즉시 삭제되는 적을 처치해도 연쇄가 이어집니다. 기존 피해·범위·비용 규칙을 유지합니다.
+- 타일 한 칸1m·32px/m로 맞추고9종 방 크기·진화소/성소 배정을 적용했습니다. [현재 방 안내](Docs/Map/ROOM_TYPES_AND_SIZES_KO.md)를 참고하세요.
+- 기존F 입력을 재사용해 상점/진화소 NPC의 근접 안내·UI 열기·일시정지·버튼/탭/선택/스크롤·닫기 복귀를 연결했습니다. 성소는F안내만 표시합니다. 실제 거래·진화·치유는 기능 담당자가 연결합니다. [연결 안내](Docs/Map/FACILITY_PRESENTATION_KO.md).
+- 작업 브랜치 `0.3.4`에서 `update` 대상 PR로 공유합니다. ArtSource·독립 HTML·개인 테스트맵·캐시/빌드 결과물은 제외합니다. 검증 범위와 미검증 항목은 변경 기록을 따르며 정식 릴리스/패키지 배포를 뜻하지 않습니다.
+
+이전 0.3.3 패치: **문서 정리·캐릭터 제작 전 구르기 BP 노드 추가·엑스칼리버 VFX 변경**
 
 - 문서 정리: 작업/검사·버전 기록은 Docs/History, AI 안내는 Docs/AI, 과거 문서는 Docs/Archive로 구분합니다. 루트 유물_작업검증.md의 정리 변경은 공유에서 제외합니다.
 - 캐릭터 제작 전 C++ BP 노드: 구르기 방향·지속시간·거리·Action Handle을 받는 On Roll Started와 정상 종료/취소 정보를 받는 On Roll Ended/Cancelled를 추가했습니다. 실제 플레이어 애니메이션 연결은 후속입니다.

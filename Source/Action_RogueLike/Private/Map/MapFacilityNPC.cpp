@@ -1,0 +1,206 @@
+#include "Map/MapFacilityPresentation.h"
+
+#include "Camera/PlayerCameraManager.h"
+#include "Components/SphereComponent.h"
+#include "Components/ChildActorComponent.h"
+#include "Components/WidgetComponent.h"
+#include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Components/ARInteractionComponent.h"
+#include "Foundation/Components/ARLoadoutComponent.h"
+#include "Foundation/Components/ARUIManagerComponent.h"
+#include "Foundation/Items/ARItemDefinition.h"
+#include "Kismet/GameplayStatics.h"
+#include "Math/RotationMatrix.h"
+#include "PaperFlipbookComponent.h"
+#include "PaperSpriteComponent.h"
+
+AMapFacilityNPC* AMapFacilityNPC::AttachPresentation(AActor* Room, uint8 RoomType, TSubclassOf<AMapFacilityNPC> ShopClass, TSubclassOf<AMapFacilityNPC> EvolutionClass, TSubclassOf<AMapFacilityNPC> ShrineClass)
+{
+	if (!IsValid(Room) || !Room->GetRootComponent()) return nullptr;
+	const TSubclassOf<AMapFacilityNPC> Class = RoomType == 3 ? ShopClass : (RoomType == 7 ? EvolutionClass : (RoomType == 8 ? ShrineClass : nullptr));
+	UChildActorComponent* Component = nullptr;
+	TArray<UChildActorComponent*> Children;
+	Room->GetComponents(Children);
+	for (UChildActorComponent* Child : Children)
+	{
+		if (Child->GetFName() == TEXT("FacilityPresentation")) { Component = Child; break; }
+	}
+	if (!Class)
+	{
+		if (Component) Component->DestroyComponent();
+		return nullptr;
+	}
+	if (!Component)
+	{
+		Component = NewObject<UChildActorComponent>(Room, TEXT("FacilityPresentation"));
+		Component->SetupAttachment(Room->GetRootComponent());
+		Component->SetRelativeLocation(FVector::ZeroVector);
+		Component->SetChildActorClass(Class);
+		Room->AddInstanceComponent(Component);
+		Component->RegisterComponent();
+	}
+	else Component->SetChildActorClass(Class);
+	return Cast<AMapFacilityNPC>(Component->GetChildActor());
+}
+
+AMapFacilityNPC::AMapFacilityNPC()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	BackSprite = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("FacilityBack"));
+	NPCSprite = CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("NPCIdle"));
+	FrontSprite = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("FacilityFront"));
+	for (UPaperSpriteComponent* Sprite : {BackSprite.Get(), FrontSprite.Get()})
+	{
+		Sprite->SetupAttachment(RootComponent);
+		Sprite->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Sprite->SetCastShadow(false);
+		Sprite->SetCanEverAffectNavigation(false);
+	}
+	NPCSprite->SetupAttachment(RootComponent);
+	NPCSprite->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	NPCSprite->SetCastShadow(false);
+	NPCSprite->SetCanEverAffectNavigation(false);
+	BackSprite->TranslucencySortPriority = 10;
+	NPCSprite->TranslucencySortPriority = 11;
+	FrontSprite->TranslucencySortPriority = 12;
+	Prompt = CreateDefaultSubobject<UWidgetComponent>(TEXT("InteractionPrompt"));
+	Prompt->SetupAttachment(RootComponent);
+	Prompt->SetWidgetSpace(EWidgetSpace::Screen);
+	Prompt->SetWidgetClass(UMapInteractionPromptWidget::StaticClass());
+	Prompt->SetDrawSize(FVector2D(48, 48));
+	Prompt->SetPivot(FVector2D(0.5f, 1.0f));
+	Prompt->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Prompt->SetVisibility(false);
+	ScreenClass = UMapFacilityWidget::StaticClass();
+	InteractionPrompt = FText::FromString(TEXT("대화"));
+}
+
+void AMapFacilityNPC::BeginPlay()
+{
+	Super::BeginPlay();
+	BackSprite->SetSprite(PropsBack);
+	FrontSprite->SetSprite(PropsFront);
+	NPCSprite->SetFlipbook(Idle);
+	NPCSprite->SetLooping(true);
+	NPCSprite->Play();
+	Prompt->InitWidget();
+	if (auto* Widget = Cast<UMapInteractionPromptWidget>(Prompt->GetUserWidgetObject())) Widget->SetFrames(PromptFrames);
+	UpdateFacing();
+}
+
+void AMapFacilityNPC::UpdateFacing()
+{
+	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	const FRotator Rotation = Camera ? Camera->GetCameraRotation() : FRotator(-90, 0, 0);
+	const FVector Right = Rotation.RotateVector(FVector::YAxisVector);
+	const FVector Up = Rotation.RotateVector(FVector::ZAxisVector);
+	const FQuat SpriteRotation = FRotationMatrix::MakeFromXZ(Right, Up).ToQuat();
+	const FVector Offset = (Right * PropsTopLeftPixels.X - Up * PropsTopLeftPixels.Y) * 3.125f;
+	BackSprite->SetWorldLocationAndRotation(GetActorLocation() + Offset + FVector(0, 0, 2), SpriteRotation);
+	NPCSprite->SetWorldLocationAndRotation(GetActorLocation() + FVector(0, 0, 3), SpriteRotation);
+	FrontSprite->SetWorldLocationAndRotation(GetActorLocation() + Offset + FVector(0, 0, 4), SpriteRotation);
+	Prompt->SetWorldLocation(GetActorLocation() + Up * PromptHeightPixels * 3.125f + FVector(0, 0, 5));
+}
+
+void AMapFacilityNPC::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	UpdateFacing();
+	AARPlayerCharacter* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+	const bool Show = IsValid(Player) && Player->GetInteractionComponent()
+		&& Player->GetInteractionComponent()->GetCurrentCandidate() == this
+		&& Player->GetUIManagerComponent() && !Player->GetUIManagerComponent()->IsScreenOpen();
+	Prompt->SetVisibility(Show);
+}
+
+bool AMapFacilityNPC::IsPromptVisible() const { return Prompt && Prompt->IsVisible(); }
+
+bool AMapFacilityNPC::CanInteract_Implementation(AARPlayerCharacter* Interactor, FText& FailureReason) const
+{
+	return Super::CanInteract_Implementation(Interactor, FailureReason) && Interactor->GetUIManagerComponent()
+		&& !Interactor->GetUIManagerComponent()->IsScreenOpen() && !IsValid(ActiveUI);
+}
+
+FARRequestStatus AMapFacilityNPC::Interact_Implementation(AARPlayerCharacter* Interactor)
+{
+	FARRequestStatus Status;
+	FText Failure;
+	if (!CanInteract_Implementation(Interactor, Failure)) { Status.Result = EARRequestResult::Blocked; return Status; }
+	if (Kind == EMapFacilityKind::Shrine) { Status.Result = EARRequestResult::Success; return Status; }
+	APlayerController* Controller = Cast<APlayerController>(Interactor->GetController());
+	if (!IsValid(Controller)) { Status.Result = EARRequestResult::InvalidOwner; return Status; }
+	UARUIManagerComponent* UI = Interactor->GetUIManagerComponent();
+	Status = UI->OpenScreen(Kind == EMapFacilityKind::Shop ? EARUIScreen::Shop : EARUIScreen::Custom, this);
+	if (!Status.IsSuccess()) return Status;
+	ObservedUI = UI;
+	UI->OnScreenCloseRequested.AddDynamic(this, &AMapFacilityNPC::HandleScreenClosed);
+	UI->OnScreenBackRequested.AddDynamic(this, &AMapFacilityNPC::HandleBack);
+	ActiveUI = CreateWidget<UMapFacilityWidget>(Controller, ScreenClass);
+	if (!IsValid(ActiveUI))
+	{
+		ClosePresentation();
+		Status.Result = EARRequestResult::InvalidDefinition;
+		return Status;
+	}
+	ActiveUI->Configure(this, Kind, UIImages);
+	if (const UARLoadoutComponent* Loadout = Interactor->GetLoadoutComponent())
+	{
+		TArray<FMapFacilityItemView> OwnedViews;
+		FMapFacilityItemView Weapon;
+		for (const FARLoadoutItemSnapshot& Item : Loadout->GetLoadoutInventory())
+		{
+			if (!Item.Definition) continue;
+			FMapFacilityItemView View;
+			View.Key = FName(*Item.InstanceId.ToString());
+			View.Icon = Item.Definition->Icon.LoadSynchronous();
+			View.Name = Item.Definition->DisplayName;
+			View.Description = Item.Definition->DetailedDescription;
+			FString Skills;
+			for (const FARSkillDefinition& Skill : Item.Definition->SkillDefinitions)
+			{
+				if (Skill.SkillDescription.IsEmpty()) continue;
+				if (!Skills.IsEmpty()) Skills += TEXT("\n\n");
+				Skills += Skill.SkillDescription.ToString();
+			}
+			View.SkillDescription = FText::FromString(Skills);
+			if (Item.Kind == EARLoadoutItemKind::Weapon) Weapon = View;
+			else OwnedViews.Add(View);
+		}
+		if (Kind == EMapFacilityKind::Shop) ActiveUI->SetShopPresentation({}, OwnedViews, FText::FromString(TEXT("—")));
+		else ActiveUI->SetEvolutionPresentation(Weapon, FMapFacilityItemView());
+	}
+	ActiveUI->AddToViewport(100);
+	ActiveUI->SetKeyboardFocus();
+	Prompt->SetVisibility(false);
+	bWasPaused = UGameplayStatics::IsGamePaused(this);
+	bOwnsPause = true;
+	UGameplayStatics::SetGamePaused(this, true);
+	OnPresentationOpened(ActiveUI);
+	return Status;
+}
+
+void AMapFacilityNPC::ClosePresentation()
+{
+	UMapFacilityWidget* Closing = ActiveUI;
+	ActiveUI = nullptr;
+	if (ObservedUI.IsValid())
+	{
+		UARUIManagerComponent* UI = ObservedUI.Get();
+		UI->OnScreenCloseRequested.RemoveDynamic(this, &AMapFacilityNPC::HandleScreenClosed);
+		UI->OnScreenBackRequested.RemoveDynamic(this, &AMapFacilityNPC::HandleBack);
+		if (UI->GetCurrentContext() == this) UI->CloseCurrentScreen();
+	}
+	ObservedUI.Reset();
+	if (IsValid(Closing)) Closing->RemoveFromParent();
+	if (bOwnsPause && GetWorld() && !GetWorld()->bIsTearingDown) UGameplayStatics::SetGamePaused(this, bWasPaused);
+	bOwnsPause = false;
+}
+
+void AMapFacilityNPC::HandleScreenClosed(EARUIScreen Screen) { ClosePresentation(); }
+void AMapFacilityNPC::HandleBack(EARUIScreen Screen) { if (ActiveUI) ActiveUI->RequestClose(); }
+
+void AMapFacilityNPC::EndPlay(const EEndPlayReason::Type Reason)
+{
+	ClosePresentation();
+	Super::EndPlay(Reason);
+}

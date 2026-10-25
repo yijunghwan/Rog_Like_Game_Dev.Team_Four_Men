@@ -4,7 +4,8 @@ from pathlib import Path
 P=Path(unreal.Paths.project_dir()).resolve();O=P/'Saved/LocalPatch_0_3_3_3';O.mkdir(parents=True,exist_ok=True)
 B=unreal.BlueprintEditorLibrary;ROOT='/Game/Game/Objects/Items/Weapons/Excalibur';GPU='DepthCapture' in unreal.SystemLibrary.get_command_line()
 CLS=unreal.load_class(None,'/Game/Game/Objects/Characters/Player/BP_Player_Pixel.BP_Player_Pixel_C');GM=B.generated_class(unreal.load_asset('/Game/Game/Tests/Blueprints/BP_TestPlayer'));MOVE=unreal.load_asset('/Game/Game/Tests/Player/Basic_Input/IA_Move')
-sys.path.insert(0,str(P/'Scripts/Player'));import patch_local_0333 as spec
+# A saved-asset test must not import generators that require private ArtSource.
+PATHS={'Runtime':ROOT+'/RunTime/BP_Excalibur_W',**{role:ROOT+'/Actors/BP_Excalibur_'+role for role in ['OwnerEffects','Visual','Attack','MagicSword','GroundField']}}
 CASES=[(body,yaw,angle) for body in [0,4] for yaw in [0,90] for angle in [-90,-45,0,45,90,135,180,-135,-157.6,-157.4,22.4,22.6]]
 S=dict(phase='startup',wall=time.monotonic(),checks=[],runs=[],idle=[],captures=[],layers={},stageSamples=[],firstSeen={});callback=None
 unreal.EditorPythonScripting.set_keep_python_script_alive(True)
@@ -23,15 +24,15 @@ def aim(angle):
 def capture(name):
  if not GPU or name in S['captures']:return
  c=S['capture'];c.get_owner().set_actor_location(S['p'].get_actor_location()+unreal.Vector(0,0,1600),False,True);c.set_world_rotation(S['p'].get_top_down_camera().get_world_rotation(),False,True);c.clear_show_only_components();c.show_only_actor_components(S['p'])
- for role in spec.a.PATHS:
+ for role in PATHS:
   if role=='Runtime':continue
-  cls=B.generated_class(unreal.load_asset(spec.a.PATHS[role]))
+  cls=B.generated_class(unreal.load_asset(PATHS[role]))
   for actor in unreal.GameplayStatics.get_all_actors_of_class(S['w'],cls):c.show_only_actor_components(actor)
  c.capture_scene();unreal.RenderingLibrary.export_render_target(S['w'],S['target'],str(O),name+'.png');S['captures'].append(name)
 def audit_layers():
  p=S['p'];origin,normal,up,facing,gap=p.call_method('GetPlayerVisualPlane')
- for role,names in spec.ROLES.items():
-  cls=B.generated_class(unreal.load_asset(spec.a.PATHS[role]))
+ for role,names in ROLES.items():
+  cls=B.generated_class(unreal.load_asset(PATHS[role]))
   for actor in unreal.GameplayStatics.get_all_actors_of_class(S['w'],cls):
    first=S['firstSeen'].setdefault(actor.get_path_name(),now())
    if now()-first<.03:continue
@@ -119,7 +120,7 @@ def tick(dt):
    if elapsed<6.1:return
    for name in ['Visual.CastRing','Visual.RoundMarkers','Visual.Sigil','Visual.KingTail','Attack.PixelKnightTail']:check(name in S['layers'],'Observed X component '+name)
    # UpdatePixelKing deliberately hides the obsolete KingAura component.
-   check(spec.ROLES['Visual']['KingAura']==-1,'Unused KingAura retains rear policy without making it visible')
+   check(ROLES['Visual']['KingAura']==-1,'Unused KingAura retains rear policy without making it visible')
    phase('cleanup')
   elif state=='cleanup':
    if elapsed<.3:return
@@ -127,6 +128,6 @@ def tick(dt):
  except Exception:finish(traceback.format_exc())
 try:
  # No changes to saved maps, game mode defaults or weapon rules.
- ROLES=json.loads((O/'patch.json').read_text())['layerRoles'];spec.ROLES=ROLES
+ ROLES=json.loads((O/'patch.json').read_text())['layerRoles']
  unreal.get_default_object(GM).set_editor_property('default_pawn_class',CLS);unreal.EditorLoadingAndSavingUtils.new_blank_map(False);ed=unreal.get_editor_subsystem(unreal.EditorActorSubsystem);floor=ed.spawn_actor_from_class(unreal.StaticMeshActor,unreal.Vector(0,0,-50));floor.static_mesh_component.set_static_mesh(unreal.load_asset('/Engine/BasicShapes/Cube'));floor.set_actor_scale3d(unreal.Vector(1000,1000,1));ed.spawn_actor_from_class(unreal.PlayerStart,unreal.Vector(0,0,98));ed.spawn_actor_from_class(unreal.SceneCapture2D,unreal.Vector(0,0,1600),unreal.Rotator(pitch=-90,yaw=0));world=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world();unreal.GameplayStatics.get_all_actors_of_class(world,unreal.WorldSettings)[0].set_editor_property('default_game_mode',GM);unreal.SystemLibrary.execute_console_command(world,'t.MaxFPS 90');callback=unreal.register_slate_post_tick_callback(tick);unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).editor_request_begin_play()
 except Exception:finish(traceback.format_exc())

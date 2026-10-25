@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0-relics-vfx-1",
-  "source_pack": "0.2.0-relics-vfx-art-1",
+  "version": "0.2.0-relics-vfx-2",
+  "source_pack": "0.2.0-relics-vfx-art-1+density32.1",
   "assets": [
     {
       "name": "FX_N001_impact",
@@ -62,8 +62,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N002/VFX/FX_N002_area/FB_FX_N002_area.FB_FX_N002_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N002/VFX/FX_N002_area/T_FX_N002_area.T_FX_N002_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 96,
+      "height": 96,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -75,7 +75,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 7
         }
-      ]
+      ],
+      "world_cm": [
+        300,
+        300
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_Shared_slow",
@@ -674,8 +679,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N008/VFX/FX_N008_chain/FB_FX_N008_chain.FB_FX_N008_chain",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N008/VFX/FX_N008_chain/T_FX_N008_chain.T_FX_N008_chain",
       "frames": 8,
-      "width": 64,
-      "height": 16,
+      "width": 80,
+      "height": 10,
       "duration": 0.24,
       "looping": false,
       "anchor": "두 대상 사이",
@@ -687,7 +692,12 @@
           "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
           "source_row": 15
         }
-      ]
+      ],
+      "world_cm": [
+        250,
+        32
+      ],
+      "variable_length": true
     },
     {
       "name": "FX_N008_impact",
@@ -716,8 +726,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N009/VFX/FX_N009_beam/FB_FX_N009_beam.FB_FX_N009_beam",
       "texture": "/Game/Game/Art/Items/Relics/Active/N009/VFX/FX_N009_beam/T_FX_N009_beam.T_FX_N009_beam",
       "frames": 8,
-      "width": 96,
-      "height": 32,
+      "width": 208,
+      "height": 19,
       "duration": 0.32,
       "looping": false,
       "anchor": "발사 위치에서 조준 방향",
@@ -729,7 +739,12 @@
           "when": "사용 성공 후 조준 방향의 실제 공격 경로에 1회",
           "source_row": 17
         }
-      ]
+      ],
+      "world_cm": [
+        650,
+        60
+      ],
+      "variable_length": true
     },
     {
       "name": "FX_N009_impact",
@@ -1226,8 +1241,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N015/VFX/FX_N015_field/FB_FX_N015_field.FB_FX_N015_field",
       "texture": "/Game/Game/Art/Items/Relics/Active/N015/VFX/FX_N015_field/T_FX_N015_field.T_FX_N015_field",
       "frames": 8,
-      "width": 64,
-      "height": 64,
+      "width": 128,
+      "height": 128,
       "duration": 0.8,
       "looping": true,
       "anchor": "장판 중심 바닥",
@@ -1239,7 +1254,12 @@
           "when": "장판 생성 후 바닥의 고정 위치에서 효과 지속 시간 동안",
           "source_row": 33
         }
-      ]
+      ],
+      "world_cm": [
+        400,
+        400
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N019_area",
@@ -1247,8 +1267,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N019/VFX/FX_N019_area/FB_FX_N019_area.FB_FX_N019_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N019/VFX/FX_N019_area/T_FX_N019_area.T_FX_N019_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 141,
+      "height": 141,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -1260,7 +1280,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 38
         }
-      ]
+      ],
+      "world_cm": [
+        440,
+        440
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N021_impact",
@@ -1640,8 +1665,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N037/VFX/FX_N037_area/FB_FX_N037_area.FB_FX_N037_area",
       "texture": "/Game/Game/Art/Items/Relics/Active/N037/VFX/FX_N037_area/T_FX_N037_area.T_FX_N037_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 141,
+      "height": 141,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -1653,7 +1678,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 66
         }
-      ]
+      ],
+      "world_cm": [
+        440,
+        440
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_Shared_dotPhysical",
@@ -1829,8 +1859,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N061/VFX/FX_N061_area/FB_FX_N061_area.FB_FX_N061_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N061/VFX/FX_N061_area/T_FX_N061_area.T_FX_N061_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 77,
+      "height": 77,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -1842,7 +1872,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 102
         }
-      ]
+      ],
+      "world_cm": [
+        240,
+        240
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N065_impact",
@@ -1934,8 +1969,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N078/VFX/FX_N078_area/FB_FX_N078_area.FB_FX_N078_area",
       "texture": "/Game/Game/Art/Items/Relics/Active/N078/VFX/FX_N078_area/T_FX_N078_area.T_FX_N078_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 96,
+      "height": 96,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -1947,7 +1982,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 125
         }
-      ]
+      ],
+      "world_cm": [
+        300,
+        300
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N079_projectile",
@@ -2036,8 +2076,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N083/VFX/FX_N083_field/FB_FX_N083_field.FB_FX_N083_field",
       "texture": "/Game/Game/Art/Items/Relics/Active/N083/VFX/FX_N083_field/T_FX_N083_field.T_FX_N083_field",
       "frames": 8,
-      "width": 64,
-      "height": 64,
+      "width": 96,
+      "height": 96,
       "duration": 0.8,
       "looping": true,
       "anchor": "장판 중심 바닥",
@@ -2049,7 +2089,12 @@
           "when": "장판 생성 후 바닥의 고정 위치에서 효과 지속 시간 동안",
           "source_row": 137
         }
-      ]
+      ],
+      "world_cm": [
+        300,
+        300
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N084_area",
@@ -2057,8 +2102,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N084/VFX/FX_N084_area/FB_FX_N084_area.FB_FX_N084_area",
       "texture": "/Game/Game/Art/Items/Relics/Active/N084/VFX/FX_N084_area/T_FX_N084_area.T_FX_N084_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 115,
+      "height": 115,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -2070,7 +2115,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 138
         }
-      ]
+      ],
+      "world_cm": [
+        360,
+        360
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N085_impact",
@@ -2099,8 +2149,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N086/VFX/FX_N086_chain/FB_FX_N086_chain.FB_FX_N086_chain",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N086/VFX/FX_N086_chain/T_FX_N086_chain.T_FX_N086_chain",
       "frames": 8,
-      "width": 64,
-      "height": 16,
+      "width": 80,
+      "height": 10,
       "duration": 0.24,
       "looping": false,
       "anchor": "두 대상 사이",
@@ -2112,7 +2162,12 @@
           "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
           "source_row": 141
         }
-      ]
+      ],
+      "world_cm": [
+        250,
+        32
+      ],
+      "variable_length": true
     },
     {
       "name": "FX_N086_impact",
@@ -2183,8 +2238,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N088/VFX/FX_N088_area/FB_FX_N088_area.FB_FX_N088_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N088/VFX/FX_N088_area/T_FX_N088_area.T_FX_N088_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 160,
+      "height": 160,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -2196,7 +2251,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 145
         }
-      ]
+      ],
+      "world_cm": [
+        500,
+        500
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N093_impact",
@@ -2267,8 +2327,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N098/VFX/FX_N098_area/FB_FX_N098_area.FB_FX_N098_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N098/VFX/FX_N098_area/T_FX_N098_area.T_FX_N098_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 115,
+      "height": 115,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -2280,7 +2340,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 160
         }
-      ]
+      ],
+      "world_cm": [
+        360,
+        360
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N101_projectile",
@@ -2330,8 +2395,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N102/VFX/FX_N102_chain/FB_FX_N102_chain.FB_FX_N102_chain",
       "texture": "/Game/Game/Art/Items/Relics/Active/N102/VFX/FX_N102_chain/T_FX_N102_chain.T_FX_N102_chain",
       "frames": 8,
-      "width": 64,
-      "height": 16,
+      "width": 192,
+      "height": 10,
       "duration": 0.24,
       "looping": false,
       "anchor": "두 대상 사이",
@@ -2343,7 +2408,12 @@
           "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
           "source_row": 168
         }
-      ]
+      ],
+      "world_cm": [
+        600,
+        32
+      ],
+      "variable_length": true
     },
     {
       "name": "FX_N103_projectile",
@@ -2435,8 +2505,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N106/VFX/FX_N106_area/FB_FX_N106_area.FB_FX_N106_area",
       "texture": "/Game/Game/Art/Items/Relics/Active/N106/VFX/FX_N106_area/T_FX_N106_area.T_FX_N106_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 128,
+      "height": 128,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -2448,7 +2518,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 178
         }
-      ]
+      ],
+      "world_cm": [
+        400,
+        400
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N110_impact",
@@ -2498,8 +2573,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N112/VFX/FX_N112_area/FB_FX_N112_area.FB_FX_N112_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N112/VFX/FX_N112_area/T_FX_N112_area.T_FX_N112_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 147,
+      "height": 147,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -2511,7 +2586,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 194
         }
-      ]
+      ],
+      "world_cm": [
+        460,
+        460
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_Shared_stun",
@@ -2552,8 +2632,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N113/VFX/FX_N113_chain/FB_FX_N113_chain.FB_FX_N113_chain",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N113/VFX/FX_N113_chain/T_FX_N113_chain.T_FX_N113_chain",
       "frames": 8,
-      "width": 64,
-      "height": 16,
+      "width": 96,
+      "height": 10,
       "duration": 0.24,
       "looping": false,
       "anchor": "두 대상 사이",
@@ -2565,7 +2645,12 @@
           "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
           "source_row": 196
         }
-      ]
+      ],
+      "world_cm": [
+        300,
+        32
+      ],
+      "variable_length": true
     },
     {
       "name": "FX_N113_impact",
@@ -2594,8 +2679,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N115/VFX/FX_N115_warning/FB_FX_N115_warning.FB_FX_N115_warning",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N115/VFX/FX_N115_warning/T_FX_N115_warning.T_FX_N115_warning",
       "frames": 6,
-      "width": 64,
-      "height": 64,
+      "width": 115,
+      "height": 115,
       "duration": 0.6,
       "looping": false,
       "anchor": "공격 예정 위치 바닥",
@@ -2607,7 +2692,12 @@
           "when": "폭격 예정 위치를 정한 직후부터 실제 타격 직전까지",
           "source_row": 202
         }
-      ]
+      ],
+      "world_cm": [
+        360,
+        360
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N115_area",
@@ -2615,8 +2705,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N115/VFX/FX_N115_area/FB_FX_N115_area.FB_FX_N115_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N115/VFX/FX_N115_area/T_FX_N115_area.T_FX_N115_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 115,
+      "height": 115,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -2628,7 +2718,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 203
         }
-      ]
+      ],
+      "world_cm": [
+        360,
+        360
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N118_area",
@@ -2636,8 +2731,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N118/VFX/FX_N118_area/FB_FX_N118_area.FB_FX_N118_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N118/VFX/FX_N118_area/T_FX_N118_area.T_FX_N118_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 141,
+      "height": 141,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -2649,7 +2744,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 212
         }
-      ]
+      ],
+      "world_cm": [
+        440,
+        440
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N119_field",
@@ -2657,8 +2757,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N119/VFX/FX_N119_field/FB_FX_N119_field.FB_FX_N119_field",
       "texture": "/Game/Game/Art/Items/Relics/Active/N119/VFX/FX_N119_field/T_FX_N119_field.T_FX_N119_field",
       "frames": 8,
-      "width": 64,
-      "height": 64,
+      "width": 160,
+      "height": 160,
       "duration": 0.8,
       "looping": true,
       "anchor": "장판 중심 바닥",
@@ -2670,7 +2770,12 @@
           "when": "사용 성공 후 소유자를 따라가며 효과 지속 시간 동안",
           "source_row": 213
         }
-      ]
+      ],
+      "world_cm": [
+        500,
+        500
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N120_beam",
@@ -2678,8 +2783,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N120/VFX/FX_N120_beam/FB_FX_N120_beam.FB_FX_N120_beam",
       "texture": "/Game/Game/Art/Items/Relics/Active/N120/VFX/FX_N120_beam/T_FX_N120_beam.T_FX_N120_beam",
       "frames": 8,
-      "width": 96,
-      "height": 32,
+      "width": 224,
+      "height": 6,
       "duration": 0.32,
       "looping": false,
       "anchor": "발사 위치에서 조준 방향",
@@ -2691,7 +2796,12 @@
           "when": "사용 성공 후 조준 방향의 실제 공격 경로에 1회",
           "source_row": 215
         }
-      ]
+      ],
+      "world_cm": [
+        700,
+        20
+      ],
+      "variable_length": true
     },
     {
       "name": "FX_N120_impact",
@@ -2993,8 +3103,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Active/N127/VFX/FX_N127_field/FB_FX_N127_field.FB_FX_N127_field",
       "texture": "/Game/Game/Art/Items/Relics/Active/N127/VFX/FX_N127_field/T_FX_N127_field.T_FX_N127_field",
       "frames": 8,
-      "width": 64,
-      "height": 64,
+      "width": 192,
+      "height": 192,
       "duration": 0.8,
       "looping": true,
       "anchor": "장판 중심 바닥",
@@ -3006,7 +3116,12 @@
           "when": "장판 생성 후 바닥의 고정 위치에서 효과 지속 시간 동안",
           "source_row": 236
         }
-      ]
+      ],
+      "world_cm": [
+        600,
+        600
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N128_area",
@@ -3014,8 +3129,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_area/FB_FX_N128_area.FB_FX_N128_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N128/VFX/FX_N128_area/T_FX_N128_area.T_FX_N128_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 166,
+      "height": 166,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -3027,7 +3142,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 238
         }
-      ]
+      ],
+      "world_cm": [
+        520,
+        520
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N128_shieldSpawn",
@@ -3098,8 +3218,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N129/VFX/FX_N129_area/FB_FX_N129_area.FB_FX_N129_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N129/VFX/FX_N129_area/T_FX_N129_area.T_FX_N129_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 154,
+      "height": 154,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -3111,7 +3231,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 242
         }
-      ]
+      ],
+      "world_cm": [
+        480,
+        480
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_N130_impact",
@@ -3203,8 +3328,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Passive/N132/VFX/FX_N132_area/FB_FX_N132_area.FB_FX_N132_area",
       "texture": "/Game/Game/Art/Items/Relics/Passive/N132/VFX/FX_N132_area/T_FX_N132_area.T_FX_N132_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 166,
+      "height": 166,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -3216,7 +3341,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 251
         }
-      ]
+      ],
+      "world_cm": [
+        520,
+        520
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_S01_2_area",
@@ -3224,8 +3354,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Sets/S01/VFX/FX_S01_2_area/FB_FX_S01_2_area.FB_FX_S01_2_area",
       "texture": "/Game/Game/Art/Items/Relics/Sets/S01/VFX/FX_S01_2_area/T_FX_S01_2_area.T_FX_S01_2_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 115,
+      "height": 115,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -3237,7 +3367,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 253
         }
-      ]
+      ],
+      "world_cm": [
+        360,
+        360
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_S02_2_impact",
@@ -3266,8 +3401,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Sets/S04/VFX/FX_S04_2_chain/FB_FX_S04_2_chain.FB_FX_S04_2_chain",
       "texture": "/Game/Game/Art/Items/Relics/Sets/S04/VFX/FX_S04_2_chain/T_FX_S04_2_chain.T_FX_S04_2_chain",
       "frames": 8,
-      "width": 64,
-      "height": 16,
+      "width": 80,
+      "height": 10,
       "duration": 0.24,
       "looping": false,
       "anchor": "두 대상 사이",
@@ -3279,7 +3414,12 @@
           "when": "대상에서 다음 대상으로 추가 피해가 전해질 때, 경로마다 1개",
           "source_row": 258
         }
-      ]
+      ],
+      "world_cm": [
+        250,
+        32
+      ],
+      "variable_length": true
     },
     {
       "name": "FX_S04_2_impact",
@@ -3308,8 +3448,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Sets/S05/VFX/FX_S05_3_area/FB_FX_S05_3_area.FB_FX_S05_3_area",
       "texture": "/Game/Game/Art/Items/Relics/Sets/S05/VFX/FX_S05_3_area/T_FX_S05_3_area.T_FX_S05_3_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 141,
+      "height": 141,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -3321,7 +3461,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 264
         }
-      ]
+      ],
+      "world_cm": [
+        440,
+        440
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_S06_2_impact",
@@ -3392,8 +3537,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Sets/S09/VFX/FX_S09_4_area/FB_FX_S09_4_area.FB_FX_S09_4_area",
       "texture": "/Game/Game/Art/Items/Relics/Sets/S09/VFX/FX_S09_4_area/T_FX_S09_4_area.T_FX_S09_4_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 128,
+      "height": 128,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -3405,7 +3550,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 278
         }
-      ]
+      ],
+      "world_cm": [
+        400,
+        400
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_S10_2_projectile",
@@ -3455,8 +3605,8 @@
       "flipbook": "/Game/Game/Art/Items/Relics/Sets/S11/VFX/FX_S11_2_area/FB_FX_S11_2_area.FB_FX_S11_2_area",
       "texture": "/Game/Game/Art/Items/Relics/Sets/S11/VFX/FX_S11_2_area/T_FX_S11_2_area.T_FX_S11_2_area",
       "frames": 10,
-      "width": 64,
-      "height": 64,
+      "width": 115,
+      "height": 115,
       "duration": 0.5,
       "looping": false,
       "anchor": "효과 발생 위치 바닥",
@@ -3468,7 +3618,12 @@
           "when": "설명에 적힌 광역 공격이 발동하는 위치에서 1회",
           "source_row": 287
         }
-      ]
+      ],
+      "world_cm": [
+        360,
+        360
+      ],
+      "variable_length": false
     },
     {
       "name": "FX_S11_3_impact",

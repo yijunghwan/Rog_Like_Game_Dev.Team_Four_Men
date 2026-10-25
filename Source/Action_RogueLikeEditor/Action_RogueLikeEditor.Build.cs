@@ -13,6 +13,11 @@ public class Action_RogueLikeEditor : ModuleRules
 			"PropertyEditor",
 			"UnrealEd",
 			"BlueprintGraph",
+
+			"UMG",
+			"Slate",
+			"SlateCore",
+			"InputCore",
 			"Action_RogueLike"
 		});
 	}
