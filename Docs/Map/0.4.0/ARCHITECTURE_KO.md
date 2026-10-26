@@ -53,7 +53,7 @@ flowchart TD
 | --- | --- | --- |
 | 현재 층·층 DA·활성 구간 | 진행 컴포넌트 | 읽기 조회·이벤트. 다른 객체가 직접 +1하지 않음 |
 | 논리 지도/좌표/연결/배정 | 현재 층 기록 | 문 표시·이동·BFS·외길 판정은 동일 그래프 사용 |
-| 방 클리어/상자/환경 상태 | 진행 컴포넌트의 방 기록 | 방 액터 제거 뒤에도 유지 |
+| 방 클리어/상자/환경·최초 적 구성 결정 | 진행 컴포넌트의 방 기록 | 방 액터 제거/예외 재전투 뒤에도 유지 |
 | 활성 웨이브·예약·생존 적 | 해당 방 전투 컴포넌트 | UI/제작 객체가 직접 수량 수정 금지 |
 | 액터 귀속/생존 여부 | 등록 레코드 | Context 컴포넌트는 원래 문맥을 전달하는 용도 |
 | 문 잠금 | 해당 방 잠금 레지스트리 | 사유별 핸들을 반환하고 자기 핸들만 해제 |
@@ -119,7 +119,7 @@ flowchart TD
 - 물리 방 생성·BP 호출·Nav 질의·등록·사망·이벤트/상태 확정은 게임 스레드에서 처리한다.
 - 웨이브/소환 시간은 World 게임 시간을 기본으로 하여 Pause에 멈춘다. 실제 시계 API는 [시간 시스템](../../../Source/Action_RogueLike/Public/Foundation/Time/ARTimeSubsystem.h)을 재사용한다.
 - 계산/에셋 준비의 운영상 대기 한도와 게임플레이 지연을 구분한다. 콘텐츠 지연을 실제 벽시계로 흘리지 않는다.
-- 동일 프레임의 콜백은 상태를 먼저 갱신하고 외부 이벤트를 뒤에 발행한다. 중첩 호출은 요청 큐/전환 중 거절로 처리한다.
+- 동일 프레임의 콜백은 상태를 먼저 갱신하고 외부 이벤트를 뒤에 발행한다. 진입/층 알림 묶음은 Dispatching 중 새 진행 요청을 Busy로 거절하고, 자원 반환이 끝난 RequestFinished는 마지막 외부 호출로 둔다.
 
 ## 8. 구현에 영향을 주는 실제 기존 API
 
@@ -128,6 +128,7 @@ flowchart TD
 | [ARBaseCharacter](../../../Source/Action_RogueLike/Public/Foundation/Characters/ARBaseCharacter.h) | `OnCharacterDeath(Character, KillingDamage)` 외부 구독. 적 자체 BP의 사망 이벤트와 구분 |
 | [ARBaseEnemy](../../../Source/Action_RogueLike/Public/Foundation/Characters/ARBaseEnemy.h) | 최소 적 기반. 개별 AI/공격/보상은 자식 콘텐츠 책임 |
 | [ARInteractableInterface](../../../Source/Action_RogueLike/Public/Foundation/Interfaces/ARInteractableInterface.h) | 기존 CanInteract/Prompt/Priority/시야/Interact로 이동 NPC 연결 |
+| [ARUIManagerComponent](../../../Source/Action_RogueLike/Public/Foundation/Components/ARUIManagerComponent.h) | 단일 화면/CurrentContext와 CloseCurrentScreen 제공. 다중 Pause 토큰 관리 기능으로 오해하지 않음 |
 | [적 스폰 가이드](../../Guides/environment/ENEMY_SPAWN_GUIDE_KO.html) | 전용 SpawnEnemy API가 아니라 엔진 Spawn Actor 사용. Owner 설정만으로 등록/사망/정리가 해결되지 않음 |
 | [기존 맵 계약](../AI_MAP_HANDOFF.md) | 문/진입/보스 출구·이전 방 콜백/변환 규약 |
 

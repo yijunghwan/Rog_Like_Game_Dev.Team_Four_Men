@@ -85,6 +85,8 @@ BuildLayout(input):
 
 같은 단계 안에서는 실제 후보 여유가 작은 요구를 먼저 시도하는 정렬을 사용하되, 동순위는 시드로 섞는다. 이 순서는 성공률을 높이는 구현 선택이며 필수 좌표/방향을 고정하는 정책이 아니다.
 
+필수 수량 정규화는 GroupId별로 지정 변형 요구부터 묶는다. 지정 없는 그룹 확보 수가 G, 변형별 지정 수 합계가 V이면 실제 생성 대상은 지정 변형 V개와 미지정 잔여 `max(0,G-V)`개다. 예를 들어 그룹2개와 그 안 변형A2개 요구는 같은2자리로 충족하며4개를 만들지 않는다. 반대로 지정 변형 합계가 그룹 요구보다 크면 그 지정 자리 모두를 만들고 그룹 조건에도 기여시킨다. 이는 동일 요구의 이중 소비 제거이며 사전 수학적 불가능 판정이 아니다. 최종 최대/전체 방 수 충돌은 정해진 탐색/검증 경로에서 보고한다.
+
 시작방과 이미 필수 그룹에 배정한 방을 새 필수 자리로 중복 사용하지 않는다. 경로의 중간 미확정 방은 공유 경로/확장 기준으로 사용할 수 있다.
 
 ### 5.2. 경로 찾기
@@ -194,6 +196,7 @@ AssignNextGroup(slot):
     options = EligibleGroups(slot, partial)
     while options 남음:
         group = WeightedPick(options)
+        if group == NoCandidate: return false  // 전부 가중치0인 경우도 처리
         ApplyGroup(slot, group)
         if 나머지 그룹/변형 배정을 이어갈 수 있음: return true
         UndoGroup(slot)
@@ -214,7 +217,7 @@ TryAssignVariant(slot, v):
     Assign(slot, v)
     missing = max(0, v.MinimumWhenSelected - VariantCount[v])
     if missing > 0:
-        peers = 아직 미배정이고 자기 그룹 안에서 v를 허용하는 슬롯
+        peers = 아직 미배정이고 그룹/지정 변형/로컬 조건 모두 v를 허용하는 슬롯
         peers를 시드 순서로 탐색해 missing개를 추가 배정
         배정할 수 없으면 rollback(mark); return false
     나머지 슬롯 배정 계속
