@@ -77,4 +77,5 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="맵") FARMapContext Context;
 	UPROPERTY(BlueprintReadOnly, Category="맵") FName LogicalId;
 	UPROPERTY(BlueprintReadOnly, Category="맵") TWeakObjectPtr<UARMapEncounterComponent> Encounter;
+	virtual void BeginPlay() override;
 };

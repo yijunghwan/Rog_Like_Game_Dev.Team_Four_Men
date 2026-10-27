@@ -8,6 +8,8 @@
 #include "NavigationSystem.h"
 #include "Engine/World.h"
 #include "Components/CapsuleComponent.h"
+#include "ARMapPlacement.h"
+#include "Kismet/GameplayStatics.h"
 
 UARMapEncounterComponent::UARMapEncounterComponent() { PrimaryComponentTick.bCanEverTick = true; }
 double UARMapEncounterComponent::Now() const { return UARTimeSubsystem::Now(this,EARTimeGroup::World); }
@@ -21,6 +23,7 @@ bool UARMapEncounterComponent::ValidContext(const FARMapContext& Given,FARMapFai
 {
 	if (!Runtime || !Runtime->IsCurrent(Given) || Given.EncounterId != Context.EncounterId || bStopping || State == EARMapRoomState::Cleared || State == EARMapRoomState::Error)
 	{ F = FARMapFailure::Make(TEXT("StaleContext"),TEXT("이미 끝났거나 다른 방의 전투 문맥입니다.")); return false; }
+	if (!Runtime->AllowsEncounterCallbacks()) { F = FARMapFailure::Make(TEXT("Busy"),TEXT("물리 방 준비 중에는 전투 요청을 처리하지 않습니다.")); return false; }
 	return true;
 }
 bool UARMapEncounterComponent::PrepareEncounter(UARMapRuntimeComponent* InRuntime,UARMapRoomHostComponent* InHost,FARMapFailure& F)
@@ -91,7 +94,8 @@ bool UARMapEncounterComponent::RequestWaveStart(const FARMapContext& C,FName Id,
 bool UARMapEncounterComponent::ResolveMapSpawnPlan(const FARMapExternalSpawnSpec& Spec,FARMapSpawnPlan& Out,FARMapFailure& F)
 {
 	if (!ValidContext(Spec.Context,F)) return false;
-	if (Spec.Context.WaveId.IsNone() || !Definition->Waves.ContainsByPredicate([&](const auto& W) { return W.WaveId == Spec.Context.WaveId; }))
+	const int32 WaveIndex = Definition->Waves.IndexOfByPredicate([&](const auto& W) { return W.WaveId == Spec.Context.WaveId; });
+	if (Spec.Context.WaveId.IsNone() || !Waves.IsValidIndex(WaveIndex) || !Waves[WaveIndex].bStarted || Waves[WaveIndex].bComplete)
 	{ F = FARMapFailure::Make(TEXT("AmbiguousWave"),TEXT("소환자의 원래 웨이브 문맥이 필요합니다.")); return false; }
 	if (Spec.Pattern)
 	{
@@ -122,6 +126,7 @@ bool UARMapEncounterComponent::RequestMapEnemySpawn(const FARMapContext& C,FName
 	FARMapSpawnPlan P; if (!MakePlan(Key,RuleId,C.WaveId,P,F)) return false;
 	for (const auto& W : Waiting) if (W.Plan == Key) return true;
 	for (const auto& E : Enemies) if (E.Plan == Key) return true;
+	IssuedPlans.Add(P.PlanKey);
 	for (int32 I = 0; I < P.Enemies.Num(); ++I) Waiting.Add({P.PlanKey,I,C.SourceLogicalId,0});
 	return true;
 }
@@ -199,7 +204,8 @@ bool UARMapEncounterComponent::BeginExternalSpawn(const FARMapExternalSpawnSpec&
 bool UARMapEncounterComponent::RegisterExternalEnemy(FGuid Id,AARBaseEnemy* Enemy,int32 Item,FARMapFailure& F)
 {
 	auto* Reservation = Reservations.Find(Id);
-	if (!Reservation || !IsValid(Enemy) || Enemy->GetHealthComponent()->IsDead() || Enemy->GetHealthComponent()->GetCurrentHealth() <= 0 || bStopping)
+	if (!Reservation || !IsValid(Enemy) || Enemy->GetHealthComponent()->IsDead() ||
+		(Enemy->HasActorBegunPlay() && Enemy->GetHealthComponent()->GetCurrentHealth() <= 0) || bStopping || !Runtime || !Runtime->IsCurrent(Context) || !Runtime->AllowsEncounterCallbacks())
 	{ F = FARMapFailure::Make(TEXT("InvalidReservation"),TEXT("유효한 예약과 살아 있는 적이 필요합니다.")); return false; }
 	const auto* P = Plan(Reservation->Plan);
 	if (!P || !P->Enemies.IsValidIndex(Item)) return false;
@@ -211,6 +217,7 @@ bool UARMapEncounterComponent::RegisterExternalEnemy(FGuid Id,AARBaseEnemy* Enem
 	if (!Host->RegisterActor(Enemy,HostId,EARMapActorRole::Combat,false,F)) return false;
 	FEnemy Record; Record.Actor = Enemy; Record.Identity = FObjectKey(Enemy); Record.LogicalId = HostId; Record.Plan = P->PlanKey; Record.Wave = P->WaveId;
 	Record.Source = Reservation->SourceId; Record.Item = Item; Record.Keys = Reservation->Keys;
+	Record.bInitializing = !Enemy->HasActorBegunPlay(); Record.SpawnTransform = Enemy->GetActorTransform();
 	const auto* R = Rule(P->RuleId); Record.bBlocks = R->bBlocksClear;
 	for (const auto& Key : Record.Keys)
 	{
@@ -219,10 +226,27 @@ bool UARMapEncounterComponent::RegisterExternalEnemy(FGuid Id,AARBaseEnemy* Enem
 	}
 	Reservation->Pending.Remove(Item); ++Reservation->Registered;
 	Enemies.Add(Record);
+	SuccessfulItems.FindOrAdd(P->PlanKey).Add(Item);
 	auto* ActorContext = Enemy->FindComponentByClass<UARMapActorContextComponent>();
 	ActorContext->Context = Context; ActorContext->Context.WaveId = P->WaveId; ActorContext->Context.SourceLogicalId = HostId;
 	Enemy->OnCharacterDeath.AddUniqueDynamic(this,&ThisClass::EnemyDied); Enemy->OnDestroyed.AddUniqueDynamic(this,&ThisClass::EnemyDestroyed);
 	return true;
+}
+bool UARMapEncounterComponent::SpawnReservedEnemy(FGuid Id,int32 Item,const FTransform& Transform,AARBaseEnemy*& Enemy,FARMapFailure& F)
+{
+	Enemy = nullptr;
+	const auto* Reservation = Reservations.Find(Id);
+	const auto* P = Reservation ? Plan(Reservation->Plan) : nullptr;
+	const auto* R = P ? Rule(P->RuleId) : nullptr;
+	if (!P || !R || !P->Enemies.IsValidIndex(Item) || !Reservation->Pending.Contains(Item) || bStopping || State != EARMapRoomState::Combat || !Runtime->IsCurrent(Context))
+	{ F = FARMapFailure::Make(TEXT("InvalidReservation"),TEXT("현재 전투의 미사용 예약 순번이 필요합니다.")); return false; }
+	const auto Planned = P->Enemies[Item]; const auto Safety = R->Safety;
+	Enemy = Cast<AARBaseEnemy>(ARMapPlacement::SpawnDeferred(GetWorld(),Planned.EnemyClass.LoadSynchronous(),Transform,GetOwner(),Safety,F));
+	if (!Enemy) return false;
+	if (!RegisterExternalEnemy(Id,Enemy,Item,F)) { Enemy->Destroy(); Enemy = nullptr; return false; }
+	TWeakObjectPtr<AARBaseEnemy> Weak(Enemy);
+	UGameplayStatics::FinishSpawningActor(Enemy,Enemy->GetActorTransform());
+	ReconcileDeaths(); Enemy = Weak.Get(); return true;
 }
 void UARMapEncounterComponent::ReleasePending(FReservation& R)
 {
@@ -258,54 +282,62 @@ void UARMapEncounterComponent::ProcessWaiting()
 				if (GetAliveEnemyCount() == 0 && Reservations.IsEmpty()) { SetFault(FARMapFailure::Make(TEXT("CapacityStalled"),TEXT("소환 자리를 반환할 적이나 예약이 없습니다."))); return; }
 				++I; continue; // No reservation timeout while waiting for a living enemy.
 			}
+			if (F.Code == TEXT("TotalCapacityExhausted") && !SuccessfulItems.FindOrAdd(W.Plan).Contains(W.Item)) { Waiting.RemoveAt(I); continue; }
 			SetFault(F); return;
 		}
-		const auto* P = Plan(W.Plan); const auto Planned = P->Enemies[W.Item]; const auto* R = Rule(P->RuleId);
+		const auto* P = Plan(W.Plan); const auto Planned = P->Enemies[W.Item]; const FARMapSpawnRule RuleCopy = *Rule(P->RuleId); const auto* R = &RuleCopy;
 		FTransform Transform;
-		if (!Host->GetMarker(Planned.MarkerId,Transform)) { CancelExternalSpawn(Id); SetFault(FARMapFailure::Make(TEXT("MissingMarker"),TEXT("실행 시 소환점이 사라졌습니다."),Planned.MarkerId)); return; }
-		UClass* Class = Planned.EnemyClass.LoadSynchronous(); AARBaseEnemy* Enemy = nullptr;
-		const int32 Tries = R->Safety.bAdjustNearby ? R->Safety.CandidateLimit : 1;
-		for (int32 Attempt = 0; Class && Attempt < Tries && !Enemy; ++Attempt)
-		{
-			FTransform T = Transform;
-			if (Attempt > 0)
-			{
-				const double Angle = Attempt * 2.399963229728653;
-				T.AddToTranslation(FVector(FMath::Cos(Angle),FMath::Sin(Angle),0) * R->Safety.SearchRadiusCm * FMath::Sqrt(double(Attempt)/Tries));
-			}
-			if (R->Safety.bRequireNavigation)
-			{
-				const auto* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld()); FNavLocation Projected;
-				if (!Nav || !Nav->ProjectPointToNavigation(T.GetLocation(),Projected,FVector(50,50,150))) continue;
-				const auto* Default = Class->GetDefaultObject<AARBaseEnemy>();
-				Projected.Location.Z += Default->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 2;
-				T.SetLocation(Projected.Location);
-			}
-			FActorSpawnParameters Params; Params.Owner = GetOwner(); Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding;
-			Enemy = GetWorld()->SpawnActor<AARBaseEnemy>(Class,T,Params);
-		}
+		if (W.bUseTransform) Transform = W.Transform;
+		else if (!Host->GetMarker(Planned.MarkerId,Transform)) { CancelExternalSpawn(Id); SetFault(FARMapFailure::Make(TEXT("MissingMarker"),TEXT("실행 시 소환점이 사라졌습니다."),Planned.MarkerId)); return; }
+		UClass* Class = Planned.EnemyClass.LoadSynchronous();
+		AARBaseEnemy* Enemy = Cast<AARBaseEnemy>(ARMapPlacement::SpawnDeferred(GetWorld(),Class,Transform,GetOwner(),R->Safety,F));
 		if (!Enemy || !RegisterExternalEnemy(Id,Enemy,W.Item,F))
 		{
-			UE_LOG(LogTemp,Display,TEXT("Map spawn diagnostic plan=%s item=%d repair=%d actor=%s code=%s message=%s"),*W.Plan.ToString(),W.Item,W.Repairs,*GetNameSafe(Enemy),*F.Code.ToString(),*F.Message.ToString());
 			if (Enemy) Enemy->Destroy(); CancelExternalSpawn(Id);
 			if (R->Safety.bRequireNavigation && Now() - StartedAt < 3) { ++I; continue; }
 			if (Waiting[I].Repairs++ < 2) { ++I; continue; }
-			SetFault(FARMapFailure::Make(TEXT("SpawnFailed"),TEXT("안전 위치의 적 생성·등록이 3회 실패했습니다."),Planned.LogicalId)); return;
+			if (SuccessfulItems.FindOrAdd(W.Plan).Contains(W.Item)) { SetFault(FARMapFailure::Make(TEXT("SpawnFailed"),TEXT("살아 있던 적의 대체 생성이 3회 실패했습니다."),Planned.LogicalId)); return; }
+			Waiting.RemoveAt(I); continue;
 		}
 		for (auto& E : Enemies) if (E.Actor == Enemy) E.Repairs = W.Repairs;
+		const FTransform SpawnTransform = Enemy->GetActorTransform();
+		UGameplayStatics::FinishSpawningActor(Enemy,SpawnTransform);
+		ReconcileDeaths();
 		CompleteExternalSpawn(Id,F); Waiting.RemoveAt(I);
 	}
+	for (FName Key : IssuedPlans)
+	{
+		bool Pending = Waiting.ContainsByPredicate([&](const auto& W) { return W.Plan == Key; });
+		for (const auto& Pair : Reservations) Pending |= Pair.Value.Plan == Key;
+		if (Pending) continue;
+		const auto* P = Plan(Key);
+		if (P && SuccessfulItems.FindOrAdd(Key).Num() < P->Minimum)
+		{ SetFault(FARMapFailure::Make(TEXT("SpawnMinimumFailed"),TEXT("제한된 생성 시도 후 최소 성공 수를 채우지 못했습니다."),Key)); return; }
+	}
 }
-void UARMapEncounterComponent::MarkDead(FEnemy& E)
+void UARMapEncounterComponent::MarkDead(FEnemy& E,bool bAwardReward,bool bRecordDeath)
 {
 	if (!E.bAlive) return;
 	E.bAlive = false; for (const auto& K : E.Keys) --Counts.FindChecked(K).Alive;
-	DeathSources.Add(E.LogicalId);
+	// Keep death visuals, but a tracked corpse must not block later waves at the same marker.
+	if (AARBaseEnemy* Actor = E.Actor.Get()) Actor->SetActorEnableCollision(false);
+	if (bRecordDeath) DeathSources.Add(E.LogicalId);
+	const auto* P = Plan(E.Plan); const auto* R = P ? Rule(P->RuleId) : nullptr;
+	if (bAwardReward && R && R->DeathRewardMode == EARMapDeathRewardMode::Override)
+	{
+		FARMapContext C = Context; C.WaveId = E.Wave; C.SourceLogicalId = E.LogicalId;
+		FARMapFailure F; const auto Transform = E.Actor.IsValid() ? E.Actor->GetActorTransform() : E.SpawnTransform;
+		if (!Runtime->QueueEnemyDeathReward(C,R->DeathReward,Transform,F)) UE_LOG(LogTemp,Warning,TEXT("Map death reward: %s"),*F.Message.ToString());
+	}
 }
 void UARMapEncounterComponent::ReconcileDeaths()
 {
 	for (auto& E : Enemies) if (E.bAlive && E.Actor.IsValid() &&
-		(E.Actor->GetHealthComponent()->IsDead() || E.Actor->GetHealthComponent()->GetCurrentHealth() <= 0)) MarkDead(E);
+		(E.Actor->GetHealthComponent()->IsDead() || (!E.bInitializing && E.Actor->GetHealthComponent()->GetCurrentHealth() <= 0))) MarkDead(E);
+}
+void UARMapEncounterComponent::NoteEnemyBeginPlay(AActor* Actor)
+{
+	for (auto& E : Enemies) if (E.Identity == FObjectKey(Actor)) E.bInitializing = false;
 }
 void UARMapEncounterComponent::EnemyDied(AARBaseCharacter* Actor,const FARCombatDamageResult&)
 {
@@ -319,13 +351,13 @@ void UARMapEncounterComponent::EnemyDestroyed(AActor* Actor)
 	{
 		const auto* Character = Cast<AARBaseEnemy>(Actor);
 		// Content may destroy itself in OnDamageApplied, before Health broadcasts OnDeath.
-		const bool Dead = Character && (Character->GetHealthComponent()->IsDead() || Character->GetHealthComponent()->GetCurrentHealth() <= 0);
-		UE_LOG(LogTemp,Display,TEXT("Map removal diagnostic actor=%s logical=%s hp=%f dead=%d"),*GetNameSafe(Actor),*E.LogicalId.ToString(),Character ? Character->GetHealthComponent()->GetCurrentHealth() : -1.0f,Dead);
-		MarkDead(E);
+		const bool Dead = Character && (Character->GetHealthComponent()->IsDead() || (!E.bInitializing && Character->GetHealthComponent()->GetCurrentHealth() <= 0));
+		MarkDead(E,Dead,Dead); // A repaired live removal is not a death-trigger event.
 		if (!Dead)
 		{
 			if (E.Repairs >= 3) { SetFault(FARMapFailure::Make(TEXT("UnexpectedRemoval"),TEXT("살아 있는 적이 반복 제거됐습니다."),E.LogicalId)); return; }
-			Waiting.Add({E.Plan,E.Item,E.Source,E.Repairs+1});
+			FWaiting Repair; Repair.Plan = E.Plan; Repair.Item = E.Item; Repair.Source = E.Source; Repair.Repairs = E.Repairs + 1;
+			Repair.bUseTransform = true; Repair.Transform = E.SpawnTransform; Waiting.Add(Repair);
 		}
 	}
 }
@@ -351,6 +383,7 @@ void UARMapEncounterComponent::EvaluateWaves()
 				{
 					const FName Key(*FString::Printf(TEXT("Wave/%s/%s"),*D.WaveId.ToString(),*R.ToString()));
 					const auto* P = Plan(Key);
+					IssuedPlans.Add(Key);
 					for (int32 Item = 0; P && Item < P->Enemies.Num(); ++Item) Waiting.Add({Key,Item,NAME_None,0});
 				}
 			}
@@ -358,8 +391,8 @@ void UARMapEncounterComponent::EvaluateWaves()
 		if (W.bStarted && !W.bComplete)
 		{
 			bool Pending = Enemies.ContainsByPredicate([&](const auto& E) { return E.Wave == D.WaveId && E.bAlive && E.bBlocks; });
-			for (const auto& Wait : Waiting) { const auto* P = Plan(Wait.Plan); Pending |= P && P->WaveId == D.WaveId; }
-			for (const auto& Pair : Reservations) Pending |= Pair.Value.Wave == D.WaveId;
+			for (const auto& Wait : Waiting) { const auto* P = Plan(Wait.Plan); const auto* R = P ? Rule(P->RuleId) : nullptr; Pending |= P && R && R->bBlocksClear && P->WaveId == D.WaveId; }
+			for (const auto& Pair : Reservations) { const auto* P = Plan(Pair.Value.Plan); const auto* R = P ? Rule(P->RuleId) : nullptr; Pending |= R && R->bBlocksClear && Pair.Value.Wave == D.WaveId; }
 			if (!Pending) W.bComplete = true;
 		}
 	}
@@ -374,7 +407,7 @@ void UARMapEncounterComponent::TickComponent(float DT,ELevelTick Type,FActorComp
 	for (auto& E : Enemies) if (E.bAlive && DeathSources.Contains(E.Source))
 	{
 		const auto* P = Plan(E.Plan); const auto* R = P ? Rule(P->RuleId) : nullptr;
-		if (R && R->bRemoveOnSourceDeath) { MarkDead(E); RemoveChildren.Add(E.Actor); }
+		if (R && R->bRemoveOnSourceDeath) { MarkDead(E,false); RemoveChildren.Add(E.Actor); }
 	}
 	for (const auto& Weak : RemoveChildren) if (AARBaseEnemy* Actor = Weak.Get())
 	{
@@ -395,14 +428,18 @@ void UARMapEncounterComponent::TickComponent(float DT,ELevelTick Type,FActorComp
 	if (ExpiredRequired) { SetFault(FARMapFailure::Make(TEXT("ReservationExpired"),TEXT("외부 소환 예약이 최소 성공 수를 채우지 못한 채 만료됐습니다."))); return; }
 	for (auto It = Locks.CreateIterator(); It; ++It) if (!It.Value().Owner.IsValid()) It.RemoveCurrent();
 	EvaluateWaves(); ProcessWaiting(); if (State != EARMapRoomState::Combat) return;
-	EvaluateWaves(); bool Complete = true;
+	EvaluateWaves(); Runtime->ProcessPendingEnemyRewards(); bool Complete = true;
 	for (int32 I = 0; I < Waves.Num(); ++I) if (Definition->Waves[I].bRequiredForClear && !Waves[I].bComplete) Complete = false;
 	for (const auto& E : Enemies) if (E.bAlive && E.bBlocks) Complete = false;
-	if (!Waiting.IsEmpty() || !Reservations.IsEmpty()) Complete = false;
+	for (const auto& W : Waiting) { const auto* P = Plan(W.Plan); const auto* R = P ? Rule(P->RuleId) : nullptr; if (R && R->bBlocksClear) Complete = false; }
+	for (const auto& Pair : Reservations) { const auto* P = Plan(Pair.Value.Plan); const auto* R = P ? Rule(P->RuleId) : nullptr; if (R && R->bBlocksClear) Complete = false; }
 	if (Complete)
 	{
 		State = EARMapRoomState::Cleared; bActive = false;
-		Host->CombatCleanup(); UpdateDoors(); Runtime->NotifyCleared(Context);
+		Waiting.Empty(); for (auto& Pair : Reservations) ReleasePending(Pair.Value); Reservations.Empty();
+		for (auto& E : Enemies) if (E.bAlive) MarkDead(E,false);
+		{ TGuardValue<bool> CleanupGuard(bStopping,true); Host->CombatCleanup(); }
+		UpdateDoors(); Runtime->NotifyCleared(Context);
 	}
 	else UpdateDoors();
 }
@@ -420,6 +457,17 @@ int32 UARMapEncounterComponent::GetAliveEnemyCount() const
 int32 UARMapEncounterComponent::GetPendingSpawnCount() const
 {
 	int32 Count = Waiting.Num(); for (const auto& R : Reservations) Count += R.Value.Pending.Num(); return Count;
+}
+bool UARMapEncounterComponent::GetEnemyDeathRewardPolicy(const FARMapContext& C,EARMapDeathRewardMode& Mode,FName& Key) const
+{
+	Mode = EARMapDeathRewardMode::None; Key = NAME_None;
+	if (!Runtime || !Runtime->IsCurrent(C) || C.SourceLogicalId.IsNone()) return false;
+	const auto* E = Enemies.FindByPredicate([&](const auto& Item) { return Item.LogicalId == C.SourceLogicalId; });
+	if (!E) return false;
+	const auto* Record = Runtime->FindCurrentRecord();
+	const auto* P = Record ? Record->SpawnPlans.FindByPredicate([&](const auto& Plan) { return Plan.PlanKey == E->Plan; }) : nullptr;
+	const auto* R = P ? Rule(P->RuleId) : nullptr; if (!R) return false;
+	Mode = R->DeathRewardMode; Key = FName(*(TEXT("KillDefault/") + C.SourceLogicalId.ToString())); return true;
 }
 void UARMapEncounterComponent::UpdateDoors() { if (Host) Host->SetLocked(IsDoorLocked()); }
 FGuid UARMapEncounterComponent::AcquireRoomDoorLock(AActor* Owner,FName Reason)

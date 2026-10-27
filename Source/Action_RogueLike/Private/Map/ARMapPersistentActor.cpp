@@ -25,5 +25,5 @@ void AARMapPersistentActor::SetMapActorActive_Implementation(bool bActive)
 void AARMapPersistentActor::BeginMapCleanup_Implementation(FName) { SetMapActorActive_Implementation(false); }
 bool AARMapPersistentActor::PrepareMapReward_Implementation(FName Key,UDataAsset* Config,UARMapActorState* Saved)
 {
-	MapRewardKey = Key; MapRewardConfig = Config; return !Saved || RestoreMapActorState_Implementation(Saved);
+	MapRewardKey = Key; MapRewardConfig = Config; return true;
 }

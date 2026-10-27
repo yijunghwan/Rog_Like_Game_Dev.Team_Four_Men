@@ -46,8 +46,16 @@ bool UARMapAuthoringLibrary::AttachLayoutMarkersToOrigin(UBlueprint* BP)
 	auto* Default = BP->GeneratedClass->GetDefaultObject<AActor>();
 	auto* Origin = Default->GetRootComponent();
 	if (!Origin || Origin->CreationMethod != EComponentCreationMethod::Native) return false;
-	for (USCS_Node* Node : BP->SimpleConstructionScript->GetRootNodes())
-		if (Node->ComponentClass->IsChildOf(USceneComponent::StaticClass())) Node->SetParent(Origin);
+	const TArray<USCS_Node*> Nodes = BP->SimpleConstructionScript->GetAllNodes();
+	for (USCS_Node* Node : Nodes)
+	{
+		if (!Node->ComponentClass->GetName().StartsWith(TEXT("ARMap")) || !Node->ComponentClass->IsChildOf(USceneComponent::StaticClass())) continue;
+		// Preserve every node and its authored local transform; change only attachment edges.
+		for (USCS_Node* PreviousParent : Nodes)
+			if (PreviousParent->GetChildNodes().Contains(Node)) PreviousParent->RemoveChildNode(Node);
+		if (!BP->SimpleConstructionScript->GetRootNodes().Contains(Node)) BP->SimpleConstructionScript->AddNode(Node);
+		Node->SetParent(Origin);
+	}
 	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP); return true;
 }
 

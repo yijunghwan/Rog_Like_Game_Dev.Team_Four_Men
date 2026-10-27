@@ -42,6 +42,18 @@ struct FARMapSavedActor
 	UPROPERTY() bool bRemoved = false;
 	UPROPERTY() FTransform Transform;
 	UPROPERTY() TObjectPtr<UARMapActorState> State;
+	UPROPERTY() TSoftClassPtr<AActor> ActorClass;
+	UPROPERTY() EARMapActorRole Role = EARMapActorRole::Environment;
+};
+
+USTRUCT()
+struct FARMapSavedReward
+{
+	GENERATED_BODY()
+	UPROPERTY() FName Key;
+	UPROPERTY() FARMapRewardDefinition Definition;
+	UPROPERTY() bool bSelected = false;
+	UPROPERTY() FTransform Transform;
 };
 
 USTRUCT()
@@ -55,6 +67,7 @@ struct FARMapRoomRecord
 	UPROPERTY() bool bRewardSelected = false;
 	UPROPERTY() TArray<FARMapSavedActor> Actors;
 	UPROPERTY() TArray<FARMapSpawnPlan> SpawnPlans;
+	UPROPERTY() TArray<FARMapSavedReward> KillRewards;
 	UPROPERTY() TSet<FName> DeliveredRewards;
 	UPROPERTY() TSet<FName> UnknownRewards;
 };

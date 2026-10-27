@@ -8,6 +8,12 @@
 class AARBaseEnemy;
 class UARMapRoomDefinition;
 
+UENUM(BlueprintType)
+enum class EARMapDeathRewardMode : uint8
+{
+	EnemyDefault UMETA(DisplayName="적 기본 보상"), Override UMETA(DisplayName="별도 보상 BP"), None UMETA(DisplayName="처치 보상 없음")
+};
+
 USTRUCT(BlueprintType)
 struct ACTION_ROGUELIKE_API FARMapPlacementSafety
 {
@@ -66,6 +72,8 @@ struct ACTION_ROGUELIKE_API FARMapSpawnRule
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="소환 규칙", meta=(DisplayName="클리어 집계 대상")) bool bBlocksClear = true;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="소환 규칙", meta=(DisplayName="소환자 사망 시 생성된 적 제거")) bool bRemoveOnSourceDeath = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="소환 규칙", meta=(DisplayName="소환자 사망 시 일반 예약 취소")) bool bCancelOnSourceDeath = true;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="처치 보상", meta=(DisplayName="처치 보상 설정", ToolTip="적 기본 보상 BP는 원래 문맥의 보상 정책과 지급 허가를 조회해야 합니다. 별도 보상 BP는 맵이 생성합니다.")) EARMapDeathRewardMode DeathRewardMode = EARMapDeathRewardMode::EnemyDefault;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="처치 보상", meta=(DisplayName="별도 처치 보상", EditCondition="DeathRewardMode == EARMapDeathRewardMode::Override")) FARMapRewardDefinition DeathReward;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="소환 규칙", meta=(DisplayName="안전 배치")) FARMapPlacementSafety Safety;
 };
 

@@ -28,7 +28,7 @@ bool UARMapRoomDefinition::ValidateDefinition(FARMapFailure& Failure) const
 	auto LimitValid = [](const FARMapQuotaDefinition& Q)
 	{ return (!Q.bUseMaxTotal || Q.MaxTotal >= 0) && (!Q.bUseMaxAlive || Q.MaxAlive >= 0); };
 	auto SafetyValid = [](const FARMapPlacementSafety& S)
-	{ return FMath::IsFinite(S.SearchRadiusCm) && S.SearchRadiusCm >= 0 && S.CandidateLimit > 0 && FMath::IsFinite(S.ClearanceCm) && S.ClearanceCm >= 0; };
+	{ return FMath::IsFinite(S.SearchRadiusCm) && S.SearchRadiusCm >= 0 && S.CandidateLimit > 0 && S.CandidateLimit <= 1024 && FMath::IsFinite(S.ClearanceCm) && S.ClearanceCm >= 0; };
 	if (VariantId.IsNone() || uint8(RoomKind) > 8 || RoomHostClass.IsNull()) return Fail(TEXT("방 ID·유형·호스트 클래스를 확인하세요."));
 	if (!Chance(ClearReward.SpawnChance) || !SafetyValid(ClearReward.Safety) || (ClearReward.SpawnChance > 0 && ClearReward.ActorClass.IsNull())) return Fail(TEXT("클리어 보상 확률·클래스·안전 배치를 확인하세요."));
 	TSet<FName> QuotaIds;
@@ -42,6 +42,7 @@ bool UARMapRoomDefinition::ValidateDefinition(FARMapFailure& Failure) const
 	for (const auto& R : Rules)
 	{
 		if (!Chance(R.SpawnChance) || R.RequestedCount < 0 || R.RequestedCount > 4096 || R.MinimumCount < 0 || R.MinimumCount > R.RequestedCount || !LimitValid(R.Limit) || !SafetyValid(R.Safety)) return Fail(TEXT("소환 확률·요청/최소 수(요청당 안전 한도 4096)·제한·안전 배치를 확인하세요."),R.RuleId);
+		if (R.DeathRewardMode == EARMapDeathRewardMode::Override && (!Chance(R.DeathReward.SpawnChance) || !SafetyValid(R.DeathReward.Safety) || (R.DeathReward.SpawnChance > 0 && R.DeathReward.ActorClass.IsNull()))) return Fail(TEXT("별도 처치 보상 확률·클래스·안전 설정을 확인하세요."),R.RuleId);
 		if (R.RequestedCount > 0 && R.SpawnChance > 0)
 		{
 			bool Positive = false;

@@ -107,13 +107,15 @@ FARMapRequestResult UARMapRuntimeComponent::RequestNextFloor(FGuid RoomId)
 }
 bool UARMapRuntimeComponent::CancelMapRequest(FGuid Id)
 {
-	if (!IsBusy() || Id != RequestId || TransitionState == EARMapTransitionState::Committing || TransitionState == EARMapTransitionState::Dispatching) return false;
+	if (!IsBusy() || bStaging || Id != RequestId || TransitionState == EARMapTransitionState::Committing || TransitionState == EARMapTransitionState::Dispatching) return false;
 	if (Generation) Generation->Cancel(); Finish(false,FARMapFailure::Make(TEXT("Cancelled"),TEXT("이동 요청을 취소했습니다."))); return true;
 }
 
 void UARMapRuntimeComponent::StageRoom()
 {
 	if (bEnding) return;
+	TGuardValue<bool> StagingGuard(bStaging,true);
+	const bool HadOldRoom = CurrentHost != nullptr;
 	if (UGameplayStatics::IsGamePaused(this)) { Finish(false,FARMapFailure::Make(TEXT("Paused"),TEXT("방 교체 전에 일시정지가 시작됐습니다."))); return; }
 	auto* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this,0));
 	if (!Player || (Player->GetUIManagerComponent() && Player->GetUIManagerComponent()->IsScreenOpen()))
@@ -141,6 +143,8 @@ void UARMapRuntimeComponent::StageRoom()
 	}
 	if (CurrentHost) CurrentHost->SetRoomActive(false);
 	if (!Host->Prepare(this,PendingRecord.Definition,PendingContext,Mask,PendingRecord,Failure)) { Finish(false,Failure); return; }
+	if (!IsValid(Candidate) || !IsValid(Host) || (HadOldRoom && (!IsValid(CurrentHost) || !IsValid(CurrentHost->GetOwner()))))
+	{ Finish(false,FARMapFailure::Make(TEXT("RollbackFailed"),TEXT("준비 콜백 중 방 객체가 제거됐습니다. 기록을 유지하며 안전 복귀가 필요합니다."))); return; }
 	FVector Destination;
 	if (!Host->EntryLocation(EntryDirection,Destination)) { Finish(false,FARMapFailure::Make(TEXT("MissingEntry"),TEXT("방 진입점 계약이 없습니다."))); return; }
 	Host->ActivateTerrainOnly(); // NPC/environment callbacks remain inactive until the commit.
@@ -196,7 +200,22 @@ void UARMapRuntimeComponent::Finish(bool bSuccess,FARMapFailure F)
 		if (auto* Host = Candidate->FindComponentByClass<UARMapRoomHostComponent>()) Host->Cleanup(TEXT("Rollback"));
 		Candidate->Destroy(); Candidate = nullptr;
 	}
-	if (!bSuccess && CurrentHost) { CurrentHost->SetRoomActive(true); ARMapLegacy::Object(GetOwner(),TEXT("CurrentRoom"),CurrentHost->GetOwner()); }
+	if (!bSuccess && CurrentHost)
+	{
+		if (IsValid(CurrentHost) && IsValid(CurrentHost->GetOwner())) { CurrentHost->SetRoomActive(true); ARMapLegacy::Object(GetOwner(),TEXT("CurrentRoom"),CurrentHost->GetOwner()); }
+		else
+		{
+			F = FARMapFailure::Make(TEXT("RollbackFailed"),TEXT("기존 물리 방이 제거돼 복원하지 못했습니다. 층 기록은 유지하며 안전 복귀를 요청할 수 있습니다."));
+			if (auto* Record = FindCurrentRecord()) for (const auto& S : PendingCaptured) { Record->Actors.RemoveAll([&](const auto& Old) { return Old.LogicalId == S.LogicalId; }); Record->Actors.Add(S); }
+			CurrentHost = nullptr; ARMapLegacy::Object(GetOwner(),TEXT("CurrentRoom"),nullptr);
+		}
+	}
+	if (!bSuccess && InputGuard) if (auto* Player = GuardedPlayer.Get())
+	{
+		Player->SetActorTransform(GuardTransform,false,nullptr,ETeleportType::TeleportPhysics);
+		Player->GetCharacterMovement()->SetPlaneConstraintOrigin(GuardPlane); Player->GetCharacterMovement()->Velocity = GuardVelocity;
+		if (GuardViewTarget.IsValid() && GuardViewTarget != Player) GuardViewTarget->SetActorTransform(GuardViewTransform,false,nullptr,ETeleportType::TeleportPhysics);
+	}
 	const FGuid FinishedId = RequestId;
 	Generation = nullptr; PendingFloor = nullptr; PendingVariants.Empty(); PendingCaptured.Empty(); PendingRecord = {};
 	PendingLayout = {}; PendingContext = {}; RequestId.Invalidate(); TransitionState = EARMapTransitionState::Idle; SetInputGuard(false);
@@ -210,7 +229,9 @@ void UARMapRuntimeComponent::SetInputGuard(bool bEnabled)
 		auto* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this,0));
 		auto* PC = Player ? Cast<APlayerController>(Player->GetController()) : nullptr;
 		if (!PC) return;
-		GuardedPlayer = Player; MovementGuard = Player->GetMovementControlComponent()->AcquireMovementLock(TEXT("MapTransition"),EARMovementLockType::AllMovement);
+		GuardedPlayer = Player; GuardTransform = Player->GetActorTransform(); GuardVelocity = Player->GetVelocity(); GuardPlane = Player->GetCharacterMovement()->GetPlaneConstraintOrigin();
+		GuardViewTarget = PC->GetViewTarget(); if (GuardViewTarget.IsValid()) GuardViewTransform = GuardViewTarget->GetActorTransform();
+		MovementGuard = Player->GetMovementControlComponent()->AcquireMovementLock(TEXT("MapTransition"),EARMovementLockType::AllMovement);
 		Player->GetMovementControlComponent()->StopMovementImmediately();
 		InputGuard = NewObject<UInputComponent>(GetOwner()); InputGuard->bBlockInput = true; InputGuard->Priority = MAX_int32;
 		InputGuard->RegisterComponent(); PC->PushInputComponent(InputGuard);
@@ -222,7 +243,7 @@ void UARMapRuntimeComponent::SetInputGuard(bool bEnabled)
 			if (auto* PC = Cast<APlayerController>(Player->GetController())) PC->PopInputComponent(InputGuard);
 			Player->GetMovementControlComponent()->ReleaseMovementLock(MovementGuard);
 		}
-		InputGuard->DestroyComponent(); InputGuard = nullptr; GuardedPlayer.Reset(); MovementGuard = {};
+		InputGuard->DestroyComponent(); InputGuard = nullptr; GuardedPlayer.Reset(); GuardViewTarget.Reset(); MovementGuard = {};
 	}
 }
 void UARMapRuntimeComponent::StartPreparedEncounter(FGuid RoomId)
@@ -231,7 +252,14 @@ void UARMapRuntimeComponent::StartPreparedEncounter(FGuid RoomId)
 		if (auto* E = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>()) E->ActivateEncounter();
 }
 bool UARMapRuntimeComponent::IsCurrent(const FARMapContext& C) const
-{ return !bEnding && C.RunId == CurrentContext.RunId && C.FloorRunId == CurrentContext.FloorRunId && C.RoomInstanceId == CurrentContext.RoomInstanceId && C.EncounterId == CurrentContext.EncounterId; }
+{ return !bEnding && C.RunId == CurrentContext.RunId && C.FloorRunId == CurrentContext.FloorRunId && C.RoomInstanceId == CurrentContext.RoomInstanceId && C.EncounterId == CurrentContext.EncounterId && C.RoomKey.ToName() == CurrentContext.RoomKey.ToName(); }
+bool UARMapRuntimeComponent::CanUseMapContext(const FARMapContext& C) const
+{
+	if (!IsCurrent(C) || !AllowsEncounterCallbacks() || !IsValid(CurrentHost)) return false;
+	if (C.SourceLogicalId.IsNone()) return true;
+	const auto* Encounter = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>();
+	return Encounter && Encounter->GetEncounterState() == EARMapRoomState::Combat;
+}
 FARMapRoomRecord* UARMapRuntimeComponent::FindCurrentRecord() { return Records.Find(CurrentContext.RoomKey.ToName()); }
 void UARMapRuntimeComponent::NotifyCleared(const FARMapContext& C)
 {
@@ -252,7 +280,7 @@ FARMapRequestResult UARMapRuntimeComponent::RequestSafeReturn(FGuid RoomId)
 {
 	// Explicit exception path: reset encounter execution; frozen plans and reward history stay in Records.
 	FARMapFailure F; if (!CanRequest(F)) { FARMapRequestResult R; R.Failure = F; return R; }
-	if (!CurrentHost || RoomId != CurrentContext.RoomInstanceId) return Reject(TEXT("StaleContext"),TEXT("원래 방 문맥이 아닙니다."));
+	if (!CurrentFloor || RoomId != CurrentContext.RoomInstanceId) return Reject(TEXT("StaleContext"),TEXT("원래 방 문맥이 아닙니다."));
 	const auto* Slot = CurrentLayout.Rooms.FindByPredicate([&](const auto& R) { return R.Coord == LastSafeCoord; });
 	if (!Slot) return Reject(TEXT("MissingSafeRoom"),TEXT("안전 복귀방이 없습니다."));
 	auto Result = Accept(); bFloorChange = false; PendingFloor = CurrentFloor; PendingFloorNumber = FloorNumber;
@@ -272,13 +300,33 @@ bool UARMapRuntimeComponent::TryBeginRewardDelivery(const FARMapContext& C,FName
 bool UARMapRuntimeComponent::RecordActorStateChanged(const FARMapContext& C,FARMapFailure& F)
 {
 	if (!IsCurrent(C) || IsBusy() || !CurrentHost) { F = FARMapFailure::Make(TEXT("StaleContext"),TEXT("현재 방의 상태 기록 요청이 아닙니다.")); return false; }
-	PendingCaptured.Empty(); if (!CurrentHost->Capture(PendingCaptured,F)) { PendingCaptured.Empty(); return false; }
+	// Host checks reentrancy before clearing its output. A nested rejected capture must
+	// not erase the outer operation's rooted snapshots.
+	if (!CurrentHost->Capture(PendingCaptured,F)) { if (F.Code != TEXT("CaptureInProgress")) PendingCaptured.Empty(); return false; }
 	if (auto* R = FindCurrentRecord()) for (const auto& S : PendingCaptured)
 	{
 		if (auto* Old = R->Actors.FindByPredicate([&](const auto& A) { return A.LogicalId == S.LogicalId; })) *Old = S;
 		else R->Actors.Add(S);
 	}
 	PendingCaptured.Empty(); return true;
+}
+bool UARMapRuntimeComponent::RegisterRoomActor(const FARMapContext& C,AActor* Actor,FName Id,EARMapActorRole Role,bool bSave,FARMapFailure& F)
+{
+	if (!IsCurrent(C) || IsBusy() || !CurrentHost) { F = FARMapFailure::Make(TEXT("StaleContext"),TEXT("원래 방의 현재 등록 요청이 아닙니다."),Id); return false; }
+	if (Role == EARMapActorRole::Combat) { F = FARMapFailure::Make(TEXT("ReservationRequired"),TEXT("적은 소환 예약과 외부 생성 적 등록 노드를 사용하세요."),Id); return false; }
+	return CurrentHost->RegisterActor(Actor,Id,Role,bSave,F);
+}
+bool UARMapRuntimeComponent::UnregisterRoomActor(const FARMapContext& C,AActor* Actor,FName Id,AActor* NewOwner,FARMapFailure& F)
+{
+	if (!IsCurrent(C) || IsBusy() || !CurrentHost) { F = FARMapFailure::Make(TEXT("StaleContext"),TEXT("원래 방의 현재 이관 요청이 아닙니다."),Id); return false; }
+	if (!CurrentHost->UnregisterActor(Actor,Id,NewOwner,F)) return false;
+	if (auto* Record = FindCurrentRecord())
+	{
+		auto* Saved = Record->Actors.FindByPredicate([&](const auto& S) { return S.LogicalId == Id; });
+		if (!Saved) { FARMapSavedActor Item; Item.LogicalId = Id; Item.bRemoved = true; Record->Actors.Add(Item); }
+		else Saved->bRemoved = true;
+	}
+	return true;
 }
 FARMapRequestResult UARMapRuntimeComponent::RequestEncounterRetry(FGuid RoomId)
 {
@@ -296,6 +344,43 @@ bool UARMapRuntimeComponent::ReportRewardOutcome(FGuid Id,bool bApplied,bool bKn
 	const auto* Found = Deliveries.Find(Id); if (!Found) return false;
 	if (auto* R = Records.Find(Found->Room)) { if (bApplied) R->DeliveredRewards.Add(Found->Reward); else if (!bKnown) R->UnknownRewards.Add(Found->Reward); }
 	Deliveries.Remove(Id); return true;
+}
+bool UARMapRuntimeComponent::QueueEnemyDeathReward(const FARMapContext& C,const FARMapRewardDefinition& D,const FTransform& Transform,FARMapFailure& F)
+{
+	if (!IsCurrent(C) || C.SourceLogicalId.IsNone()) { F = FARMapFailure::Make(TEXT("StaleContext"),TEXT("원래 처치 대상의 방/논리 ID가 필요합니다.")); return false; }
+	if (!FMath::IsFinite(D.SpawnChance) || D.SpawnChance < 0 || D.SpawnChance > 1 || (D.SpawnChance > 0 && D.ActorClass.IsNull()))
+	{ F = FARMapFailure::Make(TEXT("InvalidReward"),TEXT("보상 클래스와 생성 확률을 확인하세요.")); return false; }
+	auto* Record = FindCurrentRecord(); if (!Record) return false;
+	const FName Key(*(TEXT("KillReward/") + C.SourceLogicalId.ToString()));
+	if (Record->KillRewards.ContainsByPredicate([&](const auto& R) { return R.Key == Key; })) return true;
+	uint64 Seed = FARMapRandom::Mix(uint64(MasterSeed) ^ uint64(FloorNumber));
+	for (TCHAR Character : (C.RoomKey.ToName().ToString() + TEXT("/") + Key.ToString())) Seed = FARMapRandom::Mix(Seed ^ uint64(Character));
+	FARMapRandom Random(Seed); FARMapSavedReward Saved;
+	Saved.Key = Key; Saved.Definition = D; Saved.Transform = Transform; Saved.bSelected = Random.Unit() < D.SpawnChance;
+	Record->KillRewards.Add(Saved); return true;
+}
+bool UARMapRuntimeComponent::RequestEnemyRewardSpawn(const FARMapContext& C,const FARMapRewardDefinition& D,const FTransform& Transform,FARMapFailure& F)
+{
+	if (IsBusy()) { F = FARMapFailure::Make(TEXT("Busy"),TEXT("물리 방 전환 중에는 새 보상을 생성할 수 없습니다.")); return false; }
+	if (!QueueEnemyDeathReward(C,D,Transform,F)) return false;
+	const auto* Record = FindCurrentRecord(); const FName Key(*(TEXT("KillReward/") + C.SourceLogicalId.ToString()));
+	const auto* Saved = Record->KillRewards.FindByPredicate([&](const auto& R) { return R.Key == Key; });
+	return CurrentHost && Saved && CurrentHost->SpawnManagedReward(*Saved,*Record,F);
+}
+void UARMapRuntimeComponent::ProcessPendingEnemyRewards()
+{
+	if (!CurrentHost || IsBusy()) return;
+	const auto* Record = FindCurrentRecord(); if (!Record) return;
+	// Snapshot keys before content callbacks; those callbacks may add other reward records.
+	TArray<FName> Keys; for (const auto& R : Record->KillRewards) if (R.bSelected && !CurrentHost->HasAttemptedReward(R.Key)) Keys.Add(R.Key);
+	for (FName Key : Keys)
+	{
+		Record = FindCurrentRecord(); if (!Record || !CurrentHost || IsBusy()) break;
+		const auto* Saved = Record->KillRewards.FindByPredicate([&](const auto& R) { return R.Key == Key; });
+		if (!Saved) continue;
+		const FARMapSavedReward Copy = *Saved; FARMapFailure F;
+		if (!CurrentHost->SpawnManagedReward(Copy,*Record,F)) UE_LOG(LogTemp,Warning,TEXT("Map kill reward %s: %s"),*Key.ToString(),*F.Message.ToString());
+	}
 }
 void UARMapRuntimeComponent::SyncLegacyView()
 {

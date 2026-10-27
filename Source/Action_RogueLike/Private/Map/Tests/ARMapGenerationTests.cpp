@@ -41,7 +41,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARMapManySeedsTest,"AR.Map.Generation.Required
 bool FARMapManySeedsTest::RunTest(const FString&)
 {
 	TSet<FIntPoint> BossLocations; int32 Cyclic = 0;
-	for (int64 Seed = 0; Seed < 100; ++Seed)
+	for (int64 Seed = 0; Seed < 200; ++Seed)
 	{
 		auto In = Example(Seed); const auto R = FARMapLayoutGenerator::Generate(In); FARMapFailure F;
 		if (!TestTrue(TEXT("Generation succeeds"),R.bSuccess)) { AddError(R.Failure.Message.ToString()); break; }
