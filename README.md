@@ -1,10 +1,12 @@
 # Action_RogueLike — Team Four Men
 
-현재 시작 맵은 `Test_Level2`다. 프로젝트 기본과 기존 테스트 맵·엑스칼리버 시험장·던전 `LevelTestXY`는 테스트2의 기존 `BP_TestPlayer` 게임모드를 재사용해 `BP_Player_Pixel`을 생성한다. 게임모드·플레이어 에셋은 그대로이며 시작 설정과3개 맵의 GameMode Override만 변경했다.
+현재 버전: **0.4.1** · [버전 파일](VERSION) · [0.4.1 패치노트](Docs/History/PATCH_NOTES_0_4_1_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
-이 작업 브랜치는 0.3.3 이후의 플레이어·엑스칼리버 로컬 작업과 미정식0.3.4 작업분을 합친 **0.4.0**이다. [0.3.3 대비 패치노트](Docs/History/PATCH_NOTES_0_4_0_KO.md)와 [통합 검사 기록](Docs/Integration/UPDATE034_INTEGRATION_KO.md)을 확인한다. 원래 프로젝트 폴더는 유지하며 main/update 반영과 릴리스 태그 생성은 별도다.
+이번 0.4.1은 0.4.0 이후의 **층·방 DA 기반 맵 생성과 전투 진행 시스템**을 포함한다. 필수 방·거리·막다른 길·상대 가중치, 방 내부 배치, 웨이브·추가 소환, 보상·재방문 기록과 중간 점검방/다음 계층 이동을 설정할 수 있다. 제작 방법은 [맵 콘텐츠 제작 가이드](Docs/Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html)를 따른다.
 
-현재 버전: **0.4.0** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+기본 시작 맵은 `Test_Level2`를 유지한다. 새 맵 시스템은 콘텐츠 브라우저의 **콘텐츠 → Game → Maps → Main → LevelTestXY**(`/Game/Game/Maps/Main/LevelTestXY`)에서 실행한다. 새 맵은 `BP_MapGameMode`로 `BP_Player_Pixel`을 생성하며 바닥에서 움직이지 못하던 문제를 수정했다. 시작방 앞쪽에는 F로 획득하는 임시 엑스칼리버 픽업이 있고, 시작방에 다시 들어오면 재생성된다. [현재 폴더 구성과 연결 범위](Docs/Map/0.4.0/GAME_MAPS_LAYOUT_KO.md)를 확인한다.
+
+이전 0.4.0은 0.3.3 이후의 플레이어·엑스칼리버 로컬 작업과 미정식0.3.4 작업분을 통합한 버전이다. [0.4.0 패치노트](Docs/History/PATCH_NOTES_0_4_0_KO.md)와 [통합 검사 기록](Docs/Integration/UPDATE034_INTEGRATION_KO.md)을 보존한다. 현재 작업 브랜치는 `codex/map-room-variants`이며 main/update 반영과 릴리스 태그 생성은 별도다.
 
 0.4.0에는 로컬 후속 **0.3.3.3**까지 포함했다. 별도 HTML 연출은 **0.3.3.0**으로 게임과 구분한다. 달리기·마우스 검 대기·효과 앞뒤는 [로컬 기록](LOCAL_PATCHES.md) 및 [표시 설정](Docs/Content/Player/PLAYER_LOCAL_0333_KO.md), 구르기·먼지 기본 연결은 [0.3.3.2 안내](Docs/Content/Player/PLAYER_LOCAL_0332_KO.md)를 따른다. 과거 문서의 버전은 제작 당시 이력이다.
 
@@ -19,12 +21,12 @@ Unreal Engine 5.8 기반 싱글플레이 액션 로그라이크의 공통 개발
 
 현재는 **개발자 통합·검증 단계**입니다. 기능과 참고 문서를 공유하는 저장소이며, 최종 게임 패키지나 안정성이 보증된 정식 릴리스가 아닙니다. 배포 전 확인 사항은 아래에 공개합니다.
 
-이번 0.3.4 패치: **유물 연출32px/m·맵 치수·NPC/시설 화면 연결**
+이전 0.4.0에 포함한 미정식 0.3.4 작업: **유물 연출32px/m·맵 치수·NPC/시설 화면 연결**
 
 - 유물/이펙트의 표시 배율과 실제 픽셀 밀도, 보호막 화면 아래 방향, 일부 아트 가독성을 보정했습니다. N086은 피해 전 위치 스냅샷을 사용해 즉시 삭제되는 적을 처치해도 연쇄가 이어집니다. 기존 피해·범위·비용 규칙을 유지합니다.
 - 타일 한 칸1m·32px/m로 맞추고9종 방 크기·진화소/성소 배정을 적용했습니다. [현재 방 안내](Docs/Map/ROOM_TYPES_AND_SIZES_KO.md)를 참고하세요.
 - 기존F 입력을 재사용해 상점/진화소 NPC의 근접 안내·UI 열기·일시정지·버튼/탭/선택/스크롤·닫기 복귀를 연결했습니다. 성소는F안내만 표시합니다. 실제 거래·진화·치유는 기능 담당자가 연결합니다. [연결 안내](Docs/Map/FACILITY_PRESENTATION_KO.md).
-- 작업 브랜치 `0.3.4`에서 `update` 대상 PR로 공유합니다. ArtSource·독립 HTML·개인 테스트맵·캐시/빌드 결과물은 제외합니다. 검증 범위와 미검증 항목은 변경 기록을 따르며 정식 릴리스/패키지 배포를 뜻하지 않습니다.
+- 해당 작업은 `0.3.4` 브랜치에서 공유한 뒤 0.4.0에 통합했습니다. ArtSource·독립 HTML·개인 테스트맵·캐시/빌드 결과물은 제외합니다. 검증 범위와 미검증 항목은 변경 기록을 따르며 정식 릴리스/패키지 배포를 뜻하지 않습니다.
 
 이전 0.3.3 패치: **문서 정리·캐릭터 제작 전 구르기 BP 노드 추가·엑스칼리버 VFX 변경**
 
