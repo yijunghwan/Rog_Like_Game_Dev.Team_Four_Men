@@ -1,0 +1,44 @@
+# 현재 맵 제작 위치 — 기존 Game/Maps
+
+현재 제작 루트는 **`Content/Game/Maps`**, 언리얼 패키지 경로는 **`/Game/Game/Maps`**다. 프로젝트의 Content 자체가 언리얼의 `/Game`이므로, 그 아래 Game 폴더까지 포함하면 `/Game/Game/Maps`가 된다.
+
+## 실행과 파일 위치
+
+콘텐츠 브라우저에서 **콘텐츠 → Game → Maps → Main → LevelTestXY**를 열고 플레이한다.
+
+```text
+Content/Game/Maps/
+├─ Main/LevelTestXY.umap              새 실행 레벨
+├─ Rooms/BP_RoomBase_XY              실제 방 호스트
+├─ Rooms/BP_RoomBase                 방 기본 BP
+├─ Rooms/NewPaperTileMap             방 타일맵
+├─ Rooms/Door/                      방향별 문 BP
+├─ System/BP_RoomManager             맵 진행 관리자
+├─ System/BP_MapGameMode             새 맵 게임모드
+├─ System/BP_Travel_*                중간 점검방·다음 계층 이동 NPC
+├─ System/E_Direction, E_RoomType    방향·방 유형 열거형
+├─ Data/Floors/                     층 DA
+├─ Data/Rooms/                      방 DA
+├─ Layouts/                        실제 소환점·환경·NPC 배치 BP
+└─ Facilities/                     시설 BP·그림·UI
+```
+
+## 경로 정정과 보존
+
+사용자가 말한 위치는 이미 있던 Game/Maps 폴더다. 앞서 잘못 만든 최상위 `Content/MAPS`는 사용하지 않는다. 그곳에 만든125개 에셋은 기존 구조로 옮기고, 동명16개 DA/배치/이동 BP는 기존 Game/Maps 자산을 재사용한다. DA11개의 설정은 이동 전 참조 경로를 제외하고 동일한지 대조했다. 방 클래스·배치 참조는 새 위치로 연결한다.
+
+Unreal 에셋 이동·참조 갱신·중복 통합·리다이렉터 정리 API를 사용한다. 실행 레벨은 Main으로 다른 이름 저장한 뒤 이번 작업에서 만든 잘못된 위치의 사본만 정리한다. `Content/Map`, 원래 `Content/LevelTestXY.umap` 및 그 외부 액터/객체 파일은 보존한다. 기존16개 자산의 소환·전투 설정을 새 예제로 덮어쓰지 않는다.
+
+경로 정정 전196파일 백업은 프로젝트 바깥 `_Backups/MapRootCorrection_20261027_f5c54c49`에 있고 SHA256을 확인했다. 처음 이동 문제를 수정하기 전 백업309파일도 별도로 보존한다. ArtSource는 백업·Git 대상에 넣지 않았다.
+
+## 이동 수정과 확인
+
+앞서 재현한 문제는 고정 Z 평면에서 캐릭터가 Falling에 남아 공중 제어로만 이동하는 현상이었다. 맵 진입 시 실제 바닥과 캡슐 높이에 맞춰 위치·평면을 함께 보정하고 맵 소유 이동 잠금 해제 뒤 착지시킨다. 플레이어/Foundation·입력·스탯은 수정하지 않는다.
+
+새 방 BP의 TileMap 상대 회전 -90도와 올바른 타일맵 덮어쓰기도 유지한다. 가이드·제작 도구·PIE 검사·에디터 검사 클래스의 경로를 위 위치에 맞췄다. 경로 정정 후 Editor/Development 게임 빌드, 맵 진행68·계약55·실제 WASD/구르기/방 이동9·AR 자동103을 통과했다. 최종6단계 종료 코드가 모두0이며 `Saved/MapImplementation_20261027/final-process-results.json`에 남겼다.
+
+원래 Map 폴더·LevelTestXY·외부 액터/객체203파일의 SHA256이 초기 백업과 동일하다. 현재141에셋에서 예전 `/Game/Map`과 잘못 만든 `/Game/MAPS` 의존성이 모두0이고, 잘못 만든 최상위 폴더의 에셋·리다이렉터·빈 디렉터리도 정리했다. 기존 이동 NPC의 Idle/PromptFrames도 그림·순서를 유지한 채 현재 Facilities 위치로만 참조를 연결했다.
+
+최종 렌더 검사에서도 바닥·문·플레이어 표시, TileMap 회전 -90도 유지 및 실제 입력 이동9검사를 확인했다. HTML23/로컬 링크·자료2236과 검색·목차·전체 펼치기·인쇄 조작도 통과했다.
+
+에셋 이동·보존·잔여 참조 검사 증거는 `Saved/MapMovement_20261027/root_correction.json`, 화면·이동 증거는 같은 폴더의 `maps-gpu.json`과 `maps_world.png`에 남긴다. 패키징 전수 검사는 별도다.

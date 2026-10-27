@@ -21,6 +21,9 @@
 #include "Engine/InheritableComponentHandler.h"
 #include "PaperTileMapComponent.h"
 #include "PaperTileMap.h"
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "UObject/ObjectRedirector.h"
+#include "ObjectTools.h"
 
 bool UARMapAuthoringLibrary::CopyMapPackages(const TMap<FString,FString>& Packages,FString& Failure)
 {
@@ -76,6 +79,47 @@ TArray<FString> UARMapAuthoringLibrary::DescribeProperties(UObject* Object)
 	return Result;
 }
 
+bool UARMapAuthoringLibrary::RelinkGameMapSoftReferences(const TArray<UObject*>& Assets,const TMap<FString,FString>& Paths)
+{
+	TArray<UPackage*> Packages; TMap<FSoftObjectPath,FSoftObjectPath> Redirects;
+	for (auto* Asset : Assets)
+	{
+		if (!Asset || !Asset->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/"))) return false;
+		Packages.AddUnique(Asset->GetOutermost());
+	}
+	for (const auto& Pair : Paths)
+	{
+		if ((!Pair.Key.StartsWith(TEXT("/Game/MAPS/")) && !Pair.Key.StartsWith(TEXT("/Game/Map/"))) || !Pair.Value.StartsWith(TEXT("/Game/Game/Maps/"))) return false;
+		Redirects.Add(FSoftObjectPath(Pair.Key),FSoftObjectPath(Pair.Value));
+	}
+	FModuleManager::LoadModuleChecked<FAssetToolsModule>(TEXT("AssetTools")).Get().RenameReferencingSoftObjectPaths(Packages,Redirects);
+	return true;
+}
+
+bool UARMapAuthoringLibrary::FixMapWorkspaceRedirectors()
+{
+	TArray<FAssetData> Assets;
+	auto& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
+	Registry.GetAssetsByPath(TEXT("/Game/MAPS"),Assets,true);
+	TArray<UObject*> Redirectors; TSet<FName> RedirectorPackages;
+	for (const auto& Asset : Assets)
+	{
+		auto* Redirector = Cast<UObjectRedirector>(Asset.GetAsset());
+		if (!Redirector) return false; // Never remove a surviving asset or user content.
+		Redirectors.Add(Redirector); RedirectorPackages.Add(Asset.PackageName);
+	}
+	// UE5.8 FixupReferencers always opens its Slate report, even in unattended
+	// mode. References were explicitly relinked/saved first; prove nothing outside
+	// this owned redirector set still depends on it before the normal delete API.
+	for (FName Package : RedirectorPackages)
+	{
+		TArray<FName> Referencers; Registry.GetReferencers(Package,Referencers);
+		for (FName Referencer : Referencers) if (!RedirectorPackages.Contains(Referencer))
+		{ UE_LOG(LogTemp,Warning,TEXT("Map redirector is still referenced by %s"),*Referencer.ToString()); return false; }
+	}
+	return Redirectors.IsEmpty() || ObjectTools::DeleteObjects(Redirectors,false) == Redirectors.Num();
+}
+
 UActorComponent* UARMapAuthoringLibrary::EnsureMapComponent(UBlueprint* BP, TSubclassOf<UActorComponent> Class, FName Name)
 {
 	if (!BP || !BP->SimpleConstructionScript || !Class || !Class->GetName().StartsWith(TEXT("ARMap")) ||
@@ -110,7 +154,8 @@ bool UARMapAuthoringLibrary::AttachLayoutMarkersToOrigin(UBlueprint* BP)
 bool UARMapAuthoringLibrary::AddMapFunctionAdapter(UBlueprint* BP,FName GraphName,FName NativeFunction,const TMap<FName,FName>& Inputs,FName ReturnPin)
 {
 	if (!BP || (BP->GetPathName() != TEXT("/Game/Map/BP_RoomManager.BP_RoomManager") && BP->GetPathName() != TEXT("/Game/Map/BP_RoomBase_XY.BP_RoomBase_XY") &&
-		BP->GetPathName() != TEXT("/Game/MAPS/BP_RoomManager.BP_RoomManager") && BP->GetPathName() != TEXT("/Game/MAPS/BP_RoomBase_XY.BP_RoomBase_XY"))) return false;
+		BP->GetPathName() != TEXT("/Game/MAPS/BP_RoomManager.BP_RoomManager") && BP->GetPathName() != TEXT("/Game/MAPS/BP_RoomBase_XY.BP_RoomBase_XY") &&
+		BP->GetPathName() != TEXT("/Game/Game/Maps/System/BP_RoomManager.BP_RoomManager") && BP->GetPathName() != TEXT("/Game/Game/Maps/Rooms/BP_RoomBase_XY.BP_RoomBase_XY"))) return false;
 	TArray<UEdGraph*> Graphs; BP->GetAllGraphs(Graphs);
 	UEdGraph* Graph = nullptr; for (auto* G : Graphs) if (G->GetFName() == GraphName) { Graph = G; break; }
 	if (!Graph) return false;

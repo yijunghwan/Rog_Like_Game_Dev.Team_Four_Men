@@ -1,16 +1,22 @@
-"""Move the active authoring/test/doc entry points to /Game/MAPS. No asset writes."""
+"""Point current authoring, tests and guides at existing Content/Game/Maps."""
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-files=['Scripts/MapDelivery/create_room_runtime.py','Scripts/MapDelivery/repair_layout_origins.py','Scripts/MapDelivery/test_room_runtime_pie.py','Scripts/MapDelivery/test_map_contracts_pie.py','Scripts/MapDelivery/test_map_movement_pie.py','Source/Action_RogueLikeEditor/Private/Tests/ARMapRuntimeTestLibrary.cpp','Docs/Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html']
+mapping={'/Game/MAPS/'+old:'/Game/Game/Maps/'+new for old,new in {
+    'LevelTestXY':'Main/LevelTestXY','BP_RoomManager':'System/BP_RoomManager',
+    'BP_RoomBase_XY':'Rooms/BP_RoomBase_XY','BP_RoomBase':'Rooms/BP_RoomBase',
+    'NewPaperTileMap':'Rooms/NewPaperTileMap','Door/':'Rooms/Door/',
+    'E_Direction':'System/E_Direction','E_RoomType':'System/E_RoomType'}.items()}
+files=['Scripts/MapDelivery/create_room_runtime.py','Scripts/MapDelivery/repair_layout_origins.py','Scripts/MapDelivery/test_room_runtime_pie.py','Scripts/MapDelivery/test_map_contracts_pie.py','Scripts/MapDelivery/test_map_movement_pie.py','Source/Action_RogueLikeEditor/Private/Tests/ARMapRuntimeTestLibrary.cpp','Docs/Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html','Docs/AI/AI전용.md','Docs/Map/0.4.0/README.md','Docs/Map/0.4.0/IMPLEMENTATION_STATUS_KO.md']
 for name in files:
-    p=ROOT/name;text=p.read_text(encoding='utf8')
-    text=text.replace('/Game/Game/Maps','/Game/MAPS').replace('/Game/Map/','/Game/MAPS/').replace('/Game/LevelTestXY','/Game/MAPS/LevelTestXY')
-    if name.endswith('test_map_movement_pie.py'):
-        text=text.replace("arg('MapMovementName','original')","arg('MapMovementName','maps')")
-        text=text.replace("if MAP=='/Game/MAPS/LevelTestXY':","if MAP=='/Game/LevelTestXY':")
-    if name.endswith('MAP_CONTENT_CREATION_GUIDE_KO.html'):
-        text=text.replace('콘텐츠 브라우저의 <strong>모두 → 콘텐츠</strong>에서 <code>LevelTestXY</code>를 검색해도 됩니다.','콘텐츠 브라우저의 <strong>콘텐츠 → MAPS → LevelTestXY</strong>를 엽니다. 같은 이름의 원본 레벨과 경로를 구분하세요.')
-        marker='<p class="note" id="maps-workspace"><strong>현재 제작 루트는 /Game/MAPS입니다.</strong> 레벨·방 BP·DA·배치·시설 자료가 이 폴더 아래에 있습니다. 기존 맵은 보존하며 새 제작은 콘텐츠/MAPS에서 진행합니다. <a href="../../Map/0.4.0/MAPS_WORKSPACE_AND_MOVEMENT_KO.md">이동 수정·폴더 구성 기록</a></p>'
-        if 'id="maps-workspace"' not in text:text=text.replace('<article id="start">',marker+'<article id="start">',1)
-    p.write_text(text,encoding='utf8')
-print('Active tools, test fixtures and guide now use /Game/MAPS')
+    path=ROOT/name;text=path.read_text(encoding='utf8')
+    for old,new in sorted(mapping.items(),key=lambda pair:-len(pair[0])):text=text.replace(old,new)
+    text=text.replace('/Game/MAPS','/Game/Game/Maps')
+    for obj in ['BP_RoomBase_XY','BP_RoomBase']:text=text.replace("ROOT+'/"+obj,"ROOT+'/Rooms/"+obj)
+    text=text.replace("ROOT+'/BP_RoomManager","ROOT+'/System/BP_RoomManager")
+    text=text.replace('콘텐츠 → MAPS → LevelTestXY','콘텐츠 → Game → Maps → Main → LevelTestXY').replace('콘텐츠/MAPS','콘텐츠/Game/Maps')
+    text=text.replace('MAPS_WORKSPACE_AND_MOVEMENT_KO.md','GAME_MAPS_LAYOUT_KO.md')
+    if name.endswith('AI전용.md'):
+        text=text.replace('│  ├─ Maps/                        이전 맵 자료 보존','│  ├─ Maps/                        현재 본편 맵·방 BP·층/방 DA·배치·시설')
+        text=text.replace('├─ Content/MAPS/                   현재 맵·방 BP·층/방 DA·배치·시설\n','')
+    path.write_text(text,encoding='utf8')
+print('Current tools, fixtures and guides use Content/Game/Maps; main level is Main/LevelTestXY.')

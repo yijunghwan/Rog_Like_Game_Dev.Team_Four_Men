@@ -8,7 +8,7 @@ B,G=unreal.BlueprintEditorLibrary,unreal.BlueprintGraphEditor
 sub=unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
 lib=unreal.SubobjectDataBlueprintFunctionLibrary
 for name in ['Common','Boss','Checkpoint']:
-    path='/Game/MAPS/Layouts/BP_Layout_'+name
+    path='/Game/Game/Maps/Layouts/BP_Layout_'+name
     bp=unreal.load_asset(path)
     assert bp,path
     before={str(lib.get_variable_name(lib.get_data(h))) for h in sub.k2_gather_subobject_data_for_blueprint(bp)}

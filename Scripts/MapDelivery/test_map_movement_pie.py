@@ -6,8 +6,8 @@ OUT=Path(unreal.Paths.project_saved_dir())/'MapMovement_20261027';OUT.mkdir(exis
 cmd=unreal.SystemLibrary.get_command_line()
 def arg(name,default):
     m=re.search('-'+name+'=([^ ]+)',cmd);return m.group(1).strip('"') if m else default
-MAP=arg('MapMovementAsset','/Game/MAPS/LevelTestXY')
-MANAGER=arg('MapMovementManager','/Game/MAPS/BP_RoomManager.BP_RoomManager_C')
+MAP=arg('MapMovementAsset','/Game/Game/Maps/Main/LevelTestXY')
+MANAGER=arg('MapMovementManager','/Game/Game/Maps/System/BP_RoomManager.BP_RoomManager_C')
 NAME=arg('MapMovementName','maps')
 level=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 state={'phase':'waiting','started':time.monotonic(),'deadline':0,'samples':[],'checks':[]}

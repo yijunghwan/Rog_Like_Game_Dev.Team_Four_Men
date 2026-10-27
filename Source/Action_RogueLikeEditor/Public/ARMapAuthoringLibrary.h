@@ -15,6 +15,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category="맵|제작 도구")
 	static bool RestoreCopiedMapTileDefaults();
 	UFUNCTION(BlueprintCallable, Category="맵|제작 도구")
+	static bool RelinkGameMapSoftReferences(const TArray<UObject*>& Assets,const TMap<FString,FString>& Paths);
+	UFUNCTION(BlueprintCallable, Category="맵|제작 도구")
+	static bool FixMapWorkspaceRedirectors();
+	UFUNCTION(BlueprintCallable, Category="맵|제작 도구")
 	static TArray<FString> DescribeProperties(UObject* Object);
 	UFUNCTION(BlueprintCallable, Category="맵|제작 도구")
 	static UActorComponent* EnsureMapComponent(UBlueprint* Blueprint, TSubclassOf<UActorComponent> ComponentClass, FName VariableName);

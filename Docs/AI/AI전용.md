@@ -39,7 +39,7 @@
 | 적 클래스 설정 | [적 전체](../Guides/hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html), [상속·디테일 설정](../Guides/hhc/ENEMY_DETAILS_GUIDE_KO.html) |
 | 적 이동·공격 | [적 이동](../Guides/hhc/ENEMY_MOVEMENT_GUIDE_KO.html), [적 액션](../Guides/hhc/ENEMY_ACTION_GUIDE_KO.html), [이동 점검](../Guides/precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html) |
 | 환경·상점·드롭 | [적 스폰](../Guides/environment/ENEMY_SPAWN_GUIDE_KO.html), [아이템 검색](../Guides/environment/ITEM_SEARCH_GUIDE_KO.html), [픽업 소환](../Guides/environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html) |
-| 층·방·배치 제작 | [맵 제작 가이드](../Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html); 현재 제작 루트 `/Game/MAPS`, 실행 레벨 `/Game/MAPS/LevelTestXY`. 기존 맵 폴더는 보존한다. |
+| 층·방·배치 제작 | [맵 제작 가이드](../Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html); 현재 제작 루트 `/Game/Game/Maps`, 실행 레벨 `/Game/Game/Maps/Main/LevelTestXY`. 기존 맵 폴더는 보존한다. |
 | 조작키 | [기본 조작](../Guides/common/BASIC_CONTROLS_GUIDE_KO.html) |
 | 플레이어 외형·상태 표시 | [플레이어 디자인](../Content/Player/README.md); 실제 캐릭터 코드·에셋 변경은 별도 승인 범위 확인 |
 
@@ -62,10 +62,9 @@ Action_RogueLike/
 │  ├─ Foundation/                  공용 기반 에셋
 │  ├─ Objects/                     아이템·적·환경 BP와 DA
 │  ├─ Tests/                       테스트 맵·플레이어·게임모드·HUD
-│  ├─ Maps/                        이전 맵 자료 보존
+│  ├─ Maps/                        현재 본편 맵·방 BP·층/방 DA·배치·시설
 │  ├─ UI/                          본편 UI
 │  └─ Art/                         임포트한 게임 아트
-├─ Content/MAPS/                   현재 맵·방 BP·층/방 DA·배치·시설
 ├─ ArtSource/                      편집 원본
 ├─ Docs/History/                   작업·검증·버전 기록
 ├─ Docs/Content/                   콘텐츠별 기획·상세 이력

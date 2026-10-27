@@ -9,6 +9,7 @@ level=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 report={'mapping':{},'saved':[]}
 try:
+    assert not E.does_asset_exist('/Game/Game/Maps/Main/LevelTestXY'),'Historical copy tool retired. Current assets are under Content/Game/Maps; use create_room_runtime.py only when intentionally recreating examples.'
     for src in ['/Game/Map','/Game/Game/Maps']:
         for path in E.list_assets(src,True,False):
             package=path.split('.')[0]

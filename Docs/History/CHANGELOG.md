@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 미공유 정정 — 기존 Game/Maps로 통합 (2026-10-27)
+
+- 제작 루트를 기존 `Content/Game/Maps`(`/Game/Game/Maps`)로 정정한다. 실행 레벨은 `Main/LevelTestXY`, 방 BP는 `Rooms`, 관리자는 `System`에 둔다. 최상위 MAPS를 만든 이전 해석 오류를 바로잡는다.
+- 동명16개 DA·배치·이동 BP는 기존 자산을 재사용하고 나머지125개를 옮긴다. 이번 작업의 MAPS 사본·리다이렉터만 정리하며 원본 Map 폴더·원래 LevelTestXY는 보존한다. [현재 구성](../Map/0.4.0/GAME_MAPS_LAYOUT_KO.md).
+
 ## 미공유 후속 — MAPS 작업 공간·실제 바닥 이동 (2026-10-27)
 
 - 기존 맵 파일을 보존하고 맵 관련 패키지140개를 참조 재연결 방식으로 `/Game/MAPS`에 복제했다. `/Game/MAPS/LevelTestXY`와 맵 전용 게임모드·동적 NavMesh를 포함한 독립 실행 레벨을 추가했다.

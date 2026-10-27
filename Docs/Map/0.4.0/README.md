@@ -6,7 +6,7 @@
 
 ## 읽는 순서
 
-**현재 제작 루트: `/Game/MAPS` · 실행 레벨: `/Game/MAPS/LevelTestXY`.** [폴더 구성과 실제 이동 수정](MAPS_WORKSPACE_AND_MOVEMENT_KO.md)을 먼저 확인한다. 아래 초기 구현 기록의 옛 경로는 보존 자료다.
+**현재 제작 루트: `/Game/Game/Maps` · 실행 레벨: `/Game/Game/Maps/Main/LevelTestXY`.** [폴더 구성과 실제 이동 수정](GAME_MAPS_LAYOUT_KO.md)을 먼저 확인한다. 아래 초기 구현 기록의 옛 경로는 보존 자료다.
 
 | 문서 | 목적 |
 | --- | --- |
