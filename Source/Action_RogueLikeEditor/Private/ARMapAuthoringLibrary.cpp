@@ -1,0 +1,114 @@
+#include "ARMapAuthoringLibrary.h"
+#include "Components/ActorComponent.h"
+#include "Engine/Blueprint.h"
+#include "Engine/SCS_Node.h"
+#include "Engine/SimpleConstructionScript.h"
+#include "Kismet2/BlueprintEditorUtils.h"
+#include "UObject/UnrealType.h"
+#include "EdGraph/EdGraph.h"
+#include "EdGraphSchema_K2.h"
+#include "K2Node_CallFunction.h"
+#include "K2Node_FunctionEntry.h"
+#include "K2Node_FunctionResult.h"
+#include "K2Node_IfThenElse.h"
+#include "K2Node_Self.h"
+#include "Map/ARMapBlueprintLibrary.h"
+#include "Map/ARMapLayoutActor.h"
+#include "Components/SceneComponent.h"
+
+TArray<FString> UARMapAuthoringLibrary::DescribeProperties(UObject* Object)
+{
+	TArray<FString> Result;
+	if (!Object) return Result;
+	for (TFieldIterator<FProperty> It(Object->GetClass()); It; ++It)
+	{
+		FString Value; It->ExportText_InContainer(0,Value,Object,Object,Object,PPF_None);
+		Result.Add(It->GetName() + TEXT("|") + It->GetCPPType() + TEXT("|") + Value);
+	}
+	return Result;
+}
+
+UActorComponent* UARMapAuthoringLibrary::EnsureMapComponent(UBlueprint* BP, TSubclassOf<UActorComponent> Class, FName Name)
+{
+	if (!BP || !BP->SimpleConstructionScript || !Class || !Class->GetName().StartsWith(TEXT("ARMap")) ||
+		(!BP->GetPathName().StartsWith(TEXT("/Game/Map/")) && !BP->GetPathName().StartsWith(TEXT("/Game/Game/Maps/")))) return nullptr;
+	for (USCS_Node* Node : BP->SimpleConstructionScript->GetAllNodes())
+		if (Node->GetVariableName() == Name) return Node->ComponentClass == Class ? Node->ComponentTemplate.Get() : nullptr;
+	BP->Modify();
+	USCS_Node* Node = BP->SimpleConstructionScript->CreateNode(Class,Name);
+	BP->SimpleConstructionScript->AddNode(Node);
+	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP);
+	return Node->ComponentTemplate;
+}
+bool UARMapAuthoringLibrary::AttachLayoutMarkersToOrigin(UBlueprint* BP)
+{
+	if (!BP || !BP->GeneratedClass || !BP->GeneratedClass->IsChildOf(AARMapLayoutActor::StaticClass()) || !BP->SimpleConstructionScript || !BP->GetPathName().StartsWith(TEXT("/Game/Game/Maps/Layouts/"))) return false;
+	auto* Default = BP->GeneratedClass->GetDefaultObject<AActor>();
+	auto* Origin = Default->GetRootComponent();
+	if (!Origin || Origin->CreationMethod != EComponentCreationMethod::Native) return false;
+	for (USCS_Node* Node : BP->SimpleConstructionScript->GetRootNodes())
+		if (Node->ComponentClass->IsChildOf(USceneComponent::StaticClass())) Node->SetParent(Origin);
+	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP); return true;
+}
+
+bool UARMapAuthoringLibrary::AddMapFunctionAdapter(UBlueprint* BP,FName GraphName,FName NativeFunction,const TMap<FName,FName>& Inputs,FName ReturnPin)
+{
+	if (!BP || (BP->GetPathName() != TEXT("/Game/Map/BP_RoomManager.BP_RoomManager") && BP->GetPathName() != TEXT("/Game/Map/BP_RoomBase_XY.BP_RoomBase_XY"))) return false;
+	TArray<UEdGraph*> Graphs; BP->GetAllGraphs(Graphs);
+	UEdGraph* Graph = nullptr; for (auto* G : Graphs) if (G->GetFName() == GraphName) { Graph = G; break; }
+	if (!Graph) return false;
+	UK2Node_FunctionEntry* Entry = nullptr; UK2Node_FunctionResult* OriginalResult = nullptr;
+	for (UEdGraphNode* N : Graph->Nodes)
+	{
+		if (N->NodeComment == TEXT("ARMapRuntimeAdapterV1")) return true;
+		if (auto* E = Cast<UK2Node_FunctionEntry>(N)) Entry = E;
+		if (!OriginalResult) OriginalResult = Cast<UK2Node_FunctionResult>(N);
+	}
+	UFunction* Function = NativeFunction.IsNone() ? nullptr : UARMapBlueprintLibrary::StaticClass()->FindFunctionByName(NativeFunction);
+	if (!Entry || (!NativeFunction.IsNone() && !Function)) return false;
+	auto* OriginalExec = Entry->FindPin(UEdGraphSchema_K2::PN_Then); if (!OriginalExec) return false;
+	const TArray<UEdGraphPin*> OriginalTargets = OriginalExec->LinkedTo;
+	BP->Modify(); Graph->Modify();
+	const auto* Schema = Graph->GetSchema();
+	auto* Branch = NewObject<UK2Node_IfThenElse>(Graph); Graph->AddNode(Branch,false,false); Branch->CreateNewGuid(); Branch->AllocateDefaultPins();
+	Branch->NodeComment = TEXT("ARMapRuntimeAdapterV1"); Branch->bCommentBubbleVisible = true;
+	Branch->NodePosX = Entry->NodePosX + 220; Branch->NodePosY = Entry->NodePosY - 350;
+	Branch->GetConditionPin()->DefaultValue = TEXT("true");
+	// The only legacy link changed is entry->first node. False reconnects that same first node.
+	OriginalExec->BreakAllPinLinks();
+	if (!Schema->TryCreateConnection(OriginalExec,Branch->GetExecPin())) return false;
+	for (auto* Target : OriginalTargets) if (!Schema->TryCreateConnection(Branch->GetElsePin(),Target)) return false;
+	UEdGraphPin* Exec = Branch->GetThenPin(); UK2Node_CallFunction* Call = nullptr;
+	if (Function)
+	{
+		Call = NewObject<UK2Node_CallFunction>(Graph); Graph->AddNode(Call,false,false); Call->CreateNewGuid();
+		Call->SetFromFunction(Function); Call->AllocateDefaultPins(); Call->NodePosX = Branch->NodePosX + 250; Call->NodePosY = Branch->NodePosY;
+		auto* Self = NewObject<UK2Node_Self>(Graph); Graph->AddNode(Self,false,false); Self->CreateNewGuid(); Self->AllocateDefaultPins();
+		Self->NodePosX = Branch->NodePosX; Self->NodePosY = Branch->NodePosY + 150;
+		if (!Schema->TryCreateConnection(Self->FindPinChecked(UEdGraphSchema_K2::PN_Self),Call->FindPinChecked(TEXT("Manager")))) return false;
+		for (const auto& P : Inputs)
+		{
+			auto* From = Entry->FindPin(P.Key); auto* To = Call->FindPin(P.Value);
+			if (!From || !To || !Schema->TryCreateConnection(From,To)) return false;
+		}
+		if (Call->FindPin(UEdGraphSchema_K2::PN_Execute))
+		{
+			if (!Schema->TryCreateConnection(Exec,Call->FindPin(UEdGraphSchema_K2::PN_Execute))) return false;
+			Exec = Call->FindPin(UEdGraphSchema_K2::PN_Then);
+		}
+	}
+	if (OriginalResult)
+	{
+		auto* Result = DuplicateObject<UK2Node_FunctionResult>(OriginalResult,Graph);
+		Graph->AddNode(Result,false,false); Result->CreateNewGuid();
+		for (auto* P : Result->Pins) P->LinkedTo.Empty(); // Duplicated proxy links only; original node is untouched.
+		Result->NodePosX = Branch->NodePosX + 600; Result->NodePosY = Branch->NodePosY;
+		if (!Schema->TryCreateConnection(Exec,Result->FindPinChecked(UEdGraphSchema_K2::PN_Execute))) return false;
+		if (!ReturnPin.IsNone())
+		{
+			auto* Target = Result->FindPin(ReturnPin);
+			if (!Target || !Call || !Schema->TryCreateConnection(Call->FindPinChecked(UEdGraphSchema_K2::PN_ReturnValue),Target)) return false;
+		}
+	}
+	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP); return true;
+}
