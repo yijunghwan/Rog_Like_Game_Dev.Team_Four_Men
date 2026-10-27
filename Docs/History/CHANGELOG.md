@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 후속 — 기존 맵과 새 맵 분리 (2026-10-28)
+
+- 원본 `Content/Map/BP_RoomManager`와 `BP_RoomBase_XY`를 0.4.0 당시의 기존 시스템으로 복구했다. 새 맵은 `Content/Game/Maps`에 복사한 별도 룸 매니저·방 BP와 층/방 DA를 사용한다.
+- 기존 `/Game/LevelTestXY`에서 방 15개 생성, 실제 이동과 문을 통한 인접 방 이동을 확인했다. 새 `/Game/Game/Maps/Main/LevelTestXY`에서는 맵 진행 68·실제 이동 9·시작 무기 획득 13검사를 통과했다.
+- 복구 전 원본·새 맵 관련 파일 348개를 별도 백업하고 해시를 확인했다. 변경은 작업 브랜치에 공유하며 update/main 반영은 별도다.
+
 ## 0.4.1 — 층·방 DA와 맵 전투 진행 시스템 (2026-10-27)
 
 비교 기준은 0.4.0 (`b76491b`)이다. [전체 패치노트](PATCH_NOTES_0_4_1_KO.md)와 [맵 콘텐츠 제작 가이드](../Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html)를 확인한다.

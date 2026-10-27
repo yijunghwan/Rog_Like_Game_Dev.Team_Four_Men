@@ -2,6 +2,12 @@
 
 현재 제작 루트는 **`Content/Game/Maps`**, 언리얼 패키지 경로는 **`/Game/Game/Maps`**다. 프로젝트의 Content 자체가 언리얼의 `/Game`이므로, 그 아래 Game 폴더까지 포함하면 `/Game/Game/Maps`가 된다.
 
+## 2026-10-28 기존 맵과 분리
+
+원본 `/Game/Map/BP_RoomManager`와 `/Game/Map/BP_RoomBase_XY`를 0.4.0 당시 상태로 복구했다. 기존 `/Game/LevelTestXY`는 기존 룸 매니저와 방 BP를 사용한다. 새 `/Game/Game/Maps/Main/LevelTestXY`는 `Game/Maps/System`·`Game/Maps/Rooms`의 복사본과 새 층/방 DA를 사용한다. 플레이어·공통 시스템 등 두 맵이 사용하는 공용 콘텐츠는 그대로 공유한다.
+
+원본 맵에서 기존 방식의 15개 방 생성, 바닥 이동·문 이동 12검사를 통과했다. 새 맵도 진행 68·이동 9·임시 무기 획득 13검사를 다시 통과했다. 복구 전 348개 파일 백업은 `_Backups/MapIsolation_20261028_63b1e0ff`에 있다. 아래의 이전 작업 기록에서 원본 폴더를 보존했다는 검사는 당시 복구 이전의 상태에 대한 기록이다.
+
 ## 실행과 파일 위치
 
 콘텐츠 브라우저에서 **콘텐츠 → Game → Maps → Main → LevelTestXY**를 열고 플레이한다.
