@@ -153,5 +153,9 @@ for bp in [manager_bp,host_bp]:
     assert B.compile_blueprint(bp)
     assert bp.get_editor_property('status')==unreal.BlueprintStatus.BS_UP_TO_DATE
     save(bp)
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from create_start_weapon_reward import install_start_weapon_reward
+report['start_weapon_reward']=install_start_weapon_reward()
 (OUT/'asset_creation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 unreal.log('MAP_RUNTIME_ASSETS_OK '+str(len(report['saved'])))

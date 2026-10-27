@@ -23,6 +23,8 @@ Content/Game/Maps/
 └─ Facilities/                     시설 BP·그림·UI
 ```
 
+현재 임시 시작 무기는 `Data/Rooms/DA_Room_Start_01`의 내부 배치 BP인 `Layouts/BP_Layout_Start`에 놓는다. `StartWeaponReward` 배치의 생성할 객체는 원래 무기 폴더의 `BP_Excalibur_Pickup`이고, 위치는 (150,0,40)이다. 항상1개 생성되며 다가가서 F로 획득한다. 재입장하면 다시 생성되는 임시 테스트 배치다. 배치를 제거하거나 시작방의 내부 배치 BP를 Common으로 돌리면 해제된다.
+
 ## 경로 정정과 보존
 
 사용자가 말한 위치는 이미 있던 Game/Maps 폴더다. 앞서 잘못 만든 최상위 `Content/MAPS`는 사용하지 않는다. 그곳에 만든125개 에셋은 기존 구조로 옮기고, 동명16개 DA/배치/이동 BP는 기존 Game/Maps 자산을 재사용한다. DA11개의 설정은 이동 전 참조 경로를 제외하고 동일한지 대조했다. 방 클래스·배치 참조는 새 위치로 연결한다.
@@ -37,7 +39,7 @@ Unreal 에셋 이동·참조 갱신·중복 통합·리다이렉터 정리 API�
 
 새 방 BP의 TileMap 상대 회전 -90도와 올바른 타일맵 덮어쓰기도 유지한다. 가이드·제작 도구·PIE 검사·에디터 검사 클래스의 경로를 위 위치에 맞췄다. 경로 정정 후 Editor/Development 게임 빌드, 맵 진행68·계약55·실제 WASD/구르기/방 이동9·AR 자동103을 통과했다. 최종6단계 종료 코드가 모두0이며 `Saved/MapImplementation_20261027/final-process-results.json`에 남겼다.
 
-원래 Map 폴더·LevelTestXY·외부 액터/객체203파일의 SHA256이 초기 백업과 동일하다. 현재141에셋에서 예전 `/Game/Map`과 잘못 만든 `/Game/MAPS` 의존성이 모두0이고, 잘못 만든 최상위 폴더의 에셋·리다이렉터·빈 디렉터리도 정리했다. 기존 이동 NPC의 Idle/PromptFrames도 그림·순서를 유지한 채 현재 Facilities 위치로만 참조를 연결했다.
+원래 Map 폴더·LevelTestXY·외부 액터/객체203파일의 SHA256이 초기 백업과 동일하다. 경로를 정정한141에셋에서 예전 `/Game/Map`과 잘못 만든 `/Game/MAPS` 의존성이 모두0이고, 잘못 만든 최상위 폴더의 에셋·리다이렉터·빈 디렉터리도 정리했다. 기존 이동 NPC의 Idle/PromptFrames도 그림·순서를 유지한 채 현재 Facilities 위치로만 참조를 연결했다.
 
 최종 렌더 검사에서도 바닥·문·플레이어 표시, TileMap 회전 -90도 유지 및 실제 입력 이동9검사를 확인했다. HTML23/로컬 링크·자료2236과 검색·목차·전체 펼치기·인쇄 조작도 통과했다.
 
