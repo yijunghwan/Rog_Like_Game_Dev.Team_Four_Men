@@ -11,6 +11,10 @@ class ACTION_ROGUELIKEEDITOR_API UARMapAuthoringLibrary : public UBlueprintFunct
 	GENERATED_BODY()
 public:
 	UFUNCTION(BlueprintCallable, Category="맵|제작 도구")
+	static bool CopyMapPackages(const TMap<FString,FString>& Packages,FString& Failure);
+	UFUNCTION(BlueprintCallable, Category="맵|제작 도구")
+	static bool RestoreCopiedMapTileDefaults();
+	UFUNCTION(BlueprintCallable, Category="맵|제작 도구")
 	static TArray<FString> DescribeProperties(UObject* Object);
 	UFUNCTION(BlueprintCallable, Category="맵|제작 도구")
 	static UActorComponent* EnsureMapComponent(UBlueprint* Blueprint, TSubclassOf<UActorComponent> ComponentClass, FName VariableName);

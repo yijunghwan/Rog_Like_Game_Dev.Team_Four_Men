@@ -87,6 +87,7 @@ private:
 	bool bFloorChange = false;
 	bool bEnding = false;
 	bool bStaging = false;
+	bool bGroundedPlacement = false;
 	FTransform GuardTransform, GuardViewTransform;
 	FVector GuardVelocity = FVector::ZeroVector, GuardPlane = FVector::ZeroVector;
 	TWeakObjectPtr<AActor> GuardViewTarget;

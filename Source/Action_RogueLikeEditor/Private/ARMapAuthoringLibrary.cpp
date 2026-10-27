@@ -15,6 +15,54 @@
 #include "Map/ARMapBlueprintLibrary.h"
 #include "Map/ARMapLayoutActor.h"
 #include "Components/SceneComponent.h"
+#include "AssetToolsModule.h"
+#include "IAssetTools.h"
+#include "Misc/PackageName.h"
+#include "Engine/InheritableComponentHandler.h"
+#include "PaperTileMapComponent.h"
+#include "PaperTileMap.h"
+
+bool UARMapAuthoringLibrary::CopyMapPackages(const TMap<FString,FString>& Packages,FString& Failure)
+{
+	if (Packages.IsEmpty()) { Failure = TEXT("복제할 맵 패키지가 없습니다."); return false; }
+	for (const auto& Pair : Packages)
+	{
+		if ((!Pair.Key.StartsWith(TEXT("/Game/Map/")) && !Pair.Key.StartsWith(TEXT("/Game/Game/Maps/")) && Pair.Key != TEXT("/Game/Game/Tests/Blueprints/BP_TestPlayer")) || !Pair.Value.StartsWith(TEXT("/Game/MAPS/")) || FPackageName::DoesPackageExist(Pair.Value))
+		{ Failure = TEXT("맵 원본과 비어 있는 /Game/MAPS 대상만 허용합니다: ") + Pair.Value; return false; }
+	}
+	const bool Result = FModuleManager::LoadModuleChecked<FAssetToolsModule>(TEXT("AssetTools")).Get().AdvancedCopyPackages(Packages,false,false);
+	if (!Result) Failure = TEXT("참조를 재연결하는 맵 복제가 실패했습니다.");
+	return Result;
+}
+
+bool UARMapAuthoringLibrary::RestoreCopiedMapTileDefaults()
+{
+	// Advanced Copy can lose a child's inherited SCS overrides during reparenting.
+	// Restore only the copied room's authored tile plane/map, never the source BP.
+	auto* SourceBP = LoadObject<UBlueprint>(nullptr,TEXT("/Game/Map/BP_RoomBase_XY.BP_RoomBase_XY"));
+	auto* TargetBP = LoadObject<UBlueprint>(nullptr,TEXT("/Game/MAPS/BP_RoomBase_XY.BP_RoomBase_XY"));
+	if (!SourceBP || !TargetBP || !SourceBP->GeneratedClass || !TargetBP->GeneratedClass) return false;
+	auto FindTileNode = [](UClass* Class) -> USCS_Node*
+	{
+		for (; Class; Class = Class->GetSuperClass())
+			if (auto* BP = Cast<UBlueprint>(Class->ClassGeneratedBy))
+				if (BP->SimpleConstructionScript) if (auto* Node = BP->SimpleConstructionScript->FindSCSNode(TEXT("TileMap"))) return Node;
+		return nullptr;
+	};
+	auto* SourceNode = FindTileNode(SourceBP->GeneratedClass); auto* TargetNode = FindTileNode(TargetBP->GeneratedClass);
+	if (!SourceNode || !TargetNode) return false;
+	auto* Source = Cast<UPaperTileMapComponent>(SourceNode->GetActualComponentTemplate(Cast<UBlueprintGeneratedClass>(SourceBP->GeneratedClass.Get())));
+	if (!Source || !Source->TileMap) return false;
+	FString NewMapPath = Source->TileMap->GetPathName().Replace(TEXT("/Game/Map/"),TEXT("/Game/MAPS/"));
+	auto* TileMap = LoadObject<UPaperTileMap>(nullptr,*NewMapPath); if (!TileMap) return false;
+	TargetBP->Modify(); auto* Handler = TargetBP->GetInheritableComponentHandler(true);
+	const FComponentKey Key(TargetNode);
+	auto* Target = Cast<UPaperTileMapComponent>(Handler->GetOverridenComponentTemplate(Key));
+	if (!Target) Target = Cast<UPaperTileMapComponent>(Handler->CreateOverridenComponentTemplate(Key));
+	if (!Target) return false;
+	Target->Modify(); Target->SetRelativeTransform(Source->GetRelativeTransform()); Target->SetTileMap(TileMap);
+	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(TargetBP); return true;
+}
 
 TArray<FString> UARMapAuthoringLibrary::DescribeProperties(UObject* Object)
 {
@@ -31,7 +79,7 @@ TArray<FString> UARMapAuthoringLibrary::DescribeProperties(UObject* Object)
 UActorComponent* UARMapAuthoringLibrary::EnsureMapComponent(UBlueprint* BP, TSubclassOf<UActorComponent> Class, FName Name)
 {
 	if (!BP || !BP->SimpleConstructionScript || !Class || !Class->GetName().StartsWith(TEXT("ARMap")) ||
-		(!BP->GetPathName().StartsWith(TEXT("/Game/Map/")) && !BP->GetPathName().StartsWith(TEXT("/Game/Game/Maps/")))) return nullptr;
+		(!BP->GetPathName().StartsWith(TEXT("/Game/Map/")) && !BP->GetPathName().StartsWith(TEXT("/Game/Game/Maps/")) && !BP->GetPathName().StartsWith(TEXT("/Game/MAPS/")))) return nullptr;
 	for (USCS_Node* Node : BP->SimpleConstructionScript->GetAllNodes())
 		if (Node->GetVariableName() == Name) return Node->ComponentClass == Class ? Node->ComponentTemplate.Get() : nullptr;
 	BP->Modify();
@@ -42,7 +90,7 @@ UActorComponent* UARMapAuthoringLibrary::EnsureMapComponent(UBlueprint* BP, TSub
 }
 bool UARMapAuthoringLibrary::AttachLayoutMarkersToOrigin(UBlueprint* BP)
 {
-	if (!BP || !BP->GeneratedClass || !BP->GeneratedClass->IsChildOf(AARMapLayoutActor::StaticClass()) || !BP->SimpleConstructionScript || !BP->GetPathName().StartsWith(TEXT("/Game/Game/Maps/Layouts/"))) return false;
+	if (!BP || !BP->GeneratedClass || !BP->GeneratedClass->IsChildOf(AARMapLayoutActor::StaticClass()) || !BP->SimpleConstructionScript || (!BP->GetPathName().StartsWith(TEXT("/Game/Game/Maps/Layouts/")) && !BP->GetPathName().StartsWith(TEXT("/Game/MAPS/Layouts/")))) return false;
 	auto* Default = BP->GeneratedClass->GetDefaultObject<AActor>();
 	auto* Origin = Default->GetRootComponent();
 	if (!Origin || Origin->CreationMethod != EComponentCreationMethod::Native) return false;
@@ -61,7 +109,8 @@ bool UARMapAuthoringLibrary::AttachLayoutMarkersToOrigin(UBlueprint* BP)
 
 bool UARMapAuthoringLibrary::AddMapFunctionAdapter(UBlueprint* BP,FName GraphName,FName NativeFunction,const TMap<FName,FName>& Inputs,FName ReturnPin)
 {
-	if (!BP || (BP->GetPathName() != TEXT("/Game/Map/BP_RoomManager.BP_RoomManager") && BP->GetPathName() != TEXT("/Game/Map/BP_RoomBase_XY.BP_RoomBase_XY"))) return false;
+	if (!BP || (BP->GetPathName() != TEXT("/Game/Map/BP_RoomManager.BP_RoomManager") && BP->GetPathName() != TEXT("/Game/Map/BP_RoomBase_XY.BP_RoomBase_XY") &&
+		BP->GetPathName() != TEXT("/Game/MAPS/BP_RoomManager.BP_RoomManager") && BP->GetPathName() != TEXT("/Game/MAPS/BP_RoomBase_XY.BP_RoomBase_XY"))) return false;
 	TArray<UEdGraph*> Graphs; BP->GetAllGraphs(Graphs);
 	UEdGraph* Graph = nullptr; for (auto* G : Graphs) if (G->GetFName() == GraphName) { Graph = G; break; }
 	if (!Graph) return false;

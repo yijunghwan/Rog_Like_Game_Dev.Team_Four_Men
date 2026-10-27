@@ -5,13 +5,13 @@ import unreal
 
 B, E, A = unreal.BlueprintEditorLibrary, unreal.EditorAssetLibrary, unreal.ARMapAuthoringLibrary
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
-ROOT = '/Game/Game/Maps'
+ROOT = '/Game/MAPS'
 OUT = Path(unreal.Paths.project_saved_dir())/'MapImplementation_20261027'
 report = {'saved': [], 'adapters': [], 'preserved_nodes': {}}
 
 def save(asset):
     path = asset.get_path_name()
-    assert path.startswith(ROOT+'/') or path in ['/Game/Map/BP_RoomManager.BP_RoomManager', '/Game/Map/BP_RoomBase_XY.BP_RoomBase_XY']
+    assert path.startswith(ROOT+'/') or path in ['/Game/MAPS/BP_RoomManager.BP_RoomManager', '/Game/MAPS/BP_RoomBase_XY.BP_RoomBase_XY']
     assert E.save_loaded_asset(asset, False), path
     report['saved'].append(path)
 
@@ -39,7 +39,7 @@ def struct(cls, **kw):
 
 # Existing approved NPC art is reused; no original image imports or art edits.
 travel = {}
-source = unreal.get_default_object(B.generated_class(unreal.load_asset('/Game/Map/Facilities/BP_LakeFacility')))
+source = unreal.get_default_object(B.generated_class(unreal.load_asset('/Game/MAPS/Facilities/BP_LakeFacility')))
 for name, next_floor in [('Checkpoint',False), ('NextFloor',True)]:
     bp = blueprint(ROOT+'/System/BP_Travel_'+name, unreal.ARMapTravelNPC)
     cdo = unreal.get_default_object(B.generated_class(bp))
@@ -70,8 +70,8 @@ for name in ['Common','Boss','Checkpoint']:
     assert B.compile_blueprint(bp)
     save(bp); layouts[name] = B.generated_class(bp)
 
-host_bp = unreal.load_asset('/Game/Map/BP_RoomBase_XY')
-manager_bp = unreal.load_asset('/Game/Map/BP_RoomManager')
+host_bp = unreal.load_asset('/Game/MAPS/BP_RoomBase_XY')
+manager_bp = unreal.load_asset('/Game/MAPS/BP_RoomManager')
 assert A.ensure_map_component(host_bp,unreal.ARMapRoomHostComponent,'MapRoomHost')
 assert A.ensure_map_component(host_bp,unreal.ARMapEncounterComponent,'MapEncounter')
 assert A.ensure_map_component(manager_bp,unreal.ARMapRuntimeComponent,'MapRuntime')

@@ -13,6 +13,7 @@ public class Action_RogueLikeEditor : ModuleRules
 			"GameplayTags",
 			"PropertyEditor",
 			"UnrealEd",
+			"AssetTools",
 			"BlueprintGraph",
 
 			"UMG",

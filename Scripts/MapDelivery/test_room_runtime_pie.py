@@ -201,7 +201,7 @@ def tick(dt):
         if not world:return
         if state['phase']=='waiting':
             player=unreal.GameplayStatics.get_player_character(world,0)
-            cls=unreal.load_class(None,'/Game/Map/BP_RoomManager.BP_RoomManager_C')
+            cls=unreal.load_class(None,'/Game/MAPS/BP_RoomManager.BP_RoomManager_C')
             managers=unreal.GameplayStatics.get_all_actors_of_class(world,cls)
             if not player or not managers:return
             state.update(world=world,player=player,manager=managers[0],runtime=managers[0].get_component_by_class(unreal.ARMapRuntimeComponent),phase='testing')
@@ -217,10 +217,7 @@ def tick(dt):
     finally:state['busy']=False
 
 try:
-    unreal.EditorLoadingAndSavingUtils.load_map('/Game/LevelTestXY')
-    descs=unreal.WorldPartitionBlueprintLibrary.get_actor_descs()
-    if isinstance(descs,tuple):descs=next(v for v in descs if not isinstance(v,bool))
-    unreal.WorldPartitionBlueprintLibrary.load_actors([d.guid for d in descs])
+    unreal.EditorLoadingAndSavingUtils.load_map('/Game/MAPS/LevelTestXY')
     callback=unreal.register_slate_post_tick_callback(tick)
     unreal.EditorPythonScripting.set_keep_python_script_alive(True)
     level.editor_request_begin_play()

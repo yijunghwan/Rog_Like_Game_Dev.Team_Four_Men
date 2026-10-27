@@ -154,6 +154,20 @@ void UARMapRuntimeComponent::StageRoom()
 	ARMapLegacy::Object(GetOwner(),TEXT("CurrentRoom"),Candidate);
 	ARMapLegacy::FCall Place(GetOwner(),TEXT("PlaceTeamPlayerInRoom")); Place.Byte(TEXT("EnterFrom"),EntryDirection);
 	const bool bPlaced = Place.Invoke();
+	// A fixed XY plane above the actual floor leaves CharacterMovement falling forever.
+	// Derive the standing height from this room's collision before committing the move.
+	if (bPlaced)
+	{
+		FHitResult Ground; const FVector Position = Player->GetActorLocation();
+		FCollisionQueryParams GroundQuery(SCENE_QUERY_STAT(MapPlayerGround),false,Player);
+		if (!GetWorld()->LineTraceSingleByChannel(Ground,Position+FVector(0,0,200),Position-FVector(0,0,1000),ECC_Pawn,GroundQuery) || !Player->GetCharacterMovement()->IsWalkable(Ground))
+		{ Finish(false,FARMapFailure::Make(TEXT("MissingWalkableFloor"),TEXT("방 진입 위치 아래에 걸을 수 있는 바닥이 없습니다."))); return; }
+		FVector Standing = Position; Standing.Z = Ground.ImpactPoint.Z + Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 2.15f;
+		FVector Plane = Player->GetCharacterMovement()->GetPlaneConstraintOrigin(); Plane.Z = Standing.Z;
+		Player->GetCharacterMovement()->SetPlaneConstraintOrigin(Plane);
+		Player->SetActorLocation(Standing,false,nullptr,ETeleportType::TeleportPhysics);
+		bGroundedPlacement = true;
+	}
 	const auto* Capsule = Player->GetCapsuleComponent(); FCollisionQueryParams Query(SCENE_QUERY_STAT(MapRoomEntry),false,Player);
 	const bool bBlocked = bPlaced && GetWorld()->OverlapBlockingTestByChannel(Player->GetActorLocation()+FVector(0,0,1),FQuat::Identity,ECC_Pawn,
 		FCollisionShape::MakeCapsule(FMath::Max(1.0f,Capsule->GetScaledCapsuleRadius()-1),FMath::Max(1.0f,Capsule->GetScaledCapsuleHalfHeight()-1)),Query);
@@ -218,7 +232,11 @@ void UARMapRuntimeComponent::Finish(bool bSuccess,FARMapFailure F)
 	}
 	const FGuid FinishedId = RequestId;
 	Generation = nullptr; PendingFloor = nullptr; PendingVariants.Empty(); PendingCaptured.Empty(); PendingRecord = {};
+	const TWeakObjectPtr<AARPlayerCharacter> GroundedPlayer = GuardedPlayer;
 	PendingLayout = {}; PendingContext = {}; RequestId.Invalidate(); TransitionState = EARMapTransitionState::Idle; SetInputGuard(false);
+	if (bSuccess && bGroundedPlacement) if (auto* Player = GroundedPlayer.Get())
+		if (Player->GetMovementControlComponent()->CanMoveAtAll()) { Player->GetCharacterMovement()->StopMovementImmediately(); Player->GetCharacterMovement()->SetMovementMode(MOVE_Walking); }
+	bGroundedPlacement = false;
 	ARMapLegacy::Bool(GetOwner(),TEXT("blsChangingRoom"),false);
 	if (!bEnding) OnRequestFinished.Broadcast(FinishedId,bSuccess,F); // Last external call; callbacks may start the next request.
 }
@@ -226,6 +244,7 @@ void UARMapRuntimeComponent::SetInputGuard(bool bEnabled)
 {
 	if (bEnabled && !InputGuard)
 	{
+		bGroundedPlacement = false;
 		auto* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this,0));
 		auto* PC = Player ? Cast<APlayerController>(Player->GetController()) : nullptr;
 		if (!PC) return;

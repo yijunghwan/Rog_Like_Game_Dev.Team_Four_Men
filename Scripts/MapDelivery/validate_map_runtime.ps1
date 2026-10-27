@@ -28,6 +28,7 @@ try {
     }
     Run-MapEditorCheck 'contracts-pie' 'test_map_contracts_pie.py'
     Run-MapEditorCheck 'runtime-pie' 'test_room_runtime_pie.py'
+    Run-MapEditorCheck 'movement-pie' 'test_map_movement_pie.py'
     Get-Content -LiteralPath 'Docs/History/작업_기록_검증.md' -TotalCount 7
     $mapAutomationArgs = '"{0}" /Engine/Maps/Entry -unattended -nop4 -NullRHI -nosound -nosplash "-ExecCmds=Automation RunTests AR." "-TestExit=Automation Test Queue Empty" "-ReportExportPath={1}" "-abslog={2}"' -f $mapProject,(Join-Path $mapEvidence 'AutomationFinal'),(Join-Path $mapEvidence 'automation-final.log')
     $mapProcess = Start-Process -FilePath (Join-Path $EngineRoot 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe') -ArgumentList $mapAutomationArgs -WindowStyle Hidden -Wait -PassThru
@@ -37,6 +38,7 @@ try {
     $mapRuntimeResult = Get-Content (Join-Path $mapEvidence 'runtime_pie.json') -Raw | ConvertFrom-Json
     $mapContractResult = Get-Content (Join-Path $mapEvidence 'contracts_pie.json') -Raw | ConvertFrom-Json
     $mapAutomationResult = Get-Content (Join-Path $mapEvidence 'AutomationFinal/index.json') -Raw | ConvertFrom-Json
-    if (!$mapRuntimeResult.success -or !$mapContractResult.success -or $mapAutomationResult.failed -ne 0) { throw 'A test assertion failed; see evidence JSON' }
+    $mapMovementResult = Get-Content (Join-Path $mapProjectRoot 'Saved/MapMovement_20261027/maps.json') -Raw | ConvertFrom-Json
+    if (!$mapRuntimeResult.success -or !$mapContractResult.success -or !$mapMovementResult.success -or $mapAutomationResult.failed -ne 0) { throw 'A test assertion failed; see evidence JSON' }
     Write-Output ('MAP_FINAL_CHECKS_OK runtime={0} contracts={1} automation={2}' -f $mapRuntimeResult.checks.Count,$mapContractResult.checks.Count,$mapAutomationResult.succeeded)
 } finally { Pop-Location }

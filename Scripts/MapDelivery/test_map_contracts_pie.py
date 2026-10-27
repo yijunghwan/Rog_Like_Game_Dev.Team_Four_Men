@@ -174,11 +174,8 @@ def tick(dt):
     except Exception:finish(False,traceback.format_exc())
     finally:state['busy']=False
 try:
-    unreal.EditorLoadingAndSavingUtils.load_map('/Game/LevelTestXY')
-    descs=unreal.WorldPartitionBlueprintLibrary.get_actor_descs()
-    if isinstance(descs,tuple):descs=next(v for v in descs if not isinstance(v,bool))
-    unreal.WorldPartitionBlueprintLibrary.load_actors([d.guid for d in descs])
-    cls=unreal.load_class(None,'/Game/Map/BP_RoomManager.BP_RoomManager_C');state['manager_class']=cls
+    unreal.EditorLoadingAndSavingUtils.load_map('/Game/MAPS/LevelTestXY')
+    cls=unreal.load_class(None,'/Game/MAPS/BP_RoomManager.BP_RoomManager_C');state['manager_class']=cls
     world=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     manager=unreal.GameplayStatics.get_all_actors_of_class(world,cls)[0]
     er=manager.get_component_by_class(unreal.ARMapRuntimeComponent)

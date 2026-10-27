@@ -81,10 +81,10 @@ UARMapSpawnPattern* UARMapRuntimeTestLibrary::MakeChildPattern(bool bImmediateDe
 }
 UARMapFloorDefinition* UARMapRuntimeTestLibrary::MakeContractFloor()
 {
-	UClass* Host = LoadClass<AActor>(nullptr,TEXT("/Game/Map/BP_RoomBase_XY.BP_RoomBase_XY_C"));
-	UClass* Layout = LoadClass<AActor>(nullptr,TEXT("/Game/Game/Maps/Layouts/BP_Layout_Boss.BP_Layout_Boss_C"));
+	UClass* Host = LoadClass<AActor>(nullptr,TEXT("/Game/MAPS/BP_RoomBase_XY.BP_RoomBase_XY_C"));
+	UClass* Layout = LoadClass<AActor>(nullptr,TEXT("/Game/MAPS/Layouts/BP_Layout_Boss.BP_Layout_Boss_C"));
 	auto* Start = NewObject<UARMapRoomDefinition>(); Start->VariantId = TEXT("ProbeStart"); Start->RoomKind = EARMapRoomKind::Start;
-	Start->RoomHostClass = Host; Start->LayoutClass = LoadClass<AActor>(nullptr,TEXT("/Game/Game/Maps/Layouts/BP_Layout_Common.BP_Layout_Common_C"));
+	Start->RoomHostClass = Host; Start->LayoutClass = LoadClass<AActor>(nullptr,TEXT("/Game/MAPS/Layouts/BP_Layout_Common.BP_Layout_Common_C"));
 	auto* Combat = NewObject<UARMapRoomDefinition>(); Combat->VariantId = TEXT("ProbeCombat"); Combat->RoomKind = EARMapRoomKind::Boss;
 	Combat->RoomHostClass = Host; Combat->LayoutClass = Layout; Combat->bUseCombat = true;
 	FARMapSpawnRule Rule; Rule.RuleId = TEXT("Main"); Rule.MarkerIds.Add(TEXT("Enemy_01"));
@@ -98,7 +98,7 @@ UARMapFloorDefinition* UARMapRuntimeTestLibrary::MakeContractFloor()
 	FARMapRoomCandidate RoomCandidate; RoomCandidate.Room = Combat; FARMapGroupDefinition Group;
 	Group.GroupId = TEXT("Probe"); Group.Candidates.Add(RoomCandidate);
 	auto* Floor = NewObject<UARMapFloorDefinition>(); Floor->FloorId = TEXT("ProbeFloor"); Floor->TotalRoomCount = 2;
-	Floor->StartRoom = Start; Floor->Groups.Add(Group); Floor->CheckpointRoom = LoadObject<UARMapRoomDefinition>(nullptr,TEXT("/Game/Game/Maps/Data/Rooms/DA_Room_Checkpoint_01.DA_Room_Checkpoint_01"));
+	Floor->StartRoom = Start; Floor->Groups.Add(Group); Floor->CheckpointRoom = LoadObject<UARMapRoomDefinition>(nullptr,TEXT("/Game/MAPS/Data/Rooms/DA_Room_Checkpoint_01.DA_Room_Checkpoint_01"));
 	Floor->NextFloor = Floor; return Floor;
 }
 void UARMapRuntimeTestLibrary::CollectTestGarbage() { CollectGarbage(RF_NoFlags); }
