@@ -4,6 +4,8 @@
 #include "Components/SphereComponent.h"
 #include "Components/ChildActorComponent.h"
 #include "Components/WidgetComponent.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARInteractionComponent.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
@@ -13,6 +15,7 @@
 #include "Math/RotationMatrix.h"
 #include "PaperFlipbookComponent.h"
 #include "PaperSpriteComponent.h"
+#include "TimerManager.h"
 
 AMapFacilityNPC* AMapFacilityNPC::AttachPresentation(AActor* Room, uint8 RoomType, TSubclassOf<AMapFacilityNPC> ShopClass, TSubclassOf<AMapFacilityNPC> EvolutionClass, TSubclassOf<AMapFacilityNPC> ShrineClass)
 {
@@ -130,8 +133,12 @@ FARRequestStatus AMapFacilityNPC::Interact_Implementation(AARPlayerCharacter* In
 	APlayerController* Controller = Cast<APlayerController>(Interactor->GetController());
 	if (!IsValid(Controller)) { Status.Result = EARRequestResult::InvalidOwner; return Status; }
 	UARUIManagerComponent* UI = Interactor->GetUIManagerComponent();
+	UGameViewportClient* Viewport = Controller->GetWorld() ? Controller->GetWorld()->GetGameViewport() : nullptr;
+	const TOptional<EMouseCaptureMode> CaptureBefore = Viewport && Controller->IsLocalController()
+		? TOptional<EMouseCaptureMode>(Viewport->GetMouseCaptureMode()) : TOptional<EMouseCaptureMode>();
 	Status = UI->OpenScreen(Kind == EMapFacilityKind::Shop ? EARUIScreen::Shop : EARUIScreen::Custom, this);
 	if (!Status.IsSuccess()) return Status;
+	PreviousMouseCaptureMode = CaptureBefore;
 	ObservedUI = UI;
 	UI->OnScreenCloseRequested.AddDynamic(this, &AMapFacilityNPC::HandleScreenClosed);
 	UI->OnScreenBackRequested.AddDynamic(this, &AMapFacilityNPC::HandleBack);
@@ -183,6 +190,15 @@ void AMapFacilityNPC::ClosePresentation()
 {
 	UMapFacilityWidget* Closing = ActiveUI;
 	ActiveUI = nullptr;
+	UARUIManagerComponent* ClosingUI = ObservedUI.Get();
+	const TOptional<EMouseCaptureMode> RestoreMode = PreviousMouseCaptureMode;
+	PreviousMouseCaptureMode.Reset();
+	const bool bRestoreCapture = ClosingUI && RestoreMode.IsSet()
+		&& (!ClosingUI->IsScreenOpen() || ClosingUI->GetCurrentContext() == this);
+	AARPlayerCharacter* Player = ClosingUI ? Cast<AARPlayerCharacter>(ClosingUI->GetOwner()) : nullptr;
+	APlayerController* Controller = Player ? Cast<APlayerController>(Player->GetController()) : nullptr;
+	UWorld* World = GetWorld();
+	UGameViewportClient* Viewport = World ? World->GetGameViewport() : nullptr;
 	if (ObservedUI.IsValid())
 	{
 		UARUIManagerComponent* UI = ObservedUI.Get();
@@ -194,6 +210,28 @@ void AMapFacilityNPC::ClosePresentation()
 	if (IsValid(Closing)) Closing->RemoveFromParent();
 	if (bOwnsPause && GetWorld() && !GetWorld()->bIsTearingDown) UGameplayStatics::SetGamePaused(this, bWasPaused);
 	bOwnsPause = false;
+	if (bRestoreCapture && IsValid(Controller) && Controller->IsLocalController() && IsValid(Viewport) && World && !World->bIsTearingDown)
+	{
+		// CloseCurrentScreen applies its game input mode after broadcasting close.
+		// Restore on the next tick so both direct and external close paths are covered.
+		const TWeakObjectPtr<UARUIManagerComponent> WeakUI(ClosingUI);
+		const TWeakObjectPtr<APlayerController> WeakController(Controller);
+		const TWeakObjectPtr<UGameViewportClient> WeakViewport(Viewport);
+		const EMouseCaptureMode Mode = RestoreMode.GetValue();
+		World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateLambda([WeakUI,WeakController,WeakViewport,Mode]()
+		{
+			const auto* UI = WeakUI.Get();
+			const auto* PC = WeakController.Get();
+			auto* TargetViewport = WeakViewport.Get();
+			if (!IsValid(UI) || UI->IsScreenOpen() || !IsValid(PC) || !PC->IsLocalController()
+				|| PC->GetPawn() != UI->GetOwner() || !IsValid(TargetViewport)) return;
+			const UWorld* CurrentWorld = PC->GetWorld();
+			if (!CurrentWorld || CurrentWorld->bIsTearingDown || CurrentWorld->GetGameViewport() != TargetViewport) return;
+			// Another system may have deliberately changed capture after the UI closed.
+			if (TargetViewport->GetMouseCaptureMode() != EMouseCaptureMode::CapturePermanently) return;
+			TargetViewport->SetMouseCaptureMode(Mode);
+		}));
+	}
 }
 
 void AMapFacilityNPC::HandleScreenClosed(EARUIScreen Screen) { ClosePresentation(); }

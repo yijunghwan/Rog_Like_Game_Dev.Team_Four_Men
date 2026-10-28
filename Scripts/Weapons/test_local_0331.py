@@ -14,6 +14,10 @@ def prop(o,n,default=None):
  except Exception:return default
 def valid(o):return bool(o and unreal.SystemLibrary.is_valid(o))
 def vec(v):return [v.x,v.y,v.z]
+def screen_plane_error(delta):
+ # Front/back layering intentionally offsets along the camera normal. Compare the visible center in the screen plane.
+ normal=unreal.MathLibrary.get_forward_vector(S['p'].get_top_down_camera().get_world_rotation())
+ return (delta-normal*unreal.MathLibrary.dot_vector_vector(delta,normal)).length()
 def now():return unreal.ARTimeBlueprintLibrary.get_time_group_seconds(S['p'],unreal.ARTimeGroup.PLAYER)
 def winds():return [o for o in unreal.GameplayStatics.get_all_actors_of_class(S['w'],a.cls('Visual'))if valid(o)and prop(o,'DetachedWind')]
 def next_case():
@@ -99,7 +103,7 @@ def tick(dt):
   row=S['cases'][-1];elapsed=now()-S['start'];base=elapsed*S['rate'];source=S['source'];blade=prop(source,'Blade');hand=blade.get_world_location()if valid(blade)else S['p'].get_actor_location();axis=blade.get_up_vector()*-1 if valid(blade)else unreal.Vector(1,0,0);axis=axis/axis.length();samples=[]
   for o in winds():
    approved=prop(o,'ApprovedThrust');c=prop(o,'ApprovedCoreFront'if approved else'ThrustWind'if prop(o,'WindSpriteMode')else'Trail');location=c.get_world_location();delta=location-hand
-   samples.append(dict(actor=o.get_name(),approved=approved,frame=prop(o,'WindFrame'),stage=prop(o,'WindStage'),age=prop(o,'WindAge'),windStart=prop(o,'WindStart'),approvedBase=prop(o,'ApprovedBase'),core=vec(location),axis=vec(c.get_forward_vector()),scale=vec(c.get_world_scale()),coreVisible=c.is_visible(),clip=str(c.get_flipbook())if isinstance(c,unreal.PaperFlipbookComponent)else str(c.get_sprite()),handDelta=vec(delta),perpendicularDelta=vec(delta-axis*unreal.MathLibrary.dot_vector_vector(delta,axis)),firstA1S=prop(o,'WindFirstA1S',False),unit=prop(o,'WindUnit'),rate=prop(o,'WindRate'),peak=prop(o,'WindPeak'),frames=prop(o,'WindFrames'),duration=prop(o,'WindDuration'),alpha=prop(c,'sprite_color').a,wrapAlpha=prop(prop(o,'ApprovedWrapFront'),'sprite_color').a if approved else 1,centerError=((location-c.get_up_vector()*(.5*c.get_world_scale().x))-(hand+blade.get_forward_vector()*(.5*prop(o,'ApprovedUnitPixel')))).length()if approved and valid(blade)else 0))
+   samples.append(dict(actor=o.get_name(),approved=approved,frame=prop(o,'WindFrame'),stage=prop(o,'WindStage'),age=prop(o,'WindAge'),windStart=prop(o,'WindStart'),approvedBase=prop(o,'ApprovedBase'),core=vec(location),axis=vec(c.get_forward_vector()),scale=vec(c.get_world_scale()),coreVisible=c.is_visible(),clip=str(c.get_flipbook())if isinstance(c,unreal.PaperFlipbookComponent)else str(c.get_sprite()),handDelta=vec(delta),perpendicularDelta=vec(delta-axis*unreal.MathLibrary.dot_vector_vector(delta,axis)),firstA1S=prop(o,'WindFirstA1S',False),unit=prop(o,'WindUnit'),rate=prop(o,'WindRate'),peak=prop(o,'WindPeak'),frames=prop(o,'WindFrames'),duration=prop(o,'WindDuration'),alpha=prop(c,'sprite_color').a,wrapAlpha=prop(prop(o,'ApprovedWrapFront'),'sprite_color').a if approved else 1,centerError=screen_plane_error((location-c.get_up_vector()*(.5*c.get_world_scale().x))-(hand+blade.get_forward_vector()*(.5*prop(o,'ApprovedUnitPixel'))))if approved and valid(blade)else 0))
   sample=dict(t=elapsed,base=base,player=vec(S['p'].get_actor_location()),hand=vec(hand),bladeAxis=vec(axis),bladeScale=vec(blade.get_world_scale())if valid(blade)else None,winds=samples,sourceFinished=prop(S['ex'],'Finished'))
   row['rows'].append(sample)
   if row['name']=='AAA'and row['speed']==100:

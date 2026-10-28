@@ -28,6 +28,7 @@ PAGES = [
     ('enemy', 'hhc/ENEMY_MOVEMENT_GUIDE_KO.html', '적 이동', 'NavMesh 담당·문의·컨트롤러·추적·정지'),
     ('enemy', 'hhc/ENEMY_ACTION_GUIDE_KO.html', '적 액션', '직접 액션 시작·공격 타이머·취소·종료'),
     ('environment', 'environment/ENEMY_SPAWN_GUIDE_KO.html', '적 스폰', '적 클래스 생성·확률·가중치·실패 처리'),
+    ('environment', 'environment/MAP_CONTENT_CREATION_GUIDE_KO.html', '층·방·소환 제작', '층/방 DA·배치 BP·웨이브·추가 소환·보상·재방문 제작 순서'),
     ('environment', 'environment/ITEM_SEARCH_GUIDE_KO.html', '아이템 검색', 'DA 검색·소유 제외·중복 없이 N개 추첨'),
     ('environment', 'environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html', '픽업 소환', 'DA 결과→픽업 생성·여러 외형 선택'),
     ('precautions', 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html', '액션 생명주기', '핸들·자동 정리·타이머·취소 이벤트 책임'),
@@ -813,6 +814,9 @@ def main():
     save(HOME_NAME,portal_index())
     # Rewrite moved common references and split enemy anchors across every canonical page.
     for category,url,_,_ in PAGES:
+        # This independently authored guide includes its own responsive navigation and search.
+        if url == 'environment/MAP_CONTENT_CREATION_GUIDE_KO.html':
+            continue
         path=GUIDES/url
         text=rewrite_links(path.read_text(encoding='utf-8'),path,path)
         text=text.replace('47개 스탯 목록에 포함되지 않음','스탯 목록에 포함되지 않음')
