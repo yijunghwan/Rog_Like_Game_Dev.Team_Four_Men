@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Engine/EngineBaseTypes.h"
 #include "Foundation/Interaction/ARItemPickupActors.h"
 #include "Foundation/UI/ARUITypes.h"
 #include "MapFacilityPresentation.generated.h"
@@ -152,6 +153,7 @@ private:
 	UFUNCTION() void HandleScreenClosed(EARUIScreen Screen);
 	UFUNCTION() void HandleBack(EARUIScreen Screen);
 	UPROPERTY(Transient) TWeakObjectPtr<UARUIManagerComponent> ObservedUI;
+	TOptional<EMouseCaptureMode> PreviousMouseCaptureMode;
 	bool bWasPaused = false;
 	bool bOwnsPause = false;
 };

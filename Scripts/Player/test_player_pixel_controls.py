@@ -100,7 +100,8 @@ def tick(dt):
             if not S['pressed']:
                 inject(ROLL, unreal.Vector(1, 0, 0)); S['pressed'] = True
             S['saw_roll'] |= bool(S['pawn'].get_editor_property('RollVisualActive'))
-            if now(world) - S['start'] < .5: return
+            # Enhanced Input is consumed on the next frame; allow the current stat-based roll plus input/tick latency.
+            if now(world) - S['start'] < S['pawn'].get_calculated_roll_duration() + .2: return
             delta = S['pawn'].get_actor_location() - S['origin']
             S['roll_distance'] = math.hypot(delta.x, delta.y)
             check(S['saw_roll'], 'Roll Input Action starts native roll and body animation')

@@ -9,9 +9,11 @@ public class Action_RogueLikeEditor : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"Paper2D",
 			"GameplayTags",
 			"PropertyEditor",
 			"UnrealEd",
+			"AssetTools",
 			"BlueprintGraph",
 
 			"UMG",

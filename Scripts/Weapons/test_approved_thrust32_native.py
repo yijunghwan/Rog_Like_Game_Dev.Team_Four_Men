@@ -38,10 +38,10 @@ def next_case():
 def frame_audit(o):
  n=o.get_name()
  if n in S['audited']:return
- S['audited'].add(n);saved=prop(o,'WindStart');clock=now();rate=prop(o,'WindRate');unit=prop(o,'WindUnit');peak=prop(o,'WindPeak');frames=prop(o,'WindFrames');peakAt=peak*unit/rate;fade=max(.04,unit/rate)
- for age,expected,stage in [(max(0,peakAt*.5),None,0),(peakAt+.001,peak,1),(peakAt+.099,peak,1),(peakAt+.101,peak+1,2)]:
+ S['audited'].add(n);saved=prop(o,'WindStart');clock=now();rate=prop(o,'WindRate');unit=prop(o,'WindUnit');peak=prop(o,'WindPeak');frames=prop(o,'WindFrames');peakAt=peak*unit/rate;first_a1s=bool(prop(o,'WindFirstA1S'));hold=.08 if first_a1s else .1;fade=.03 if first_a1s else max(.04,unit/rate)
+ for age,expected,stage in [(max(0,peakAt*.5),None,0),(peakAt+.001,peak,1),(peakAt+hold-.001,peak,1),(peakAt+hold+.001,peak+1,2)]:
   o.call_method('Write_WindStart',args=(clock-age,));o.call_method('TickApprovedThrust'if prop(o,'ApprovedThrust')else'TickDetachedWind');check(prop(o,'WindStage')==stage and(expected is None or prop(o,'WindFrame')==expected),'Native phase '+n+' '+str(age),dict(stage=prop(o,'WindStage'),frame=prop(o,'WindFrame'),age=prop(o,'WindAge'),start=prop(o,'WindStart'),now=clock,duration=prop(o,'WindDuration'),player=str(prop(o,'Player')),runtime=str(prop(o,'Runtime')),sourceVisual=str(prop(o,'WindSourceVisual')),valid=valid(o),rate=rate,unit=unit,peak=peak,frames=frames))
- check(abs(prop(o,'WindDuration')-(peakAt+.1+(frames-peak-1)*fade))<.0001,'Native independent lifetime '+n)
+ check(abs(prop(o,'WindDuration')-(peakAt+hold+(frames-peak-1)*fade))<.0001,'Native independent lifetime '+n)
  o.call_method('Write_WindStart',args=(saved,));o.call_method('TickDetachedWind')
 def finish(error=None):
  try:check(all((P/k).exists()and sha(P/k)==v for k,v in before.items()),'No saved asset/source/config changes during test')

@@ -1,0 +1,323 @@
+#include "ARMapVisualWorkbench.h"
+#include "Map/ARMapDefinition.h"
+#include "Map/ARMapRoomHostComponent.h"
+#include "Map/ARMapTemplateTiles.h"
+#include "Foundation/Characters/ARBaseEnemy.h"
+#include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "PaperSpriteComponent.h"
+#include "PaperTileMapComponent.h"
+#include "PaperTileMap.h"
+#include "PaperTileLayer.h"
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "Subsystems/AssetEditorSubsystem.h"
+#include "Misc/PackageName.h"
+#include "Engine/Blueprint.h"
+#include "Engine/Selection.h"
+#include "Engine/TargetPoint.h"
+#include "Engine/World.h"
+#include "Editor.h"
+#include "FileHelpers.h"
+#include "Kismet2/KismetEditorUtilities.h"
+#include "UObject/StructOnScope.h"
+#include "UObject/UnrealType.h"
+
+namespace
+{
+bool GenerateRoom(AActor* Room, EARMapRoomKind Kind)
+{
+	UFunction* Function = Room ? Room->FindFunction(TEXT("GenerateRoomTiles")) : nullptr;
+	if (!Function) return false;
+	FStructOnScope Params(Function);
+	FProperty* Coord = Function->FindPropertyByName(TEXT("Room Coord"));
+	FProperty* Type = Function->FindPropertyByName(TEXT("Room Type"));
+	if (!Coord || Coord->GetSize() != sizeof(FIntPoint) || !Type) return false;
+	const FIntPoint Origin(0,0);
+	Coord->CopyCompleteValue(Coord->ContainerPtrToValuePtr<void>(Params.GetStructMemory()),&Origin);
+	if (auto* Enum = CastField<FEnumProperty>(Type)) Enum->GetUnderlyingProperty()->SetIntPropertyValue(Enum->ContainerPtrToValuePtr<void>(Params.GetStructMemory()),uint64(Kind));
+	else if (auto* Numeric = CastField<FNumericProperty>(Type)) Numeric->SetIntPropertyValue(Numeric->ContainerPtrToValuePtr<void>(Params.GetStructMemory()),uint64(Kind));
+	else return false;
+	Room->ProcessEvent(Function,Params.GetStructMemory());
+	return true;
+}
+}
+
+AARMapVisualWorkbench::AARMapVisualWorkbench()
+{
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("WorkbenchOrigin"));
+	bIsEditorOnlyActor = true;
+	PrimaryActorTick.bCanEverTick = false;
+}
+
+void AARMapVisualWorkbench::Report(const FString& Message)
+{
+	Status = FText::FromString(Message);
+	UE_LOG(LogTemp, Display, TEXT("맵 제작 도구: %s"), *Message);
+}
+
+bool AARMapVisualWorkbench::CheckEditor()
+{
+	if (!GetWorld() || GetWorld()->WorldType != EWorldType::Editor || !GEditor || GEditor->PlayWorld)
+	{ Report(TEXT("에디터 제작 레벨에서 플레이를 종료한 뒤 사용하세요.")); return false; }
+	return true;
+}
+
+void AARMapVisualWorkbench::Destroyed()
+{
+	if (!IsEngineExitRequested() && GetWorld() && !GetWorld()->bIsTearingDown) ClearPreview();
+	Super::Destroyed();
+}
+
+AActor* AARMapVisualWorkbench::GetSpawnHandle(FName Id) const
+{ const auto* Actor = SpawnHandles.Find(Id); return Actor ? Actor->Get() : nullptr; }
+
+AActor* AARMapVisualWorkbench::GetPlacementHandle(FName Id) const
+{ const auto* Actor = PlacementHandles.Find(Id); return Actor ? Actor->Get() : nullptr; }
+
+void AARMapVisualWorkbench::SelectHandle()
+{
+	if (!CheckEditor()) return;
+	AActor* Handle = bSelectPlacement ? GetPlacementHandle(SelectId) : GetSpawnHandle(SelectId);
+	if (!IsValid(Handle)) { Report(TEXT("선택할 ID의 표시점을 찾지 못했습니다.")); return; }
+	GEditor->SelectNone(false,true); GEditor->SelectActor(Handle,true,true);
+	Report(TEXT("표시점을 선택했습니다. 뷰포트 이동 도구로 위치를 조정하세요."));
+}
+
+void AARMapVisualWorkbench::OpenRoomBlueprint()
+{
+	if (!CheckEditor() || !RoomDefinition) { Report(TEXT("먼저 편집할 방 DA를 선택하세요.")); return; }
+	UClass* Class = RoomDefinition->RoomHostClass.LoadSynchronous();
+	UBlueprint* BP = Class ? Cast<UBlueprint>(Class->ClassGeneratedBy) : nullptr;
+	if (!BP || !GEditor->GetEditorSubsystem<UAssetEditorSubsystem>()->OpenEditorForAsset(BP)) { Report(TEXT("방 템플릿 BP를 열 수 없습니다.")); return; }
+	Report(TEXT("방 템플릿 BP를 열었습니다. 저장한 뒤 미리보기를 다시 여세요."));
+}
+
+void AARMapVisualWorkbench::OpenLayoutBlueprint()
+{
+	if (!CheckEditor() || !RoomDefinition) { Report(TEXT("먼저 편집할 방 DA를 선택하세요.")); return; }
+	UClass* Class = RoomDefinition->LayoutClass.LoadSynchronous();
+	UBlueprint* BP = Class ? Cast<UBlueprint>(Class->ClassGeneratedBy) : nullptr;
+	if (!BP || !GEditor->GetEditorSubsystem<UAssetEditorSubsystem>()->OpenEditorForAsset(BP)) { Report(TEXT("배치 BP를 열 수 없습니다.")); return; }
+	Report(TEXT("배치 BP를 열었습니다. 저장한 뒤 미리보기를 다시 여세요."));
+}
+
+void AARMapVisualWorkbench::ClearPreview()
+{
+	if (!GetWorld() || GetWorld()->WorldType != EWorldType::Editor) return;
+	auto Destroy = [this](AActor* Actor) { if (IsValid(Actor)) GetWorld()->EditorDestroyActor(Actor,false); };
+	for (AActor* Actor : VisualActors) Destroy(Actor);
+	for (const auto& Pair : SpawnHandles) Destroy(Pair.Value);
+	for (const auto& Pair : PlacementHandles) Destroy(Pair.Value);
+	Destroy(PreviewLayout); Destroy(PreviewRoom);
+	VisualActors.Empty(); SpawnHandles.Empty(); PlacementHandles.Empty(); PendingDecorations.Empty();
+	PreviewLayout = nullptr; PreviewRoom = nullptr; OriginalTileMap = nullptr;
+	Report(TEXT("미리보기를 닫았습니다. 반영하지 않은 변경은 저장되지 않습니다."));
+}
+
+AActor* AARMapVisualWorkbench::SpawnHandle(FName Id,const FTransform& Transform,const TCHAR* Kind)
+{
+	FActorSpawnParameters Params; Params.ObjectFlags = RF_Transient; Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ATargetPoint* Handle = GetWorld()->SpawnActor<ATargetPoint>(ATargetPoint::StaticClass(),Transform,Params);
+	if (!Handle) return nullptr;
+	Handle->bIsEditorOnlyActor = true;
+	Handle->SetActorLabel(FString::Printf(TEXT("%s_%s"),Kind,*Id.ToString()));
+	return Handle;
+}
+
+void AARMapVisualWorkbench::SpawnVisual(UClass* Class,AActor* Handle)
+{
+	if (!Class || !IsValid(Handle) || Class->HasAnyClassFlags(CLASS_Abstract)) return;
+	FActorSpawnParameters Params; Params.ObjectFlags = RF_Transient; Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* Visual = GetWorld()->SpawnActor<AActor>(Class,Handle->GetActorTransform(),Params);
+	if (!Visual) return;
+	Visual->bIsEditorOnlyActor = true; Visual->SetActorEnableCollision(false); Visual->SetActorTickEnabled(false);
+	Visual->SetActorLabel(FString::Printf(TEXT("미리보기_%s"),*Handle->GetActorLabel()));
+	Visual->AttachToActor(Handle,FAttachmentTransformRules::KeepWorldTransform);
+	VisualActors.Add(Visual);
+}
+
+void AARMapVisualWorkbench::BuildPreview()
+{
+	if (!CheckEditor()) return;
+	if (!RoomDefinition) { Report(TEXT("먼저 편집할 방 DA를 선택하세요.")); return; }
+	UClass* RoomClass = RoomDefinition->RoomHostClass.LoadSynchronous();
+	UClass* LayoutClass = RoomDefinition->LayoutClass.LoadSynchronous();
+	if (!RoomClass || !LayoutClass) { Report(TEXT("방 DA에 방 호스트와 배치 BP가 모두 필요합니다.")); return; }
+	ClearPreview();
+	FActorSpawnParameters Params; Params.ObjectFlags = RF_Transient; Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	PreviewRoom = GetWorld()->SpawnActor<AActor>(RoomClass,GetActorTransform(),Params);
+	PreviewLayout = GetWorld()->SpawnActor<AActor>(LayoutClass,GetActorTransform(),Params);
+	if (!PreviewRoom || !PreviewLayout) { ClearPreview(); Report(TEXT("방 또는 배치 미리보기 생성에 실패했습니다.")); return; }
+	PreviewRoom->bIsEditorOnlyActor = true; PreviewLayout->bIsEditorOnlyActor = true;
+	PreviewRoom->SetActorLabel(TEXT("미리보기_방템플릿")); PreviewLayout->SetActorLabel(TEXT("미리보기_배치BP"));
+	FARMapFailure TemplateFailure;
+	if (!UARMapTemplateTiles::EnsureRoomTileSource(PreviewRoom,RoomDefinition,TemplateFailure)) { ClearPreview(); Report(TemplateFailure.Message.ToString()); return; }
+	if (auto* Tile = PreviewRoom->FindComponentByClass<UPaperTileMapComponent>()) OriginalTileMap = Tile->TileMap;
+	if (!GenerateRoom(PreviewRoom,RoomDefinition->RoomKind)) { ClearPreview(); Report(TEXT("방의 타일 생성 함수를 실행할 수 없습니다.")); return; }
+	if (!UARMapTemplateTiles::ApplyRoomTiles(PreviewRoom,RoomDefinition,TemplateFailure)) { ClearPreview(); Report(TemplateFailure.Message.ToString()); return; }
+	if (auto* Host = PreviewRoom->FindComponentByClass<UARMapRoomHostComponent>()) Host->SetDoors(DoorMask);
+	TArray<FARMapSpawnRule> Rules; FARMapFailure Failure;
+	RoomDefinition->CollectRules(Rules,Failure);
+	TArray<UARMapSpawnPointComponent*> Points; PreviewLayout->GetComponents(Points);
+	for (auto* Point : Points)
+	{
+		if (Point->MarkerId.IsNone() || SpawnHandles.Contains(Point->MarkerId)) { ClearPreview(); Report(TEXT("소환점 ID가 비었거나 중복됐습니다.")); return; }
+		AActor* Handle = SpawnHandle(Point->MarkerId,Point->GetComponentTransform(),TEXT("소환점"));
+		if (!Handle) { ClearPreview(); Report(TEXT("소환점 표시 생성 실패")); return; }
+		SpawnHandles.Add(Point->MarkerId,Handle);
+		for (const auto& Rule : Rules) if ((Rule.MarkerIds.IsEmpty() && Rule.RuleId == Point->RuleId) || Rule.MarkerIds.Contains(Point->MarkerId))
+		{
+			for (const auto& Candidate : Rule.Candidates) if (Candidate.Weight > 0) { SpawnVisual(Candidate.EnemyClass.LoadSynchronous(),Handle); break; }
+			break;
+		}
+	}
+	TArray<UARMapPlacementComponent*> Placements; PreviewLayout->GetComponents(Placements);
+	for (auto* Placement : Placements)
+	{
+		if (Placement->PlacementId.IsNone() || PlacementHandles.Contains(Placement->PlacementId)) { ClearPreview(); Report(TEXT("배치 ID가 비었거나 중복됐습니다.")); return; }
+		AActor* Handle = SpawnHandle(Placement->PlacementId,Placement->GetComponentTransform(),TEXT("배치"));
+		if (!Handle) { ClearPreview(); Report(TEXT("배치 표시 생성 실패")); return; }
+		PlacementHandles.Add(Placement->PlacementId,Handle); SpawnVisual(Placement->ActorClass.LoadSynchronous(),Handle);
+	}
+	Report(TEXT("방과 배치를 열었습니다. 표시점을 뷰포트에서 움직인 뒤 저장 버튼을 누르세요."));
+}
+
+void AARMapVisualWorkbench::AddSpawnPoint()
+{
+	if (!CheckEditor() || !IsValid(PreviewLayout)) { Report(TEXT("먼저 방 미리보기를 여세요.")); return; }
+	if (NewMarkerId.IsNone() || SpawnHandles.Contains(NewMarkerId)) { Report(TEXT("새 소환점 ID가 비었거나 이미 존재합니다.")); return; }
+	PreviewLayout->Modify();
+	auto* Point = NewObject<UARMapSpawnPointComponent>(PreviewLayout,MakeUniqueObjectName(PreviewLayout,UARMapSpawnPointComponent::StaticClass(),TEXT("SpawnPoint")),RF_Transactional);
+	PreviewLayout->AddInstanceComponent(Point); Point->SetupAttachment(PreviewLayout->GetRootComponent()); Point->MarkerId = NewMarkerId; Point->RuleId = NewRuleId; Point->RegisterComponent();
+	AActor* Handle = SpawnHandle(NewMarkerId,Point->GetComponentTransform(),TEXT("소환점"));
+	if (!Handle) { Point->DestroyComponent(); Report(TEXT("소환점 표시 생성 실패")); return; }
+	SpawnHandles.Add(NewMarkerId,Handle); GEditor->SelectNone(false,true); GEditor->SelectActor(Handle,true,true);
+	Report(TEXT("새 소환점을 끌어 놓고 배치 BP 저장 버튼을 누르세요."));
+}
+
+void AARMapVisualWorkbench::AddPlacement()
+{
+	if (!CheckEditor() || !IsValid(PreviewLayout)) { Report(TEXT("먼저 방 미리보기를 여세요.")); return; }
+	UClass* Class = NewPlacementClass.LoadSynchronous();
+	if (NewPlacementId.IsNone() || PlacementHandles.Contains(NewPlacementId) || !Class || NewPlacementRole == EARMapActorRole::Combat)
+	{ Report(TEXT("고유 배치 ID와 객체 클래스를 설정하세요. 적은 소환점으로 배치합니다.")); return; }
+	PreviewLayout->Modify();
+	auto* Placement = NewObject<UARMapPlacementComponent>(PreviewLayout,MakeUniqueObjectName(PreviewLayout,UARMapPlacementComponent::StaticClass(),TEXT("Placement")),RF_Transactional);
+	PreviewLayout->AddInstanceComponent(Placement); Placement->SetupAttachment(PreviewLayout->GetRootComponent());
+	Placement->PlacementId = NewPlacementId; Placement->ActorClass = NewPlacementClass; Placement->Role = NewPlacementRole; Placement->bPersistentState = bNewPlacementPersistent; Placement->RegisterComponent();
+	AActor* Handle = SpawnHandle(NewPlacementId,Placement->GetComponentTransform(),TEXT("배치"));
+	if (!Handle) { Placement->DestroyComponent(); Report(TEXT("객체 표시 생성 실패")); return; }
+	PlacementHandles.Add(NewPlacementId,Handle); SpawnVisual(Class,Handle); GEditor->SelectNone(false,true); GEditor->SelectActor(Handle,true,true);
+	Report(TEXT("새 배치를 끌어 놓고 배치 BP 저장 버튼을 누르세요."));
+}
+
+void AARMapVisualWorkbench::SelectComponent(UActorComponent* Component)
+{
+	GEditor->SelectNone(false,true); GEditor->SelectActor(PreviewRoom,true,false); GEditor->SelectComponent(Component,true,true);
+}
+
+void AARMapVisualWorkbench::AddMeshDecoration()
+{
+	if (!CheckEditor() || !IsValid(PreviewRoom) || !DecorationMesh) { Report(TEXT("미리보기를 열고 정적 메시를 선택하세요.")); return; }
+	PreviewRoom->Modify(); auto* Comp = NewObject<UStaticMeshComponent>(PreviewRoom,NAME_None,RF_Transactional);
+	PreviewRoom->AddInstanceComponent(Comp); Comp->SetupAttachment(PreviewRoom->GetRootComponent()); Comp->SetStaticMesh(DecorationMesh); Comp->RegisterComponent(); PendingDecorations.Add(Comp); SelectComponent(Comp);
+	Report(TEXT("장식 컴포넌트를 배치한 뒤 방 템플릿 저장 버튼을 누르세요."));
+}
+
+void AARMapVisualWorkbench::AddSpriteDecoration()
+{
+	if (!CheckEditor() || !IsValid(PreviewRoom) || !DecorationSprite) { Report(TEXT("미리보기를 열고 스프라이트를 선택하세요.")); return; }
+	PreviewRoom->Modify(); auto* Comp = NewObject<UPaperSpriteComponent>(PreviewRoom,NAME_None,RF_Transactional);
+	PreviewRoom->AddInstanceComponent(Comp); Comp->SetupAttachment(PreviewRoom->GetRootComponent()); Comp->SetSprite(DecorationSprite); Comp->RegisterComponent(); PendingDecorations.Add(Comp); SelectComponent(Comp);
+	Report(TEXT("도트 장식을 배치한 뒤 방 템플릿 저장 버튼을 누르세요."));
+}
+
+void AARMapVisualWorkbench::CreateTileTemplate()
+{
+	if (!CheckEditor() || !IsValid(PreviewRoom) || !RoomDefinition) { Report(TEXT("먼저 방 미리보기를 여세요.")); return; }
+	if (!RoomDefinition->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/Authoring/")))
+	{ Report(TEXT("기존 에셋 보호: Authoring 폴더에 복제한 방 DA만 변경할 수 있습니다.")); return; }
+	if (!RoomDefinition->TemplateTileMap.IsNull()) { Report(TEXT("이미 타일맵이 연결됐습니다. 기존 타일맵 열기 버튼을 사용하세요.")); return; }
+	const FString Name = NewTileName.ToString();
+	const FString PackageName = TEXT("/Game/Game/Maps/Authoring/Tilemaps/") + Name;
+	if (NewTileName.IsNone() || !FPackageName::IsValidLongPackageName(PackageName) || FPackageName::DoesPackageExist(PackageName) || FindPackage(nullptr,*PackageName))
+	{ Report(TEXT("사용 가능한 새 타일맵 이름을 지정하세요. 기존 에셋은 덮어쓰지 않습니다.")); return; }
+	auto* Tile = PreviewRoom->FindComponentByClass<UPaperTileMapComponent>();
+	if (!Tile || !Tile->TileMap) { Report(TEXT("미리보기 방에 타일맵이 없습니다.")); return; }
+	UPackage* Package = CreatePackage(*PackageName);
+	auto* Asset = DuplicateObject<UPaperTileMap>(Tile->TileMap,Package,*Name);
+	if (!Asset) { Report(TEXT("타일맵 사본을 만들지 못했습니다.")); return; }
+	Asset->ClearFlags(RF_Transient); Asset->SetFlags(RF_Public | RF_Standalone | RF_Transactional);
+	for (const auto& LayerEntry : Asset->TileLayers)
+	{
+		if (auto* Layer = LayerEntry.Get()) { Layer->ClearFlags(RF_Transient); Layer->SetFlags(RF_Transactional); }
+	}
+	FAssetRegistryModule::AssetCreated(Asset); Package->MarkPackageDirty();
+	if (!UEditorLoadingAndSavingUtils::SavePackages({Package},false)) { Report(TEXT("타일맵 파일 저장에 실패했습니다.")); return; }
+	RoomDefinition->Modify(); RoomDefinition->TemplateTileMap = Asset; RoomDefinition->MarkPackageDirty();
+	if (!UEditorLoadingAndSavingUtils::SavePackages({RoomDefinition->GetOutermost()},false))
+	{ Report(TEXT("타일맵은 생성됐지만 방 DA 저장에 실패했습니다. 방 DA 저장 상태를 확인하세요.")); return; }
+	Report(TEXT("방 타일맵을 만들고 DA에 연결했습니다. 타일맵 열기 버튼으로 편집하세요."));
+}
+
+void AARMapVisualWorkbench::OpenTileTemplate()
+{
+	if (!CheckEditor() || !RoomDefinition) return;
+	auto* Asset = RoomDefinition->TemplateTileMap.LoadSynchronous();
+	if (!Asset) { Report(TEXT("연결된 타일맵이 없습니다. 먼저 사본을 만드세요.")); return; }
+	auto* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
+	if (!Editors || !Editors->OpenEditorForAsset(Asset)) { Report(TEXT("타일맵 편집기를 열 수 없습니다.")); return; }
+	Report(TEXT("타일맵을 저장한 뒤 미리보기를 다시 열면 변경을 확인할 수 있습니다."));
+}
+
+bool AARMapVisualWorkbench::SaveActorBlueprint(AActor*& Actor,bool bTemplate)
+{
+	if (!IsValid(Actor)) { Report(TEXT("먼저 방 미리보기를 여세요.")); return false; }
+	UBlueprint* BP = Cast<UBlueprint>(Actor->GetClass()->ClassGeneratedBy);
+	if (!BP || !BP->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/Authoring/")))
+	{ Report(TEXT("기존 에셋 보호: Authoring 폴더에 복제한 BP만 저장할 수 있습니다.")); return false; }
+	if (!Actor->GetActorTransform().Equals(GetActorTransform()))
+	{ Report(TEXT("방/BP 전체 원점은 움직이지 말고 개별 장식이나 표시점만 움직이세요.")); return false; }
+	if (bTemplate) if (auto* Tile = Actor->FindComponentByClass<UPaperTileMapComponent>()) Tile->SetTileMap(OriginalTileMap);
+	const int32 Changed = FKismetEditorUtilities::ApplyInstanceChangesToBlueprint(Actor);
+	if (Changed > 0)
+	{
+		Actor = nullptr;
+		for (FSelectionIterator It(*GEditor->GetSelectedActors()); It; ++It)
+			if (AActor* Selected = Cast<AActor>(*It); Selected && Selected->GetClass()->ClassGeneratedBy == BP) { Actor = Selected; break; }
+		if (!Actor) { Report(TEXT("BP는 반영됐지만 미리보기 교체를 찾지 못했습니다. 저장 상태를 확인하세요.")); return false; }
+		Actor->SetFlags(RF_Transient); Actor->bIsEditorOnlyActor = true;
+	}
+	if (!UEditorLoadingAndSavingUtils::SavePackages({BP->GetOutermost()},true)) { Report(TEXT("BP 저장에 실패했습니다. 저장 창과 읽기 전용 상태를 확인하세요.")); return false; }
+	return true;
+}
+
+void AARMapVisualWorkbench::SaveLayout()
+{
+	if (!CheckEditor() || !IsValid(PreviewLayout)) { Report(TEXT("먼저 방 미리보기를 여세요.")); return; }
+	TArray<UARMapSpawnPointComponent*> Points; PreviewLayout->GetComponents(Points);
+	for (auto* Point : Points) if (const auto* Handle = SpawnHandles.Find(Point->MarkerId)) { Point->Modify(); Point->SetWorldTransform((*Handle)->GetActorTransform()); }
+	TArray<UARMapPlacementComponent*> Placements; PreviewLayout->GetComponents(Placements);
+	for (auto* Placement : Placements) if (const auto* Handle = PlacementHandles.Find(Placement->PlacementId)) { Placement->Modify(); Placement->SetWorldTransform((*Handle)->GetActorTransform()); }
+	AActor* Actor = PreviewLayout;
+	if (!SaveActorBlueprint(Actor,false)) return;
+	PreviewLayout = Actor; BuildPreview();
+	if (IsValid(PreviewRoom) && IsValid(PreviewLayout)) Report(TEXT("배치 BP에 반영하고 저장했습니다."));
+}
+
+void AARMapVisualWorkbench::SaveTemplate()
+{
+	if (!CheckEditor() || !IsValid(PreviewRoom)) { Report(TEXT("먼저 방 미리보기를 여세요.")); return; }
+	UBlueprint* BP = Cast<UBlueprint>(PreviewRoom->GetClass()->ClassGeneratedBy);
+	if (!BP || !BP->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/Authoring/")))
+	{ Report(TEXT("기존 에셋 보호: Authoring 폴더의 방 템플릿만 저장할 수 있습니다.")); return; }
+	TArray<UActorComponent*> Components;
+	for (const auto& Item : PendingDecorations) if (IsValid(Item)) Components.Add(Item.Get());
+	if (Components.IsEmpty()) { Report(TEXT("새로 추가한 장식이 없습니다. 기존 장식은 방 템플릿 BP에서 편집하세요.")); return; }
+	BP->Modify();
+	FKismetEditorUtilities::AddComponentsToBlueprint(BP,Components);
+	FKismetEditorUtilities::CompileBlueprint(BP);
+	if (!UEditorLoadingAndSavingUtils::SavePackages({BP->GetOutermost()},true)) { Report(TEXT("방 템플릿 저장에 실패했습니다.")); return; }
+	BuildPreview();
+	if (IsValid(PreviewRoom) && IsValid(PreviewLayout)) Report(TEXT("새 장식을 방 템플릿 BP에 반영하고 저장했습니다."));
+}
