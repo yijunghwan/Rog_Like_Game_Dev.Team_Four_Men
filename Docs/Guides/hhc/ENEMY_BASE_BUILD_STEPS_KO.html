@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BP_EnemyBase 제작 순서 · Action RogueLike</title><link rel="stylesheet" href="../assets/guide.css">
+<style>
+.steps{counter-reset:s;list-style:none;padding-left:0}.steps>li{counter-increment:s;padding-left:2.3em;position:relative;margin:10px 0}.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:1.7em;height:1.7em;border-radius:50%;background:var(--panel2);border:1px solid var(--line);text-align:center;font-size:.8rem;line-height:1.7em;color:var(--accent)}
+.param td:first-child{font-family:Consolas,monospace;color:var(--accent);white-space:nowrap}
+kbd{padding:1px 6px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);font-size:.85rem}
+</style></head>
+<body data-guide-ui="shared">
+<header><div class="wrap"><div class="eyebrow">Action RogueLike · 적 제작 실습 · 하희찬 · 2026-10-08 · 기준 main 8124660</div><h1>BP_EnemyBase · BP_EnemyHitbox · BP_Goblin 노드 연결 순서</h1>
+<p class="lead">공통 부모 BP와 첫 몬스터(고블린)를 에디터에서 직접 만드는 단계별 안내입니다. 노드 이름과 핀은 현재 공개 헤더를 기준으로 확인했습니다.</p>
+<p class="guide-contract">설계 근거: <a href="../../Content/Enemies/ENEMY_CONCEPT_DESIGN_KO.html">몬스터 기능 설계서</a> 2~3장 · 노드 상세: <a href="ENEMY_ACTION_GUIDE_KO.html">적 액션</a>, <a href="ENEMY_MOVEMENT_GUIDE_KO.html">적 이동</a>. 이름이 안 보이면 <strong>Context Sensitive를 끄거나</strong>, 해당 컴포넌트 참조에서 선을 끌어 검색하세요.</p></div></header>
+<nav class="local-toc" aria-label="이 문서 목차"><div class="wrap"><a href="#s0">0. 준비</a><a href="#s1">1. 구조체</a><a href="#s2">2. BP 생성·디폴트</a><a href="#s3">3. 변수</a><a href="#s4">4. BeginPlay</a><a href="#s5">5. 함수</a><a href="#s6">6. 판단 루프</a><a href="#s7">7. 공격 모듈</a><a href="#s8">8. 취소·사망</a><a href="#s9">9. 히트박스</a><a href="#s10">10. 고블린</a><a href="#s11">11. 테스트</a></div></nav>
+<main class="wrap"><div class="guide-tools"><label for="node-search">찾기</label><input id="node-search" type="search" placeholder="노드, 변수, 단계…" autocomplete="off"><button id="clear-search" type="button">검색 지우기</button><button id="expand-all" type="button">모두 펼치기</button><button id="collapse-all" type="button">모두 접기</button></div><p id="search-result" class="search-result" role="status" aria-live="polite"></p>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s0" open><summary><span class="chapter-number">0</span>준비 · 폴더 만들기</summary><div class="chapter-body">
+<p>콘텐츠 브라우저에서 아래 폴더를 만듭니다(우클릭 → New Folder).</p>
+<pre>Content/Game/Objects/Characters/Enemies/
+├─ _Common/
+│  ├─ Blueprints/   ← BP_EnemyBase, BP_EnemyHitbox
+│  └─ Data/         ← S_EnemyAttack (구조체)
+└─ Goblin/
+   ├─ Art/ (Textures/ Sprites/ Flipbooks/)
+   └─ Blueprints/   ← BP_Goblin</pre>
+<div class="note">기존 <code>Test_1/BP_TestEnemy</code>는 수정하지 않습니다. 노드 연결 예제로 열어 보는 것은 괜찮습니다. 작업 전에 <code>git pull</code>로 최신 상태를 받고, 같은 BP를 다른 사람이 동시에 수정하지 않는지 확인하세요.</div>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s1" open><summary><span class="chapter-number">1</span>공격 정보 구조체 S_EnemyAttack</summary><div class="chapter-body">
+<p><code>_Common/Data</code>에서 우클릭 → Blueprint → <strong>Structure</strong> → 이름 <code>S_EnemyAttack</code>. 아래 변수를 추가합니다.</p>
+<div class="scroll"><table class="param"><tr><th>변수</th><th>타입</th><th>뜻</th></tr>
+<tr><td>AttackId</td><td>Name</td><td>공격 이름(예: <code>Slash</code>). 자식 BP가 어떤 공격인지 구분할 때 사용.</td></tr>
+<tr><td>MinRange</td><td>Float</td><td>이 거리 이상이어야 사용(cm, XY).</td></tr>
+<tr><td>MaxRange</td><td>Float</td><td>이 거리 이하여야 사용(cm, XY).</td></tr>
+<tr><td>Cooldown</td><td>Float</td><td>사용 후 다시 쓰기까지의 초.</td></tr>
+<tr><td>WindupSeconds</td><td>Float</td><td>전조(선딜) 초.</td></tr>
+<tr><td>RecoverySeconds</td><td>Float</td><td>후딜 초.</td></tr>
+<tr><td>bAimOnRelease</td><td>Boolean</td><td>false=전조 시작 때 방향 고정 / true=발동 직전 다시 조준.</td></tr>
+<tr><td>DamageName</td><td>Name</td><td>피해 이름(예: <code>Goblin_Slash</code>). 같은 이름의 연속 피격을 막는 키.</td></tr>
+<tr><td>AttackPowerCoef</td><td>Float</td><td>공격력 계수.</td></tr>
+<tr><td>StaggerPower</td><td>Float</td><td>경직 수치. 0이면 경직을 주지 않음.</td></tr>
+</table></div>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s2" open><summary><span class="chapter-number">2</span>BP_EnemyBase 생성과 클래스 디폴트</summary><div class="chapter-body">
+<ol class="steps">
+<li><code>_Common/Blueprints</code>에서 우클릭 → Blueprint Class → All Classes에서 <strong>ARBaseEnemy</strong> 검색·선택 → 이름 <code>BP_EnemyBase</code>.</li>
+<li>BP를 열고 툴바의 <strong>Class Defaults</strong>를 누른 뒤 디테일 패널에서 설정:
+<div class="scroll"><table><tr><th>항목(검색어)</th><th>값</th></tr>
+<tr><td>Combat Team</td><td>Enemy</td></tr>
+<tr><td>AI Controller Class</td><td>ARAIController</td></tr>
+<tr><td>Auto Possess AI</td><td>Placed in World or Spawned</td></tr>
+<tr><td>Auto Possess Player</td><td>Disabled</td></tr>
+<tr><td>Start with Tick Enabled</td><td>체크</td></tr>
+<tr><td>Tick Interval (secs)</td><td>0.1 (판단 주기, 나중에 조정)</td></tr>
+</table></div></li>
+<li>왼쪽 컴포넌트 트리에서 <strong>Character Movement</strong> 선택 → <code>Constrain to Plane</code> 체크 해제, <code>Snap to Plane at Start</code> 체크 해제(바닥 보행).</li>
+<li><strong>Stagger Component</strong> 선택 → <code>Use Groggy Gauge</code> 체크 해제(일반 몬스터는 그로기 미사용).</li>
+<li><strong>Stats Component</strong> → Base Stats에 <code>MaxHealth</code>, <code>MoveSpeed</code>, <code>AttackPower</code> 항목을 추가하고 임시값을 넣습니다(AttackPower는 기본 항목이 없어 넣지 않으면 0).</li>
+<li>Compile → Save.</li>
+</ol>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s3" open><summary><span class="chapter-number">3</span>변수 만들기</summary><div class="chapter-body">
+<p>My Blueprint 패널 → Variables의 <kbd>+</kbd>. 눈 아이콘(Instance Editable)은 표시된 것만 켭니다.</p>
+<div class="scroll"><table class="param"><tr><th>변수</th><th>타입</th><th>편집</th><th>용도</th></tr>
+<tr><td>Attacks</td><td>S_EnemyAttack <strong>배열</strong></td><td>자식 디폴트에서 설정</td><td>이 몬스터의 공격 목록. 앞에 있을수록 우선.</td></tr>
+<tr><td>PathRequestInterval</td><td>Float</td><td>디폴트</td><td>경로 재요청 간격(초).</td></tr>
+<tr><td>TargetActor</td><td>Actor (Object Reference)</td><td>—</td><td>추적 대상.</td></tr>
+<tr><td>ActionComp</td><td>AR Action Component (Object Reference)</td><td>—</td><td>캐시.</td></tr>
+<tr><td>MoveComp</td><td>AR Movement Control Component (Object Reference)</td><td>—</td><td>캐시.</td></tr>
+<tr><td>CurrentAttackHandle</td><td>AR Action Handle (구조체)</td><td>—</td><td>지금 실행 중인 공격의 핸들.</td></tr>
+<tr><td>CurrentAttackIndex</td><td>Integer</td><td>—</td><td>지금 공격의 Attacks 배열 번호. 기본 -1.</td></tr>
+<tr><td>AttackDirection</td><td>Vector</td><td>—</td><td>공격 방향(XY 정규화).</td></tr>
+<tr><td>LastAttackTimes</td><td>Name → Float <strong>Map</strong></td><td>—</td><td>공격별 마지막 사용 시각.</td></tr>
+<tr><td>LastPathRequestTime</td><td>Float</td><td>—</td><td>마지막 경로 요청 시각. 기본 -1000.</td></tr>
+<tr><td>bDeadHandled</td><td>Boolean</td><td>—</td><td>사망 처리 중복 방지.</td></tr>
+</table></div>
+<div class="note">Map 타입은 변수 타입 오른쪽의 컨테이너 아이콘에서 Map을 고르고 Key=Name, Value=Float로 설정합니다.</div>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s4" open><summary><span class="chapter-number">4</span>Event BeginPlay · 컴포넌트 캐시</summary><div class="chapter-body">
+<ol class="steps">
+<li>Event Graph에서 <code>Event BeginPlay</code>를 찾습니다(없으면 우클릭 → 검색).</li>
+<li>BP_EnemyBase에서는 부모 호출이 필요 없습니다(부모가 C++이라 C++ 시작 처리는 자동 실행). <strong>자식 BP(BP_Goblin 등)에서 BeginPlay를 쓸 때는</strong> 이벤트 노드 우클릭 → Add Call to Parent Function으로 <strong>Parent: BeginPlay</strong>를 먼저 연결해야 이 단계가 실행됩니다.</li>
+<li><code>Get Action Component</code>(Target=Self) → <code>Set ActionComp</code>.</li>
+<li><code>Get Movement Control Component</code>(Target=Self) → <code>Set MoveComp</code>.</li>
+<li><code>Set CurrentAttackIndex</code> = -1.</li>
+</ol>
+<pre>Event BeginPlay → Set ActionComp(Get Action Component) → Set MoveComp(Get Movement Control Component) → Set CurrentAttackIndex(-1)</pre>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s5" open><summary><span class="chapter-number">5</span>함수 만들기 (My Blueprint → Functions +)</summary><div class="chapter-body">
+
+<details class="node" open><summary>Scaled · 공격 속도를 반영한 시간</summary><div class="node-body">
+<p>입력 <code>Seconds</code>(Float) / 출력 <code>Result</code>(Float). 함수 디테일에서 <strong>Pure</strong> 체크.</p>
+<ol class="steps">
+<li><code>Get Final Stat</code>(AR|Stats 라이브러리 버전: Target=Self, Stat Type=<strong>Attack Speed</strong>) → 값을 <code>AS</code>로 사용.</li>
+<li><code>Multiply</code>(Seconds × 100) → <code>Divide</code>(÷ AS).</li>
+<li>Return Node의 Result에 연결.</li>
+</ol>
+<p class="muted">AttackSpeed는 기본 100이고 최종값이 최소 1로 제한되므로(ARStatsComponent.cpp) 0 나누기 방지 분기는 필요 없습니다. 스탯은 비율(%)이라 그대로 시간으로 쓰면 안 됩니다(200 = 두 배 빠름 = 시간 절반).</p>
+</div></details>
+
+<details class="node" open><summary>GetXYDistanceToTarget · 평면 거리</summary><div class="node-body">
+<p>출력 <code>Distance</code>(Float), Pure.</p>
+<ol class="steps">
+<li><code>TargetActor</code> → <code>Get Actor Location</code>, Self → <code>Get Actor Location</code>.</li>
+<li>두 Vector 빼기(대상 − 자신) → <code>Vector Length XY</code>(검색어 "VSizeXY" / "Vector Length XY") → Distance.</li>
+</ol>
+</div></details>
+
+<details class="node" open><summary>RefreshTarget · 대상 유효성 확인</summary><div class="node-body">
+<p>출력 <code>bValid</code>(Boolean).</p>
+<ol class="steps">
+<li><code>Get Player Pawn</code>(Player Index 0) → <code>Set TargetActor</code>.</li>
+<li><code>Is Valid</code>(TargetActor) → Is Not Valid면 Return false.</li>
+<li><code>Can Damage Target</code>(AR|Combat: Attacker=Self, Target=TargetActor) → Return Value를 Return Node의 bValid에 연결. (같은 팀·사망·무효 대상이면 false)</li>
+</ol>
+</div></details>
+
+<details class="node" open><summary>FindUsableAttack · 사용할 공격 찾기</summary><div class="node-body">
+<p>출력 <code>Index</code>(Integer, 없으면 -1).</p>
+<ol class="steps">
+<li><code>GetXYDistanceToTarget</code> → 로컬 변수 <code>Dist</code>에 저장.</li>
+<li><code>Get Game Time in Seconds</code> → 로컬 변수 <code>Now</code>.</li>
+<li><code>For Each Loop with Break</code>(Array=Attacks). Loop Body에서 <code>Break S_EnemyAttack</code>:
+<ul>
+<li>거리: <code>Dist ≥ MinRange</code> AND <code>Dist ≤ MaxRange</code>.</li>
+<li>쿨타임: <code>LastAttackTimes</code> → <code>Find</code>(Key=AttackId). Found가 false면 통과. true면 <code>Now − Value ≥ Cooldown</code>.</li>
+<li>세 조건 AND → Branch true → Return Node(Index=Array Index).</li>
+</ul></li>
+<li>Completed → Return Node(Index=-1).</li>
+</ol>
+</div></details>
+
+<details class="node" open><summary>OnAttackRelease · 자식이 덮어쓸 빈 함수</summary><div class="node-body">
+<p>입력 <code>Attack</code>(S_EnemyAttack). 내용은 비워 둡니다. 자식 BP의 Functions → Override에서 이 함수를 고르면 <strong>Event OnAttackRelease</strong>가 생기고, 그곳에 실제 공격(히트박스 생성 등)을 만듭니다.</p>
+<p>같은 방식으로 빈 함수 <code>OnAttackWindupStart</code>(입력 Attack)와 <code>OnAttackCleanup</code>(입력 없음)도 만듭니다. 전조 애니메이션 재생과 정리용입니다.</p>
+</div></details>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s6" open><summary><span class="chapter-number">6</span>판단 루프 · Event Tick</summary><div class="chapter-body">
+<ol class="steps">
+<li><code>Event Tick</code> → Branch(<code>bDeadHandled</code>) true면 끝.</li>
+<li><code>RefreshTarget</code> → bValid false면: <code>Get Controller</code> → <code>Cast To ARAIController</code> → <code>Stop Movement</code>(엔진 노드, Target=As ARAIController) → 끝.</li>
+<li><code>ActionComp</code> → <code>Is Action Active</code>(Handle=<code>CurrentAttackHandle</code>) → true면 끝(공격 중).</li>
+<li><code>MoveComp</code> → <code>Can Basic Move</code> → false면 끝(기절·경직 중. 풀리면 다음 Tick에서 다시 이동 요청).</li>
+<li><code>FindUsableAttack</code> → Index ≥ 0이면 <strong>StartAttack</strong>(7장 Custom Event, 입력 Index) 호출 후 끝.</li>
+<li>Index = -1이면 이동:
+<ul>
+<li><code>Get Game Time in Seconds − LastPathRequestTime ≥ PathRequestInterval</code>일 때만 진행.</li>
+<li><code>Get Controller</code> → <code>Cast To ARAIController</code> → <strong>AR AI Move To Actor</strong>(Target=As ARAIController, Goal=TargetActor, Acceptance Radius=0).</li>
+<li><code>Set LastPathRequestTime</code> = 현재 시간. Cast Failed 출구는 Print String(개발용)으로 원인 표시.</li>
+</ul></li>
+</ol>
+<pre>Event Tick
+ → [bDeadHandled?] 끝
+ → RefreshTarget ─ false → AIController.Stop Movement → 끝
+ → Is Action Active(CurrentAttackHandle) ─ true → 끝
+ → Can Basic Move ─ false → 끝
+ → FindUsableAttack ─ ≥0 → StartAttack(Index)
+                    └ -1 → (간격 확인) → Cast To ARAIController → AR AI Move To Actor(TargetActor, 0) → Set LastPathRequestTime</pre>
+<div class="note">AR AI Move To Actor의 반환값은 "요청 접수"입니다. 도착 알림이 아닙니다. 이동 실패 원인은 Output Log의 <code>LogARFoundation</code>에 <code>[AR 이동:…]</code>으로 나옵니다(NoNavMesh면 맵 제작자에게 문의).</div>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s7" open><summary><span class="chapter-number">7</span>공격 모듈 · StartAttack → 전조 → 발동 → 후딜 → 종료</summary><div class="chapter-body">
+
+<details class="node" open><summary>7-1. Custom Event StartAttack (입력 Index: Integer)</summary><div class="node-body">
+<ol class="steps">
+<li>Event Graph 우클릭 → Add Custom Event → 이름 <code>StartAttack</code>, 입력 <code>Index</code>(Integer).</li>
+<li><code>Make ARActionRequest</code> 노드를 놓고 설정:
+<div class="scroll"><table><tr><th>핀</th><th>값</th></tr>
+<tr><td>Time Group</td><td>World</td></tr>
+<tr><td>Cancel Rules</td><td>핀 우클릭 → Split → Cancel On Stagger=true, Cancel On Stun=true, 나머지 false</td></tr>
+<tr><td>Block Roll While Active</td><td>true</td></tr>
+<tr><td>Block Basic Movement While Active</td><td>true</td></tr>
+<tr><td>Is Roll Action</td><td>false</td></tr>
+<tr><td>나머지(Skill Group Handle, Owning Item Instance Id, Allow Other Skill…)</td><td>기본값 그대로</td></tr>
+</table></div></li>
+<li><code>ActionComp</code> → <strong>Try Start Action</strong>(Request=위 Make). 출력 <code>Status</code> → <code>Break ARRequestStatus</code> → <code>Result</code>.</li>
+<li><code>Result == Success</code>(enum 비교 노드에서 <strong>Success</strong> 선택) → Branch. false면 끝(쿨타임 기록 안 함).</li>
+<li>true: <code>Set CurrentAttackHandle</code>(Try Start Action의 Return Value) → <code>Set CurrentAttackIndex</code>(Index). 흰 실행선도 Set 노드를 통과해야 합니다.</li>
+<li><code>Get Controller</code> → Cast To ARAIController → <code>Stop Movement</code>(경로 이동 중지).</li>
+<li><strong>조준</strong>: <code>(TargetActor 위치 − 자신 위치)</code> → Z를 0으로(<code>Make Vector</code>로 X,Y만) → <code>Normalize</code> → <code>Set AttackDirection</code>.</li>
+<li><code>Attacks</code> → <code>Get (a copy)</code>(Index) → <code>OnAttackWindupStart</code>(Attack) 호출(자식이 전조 애니메이션 재생).</li>
+<li><code>ActionComp</code> → <strong>Set Action Timer by Event</strong>:
+<ul>
+<li>Action Handle = <code>CurrentAttackHandle</code></li>
+<li>Event = 빨간 핀에서 선을 끌어 <strong>Create Event</strong> → 드롭다운에서 <code>Evt_WindupDone</code> 선택(먼저 입력 없는 Custom Event <code>Evt_WindupDone</code>을 만들어 둠)</li>
+<li>Time = <code>Scaled</code>(Attack.WindupSeconds), Looping=false, Time Group=World</li>
+</ul></li>
+<li>Set Action Timer의 <code>Success</code>가 false면 → <code>End Action</code>(CurrentAttackHandle) → <code>OnAttackCleanup</code>.</li>
+</ol>
+<div class="note bad">Set Action Timer by Event의 흰 실행 출력은 "예약 직후"입니다. 피해를 여기에 연결하면 선딜 없이 바로 맞습니다. 실제 공격은 반드시 <code>Evt_WindupDone</code> 안에서 합니다.</div>
+</div></details>
+
+<details class="node" open><summary>7-2. Custom Event Evt_WindupDone · 발동</summary><div class="node-body">
+<ol class="steps">
+<li><code>Is Action Active</code>(CurrentAttackHandle) false면 끝(안전장치).</li>
+<li><code>Attacks</code> → Get(CurrentAttackIndex) → Break → <code>bAimOnRelease</code>가 true이고 TargetActor가 유효하면 7-1의 7단계처럼 AttackDirection을 다시 계산.</li>
+<li><code>OnAttackRelease</code>(Attack) 호출 → 자식이 히트박스·투사체를 생성.</li>
+<li><code>Set Action Timer by Event</code>(Handle=CurrentAttackHandle, Event=Create Event → <code>Evt_RecoveryDone</code>, Time=<code>Scaled</code>(RecoverySeconds), Looping=false). 실패하면 바로 7-3의 종료 처리로.</li>
+</ol>
+</div></details>
+
+<details class="node" open><summary>7-3. Custom Event Evt_RecoveryDone · 종료</summary><div class="node-body">
+<ol class="steps">
+<li><code>Attacks</code> → Get(CurrentAttackIndex) → AttackId를 Key로 <code>LastAttackTimes</code> → <strong>Add</strong>(Key=AttackId, Value=<code>Get Game Time in Seconds</code>). Map Add는 같은 Key면 값을 덮어씁니다.</li>
+<li><code>ActionComp</code> → <strong>End Action</strong>(Handle=CurrentAttackHandle).</li>
+<li><code>OnAttackCleanup</code> → <code>Set CurrentAttackIndex</code> = -1.</li>
+</ol>
+<pre>StartAttack(Index)
+ → Make ARActionRequest → Try Start Action → [Result==Success]
+ → Set CurrentAttackHandle / CurrentAttackIndex → Stop Movement → Set AttackDirection
+ → OnAttackWindupStart → Set Action Timer by Event(Evt_WindupDone, Scaled(Windup))
+Evt_WindupDone → (재조준) → OnAttackRelease → Set Action Timer by Event(Evt_RecoveryDone, Scaled(Recovery))
+Evt_RecoveryDone → LastAttackTimes.Add → End Action → OnAttackCleanup → Index=-1</pre>
+</div></details>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s8" open><summary><span class="chapter-number">8</span>취소와 사망</summary><div class="chapter-body">
+
+<details class="node" open><summary>Event On Action Cancelled · 기절·경직으로 공격이 끊겼을 때</summary><div class="node-body">
+<ol class="steps">
+<li>Event Graph 우클릭 → <strong>Event On Action Cancelled</strong>(출력 Action Handle, Reason).</li>
+<li>핸들 비교: <code>Break ARActionHandle</code>(이벤트의 Action Handle) → Id, <code>Break ARActionHandle</code>(CurrentAttackHandle) → Id → <code>Equal (Guid)</code> → Branch.</li>
+<li>true: <code>OnAttackCleanup</code> → <code>Set CurrentAttackIndex</code> = -1. <strong>End Action은 호출하지 않습니다</strong>(이미 취소됨).</li>
+</ol>
+<p>액션 타이머(Evt_WindupDone/RecoveryDone 예약)와 액션에 등록된 히트박스는 공통 시스템이 자동으로 지웁니다. 그래서 취소 후 늦게 피해가 들어가지 않습니다.</p>
+</div></details>
+
+<details class="node" open><summary>Event On Character Death · 사망</summary><div class="node-body">
+<ol class="steps">
+<li><strong>Event On Character Death</strong>(출력 Killing Damage) → Branch(bDeadHandled) true면 끝.</li>
+<li><code>Set bDeadHandled</code> = true → <code>OnAttackCleanup</code>.</li>
+<li><code>Set Actor Enable Collision</code>(false)는 하지 않습니다(바닥 충돌이 사라져 떨어질 수 있음). 대신 Capsule의 Pawn 응답만 Ignore로 바꾸거나 그대로 둡니다.</li>
+<li>사망 연출 시간이 있으면 <code>Set Life Span</code>(초), 없으면 <code>Destroy Actor</code>(Self).</li>
+</ol>
+<p>공통 사망 처리가 이 이벤트 <strong>전에</strong> 모든 액션 취소와 이동 잠금을 해 둡니다. 이 이벤트 자체가 Actor를 삭제하지는 않습니다.</p>
+</div></details>
+<p>Compile → Save. <code>BP_EnemyBase</code>는 레벨에 직접 배치하지 않습니다(공격이 비어 있음).</p>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s9" open><summary><span class="chapter-number">9</span>BP_EnemyHitbox · 공용 판정 Actor</summary><div class="chapter-body">
+<ol class="steps">
+<li><code>_Common/Blueprints</code>에서 Blueprint Class → All Classes → <strong>ARActionHitboxActor</strong> → 이름 <code>BP_EnemyHitbox</code>.</li>
+<li>컴포넌트: <kbd>Add</kbd> → <strong>Sphere Collision</strong>(이름 <code>Shape</code>)을 부모가 만든 <code>Root</code> 아래 자식으로 둔다(Root는 C++ 상속이라 교체 불가, Location 0).
+<ul><li>Collision Presets = <strong>OverlapOnlyPawn</strong>, Generate Overlap Events 체크.</li><li>Sphere Radius는 스폰할 때 설정합니다.</li></ul></li>
+<li>변수: <code>Attack</code>(S_EnemyAttack, Instance Editable + <strong>Expose on Spawn</strong>), <code>Radius</code>(Float, Expose on Spawn), <code>HalfAngle</code>(Float, Expose on Spawn, 0이면 원형), <code>Facing</code>(Vector, Expose on Spawn).</li>
+<li><code>Event BeginPlay</code> → <code>Shape</code> → <code>Set Sphere Radius</code>(Radius).</li>
+</ol>
+
+<details class="node" open><summary>함수 TryHit (입력 Candidate: Actor)</summary><div class="node-body">
+<ol class="steps">
+<li><code>Get Combat Source</code>(Self) → 변수 <code>Src</code>.</li>
+<li><code>Can Damage Target</code>(Attacker=Src, Target=Candidate) false면 Return.</li>
+<li>HalfAngle &gt; 0이면 부채꼴 검사: <code>Normalize( (Candidate 위치 − 자신 위치) XY )</code> · <code>Facing</code> → <code>Dot Product</code> ≥ <code>Cos(HalfAngle)</code>(검색 "Cos (Degrees)") 아니면 Return.</li>
+<li><strong>Try Accept Target</strong>(Candidate). Once Per Target이면 같은 대상은 두 번째부터 false를 반환합니다.</li>
+</ol>
+</div></details>
+<ol class="steps">
+<li><code>Shape</code> 선택 → 디테일 아래 <strong>On Component Begin Overlap</strong> <kbd>+</kbd> → Other Actor → <code>TryHit</code>.</li>
+<li>생성 순간 이미 겹쳐 있는 대상도 잡기: Custom Event <code>Activate</code>를 만들고 먼저 <code>Set Actor Enable Collision</code>(true)(부모 C++ 생성자가 액터 충돌을 꺼 둠) → <code>Get Overlapping Actors</code>(Shape) → For Each → <code>TryHit</code>를 연결합니다. 이 이벤트는 고블린이 <strong>Initialize Hitbox 성공 직후</strong> 호출합니다(BeginPlay에 넣으면 초기화 전에 실행되어 판정이 무시됩니다).</li>
+<li><strong>Event On Hitbox Target Accepted</strong>(출력 Target) → 피해 적용:
+<ul>
+<li><code>Make ARCombatDamageRequest</code>: Attacker=<code>Get Combat Source</code>, Target=Target, Attribute=Physical, Base Damage=0, <strong>Attack Power Coefficient=Attack.AttackPowerCoef</strong>(구조체 기본값이 0이라 꼭 연결), Damage Name=Attack.DamageName, <strong>Ignore Damage Name Interval=체크</strong>(2026-10-09 확정: 여러 적이 같은 이름 공격으로 동시에 때려도 모두 적용), 나머지 기본값.</li>
+<li><code>Apply Combat Damage</code>(Request) → Return Value.</li>
+<li>Attack.StaggerPower &gt; 0이면 → <strong>Apply Stagger Damage From Result</strong>(Damage Result=Return Value, Base Stagger Damage=StaggerPower, Stagger Multiplier=1).</li>
+</ul></li>
+</ol>
+<div class="note">개발 중 확인용: Event BeginPlay에서 <code>Draw Debug Sphere</code>(반경 Radius, 0.3초)를 그리면 판정 위치를 볼 수 있습니다. 정식 전조 연출은 아닙니다.</div>
+</div></details>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s10" open><summary><span class="chapter-number">10</span>BP_Goblin · 첫 몬스터</summary><div class="chapter-body">
+<ol class="steps">
+<li><code>_Common/Blueprints/BP_EnemyBase</code> 우클릭 → <strong>Create Child Blueprint Class</strong> → <code>Goblin/Blueprints</code>로 옮기고 이름 <code>BP_Goblin</code>.</li>
+<li>Class Defaults → <code>Attacks</code>에 요소 1개 추가:
+<div class="scroll"><table class="param"><tr><th>필드</th><th>값(임시)</th></tr>
+<tr><td>AttackId</td><td>Slash</td></tr><tr><td>MinRange / MaxRange</td><td>0 / 근접 거리</td></tr><tr><td>Cooldown</td><td>임시값</td></tr><tr><td>WindupSeconds / RecoverySeconds</td><td>임시값</td></tr><tr><td>bAimOnRelease</td><td>false</td></tr><tr><td>DamageName</td><td>Goblin_Slash</td></tr><tr><td>AttackPowerCoef</td><td>1</td></tr><tr><td>StaggerPower</td><td>임시값 또는 0</td></tr></table></div></li>
+<li>Stats Component → Base Stats: MaxHealth / MoveSpeed / AttackPower 임시값. Sprite에 임시 Flipbook 지정(아트가 없으면 엔진 기본 Sprite).</li>
+<li>Functions → Override → <strong>OnAttackRelease</strong> → 열리는 <strong>함수 그래프</strong>(BP에서 만든 함수라 이벤트가 아니라 함수로 재정의됨, 자동 생성되는 Parent 호출은 유지)에서:
+<ol>
+<li><code>Spawn Actor from Class</code>(Class=BP_EnemyHitbox, Spawn Transform Location=자신 위치(부채꼴 중심이 고블린), Collision Handling=Always Spawn, Ignore Collisions). Expose 핀: Attack=입력 Attack, Radius=Attack.MaxRange, HalfAngle=Attack.HalfAngle(<code>S_EnemyAttack</code>의 공격별 반각, 0=원형. 고블린 Slash 임시 60), Facing=AttackDirection.</li>
+<li>Return Value → <code>Is Valid</code> → <strong>Initialize Hitbox</strong>(In Action Handle=<code>CurrentAttackHandle</code>, In Combat Source=Self, In Hit Policy=Once Per Target, Lifetime=판정 유지 초).</li>
+<li>Initialize의 Return이 true면 히트박스의 <code>Activate</code> 호출, false면 Destroy Actor(히트박스).</li>
+</ol></li>
+<li>Override → <strong>OnAttackWindupStart</strong>: 전조 Flipbook 재생(<code>Sprite</code> → <code>Set Flipbook</code>). 개발 중에는 <code>Draw Debug Circle</code>로 범위를 표시해도 됩니다.</li>
+<li>Override → <strong>OnAttackCleanup</strong>: 기본(Idle/Move) Flipbook으로 되돌리기.</li>
+<li>Compile → Save.</li>
+</ol>
+<div class="note bad"><strong>순서 주의</strong>: 히트박스의 BeginPlay와 생성 순간의 Begin Overlap은 Spawn 도중, 즉 Initialize Hitbox보다 <strong>먼저</strong> 실행됩니다. 초기화 전에는 Try Accept Target이 false를 반환하므로, 반드시 Initialize 성공 후 <code>Activate</code>를 호출해야 이미 겹쳐 있는 플레이어가 맞습니다.</div>
+</div></details>
+
+<div class="note">2026-10-09 확정 · 바닥 전조: <strong>채워지는 방식</strong>(전조 시간 동안 안쪽이 차오르고 가득 차면 발동), 색은 <strong>모든 적 반투명 빨강</strong>, 공격마다 <code>S_EnemyAttack.bShowTelegraph</code>로 표시 여부 선택. 구현: <code>M_EnemyTelegraph</code>(월드 좌표 기준 원/부채꼴) + <code>BP_EnemyTelegraph</code>, 전조 시작 때 생성해 <code>Register Action Hitbox</code>로 공격에 묶고 발동 때 제거. 직선(직사각형) 모양은 첫 직선 공격 몬스터 제작 때 <code>M_EnemyTelegraph_Line</code> + <code>Shape</code> 변수 + 박스 판정으로 추가(현재 원·부채꼴만).</div>
+
+<!-- ============================================================ -->
+<details class="chapter" id="s11" open><summary><span class="chapter-number">11</span>테스트 체크리스트</summary><div class="chapter-body">
+<p>테스트 레벨에 <code>BP_Goblin</code>을 배치합니다. NavMesh가 없으면 맵 제작자에게 요청하세요(<kbd>P</kbd>로 녹색 영역 확인). 저장하지 않을 거라면 레벨 변경을 커밋하지 마세요.</p>
+<div class="scroll"><table><tr><th>확인</th><th>기대 결과</th></tr>
+<tr><td>추적</td><td>사거리 밖이면 플레이어를 따라옴. Output Log에 이동 경고가 없음</td></tr>
+<tr><td>공격</td><td>사거리 안에서 멈춘 뒤 전조 시간 후 1회 피해, 후딜 후 다시 추적</td></tr>
+<tr><td>중복 방지</td><td>공격 중에 다음 공격이 겹쳐 시작되지 않음. 쿨타임이 지켜짐</td></tr>
+<tr><td>빗나감</td><td>전조 중 범위 밖으로 피하면 피해 없음. 이후 정상 추적(이동 잠금이 안 남음)</td></tr>
+<tr><td>도중 경직·기절</td><td>전조 중 맞아서 경직되면 공격이 취소되고 늦은 피해 없음. 풀리면 추적 재개</td></tr>
+<tr><td>공격 속도</td><td>AttackSpeed를 Base Stats에서 200으로 바꾸면 전조·후딜이 절반</td></tr>
+<tr><td>사망</td><td>공격 중 죽어도 피해가 나가지 않고 삭제됨</td></tr>
+<tr><td>Pause</td><td>일시정지 중 타이머가 멈추고 재개 후 이어짐</td></tr>
+</table></div>
+<div class="note">2026-10-09 확정 · 아처: <code>BP_Archer_Base</code>(사격 로직) → <code>BP_GoblinArcher</code>(값만). 화살(<code>BP_EnemyProjectile</code>)은 <strong>플레이어에 맞으면 사라짐, 벽에만 막힘, 다른 몬스터는 통과</strong>. 시야(벽 뒤) 검사는 <strong>지금은 넣지 않음</strong>(AI 판단 루프는 수정하지 않음). 조준은 발동 직전 재조준(bAimOnRelease=true). 화살 Collision은 <strong>Object Type=WorldDynamic</strong>(Pawn Overlap, WorldStatic·ARWorldObstacle Block, 나머지 Ignore). <code>ARProjectile</code> 채널은 기본 반응이 Ignore라 플레이어·벽이 무시함(2026-10-11 테스트로 확인). 화살은 액션에 등록하지 않는 독립 수명(Set Life Span = MaxDistance÷Speed). 화살 거리는 아처별 <code>ArrowMaxDistance</code>로 따로 입력(MaxRange보다 길게).<br>
+2026-10-12 변경: <code>BP_Archer_Base</code>의 OnAttackRelease는 <strong>화살을 쏘지 않음</strong>(조준선 정리만). 발사는 각 아처 자식의 OnAttackRelease override에서 <code>FireProjectile</code>/<code>FireAtAngle</code>로 직접.<br>
+오크 아처(<code>BP_Ork_Archer</code>): 정면 + 양 대각(±30°) <strong>3방향 동시 발사</strong>(FireProjectile → FireAtAngle(+30) → FireAtAngle(−30)).<br>
+공용 함수 추가: <code>FireAtAngle(Attack, Speed, MaxDistance, Height, AngleOffset)</code> = AttackDirection을 Z축으로 AngleOffset만큼 잠시 돌려 FireProjectile 후 복원. <code>AimAtTarget()</code> = TargetActor 쪽으로 AttackDirection 재계산(연사·연속 도약 재조준용).<br>
+2026-10-13 구조 정리: 공용 함수 추가 — <code>StartBurst(Attack, Speed, MaxDistance, Height, Shots, Interval, bReAim)</code>/<code>FireBurstShot</code>/<code>Evt_BurstShot</code>(반복 액션 타이머 + 남은 발수), <code>ShowCircleTelegraph(Attack, Location, Radius)</code>. 슬라임 돌진(<code>StartDash</code>/<code>StopDash</code>/<code>Evt_DashStep</code>/Event Hit, Dash 변수 11개)을 BP_EnemyBase로 이동, BP_EnemyBase OnAttackCleanup = ClearAttackTelegraph → bDashing=false. 근접 베이스 <code>BP_Melee_Base</code>(OnAttackWindupStart → ShowSectorTelegraph, OnAttackRelease → SpawnMeleeHitbox(Attack, MeleeHitLifetime 0.2)) 신설, BP_Goblin은 그 자식(값만). 종류별 베이스는 같은 공격을 2마리 이상 쓸 때만 둔다(근접: 고블린·오크·늑대 / 아처 2종 / 슬라임 3종). 주의: 부모 변경 후 동작이 멈추면 자식 BP를 다시 만들거나 레벨 개체를 재배치. 자식의 활성 BeginPlay/Tick/Event Hit은 부모 것을 가리므로 Parent 호출 필요.<br>
+연사 참고(시험 후 3방향으로 교체): 같은 이벤트를 Set Action Timer by Event로 두 번 예약하면 덮어쓰므로 발마다 이벤트를 분리하고 시간(Interval, Interval×2)을 다르게 예약. RecoverySeconds가 마지막 예약보다 길어야 함.</div>
+<div class="note">2026-10-11 완료 · 공용 함수: <code>BP_EnemyBase</code>에 <code>GetFloorLocation</code>·<code>ShowSectorTelegraph</code>·<code>ShowLineTelegraph</code>·<code>SpawnMeleeHitbox</code>·<code>FireProjectile</code>·<code>ClearAttackTelegraph</code>(발동 직전·OnAttackCleanup에서 자동 호출)를 두고 고블린·아처가 사용.<br>
+푸른 슬라임(플레이 확인): <code>BP_Slime_Base</code>(돌진 로직) → <code>BP_Slime_Blue</code>(값만). 선딜에 직선 전조(<code>DashDistance</code>) → OnAttackRelease에서 위치·시각 기록, 반지름 <code>DashHitRadius</code> 원형 판정을 몸에 부착, 액션 타이머(Looping, Max Once Per Frame)로 <code>Evt_DashStep</code>이 <code>Request Action Velocity</code> 반복 → 거리 ≥ DashDistance / 시간 ≥ DashMaxSeconds / 이동 불가 / 벽(Event Hit, Pawn 제외, |Normal.Z|&lt;0.7) 중 먼저 오는 것에서 <code>StopDash</code>(타이머 해제·정지·판정 삭제). 후딜은 발동과 동시에 시작하므로 <strong>RecoverySeconds = DashMaxSeconds + 쉬는 시간</strong>(임시 0.8+0.6=1.4). 부모 공격 모듈은 바꾸지 않음.</div>
+<div class="note">2026-10-13 완료 · 도약(공용, 플레이 확인): <code>BP_EnemyBase</code>에 <code>PrepareLeap(Attack)</code>/<code>StartLeap(Attack)</code>/<code>Evt_LeapStep</code>/<code>LandLeap</code>, 변수 Tuning|Leap(<code>LeapMaxDistance</code> 400, <code>LeapLandRadius</code> 80, <code>LeapDuration</code> 0.5, <code>LeapHeight</code> 60, <code>LeapStepInterval</code> 0.01)와 상태(<code>LeapTarget</code>, <code>LeapStart</code>, <code>LeapStartTime</code>, <code>LeapTimer</code>, <code>bLeaping</code>, <code>SpriteBaseZ</code>, <code>LeapAttack</code>).<br>
+흐름: 선딜 시작 <code>PrepareLeap</code> = 목표점(자기 위치 + AttackDirection × Min(대상 거리, LeapMaxDistance)) 고정 + 바닥 원형 전조(<code>ShowCircleTelegraph</code>, 반지름 LeapLandRadius) → 발동 <code>StartLeap</code> = 출발 정보 기록, 캡슐 <strong>Pawn 채널 Ignore</strong>(플레이어를 통과해 원 가운데까지), 액션 타이머(Looping, Max Once Per Frame)로 <code>Evt_LeapStep</code> 반복 → Alpha = 경과/LeapDuration(0~1), 위치 = <code>Lerp(LeapStart, LeapTarget, Alpha)</code>(Z 유지)를 <code>Set Actor Location</code>(Sweep)로 직접 이동, Sprite 높이 = LeapHeight×4×Alpha×(1−Alpha) + SpriteBaseZ(포물선) → Alpha ≥ 1 또는 벽(Sweep Blocking Hit)에서 <code>LandLeap</code> = bLeaping false, Pawn Block 복구, 타이머 해제·정지·Sprite 높이 복구, LeapAttack 복사본(MaxRange = LeapLandRadius, HalfAngle 0)으로 <code>SpawnMeleeHitbox</code>(0.2초).<br>
+OnAttackCleanup = ClearAttackTelegraph → bDashing=false → bLeaping이면 false + Sprite 높이·Pawn Block 복구(취소 대비). 속도 방식(Request Action Velocity)은 가속·플레이어 몸에 막혀 원 가운데에 못 가서 위치 방식으로 바꿈. 도약 피해는 공격 데이터(AttackPowerCoef·StaggerPower·DamageName)를 그대로 사용.<br>
+늑대(<code>BP_Wolf</code>, 부모 BP_Melee_Base): OnAttackWindupStart/OnAttackRelease에서 <code>AttackId == Leap</code>이면 PrepareLeap/StartLeap, 아니면 Parent(부채꼴 발톱). Attacks[0] Leap(180~400, 쿨 4, 선딜 0.6, 후딜 0.9, 계수 1.5), Attacks[1] Claw(0~120, 쿨 1.5, 선딜 0.4, 후딜 0.4, HalfAngle 50). 수치는 임시. 후딜은 발동과 동시에 시작하므로 RecoverySeconds &gt; LeapDuration.<br>
+고블린 아처: <code>StartBurst</code>를 Shots=1로 사용(한 발). 피해 속성: <code>S_EnemyAttack.DamageAttribute</code>(EARDamageAttribute: Physical/Fire/Magic/Void, 기본 Physical)를 <code>BP_EnemyHitbox</code>·<code>BP_EnemyProjectile</code>의 Make ARCombatDamageRequest → Attribute에 연결. 한 요청에 속성 1개뿐이며 혼합 속성은 미정(필요 시 요청 2회 또는 공통 담당 요청).</div>
+<div class="note">2026-10-14 완료 · 장판(플레이 확인): 공용 <code>BP_GroundZone</code>(Actor + AR Combat Source = Environment 출처, Decal <code>M_GroundZone</code>(Deferred Decal·Translucent, Color/Opacity 파라미터, SphereMask 원), Tick 간격 0.1). 노출 변수 Radius·Lifetime·BaseDamage·DamageInterval·DamageName·DamageAttribute·ZoneColor·bPoisonGauge. BeginPlay: SpawnTime(Time Group World) 기록, ZoneDecal 크기 = Radius÷50, 동적 머티리얼 색. Tick: 수명 끝나면 Destroy → 플레이어 평면 거리 ≤ Radius면 <code>Apply Combat Damage</code>(Attacker Self, BaseDamage, 계수 0, DamageNameInterval = DamageInterval — 같은 이름은 장판 수와 관계없이 간격당 1회) → bPoisonGauge면 추가로 <code>BP_PoisonGauge</code>를 찾거나(Get Actor Of Class) 생성(Spawn Transform은 Make Transform 연결 필수) 후 <code>ReportPlayerInPoison(BaseDamage)</code>. BP_EnemyBase <code>SpawnGroundZone(Location, Radius, Lifetime, DamageCoef, DamageInterval, DamageName, DamageAttribute, ZoneColor)→Zone</code>: BaseDamage = 최종 AttackPower × DamageCoef, Owner 없음(슬라임이 죽어도 유지).<br>
+녹색 슬라임(<code>Ch2/BP_Green_Slime</code>): Event Tick → Parent: Tick → (Time Group 시각 − LastTrailTime ≥ TrailInterval 0.1)이면 발밑(GetFloorLocation)에 SpawnGroundZone → LastTrailTime 갱신. 0.2초는 돌진 중 끊겨 0.1로 변경.<br>
+독 게이지(<code>BP_PoisonGauge</code>, 레벨에 1개, 독 장판이 처음 필요할 때 생성): 모든 독 장판이 게이지 1개 공유. Tick: Dt = Delta Seconds × Time Group Rate(World). 중독 중이면 끝 시각 확인 후 해제(bPoisoned false, Gauge 0, PoisonFX 숨김), 아니면 최근 0.15초 안에 보고가 있으면 Gauge = Min(Gauge + Dt÷FillSeconds, 1)(가득 차면 <code>ApplyPoison</code>), 없으면 Gauge = Max(Gauge − Dt×DecayPerSecond, 0). ApplyPoison: <code>Apply Damage Over Time</code>(Attacker Self, BaseDamage = PoisonDamage, Duration PoisonDuration, TickInterval, DotName, RefreshSameName, Stagger 끔) → 중독 상태·끝 시각 → PoisonFX(유물 공용 연출 <code>FB_FX_Shared_dotPoison</code>, 참조만) Play From Start. 연출 표시는 Tick 맨 앞에서 <code>Set Visibility(New Visibility ← bPoisoned)</code> → <code>Set World Location</code>(플레이어 위치 + (0,0,40))로 매 틱 처리(Attach·개별 켜고 끄기 방식은 켜기 누락/안 꺼짐 문제로 폐기). 기본값 FillSeconds 2, DecayPerSecond 0.5, PoisonDuration 4, PoisonTickInterval 0.5(시험값). 스탯 변화 없음, 상태이상 DA/Status.Poison 태그는 공통 Config 변경이라 보류.<br>
+보라 슬라임(<code>Ch3/BP_Purple_Slime</code>, 녹색 복제): SpawnGroundZone 뒤 Zone의 bPoisonGauge = true, 장판 DamageName <code>PurpleSlime_Zone</code>(독 DOT 이름 <code>Poison_PurpleSlime</code>과 분리 — 같은 이름이면 서로 막음). 장판 위에서는 직접 피해 + 게이지 동시. 주의: 게이지 식은 Dt÷FillSeconds를 먼저 계산해 더해야 함((Gauge+Dt)÷Fill로 하면 0.016에서 멈춤). 임시 몸통(안내): 적 그림이 없으면 <code>S_player_v01_32x32</code>로 <code>Enemies/Data/FB_Enemy_Temp</code>를 만들어 BP_EnemyBase Sprite에 넣고 몬스터별 Sprite Color로 구분.</div>
+<div class="note">2026-10-15 완료 · 연속 근접(플레이 확인, 2스테이지 오크): BP_EnemyBase 공용 <code>StartCombo(Attack, Hits, Interval, bReAim)</code> → 첫 타 <code>ComboHit</code> → ActionComp <code>Set Grouped Action Timer by Event</code>(CurrentAttackHandle, 0.02, Looping, Max Once Per Frame)로 <code>Evt_ComboStep</code> 반복. <code>ComboHit</code>(휘두르기 시작) = [bComboReAim이면 AimAtTarget] → ComboLungeEndTime = 현재 + ComboLungeTime → ComboHitsLeft −1 → NextComboHitTime = 현재 + Interval → bComboHitPending ✔. <code>ComboLand</code>(전진 끝) = Pending ✘ → <code>ClearAttackTelegraph</code> → <code>SpawnMeleeHitbox(ComboAttack, 0.2)</code> → 남은 타 있으면 ShowSectorTelegraph. <code>Evt_ComboStep</code> Sequence: 0 전진 시간이면 MoveComp <code>RequestActionVelocity</code>(AttackDirection, ComboLungeSpeed) 아니면 <code>StopMovementImmediately</code> / 1 Pending AND 전진 끝 → ComboLand / 2 남은 타 AND 다음 타 시각 → ComboHit / 3 남은 타 0 AND 전진 끝 → 정지 + 타이머 해제. 보이는 순서: 선딜 → 이동 → 공격 → … → 공격으로 끝(전조를 판정 순간에 지움). 변수: ComboAttack·ComboHitsLeft·ComboInterval·bComboReAim·NextComboHitTime·ComboLungeEndTime·ComboTimer·bComboHitPending, Tuning|Combo <code>ComboLungeSpeed</code>(기본 0 = 전진 없음)·<code>ComboLungeTime</code>(0.12). 오크: OnAttackRelease 덮어쓰기 → StartCombo(3, 0.4, ✔), Parent 호출 없음. 규칙: RecoverySeconds &gt; (Hits−1)×Interval + LungeTime, Interval ≥ 0.25(DamageName 0.2초 간격), LungeTime &lt; Interval. 이름 변경: 2스테이지 엘리트 = 오크 주술사(옛 오크 워리어, 도끼+회전), 보스 = 오크 장로(2026-10-22 오크 로드로 이름 변경).<br>
+그림 방향(공용): BeginPlay에서 SpriteBaseRotation·SpriteBaseScale 저장 → Set Timer by Event(0.05, Looping) <code>Evt_UpdateFacing</code>(죽음이면 끝 / 공격 중이면 AttackDirection, 아니면 TargetActor − 자기 위치) → <code>UpdateFacing(Dir)</code>: 카메라 Right·Up과 Dot으로 DX·DY, |DX| &gt; 0.1일 때만 bFacingRight 갱신(바로 위·아래는 직전 좌우 유지), Scale X = 기본 × ±1, Tilt = Clamp(Atan2(DY, |DX|), ±MaxSpriteTilt) × ±1 → Compose Rotators(Pitch Tilt, SpriteBaseRotation). MaxSpriteTilt 기본 <strong>90</strong>(사용자 조정 = 제한 없이 플레이어 쪽을 정확히 바라봄, 바로 위·아래면 그림이 수직). Tick(판단 루프)은 수정하지 않음. 자식 BeginPlay는 Parent 호출 필요.<br>
+오크 콤보는 기본 공격처럼 <strong>바닥 범위 전조를 띄우지 않음</strong>(Attacks의 bShowTelegraph ✘ → ShowSectorTelegraph가 선딜·타 사이 모두 생략, 전조는 나중에 그림 동작으로). 그래서 전조 호밍은 <strong>필요 없음</strong>(취소). 참고용 설계만 남김 — BP_EnemyTelegraph <code>SetFacing(NewFacing)</code> = Set Facing → MID Set Vector Parameter Value("Facing", To Linear Color) / BP_EnemyBase <code>UpdateTelegraphFacing</code>(AimAtTarget → ActiveTelegraph Cast → SetFacing) · <code>StartTelegraphHoming(Duration)</code>(0.02 액션 타이머, 마지막 HomingLockSeconds 0.15초 고정) · ComboLand 뒤 bComboHoming이면 다음 타까지 호밍, 오크 선딜 Parent 뒤 호밍 + StartCombo bReAim ✘.</div>
+<div class="note">2026-10-16 완료 · 오크 주술사 4속성(플레이 확인). 함수·변수·수정 위치 전체 색인은 <code>ENEMY_BP_MAP_KO.md</code>.<br>
+<strong>불</strong>: <code>BP_EnemyProjectile</code> 변수 <code>BurnCoef</code>(Expose, 기본 0)·BurnDuration 3·BurnInterval 0.5 → 맞음 → BurnCoef&gt;0이면 <code>Apply Damage Over Time</code>(DotName <code>Shaman_Burn</code>, RefreshSameName), False는 경직 Branch로. <code>FireProjectile</code>에 BurnCoef 입력 추가(아처는 0).<br>
+<strong>번개</strong>: <code>BP_EnemyHitbox</code> 변수 <code>StunDuration</code>(Expose, 기본 0) → 맞음 → &gt;0이면 <code>Apply Crowd Control</code>(Stun). <code>SpawnMeleeHitbox</code>에 StunDuration 입력 추가.<br>
+<strong>물</strong>: <code>PrepareLob</code>(선딜: LobTarget = 플레이어 XY + 바닥 Z, 원 전조) → <code>StartLob</code>(외형 <code>BP_EnemyLobShot</code> 생성 + 그룹 액션 타이머 LobFlightTime) → <code>Evt_LobLand</code>(전조 삭제 → <code>DamageCircleAt</code>(Distance2D &lt;= Radius) → <code>SpawnGroundZone</code> 피해 0, SlowPercent ← LobSlowPercent). <code>BP_GroundZone</code> 둔화: 안에 들어가면 <code>Apply Stat Modifier</code>(MoveSpeed, AdditivePercent, Duration −1) 1회, 나가거나 EndPlay면 <code>Remove Stat Modifier</code>. 피해는 BaseDamage&gt;0일 때만. Water RecoverySeconds &gt; LobFlightTime(짧으면 타이머 취소).<br>
+<strong>바람</strong>: <code>BP_Tornado</code>(BP_GroundZone 자식) Tick = Parent → 전진(MoveDir × MoveSpeed × Delta) → PullRadius 안이면 CharacterMovement <code>Add Impulse</code>(Normalize(XY(자기−플레이어)) × PullSpeed × Delta, Velocity Change). Set Actor Location 방식은 끊겨서 폐기. <code>SpawnTornado</code> = SpawnGroundZone <strong>복사본</strong>(분리 원칙), <code>CastTornado</code> = 값 채우기. 끌림 범위(350) &gt; 피해 범위(120).<br>
+작업 원칙(2026-10-15): 새 기능은 기존 함수에 입력·예외를 넣지 말고 복사해서 분리. 주의: 부모에 새로 만든 변수가 자식 Class Defaults에 검정/0으로 덮어써질 수 있음 → ↺ 리셋.</div>
+<p>통과하면 슬라임(돌진: OnAttackRelease에서 <code>Request Action Velocity</code>를 액션 타이머로 반복), 아처(<code>BP_EnemyProjectile</code>), 늑대(도약) 순서로 자식 BP를 만듭니다.</p>
+</div></details>
+
+</main>
+<footer><div class="wrap">노드 이름은 2026-10-08 공개 헤더 기준입니다(ARActionComponent.h, ARActionTypes.h, ARActionHitboxActor.h, ARCombatBlueprintLibrary.h, ARDamageTypes.h, ARAIController.h, ARBaseCharacter.h). 에디터 표시 이름은 언어 설정에 따라 띄어쓰기가 다를 수 있습니다.</div></footer>
+<script src="../assets/guide.js"></script>
+</body></html>
