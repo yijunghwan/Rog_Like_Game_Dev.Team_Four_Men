@@ -98,6 +98,24 @@ def make_reset(bp):
     finish(bp,g)
 
 
+
+def align_shields_to_camera(bp):
+    g=G.get_graph_editor_by_name(bp,'UpdateVisual')
+    entry=next(n for n in g.list_all_nodes() if n.get_class().get_name()=='K2Node_FunctionEntry')
+    old=pin(entry,'then',True).list_connected_pins();pin(entry,'then',True).break_pin_links()
+    text=call(g,'/Script/Engine.KismetStringLibrary.Conv_NameToString');wire(get(g,'VisualId'),'VisualId',text,'InName')
+    shield=call(g,'/Script/Engine.KismetStringLibrary.Contains');wire(text,'ReturnValue',shield,'SearchIn');value(shield,'Substring','shield')
+    check=branch(g,entry,'then',shield);link_outputs(check,'else',old)
+    own=call(g,'/Script/Engine.Actor.GetOwner');check=branch(g,check,'then',valid(g,own));link_outputs(check,'else',old)
+    camera=component(g,(own,'ReturnValue'),'Engine.CameraComponent');check=branch(g,check,'then',valid(g,camera));link_outputs(check,'else',old)
+    rotation=call(g,'/Script/Engine.SceneComponent.K2_GetComponentRotation');wire(camera,'ReturnValue',rotation,'self')
+    right=call(g,'/Script/Engine.KismetMathLibrary.GetRightVector');wire(rotation,'ReturnValue',right,'InRot')
+    up=call(g,'/Script/Engine.KismetMathLibrary.GetUpVector');wire(rotation,'ReturnValue',up,'InRot')
+    # PaperSprite image right/up are local +X/+Z; use the camera's screen axes.
+    aligned=call(g,'/Script/Engine.KismetMathLibrary.MakeRotFromXZ');wire(right,'ReturnValue',aligned,'X');wire(up,'ReturnValue',aligned,'Z')
+    turn=call(g,'/Script/Engine.Actor.K2_SetActorRotation');wire(check,'then',turn,'execute');wire(aligned,'ReturnValue',turn,'NewRotation');value(turn,'bTeleportPhysics','true');link_outputs(turn,'then',old)
+    tidy(g);base.ASSETS.set_metadata_tag(bp,'RelicShieldScreenAligned','1')
+
 def make_update(bp):
     g=G.get_graph_editor_by_name(bp,'UpdateVisual') if 'UpdateVisual' in B.list_graph_names(bp) else G.create_and_edit_function_graph(bp,'UpdateVisual')
     entry=next(n for n in g.list_all_nodes() if n.get_class().get_name()=='K2Node_FunctionEntry')
@@ -136,6 +154,7 @@ def make_update(bp):
     reached=compare(g,(elapsed,'ReturnValue'),'GreaterEqual_DoubleDouble',(limit,'ReturnValue'));done=compare(g,(active,'ReturnValue'),'BooleanAND',(reached,'ReturnValue'));check=branch(g,live,'then',done);wire(tracking,'else',check,'execute');destroy(g,check)
     pos=compare(g,(elapsed,'ReturnValue'),'Percent_FloatFloat',(get(g,'CycleSeconds'),'CycleSeconds'))
     scrub=call(g,'/Script/Paper2D.PaperFlipbookComponent.SetPlaybackPosition');wire(check,'else',scrub,'execute');wire(render(g),'RenderComponent',scrub,'self');wire(pos,'ReturnValue',scrub,'NewPosition');value(scrub,'bFireEvents','false')
+    align_shields_to_camera(bp)
     finish(bp,g)
 
 
@@ -302,6 +321,7 @@ def transfer_projectile_visuals(bp):
 
 def emit(g,bp,previous,uid,asset_name,target=None,center=None,width=None,height=None,loop=False,lifetime=0,life_actor=None,motion=False,player_clock=False,stat_handle=None,status_handle=None,shield=None):
     base.ASSETS.remove_metadata_tag(bp,'RelicRenderSafety')
+    base.ASSETS.set_metadata_tag(bp,'RelicPixelScale','32px=100cm')
     a=ASSETS[asset_name];n=call(g,B.generated_class(bp).get_path_name()+'.EmitRelicVisual')
     wire(previous,'then',n,'execute');value(n,'Flipbook',a['flipbook']);value(n,'Key',uid+':'+asset_name);value(n,'Id',asset_name)
     for key,val in [('Loop',str(loop).lower()),('Lifetime',lifetime),('Motion',str(motion).lower()),('TimeGroup','Player' if player_clock else 'World')]:value(n,key,val)
@@ -310,14 +330,14 @@ def emit(g,bp,previous,uid,asset_name,target=None,center=None,width=None,height=
     elif target:wire(p.location(g,target[0],target[1]),'ReturnValue',n,'Center')
     else:wire(call(g,'/Script/Engine.Actor.K2_GetActorLocation'),'ReturnValue',n,'Center')
     rotation=call(g,'/Script/Engine.KismetMathLibrary.MakeRotator');value(rotation,'Roll',-90);wire(rotation,'ReturnValue',n,'Rotation')
-    width=width or a['width']*2;height=height or a['height']*2
+    width=width or a['width']/base.PIXELS_PER_UNREAL_UNIT;height=height or a['height']/base.PIXELS_PER_UNREAL_UNIT
     if isinstance(width,tuple) or isinstance(height,tuple):
         scale=call(g,'/Script/Engine.KismetMathLibrary.MakeVector');value(scale,'Y',1)
-        for field,amount,canvas in [('X',width,a['width']),('Z',height,a['height'])]:
+        for field,amount,canvas in [('X',width,a['width']/base.PIXELS_PER_UNREAL_UNIT),('Z',height,a['height']/base.PIXELS_PER_UNREAL_UNIT)]:
             if isinstance(amount,tuple):wire(compare(g,amount,'Divide_DoubleDouble',canvas),'ReturnValue',scale,field)
             else:value(scale,field,amount/canvas)
         wire(scale,'ReturnValue',n,'Scale')
-    else:value(n,'Scale',f'(X={width/a["width"]},Y=1,Z={height/a["height"]})')
+    else:value(n,'Scale',f'(X={width*base.PIXELS_PER_UNREAL_UNIT/a["width"]},Y=1,Z={height*base.PIXELS_PER_UNREAL_UNIT/a["height"]})')
     if life_actor:wire(life_actor[0],life_actor[1],n,'LifeActor')
     for field,handle,flag in [('StatHandle',stat_handle,'StatTracked'),('StatusHandle',status_handle,'StatusTracked')]:
         if handle:wire(handle[0],handle[1],n,field);value(n,flag,'true')
@@ -583,7 +603,7 @@ def bind_damage(bp,key,records):
             target=input_ref(req,'Target');start=None
             if chain:
                 contexts=[n for n in g.list_all_nodes() if has(n,'ARDamageHitContext') and has(n,'Target') and has(n,'Attacker')]
-                if contexts:start=(p.location(g,contexts[0],'Target'),'ReturnValue')
+                if contexts:start=(contexts[0],'TargetLocationSnapshot') if uid=='N086' else (p.location(g,contexts[0],'Target'),'ReturnValue')
                 elif graph.get_name()=='ContinueChain':
                     field='VFXOrigin'+node.get_name();base.require(g.add_local_variable(field,s.struct('CoreUObject.Vector')),'Chain visual origin snapshot')
                     # Capture before the existing chain center advances to the selected enemy.

@@ -1,5 +1,7 @@
 # 엑스칼리버 Blueprint 사용·수정 안내
 
+> **2026-10-16 원탁·충전 변경:** 기사검12타/왕의일격1타 모두 OnHit=true, 왕의일격 AP6+SP6(확정치명타·실드무시 유지). 최초 X 실제 계승 발동 성공 시만1스킬3충전, 재시전 충전/진행도 유지, 반동 시작 시0충전/회복 대기 새로 시작이다. 기본10Player초/CDR 회복은 반동 중에도 진행한다. [적용·검증·복구](EXCALIBUR_ROUND_ONHIT_CHARGES_KO.md). 버전0.3.3/커밋·푸시는 변경하지 않았다.
+
 > **0.3.1 후퇴 경로:** AA1S 잔상은 실제 이동 위치의4월드구간에 남으며 벽/취소를 따른다. [실제 경로·443체크](EXCALIBUR_AA1S_RETREAT_PATH_KO.md). 이전 검풍/방향/룬 후속도 이번 버전에 함께 공유한다.
 
 > **AA1S 방향 후속:** 검풍에 잘못 추가했던90도를 제거해 마우스 방향으로 베고 반대로 후퇴한다. 실제8방향 그림/이동 및 회귀293체크 통과. [상세](EXCALIBUR_AA1S_DIRECTION_FIX_KO.md). 기존 룬·다른 스킬·게임플레이는 유지했다. 로컬 적용, 커밋/푸시 없음.
@@ -118,7 +120,7 @@ SFX 파일은 제공되지 않아 연결하지 않았다. 원래 2스킬/원탁/
 | `walls_pie.json` | 8항목: 실제 WorldStatic 벽의 근접/투척 피해 차단·검 삭제·액션 종료 |
 | `Render/report.json` | 실제 Unreal SceneCapture 이미지 11장 및 Widget/Caption 상태. HTML 시안 캡처가 아니다 |
 
-이 기록은 검증 시점의 콘텐츠 시험이다. 모든 적/맵/장비 조합, 직접 사람 조작과 밸런스·최종 출시 품질을 보증하지 않는다. 최신 통합 결과는 [작업 검증 기록](../../../유물_작업검증.md)이 우선한다.
+이 기록은 검증 시점의 콘텐츠 시험이다. 모든 적/맵/장비 조합, 직접 사람 조작과 밸런스·최종 출시 품질을 보증하지 않는다. 최신 통합 결과는 [작업 검증 기록](../../History/작업_기록_검증.md)이 우선한다.
 
 관련: [확정 계획](EXCALIBUR_IMPLEMENTATION_PLAN.md), [기존 노드 제작 점검](EXCALIBUR_BLUEPRINT_IMPLEMENTATION_REVIEW.md), [키·효과·상세 판정 HTML](../../../../Weapon_Design_Gallery/ImplementationGuide/index.html).
 

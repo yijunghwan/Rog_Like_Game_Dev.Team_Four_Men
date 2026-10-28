@@ -248,7 +248,7 @@ FARDotHandle UARCombatSubsystem::ApplyDamageOverTime(const FARDamageOverTimeSpec
 		}
 		FARActiveDotInstance* Existing = ActiveDots.FindByPredicate([&Spec](const FARActiveDotInstance& Dot)
 		{
-			return Dot.Target.Get() == Spec.DamageRequest.Target && Dot.Spec.DotName == Spec.DotName;
+			return !Dot.bUsesApplyOptions && Dot.Target.Get() == Spec.DamageRequest.Target && Dot.Spec.DotName == Spec.DotName;
 		});
 		if (Existing)
 		{
@@ -284,6 +284,78 @@ FARDotHandle UARCombatSubsystem::ApplyDamageOverTime(const FARDamageOverTimeSpec
 	bSuccess = true;
 	FailureReason = EARRequestResult::Success;
 	return Handle;
+}
+
+FARDotHandle UARCombatSubsystem::ApplyDamageOverTimeWithOptions(const FARDamageOverTimeSpec& Spec, const FARDotApplyOptions& Options, bool& bSuccess, EARRequestResult& FailureReason)
+{
+	bSuccess = false;
+	FailureReason = EARRequestResult::InvalidDefinition;
+	const bool bIndependent = Options.ReapplyPolicy == EARDotReapplyPolicy::Independent;
+	const bool bStacking = Options.ReapplyPolicy == EARDotReapplyPolicy::StackAndRefreshDuration;
+	if ((!bIndependent && !bStacking && Options.ReapplyPolicy != EARDotReapplyPolicy::RefreshDuration)
+		|| (!bIndependent && Spec.DotName.IsNone()) || (bStacking && Options.MaxStacks < 1)
+		|| !FMath::IsFinite(Spec.Duration) || !FMath::IsFinite(Spec.TickInterval)
+		|| Spec.Duration <= 0.0f || Spec.TickInterval <= 0.0f || !IsDamageNameIntervalValid(Spec.DamageRequest))
+	{
+		return FARDotHandle();
+	}
+	if (!CanDamageTarget(Spec.DamageRequest.Attacker, Spec.DamageRequest.Target, FailureReason)) return FARDotHandle();
+
+	// Normalize exactly as the scheduler does. Callers may pass a Direct request in a DOT Spec.
+	FARDamageOverTimeSpec SafeSpec = Spec;
+	SafeSpec.StackPolicy = EARDotStackPolicy::Independent;
+	SafeSpec.DamageRequest.Delivery = EARDamageDelivery::DamageOverTime;
+	SafeSpec.DamageRequest.bApplyEvasion = false;
+	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+	TArray<int32> Matching;
+	if (!bIndependent)
+	{
+		for (int32 Index = 0; Index < ActiveDots.Num(); ++Index)
+		{
+			const FARActiveDotInstance& Dot = ActiveDots[Index];
+			if (!Dot.bUsesApplyOptions || Dot.ApplyOptions.ReapplyPolicy != Options.ReapplyPolicy
+				|| Dot.Target.Get() != SafeSpec.DamageRequest.Target || Dot.Attacker.Get() != SafeSpec.DamageRequest.Attacker
+				|| Dot.Spec.DotName != SafeSpec.DotName || Dot.Spec.DamageRequest.Source.Category != SafeSpec.DamageRequest.Source.Category
+				|| Dot.Spec.DamageRequest.Source.SourceId != SafeSpec.DamageRequest.Source.SourceId || Dot.ExpireAt < Now) continue;
+			// Validate the entire group before refreshing any member; rejected calls have no partial side effects.
+			if (!IsRefreshDotDefinitionEqual(Dot.Spec, SafeSpec)
+				|| Dot.Spec.DamageRequest.bApplyOnHitEffects != SafeSpec.DamageRequest.bApplyOnHitEffects
+				|| Dot.Spec.DamageRequest.bGuaranteedHit != SafeSpec.DamageRequest.bGuaranteedHit
+				|| Dot.Spec.DamageRequest.bApplyAbsorption != SafeSpec.DamageRequest.bApplyAbsorption
+				|| Dot.ApplyOptions.bResetTickOnRefresh != Options.bResetTickOnRefresh
+				|| (bStacking && Dot.ApplyOptions.MaxStacks != Options.MaxStacks))
+			{
+				UE_LOG(LogARCombat, Warning, TEXT("Configured DOT %s has mismatched refresh definition. Existing DOTs were kept."), *Spec.DotName.ToString());
+				FailureReason = EARRequestResult::InvalidDefinition;
+				return FARDotHandle();
+			}
+			Matching.Add(Index);
+		}
+	}
+	const bool bAddStack = Matching.IsEmpty() || (bStacking && Matching.Num() < Options.MaxStacks);
+	FARDotHandle Result;
+	if (bAddStack)
+	{
+		// Reuse unchanged validation/creation. Independent policy cannot refresh a legacy instance.
+		Result = ApplyDamageOverTime(SafeSpec, bSuccess, FailureReason);
+		if (!bSuccess) return Result;
+		FARActiveDotInstance& NewDot = ActiveDots.Last();
+		NewDot.bUsesApplyOptions = true;
+		NewDot.ApplyOptions = Options;
+	}
+	else
+	{
+		Result = ActiveDots[Matching[0]].Handle;
+	}
+	for (const int32 Index : Matching)
+	{
+		FARActiveDotInstance& Dot = ActiveDots[Index];
+		Dot.ExpireAt = Now + SafeSpec.Duration;
+		if (Options.bResetTickOnRefresh) Dot.NextTickAt = Now + SafeSpec.TickInterval;
+	}
+	bSuccess = true;
+	FailureReason = EARRequestResult::Success;
+	return Result;
 }
 
 bool UARCombatSubsystem::RemoveDamageOverTime(FARDotHandle Handle)

@@ -446,6 +446,7 @@ def portal_index():
 <header><div class="wrap"><div class="eyebrow">Action RogueLike · Blueprint 제작 참고서</div><h1>가이드 메인 페이지</h1><p class="lead">구현할 분야를 선택하고, 필요한 노드와 핀만 펼쳐보세요.</p><p class="muted">{len(PAGES)}개 참고서 · 로컬 HTML · 인터넷/서버 없이 탐색 가능 · 2026-10-04</p></div></header>
 <main class="wrap"><p class="guide-portal-hint">모든 문서 상단에서 다른 분야와 같은 분야의 문서로 바로 이동할 수 있습니다. 노드 설명은 접이식이며 문서 안 검색·전체 펼치기·인쇄를 지원합니다.</p>
 <p class="note"><a href="common/BASIC_CONTROLS_GUIDE_KO.html#keys">기본 조작표 열기</a> · 같은 키의 중복 지정은 가능하지만 충돌에 주의하세요. 키 추가·변경·건의는 이정환에게 문의하세요.</p>
+{roll_portal_note()}
 <div class="note good">처음 제작한다면 <a href="nsh/ITEM_ASSET_CREATION_GUIDE_KO.html">아이템 데이터 에셋</a> 또는 <a href="hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html">적 전체 가이드</a>에서 시작하세요. 진행 중 막히면 <a href="#precautions">주의점 참고서</a>로 이동하세요.</div>
 {''.join(bodies)}
 </main><footer><div class="wrap">가이드는 공통 시스템을 사용하는 콘텐츠 개발자용입니다. 중복 API의 상세 설명은 간편한 경로를 우선 안내하며, 실제 게임 노드·C++ API를 삭제한 것은 아닙니다.</div></footer></body></html>'''
@@ -750,6 +751,40 @@ def update_item_memory_references():
                           '아이템 해제 시 활성 등록 기록은 제거되지만 유효한 DA별 쿨타임은 계속 흐르며 재획득 때 복원됩니다.')
         save(url,upsert_reference(text,'item-memory','최초 획득 · 버리기와 재획득 쿨타임 · 기록 초기화',body))
 
+def roll_portal_note():
+    return '<p class="note good" id="roll-animation-update"><strong>2026-10-16 플레이어 구르기:</strong> <a href="common/BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events">On Roll Started / Ended / Cancelled와 방향·시간·거리·핸들 연결</a> · <a href="common/BLUEPRINT_NODE_SEARCH_KO.html#node-AARPlayerCharacter-ReceiveRollStarted">시작 이벤트 노드 설명</a></p>'
+
+
+def update_roll_animation_references():
+    """Only refresh roll documentation; never alter input assets or unrelated chapters."""
+    body = (
+        '<p>구르기 실행은 기존 <code>Try Start Roll</code>을 유지합니다. 아래는 <code>AARPlayerCharacter</code>를 상속하는 플레이어 BP의 이벤트 그래프에서 우클릭으로 추가하는 직접 이벤트입니다. 별도 Bind/Assign이나 무기용 인터페이스 수신 이벤트가 아닙니다.</p>' +
+        node('roll-started', 'On Roll Started', '실제 구르기 시작에 성공한 뒤 한 번 받습니다. 시작 실패에는 발생하지 않습니다.',
+             pins([('Direction · 출력', '이번 실행에 실제 사용한 정규화된 월드 XY 방향. 기본 WASD 이동 입력 우선, 입력이 없으면 마우스 조준 방향. MouseOnly/강제 마우스 구르기는 조준 방향입니다.'),
+                   ('Duration · 출력', '시작 시 확정된 구르기 지속시간, Player 초. 보호용 확정 회피 지속시간과 별개입니다.'),
+                   ('Distance · 출력', '시작 시 적용된 요청 거리, Unreal 단위/cm. 벽에 막힌 실제 이동 거리가 아닙니다. 필요 시 Distance / Duration으로 설정 속도를 구할 수 있습니다.'),
+                   ('Action Handle · 출력', '이번 구르기 실행 식별자. 현재 모션 핸들로 저장해 종료/취소와 비교합니다.')]), '이벤트') +
+        node('roll-ended', 'On Roll Ended', '시작을 알린 구르기의 정상 액션/이동 정리가 끝난 뒤 한 번 받습니다.',
+             pins([('Action Handle · 출력', '종료한 구르기의 핸들. 현재 재생 중인 구르기 모션과 일치할 때만 대기/이동으로 복귀합니다.')]), '이벤트') +
+        node('roll-cancelled', 'On Roll Cancelled', '시작을 알린 구르기가 중도 취소되어 액션/이동이 정리된 뒤 받습니다. 정상 종료와 구분합니다.',
+             pins([('Action Handle · 출력', '취소한 구르기의 핸들. 오래된 실행의 취소로 새 모션을 끄지 않습니다.'),
+                   ('Reason · 출력', '실제 취소 사유. 기본 기절 Stun / 속박 Root / 경직 Stagger, 수동 중단 등의 Manual을 구분합니다. 상태가 면역으로 차단되면 해당 CC 취소는 생기지 않습니다.')]), '이벤트') +
+        '<div class="flow">On Roll Started → Direction을 카메라 기준 8방향으로 변환 → 현재 모션 핸들 저장 → Duration에 맞춰 몸체 재생<br>On Roll Ended / Cancelled → 저장된 핸들과 비교 → 같은 실행이면 정상 복귀 또는 실제 기절/경직 등의 상태 모션으로 전환</div>' +
+        note('시작 방향을 저장하고 구르는 동안 마우스 변화로 다시 선택하지 않습니다. 시각 재생도 같은 Player 시간 기준을 사용하세요. 기본 플립북 자동 재생만으로 시간 배율·Pause 동기화가 완성됐다고 가정하지 않습니다. 이벤트에서 Try Start Roll을 다시 호출하거나 확정 회피/무적을 추가하지 마세요.') +
+        note('시작을 알린 실행은 정상 종료 또는 취소 중 하나만 한 번 알립니다. Started 콜백 안에서 즉시 취소하면 같은 호출 안에서 Started → Cancelled가 발생할 수 있고, 이미 수락된 Try Start Roll 결과는 true입니다. EndPlay/파괴 중에는 새 시각 BP 이벤트를 호출하지 않으므로 외부 효과·구독은 자체 EndPlay에서 정리합니다.') +
+        '<p><a href="../../Content/Player/PLAYER_ROLL_EVENTS_KO.md">구르기 이벤트 상세 안내·검사 범위</a> · <a href="../../Content/Player/PLAYER_ANIMATION_STATUS_KO.md">몸체 모션 제작 현황·남은 작업</a></p>')
+    for url in ('common/BASIC_CONTROLS_GUIDE_KO.html', 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html'):
+        path = GUIDES / url
+        save(url, upsert_reference(path.read_text(encoding='utf-8'), 'roll-animation-events', '플레이어 구르기 · 애니메이션 이벤트', body))
+    if GUIDE_HOME.is_file():
+        text = GUIDE_HOME.read_text(encoding='utf-8')
+        if 'id="roll-animation-update"' in text:
+            text = re.sub(r'<p class="note good" id="roll-animation-update">.*?</p>', lambda _: roll_portal_note(), text, flags=re.S)
+        else:
+            text = text.replace('<div class="note good">처음 제작한다면', roll_portal_note() + '\n<div class="note good">처음 제작한다면', 1)
+        save(HOME_NAME, text)
+
+
 def main():
     build_controls()
     build_cc()
@@ -769,6 +804,7 @@ def main():
     update_cooldown_reduction_references()
     update_other_skill_action_references()
     update_item_memory_references()
+    update_roll_animation_references()
     from update_time_group_guides import update
     update_timer_references()
     update()

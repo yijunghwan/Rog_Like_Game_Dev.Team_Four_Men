@@ -1,0 +1,47 @@
+{
+  "layerRoles": {
+    "Visual": {
+      "Blade": 2,
+      "IdleGripHand": 2,
+      "RuneMotes": 2,
+      "BladeParticles": 2,
+      "Trail": 0,
+      "SecondTrail": 0,
+      "AA1SSlash": 0,
+      "ThrustWind": 0,
+      "GiantBlade": 0,
+      "ApprovedCoreBack": -1,
+      "ApprovedCoreFront": 1,
+      "ApprovedWrapBack": -1,
+      "ApprovedWrapFront": 1,
+      "ApprovedParticles": 0,
+      "ApprovedCharge": 0,
+      "RoundGlow": -2,
+      "CastRing": -2,
+      "RoundMarkers": -2,
+      "Sigil": -2,
+      "KingTail": -1,
+      "KingAura": -1,
+      "HTMLCracks": -2,
+      "HTMLCharge": -2,
+      "HTMLWind": -2,
+      "RetreatPath0": -2,
+      "RetreatPath1": -2,
+      "RetreatPath2": -2,
+      "RetreatPath3": -2
+    },
+    "MagicSword": {
+      "SwordSprite": 0,
+      "SwordParticles": 0
+    },
+    "GroundField": {
+      "FieldVisual": -2,
+      "AAAGroundSurface": -2
+    },
+    "Attack": {
+      "KnightSprite": 0,
+      "KnightTrail": -1,
+      "PixelKnightTail": -1
+    }
+  }
+}

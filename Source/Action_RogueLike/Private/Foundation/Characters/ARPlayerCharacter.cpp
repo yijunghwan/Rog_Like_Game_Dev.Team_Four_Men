@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/RootMotionSource.h"
 #include "InputActionValue.h"
+#include "UObject/StrongObjectPtr.h"
 #include "Foundation/Components/ARActionComponent.h"
 #include "Foundation/Components/ARCameraFollowComponent.h"
 #include "Foundation/Components/ARConsumableComponent.h"
@@ -56,6 +57,8 @@ void AARPlayerCharacter::BeginPlay()
 
 void AARPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	bRollEndingPlay = true;
+	AnnouncedRollHandles.Reset();
 	PressedSkillInputs.Reset(); // Loadout teardown owns action cancellation; do not emit new input callbacks during destruction.
 	FinishRoll(true);
 	if (UARTimeSubsystem* Time = GetWorld()->GetSubsystem<UARTimeSubsystem>()) Time->UnregisterPlayer(this);
@@ -225,12 +228,39 @@ float AARPlayerCharacter::GetRollCooldownRemaining() const
 	return GetWorld() ? FMath::Max(0.0, RollCooldownEndsAt - UARTimeSubsystem::Now(this, EARTimeGroup::Player)) : 0.0f;
 }
 
+float AARPlayerCharacter::GetCalculatedRollDuration() const
+{
+	const float Distance = GetStatsComponent()->GetFinalStat(EARStatType::RollDistance);
+	const float Speed = GetStatsComponent()->GetFinalStat(EARStatType::RollSpeed);
+	const float Duration = bUseRollSpeedStat && FMath::IsFinite(Speed) && Speed > 0.0f
+		? Distance / Speed : (bUseRollSpeedStat ? 0.0f : RollDuration);
+	return FMath::IsFinite(Distance) && Distance > 0.0f && FMath::IsFinite(Duration)
+		&& Duration > SMALL_NUMBER ? Duration : 0.0f;
+}
+
+bool AARPlayerCharacter::IsRolling() const
+{
+	return ActiveRollHandle.IsValid() && GetActionComponent()->IsActionActive(ActiveRollHandle);
+}
+
+float AARPlayerCharacter::GetActiveRollProgress() const
+{
+	if (!IsRolling()) return 0.0f;
+	const TSharedPtr<FRootMotionSource> Motion = GetCharacterMovement()->GetRootMotionSourceByID(RollRootMotionId);
+	return Motion.IsValid() && Motion->Duration > SMALL_NUMBER
+		? FMath::Clamp(Motion->GetTime() / Motion->Duration, 0.0f, 1.0f) : 1.0f;
+}
+
 bool AARPlayerCharacter::TryStartRoll(bool bForceMouseDirection)
 {
-	if (IsGameplayInputBlocked() || ActiveRollHandle.IsValid() || !GetWorld()
+	if (bStartingRoll || bRollEndingPlay || !IsValid(this) || IsActorBeingDestroyed()
+		|| IsGameplayInputBlocked() || ActiveRollHandle.IsValid() || !GetWorld()
 		|| !GetMovementControlComponent()->CanMoveAtAll() || GetRollCooldownRemaining() > 0.0f) return false;
+	const TStrongObjectPtr<AARPlayerCharacter> OperationOwner(this);
+	TGuardValue<bool> StartingGuard(bStartingRoll, true);
+	const float Duration = GetCalculatedRollDuration();
 	const float Distance = GetStatsComponent()->GetFinalStat(EARStatType::RollDistance);
-	if (!FMath::IsFinite(RollDuration) || RollDuration <= 0.0f || !FMath::IsFinite(Distance) || Distance <= 0.0f) return false;
+	if (!FMath::IsFinite(Duration) || Duration <= 0.0f || !FMath::IsFinite(Distance) || Distance <= 0.0f) return false;
 
 	UpdateAimFromCursor();
 	FVector2D MoveInput = CurrentMoveInput;
@@ -261,8 +291,10 @@ bool AARPlayerCharacter::TryStartRoll(bool bForceMouseDirection)
 	FARRequestStatus Precheck = GetActionComponent()->CanStartAction(Request);
 	if (!Precheck.IsSuccess()) return false;
 	GetActionComponent()->CancelActionsByReason(EARActionCancelReason::Roll);
+	if (bRollEndingPlay || !IsValid(this) || IsActorBeingDestroyed()) return false;
 	ActiveRollHandle = GetActionComponent()->TryStartAction(Request, Precheck);
 	if (!ActiveRollHandle.IsValid()) return false;
+	const FARActionHandle StartedHandle = ActiveRollHandle;
 
 	FARSourceInfo Source;
 	Source.Category = EARModifierSourceCategory::Other;
@@ -273,6 +305,9 @@ bool AARPlayerCharacter::TryStartRoll(bool bForceMouseDirection)
 		FinishRoll(true);
 		return false;
 	}
+	// Resource callbacks may cancel the action or destroy the owner synchronously.
+	if (bRollEndingPlay || !IsValid(this) || IsActorBeingDestroyed()
+		|| ActiveRollHandle != StartedHandle || !GetActionComponent()->IsActionActive(StartedHandle)) return false;
 
 	RollDirection = Direction;
 	ConsumeMovementInputVector();
@@ -280,8 +315,11 @@ bool AARPlayerCharacter::TryStartRoll(bool bForceMouseDirection)
 	Motion->InstanceName = TEXT("AR.PlayerRoll");
 	Motion->Priority = 1000;
 	Motion->AccumulateMode = ERootMotionAccumulateMode::Override;
-	Motion->Duration = RollDuration;
-	Motion->Force = Direction * (Distance / RollDuration);
+	Motion->Duration = Duration;
+	// A roll finishes with zero velocity; preserve only its remaining travel on the
+	// last physics tick instead of ConstantForce's full-tick momentum default.
+	if (bUseRollSpeedStat) Motion->Settings.UnSetFlag(ERootMotionSourceSettingsFlags::DisablePartialEndTick);
+	Motion->Force = Direction * (Distance / Duration);
 	Motion->FinishVelocityParams.Mode = ERootMotionFinishVelocityMode::SetVelocity;
 	Motion->FinishVelocityParams.SetVelocity = FVector::ZeroVector;
 	RollRootMotionId = GetCharacterMovement()->ApplyRootMotionSource(Motion);
@@ -294,6 +332,11 @@ bool AARPlayerCharacter::TryStartRoll(bool bForceMouseDirection)
 	EvasionGuarantee.bGuaranteeEvasion = true;
 	bool bApplied = false;
 	GetActionComponent()->ApplyActionStatModifier(ActiveRollHandle, EvasionGuarantee, bApplied);
+	if (bRollEndingPlay || !IsValid(this) || IsActorBeingDestroyed()
+		|| ActiveRollHandle != StartedHandle || !GetActionComponent()->IsActionActive(StartedHandle)) return false;
+	AnnouncedRollHandles.Add(StartedHandle);
+	ReceiveRollStarted(Direction, Duration, Distance, StartedHandle);
+	// The request was accepted even if the visual callback immediately cancelled it.
 	return true;
 }
 
@@ -446,7 +489,9 @@ void AARPlayerCharacter::UpdateRoll(float DeltaSeconds)
 	if (!ActiveRollHandle.IsValid()) return;
 	if (!GetActionComponent()->IsActionActive(ActiveRollHandle))
 	{
+		const FARActionHandle Handle = ActiveRollHandle;
 		ClearRollMovement();
+		NotifyRollFinished(Handle, true, EARActionCancelReason::Manual);
 		return;
 	}
 	if (IsGameplayInputBlocked() || !GetMovementControlComponent()->CanMoveAtAll())
@@ -469,6 +514,8 @@ void AARPlayerCharacter::FinishRoll(bool bCancel)
 	if (!Handle.IsValid()) return;
 	if (bCancel) GetActionComponent()->CancelAction(Handle, EARActionCancelReason::Manual);
 	else GetActionComponent()->EndAction(Handle);
+	// Normally dispatched by the action delegate; also handles an already-removed action.
+	NotifyRollFinished(Handle, bCancel, EARActionCancelReason::Manual);
 }
 
 void AARPlayerCharacter::ClearRollMovement()
@@ -486,9 +533,20 @@ void AARPlayerCharacter::ClearRollMovement()
 void AARPlayerCharacter::HandleRollActionEnded(FARActionHandle Handle)
 {
 	if (Handle == ActiveRollHandle) ClearRollMovement();
+	NotifyRollFinished(Handle, false, EARActionCancelReason::None);
 }
 
 void AARPlayerCharacter::HandleRollActionCancelled(FARActionHandle Handle, EARActionCancelReason Reason)
 {
 	if (Handle == ActiveRollHandle) ClearRollMovement();
+	NotifyRollFinished(Handle, true, Reason);
+}
+
+void AARPlayerCharacter::NotifyRollFinished(FARActionHandle Handle, bool bCancelled, EARActionCancelReason Reason)
+{
+	// Clear before invoking Blueprint: callbacks can reenter, start another roll or destroy us.
+	if (AnnouncedRollHandles.RemoveSingle(Handle) == 0) return;
+	if (bRollEndingPlay || !IsValid(this) || IsActorBeingDestroyed()) return;
+	if (bCancelled) ReceiveRollCancelled(Handle, Reason);
+	else ReceiveRollEnded(Handle);
 }

@@ -1,0 +1,15 @@
+// Copies only the human-approved32px sources. Never regenerates rejected designs.
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const project=path.resolve(__dirname,'../..'),workspace=path.dirname(project),preview='C:/Users/ghksd/.codex/visualizations/2026/09/18/01a0b334-1595-7563-94db-6cc3105685b5',destination=path.join(project,'ArtSource/Items/Weapons/Excalibur/06_Thrust32_20261025');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+function build(){fs.mkdirSync(destination,{recursive:true});const clips=[];
+ function add(id,source,count,pivot,fps,clock){const frames=[];for(let i=0;i<count;i++){const existing=path.join(destination,'Frames/'+id+'_'+String(i).padStart(2,'0')+'.png'),src=fs.existsSync(existing)?existing:source(i),bytes=fs.readFileSync(src);if(bytes.readUInt32BE(16)!==32||bytes.readUInt32BE(20)!==32)throw Error('Not native32 '+src);const file='Frames/'+id+'_'+String(i).padStart(2,'0')+'.png',target=path.join(destination,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);frames.push({file,sha256:sha(bytes)});}clips.push({id,size:32,pivot,fps,clock,frames});}
+ for(const layer of ['full','front','back']){add('AAA_core_'+layer,i=>path.join(preview,'rich-thrust32-assets/AAA/'+layer+'_'+i+'.png'),8,[4,16],30,'attack-generation_then_fixed-peak-and-decay');add('1S_core_'+layer,i=>path.join(preview,'player-bow32-assets/core_'+layer+'_'+i+'.png'),8,[4,16],20,'attack-generation_then_fixed-peak-and-decay');add('1S_wrap_'+layer,i=>path.join(preview,'open-tail32-assets/'+layer+'_'+i+'.png'),8,[8,16],20,'attack-generation_then_fixed-peak-and-decay');}
+ for(const kind of ['AAA','1S'])add(kind+'_particles',i=>path.join(preview,'rich-thrust32-assets/'+kind+'/particles_'+i+'.png'),16,[4,16],40,'player-seconds');
+ add('1S_charge',i=>path.join(preview,'rich-thrust32-assets/1S/charge_'+i+'.png'),12,[4,16],12/.42,'attack-base-seconds_.28_to_.70');
+ const manifest={schema:1,approved:'2026-10-25',nativeFrameSize:[32,32],clips,timing:{birthBaseSeconds:.7,peakPlayerSeconds:.1,minimumDecayFramePlayerSeconds:.04,particlesPlayerSeconds:.4},range:{forwardCm:200,widthCm:75,frontTipCm:237.5},design:{AAA:'rich32 pale core and6 motes','1S':'approved narrow cream-gold core,body-anchored open rear tails,18 motes,11 charge motes',oneSWrapPivot:[8,16]},note:'Each layer is an actual32x32PNG. Composite previews and Unreal world size are separate.'};fs.writeFileSync(path.join(destination,'manifest.json'),JSON.stringify(manifest,null,2));
+ fs.writeFileSync(path.join(destination,'data.js'),'window.ExcaliburApprovedThrustData='+JSON.stringify(manifest)+';\n');
+ const targets=[path.join(workspace,'엑스칼리버/현재확정시안/06_Thrust32_20261025'),path.join(workspace,'HTML/플레이어_현재검토/assets/excalibur-review/approved-thrust32')];for(const target of targets){fs.mkdirSync(target,{recursive:true});fs.cpSync(destination,target,{recursive:true});}
+ console.log(JSON.stringify({success:true,clips:clips.length,frames:clips.reduce((n,c)=>n+c.frames.length,0),destinations:[destination,...targets]}));return manifest;
+}
+module.exports={build};if(require.main===module)build();

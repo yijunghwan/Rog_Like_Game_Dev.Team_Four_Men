@@ -62,6 +62,13 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="AR|Roll") bool TryStartRoll(bool bForceMouseDirection = false);
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetRollCooldownRemaining() const;
+	/** Preview of the next accepted roll. Invalid/nonpositive speed or distance returns zero. */
+	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetCalculatedRollDuration() const;
+	/** Uses the actual root-motion clock, not a second Blueprint timer. Zero when inactive. */
+	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetActiveRollProgress() const;
+	UFUNCTION(BlueprintPure, Category="AR|Roll") bool IsRolling() const;
+	/** Opt-in preserves existing pawns' RollDuration. Stats are snapshotted at acceptance. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Roll") bool bUseRollSpeedStat = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Roll") EARRollDirectionMode RollDirectionMode = EARRollDirectionMode::MovementOrMouse;
 
 	UFUNCTION(BlueprintCallable, Category="AR|Player") void SetGameplayInputBlocked(bool bBlocked);
@@ -83,6 +90,18 @@ public:
 	UPROPERTY(BlueprintAssignable, Category="AR|Player|Aim") FARAimWorldLocationChangedSignature OnAimWorldLocationChanged;
 
 protected:
+	/** Accepted roll only. Direction is the normalized world XY direction actually used;
+	 * Duration is Player seconds and Distance is requested uu, both snapshotted at start.
+	 * A wall can shorten actual travel. The event does not grant evasion or start another action. */
+	UFUNCTION(BlueprintImplementableEvent, Category="AR|Roll|Events", meta=(DisplayName="On Roll Started"))
+	void ReceiveRollStarted(FVector Direction, float Duration, float Distance, FARActionHandle ActionHandle);
+	/** Once after normal action/movement cleanup, only for a roll whose start was announced. */
+	UFUNCTION(BlueprintImplementableEvent, Category="AR|Roll|Events", meta=(DisplayName="On Roll Ended"))
+	void ReceiveRollEnded(FARActionHandle ActionHandle);
+	/** Mutually exclusive with On Roll Ended. No visual callbacks during owner EndPlay. */
+	UFUNCTION(BlueprintImplementableEvent, Category="AR|Roll|Events", meta=(DisplayName="On Roll Cancelled"))
+	void ReceiveRollCancelled(FARActionHandle ActionHandle, EARActionCancelReason Reason);
+
 	void HandleMove(const FInputActionValue& Value);
 	void HandleMoveReleased(const FInputActionValue& Value);
 	void HandleRollPressed(const FInputActionValue& Value);
@@ -90,6 +109,7 @@ protected:
 	UFUNCTION() void HandleRollActionEnded(FARActionHandle Handle);
 	UFUNCTION() void HandleRollActionCancelled(FARActionHandle Handle, EARActionCancelReason Reason);
 	void ClearRollMovement();
+	void NotifyRollFinished(FARActionHandle Handle, bool bCancelled, EARActionCancelReason Reason);
 	void HandleSkillPressed(const FInputActionValue& Value, FGameplayTag InputTag, const UInputAction* InputAction);
 	void HandleActiveRelicSlotPressed(const FInputActionValue& Value, int32 ActiveRelicSlot, int32 SkillIndex, const UInputAction* InputAction);
 	void HandleSkillInputReleased(const FInputActionValue& Value, const UInputAction* InputAction);
@@ -136,6 +156,8 @@ private:
 	friend class FARPlayerDashMovementTest;
 	friend class FARPlayerDashCooldownTest;
 	friend class FARPlayerSkillInputPhasesTest;
+	friend class FARPlayerRollAnimationEventsTest;
+	friend class FARPlayerRollSpeedTest;
 	// Input Action identity -> accepted groups for that press. Release never re-resolves a tag or equipped slot.
 	TMap<const UInputAction*, TArray<FARSkillGroupHandle>> PressedSkillInputs;
 	FVector2D CurrentMoveInput = FVector2D::ZeroVector;
@@ -143,6 +165,11 @@ private:
 	double RollCooldownEndsAt = -1.0;
 	FVector RollDirection = FVector::ZeroVector;
 	FARActionHandle ActiveRollHandle;
+	// Separate from movement ownership: FinishRoll clears movement before action callbacks.
+	// A generic action callback may start a new roll before the old roll's delegate runs.
+	TArray<FARActionHandle> AnnouncedRollHandles;
+	bool bStartingRoll = false;
+	bool bRollEndingPlay = false;
 	FARStatModifierHandle PostHitInvulnerabilityHandle;
 	FDelegateHandle PostHitDamageDelegateHandle;
 	FVector AimWorldLocation = FVector::ZeroVector;

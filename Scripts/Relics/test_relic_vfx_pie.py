@@ -14,6 +14,17 @@ def now():return unreal.ARTimeBlueprintLibrary.get_time_group_seconds(state['a']
 def fx(k,name=None):
     hero=state['a'][k]
     return [a for a in unreal.GameplayStatics.get_all_actors_of_class(hero,v.B.generated_class(v.VISUAL)) if a.get_owner()==hero and (not name or str(a.get_editor_property('VisualId'))==name)]
+
+def canvas_cm(actor):
+    sprite=actor.get_editor_property('RenderComponent').get_flipbook().get_editor_property('key_frames')[0].get_editor_property('sprite')
+    size=sprite.get_editor_property('source_dimension');ppu=sprite.get_editor_property('pixels_per_unreal_unit');scale=actor.get_actor_scale3d()
+    return size.x/ppu*abs(scale.x),size.y/ppu*abs(scale.z)
+
+def shield_axes(actor,label):
+    camera=actor.get_owner().get_component_by_class(unreal.CameraComponent).get_world_rotation()
+    for actual,expected,axis in [(actor.get_actor_forward_vector(),unreal.MathLibrary.get_right_vector(camera),'right'),(actor.get_actor_up_vector(),unreal.MathLibrary.get_up_vector(camera),'up')]:
+        close(unreal.MathLibrary.dot_vector_vector(actual,expected),1,label+' screen '+axis)
+
 def initial():
     a=state['a']
     for k in KEYS:
@@ -30,11 +41,19 @@ def initial():
     damage(a['N086'],a['N086.e'],1);require(fx('N086','FX_N086_chain'),'Queued chain request emits segment');require(fx('N086','FX_N086_impact'),'Queued chain emits impact')
     chain=fx('N086','FX_N086_chain')[0];where=chain.get_actor_location()
     state['chain_diagnostic']=dict(root=str(chain.get_editor_property('root_component')),render=str(chain.get_editor_property('RenderComponent')),position=str(where),transform=str(chain.get_actor_transform()))
-    close(where.x,a['N086.e'].get_actor_location().x+50,'Chain midpoint comes from struck target');close(chain.get_actor_scale3d().x,100/v.ASSETS['FX_N086_chain']['width'],'Chain length uses source and target distance')
+    close(where.x,a['N086.e'].get_actor_location().x+50,'Chain midpoint comes from struck target');close(chain.get_actor_scale3d().x,100*v.base.PIXELS_PER_UNREAL_UNIT/v.ASSETS['FX_N086_chain']['width'],'Chain length uses source and target distance')
     damage(a['N113'],a['N113.e'],1);require(len(fx('N113','FX_N113_chain'))==2,'Two-target chain renders both segments')
     for k in ['N023','N103','N037','N078','N127','N119']:
         result,_=a[k].get_loadout_component().handle_active_relic_slot_input(1,1);require(result.result==unreal.ARRequestResult.SUCCESS,k+' cast')
     require(fx('N078','FX_N078_area'),'Non-damage control wave appears once');require(fx('N127','FX_N127_field'),'Ground field begins on successful cast');require(fx('N119','FX_N119_field'),'Storm field begins on successful cast')
+    close(canvas_cm(fx('N023','FX_N023_projectile')[0])[0],100,'32px projectile canvas is one metre')
+    close(canvas_cm(fx('N127','FX_N127_field')[0])[0],600,'N127 field keeps six-metre diameter')
+    close(canvas_cm(fx('N119','FX_N119_field')[0])[0],500,'N119 field keeps five-metre diameter')
+    close(canvas_cm(fx('N078','FX_N078_area')[0])[0],300,'N078 wave keeps three-metre diameter')
+    close(canvas_cm(chain)[0],100,'N086 chain keeps one-metre length')
+    shield_axes(fx('N010','FX_Shared_shieldSpawn')[0],'Shield spawn')
+    shield_axes(fx('N010','FX_Shared_shieldLoop')[0],'Shield loop')
+
     state['start_world']=now()
 def step(t):
     a=state['a']
@@ -73,6 +92,7 @@ def step(t):
         damage(a['N010.e'],a['N010'],15,apply_on_hit_effects=False)
         require(not fx('N010','FX_Shared_shieldLoop'),'Aggregate depletion ends loop')
         require(len(fx('N010','FX_Shared_shieldBreak'))==1,'Aggregate damage depletion flashes once')
+        shield_axes(fx('N010','FX_Shared_shieldBreak')[0],'Shield break')
         state['done'].add('heal')
     if t>=2.5:
         require(not fx('N023','FX_Shared_root'),'Root marker ends with status')
