@@ -3,6 +3,7 @@
 기준일: 2026-10-08, 저장소 main `8124660`(0.2.0 반영) 기준. 아래 원문을 요약한 것이며, 원문과 코드가 다르면 **현재 코드·에셋을 확인**하고 차이를 보고한다.
 
 - 공통 규칙: [AI전용.md](../../../AI전용.md) 7·8장, [TEAM_DEVELOPMENT_RULES.md](../../../TEAM_DEVELOPMENT_RULES.md)
+- **수정 위치 색인(먼저 볼 것):** [ENEMY_BP_MAP_KO.md](ENEMY_BP_MAP_KO.md) — 에셋·함수·변수·증상별 수정 위치, 변경 기록
 - hhc 가이드: [적 전체](ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html) · [디테일 설정](ENEMY_DETAILS_GUIDE_KO.html) · [이동](ENEMY_MOVEMENT_GUIDE_KO.html) · [액션](ENEMY_ACTION_GUIDE_KO.html) · [테스트 적 안내](TEST_ENEMY_BLUEPRINT_KO.md)
 - 관련: [이동 주의점](../precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html) · [적 스폰](../environment/ENEMY_SPAWN_GUIDE_KO.html) · [CC·경직](../common/CC_STAGGER_GUIDE_KO.html) · [피해 공식](../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html) · [액션 생명주기](../precautions/ACTION_LIFECYCLE_GUIDE_KO.html) · [시간 그룹](../precautions/TIME_GROUP_GUIDE_KO.html) · [전체 노드 검색](../common/BLUEPRINT_NODE_SEARCH_KO.html)
 - 폴더 규칙: `Content/Game/Objects/Characters/Enemies/폴더 설명!.md`, `_Template/폴더 설명!.md`, `Content/Game/Art/Characters/Enemies/폴더 설명!.md`
