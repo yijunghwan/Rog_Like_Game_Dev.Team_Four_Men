@@ -2,9 +2,11 @@
 
 현재 시작 맵은 `Test_Level2`다. 프로젝트 기본과 기존 테스트 맵·엑스칼리버 시험장·던전 `LevelTestXY`는 테스트2의 기존 `BP_TestPlayer` 게임모드를 재사용해 `BP_Player_Pixel`을 생성한다. 게임모드·플레이어 에셋은 그대로이며 시작 설정과3개 맵의 GameMode Override만 변경했다.
 
+**0.5.0 (hhc 작업 브랜치)**: 0.4.0에 적 콘텐츠(2층 오크 주술사 4속성·공용 장판/토네이도, 3층 골렘 계열)를 더한 작업분이다. 아래 0.4.0 설명은 그 기준본에 대한 것이다.
+
 이 작업 브랜치는 0.3.3 이후의 플레이어·엑스칼리버 로컬 작업과 미정식0.3.4 작업분을 합친 **0.4.0**이다. [0.3.3 대비 패치노트](Docs/History/PATCH_NOTES_0_4_0_KO.md)와 [통합 검사 기록](Docs/Integration/UPDATE034_INTEGRATION_KO.md)을 확인한다. 원래 프로젝트 폴더는 유지하며 main/update 반영과 릴리스 태그 생성은 별도다.
 
-현재 버전: **0.4.0** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 버전: **0.5.0** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
 0.4.0에는 로컬 후속 **0.3.3.3**까지 포함했다. 별도 HTML 연출은 **0.3.3.0**으로 게임과 구분한다. 달리기·마우스 검 대기·효과 앞뒤는 [로컬 기록](LOCAL_PATCHES.md) 및 [표시 설정](Docs/Content/Player/PLAYER_LOCAL_0333_KO.md), 구르기·먼지 기본 연결은 [0.3.3.2 안내](Docs/Content/Player/PLAYER_LOCAL_0332_KO.md)를 따른다. 과거 문서의 버전은 제작 당시 이력이다.
 
