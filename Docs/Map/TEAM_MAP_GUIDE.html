@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RogueLike 맵 시스템 | 팀원 연결 가이드</title>
+<style>
+:root{--ink:#202326;--muted:#60676c;--line:#dde2e4;--paper:#fff;--wash:#f4f6f6;--green:#116a50;--amber:#865e0b;--red:#a93232}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif;font-size:15px;line-height:1.8;letter-spacing:0}
+a{color:var(--green);text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #278bc0;outline-offset:3px}
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);max-width:1400px;margin:auto}
+aside{border-right:1px solid var(--line);background:#fafbfb;padding:26px 20px;min-height:100vh}
+.side-inner{position:sticky;top:24px}.brand{font-size:19px;font-weight:700;margin:0}.sub{font-size:12px;color:var(--muted);margin:3px 0 20px}
+nav a{display:block;text-decoration:none;color:#42494d;padding:8px 6px;border-bottom:1px solid #edf0f1;font-size:13px}
+nav a:hover{color:var(--green);background:#edf5f2}.side-footer{font-size:12px;margin-top:24px;color:var(--muted)}
+main{min-width:0;padding:32px 46px 70px}.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--muted);font-size:12px}
+button{font:inherit;font-size:13px;padding:7px 12px;background:white;color:var(--ink);border:1px solid #b8c2c5;border-radius:4px;cursor:pointer}
+button:hover{background:var(--wash)}h1{font-size:34px;line-height:1.35;margin:18px 0 12px;font-weight:700;overflow-wrap:anywhere}
+.lead{max-width:780px;color:#485158;margin:0 0 23px}.searchbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:15px 0 23px;border-bottom:1px solid var(--line)}
+.searchbar label{font-size:13px;font-weight:700}.searchbar input{font:inherit;width:280px;max-width:100%;min-width:0;padding:8px 10px;border:1px solid #b8c2c5;border-radius:4px}
+.searchbar output{font-size:12px;color:var(--muted)}section{border-bottom:1px solid var(--line);padding:28px 0;scroll-margin-top:24px}
+h2{font-size:23px;line-height:1.45;margin:0 0 16px}h3{font-size:17px;line-height:1.5;margin:23px 0 9px}
+p{margin:10px 0}ul,ol{padding-left:23px;margin:10px 0}li{margin:7px 0}
+code{font-family:Consolas,monospace;font-size:.91em;overflow-wrap:anywhere;color:#24483e;background:#f0f5f3;padding:1px 4px;border-radius:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;padding:15px 18px;border-left:3px solid var(--green);background:var(--wash);font-family:Consolas,"Malgun Gothic",monospace;font-size:13px;line-height:1.85}
+pre code{background:none;padding:0;color:var(--ink);font-size:inherit}
+.table-wrap{max-width:100%;overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.65}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--wash);font-weight:700}table.api{min-width:580px}.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:3px;background:#e7f3ed;color:var(--green);white-space:nowrap}
+.tag.review{background:#fbf2dc;color:var(--amber)}.tag.todo{background:#edf0f1;color:#566269}
+.note{padding:12px 16px;margin:16px 0;border-left:3px solid #b3c0c4;background:#f6f8f8;font-size:14px}
+.note.important{border-color:var(--red);background:#fcf3f3}.note.good{border-color:var(--green);background:#eff7f3}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.flow span{padding:4px 0;font-size:13px;font-weight:700}.flow b{color:#7d898e;font-weight:400}
+figure{margin:16px 0}.atlas{display:block;width:512px;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--line);background:#26302a}
+figcaption{font-size:12px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.checks{list-style:none;padding:0}.checks li{padding:7px 0;border-bottom:1px solid #edf0f1}.checks label{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.checks input{width:17px;height:17px;flex:0 0 17px;margin-top:5px;accent-color:var(--green)}
+footer{font-size:12px;color:var(--muted);padding-top:25px}.empty{display:none;padding:35px 0;color:var(--muted)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:1000px){main{padding:28px 28px 55px}.shell{grid-template-columns:200px minmax(0,1fr)}aside{padding:23px 15px}}
+@media(max-width:720px){.shell{display:block}aside{min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:16px 20px}.side-inner{position:static}
+.brand{font-size:17px}.sub{margin:0 0 10px}nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{padding:3px 0;font-size:12px;border:0}
+.side-footer{display:none}main{padding:22px 20px 45px}h1{font-size:28px}h2{font-size:21px}.searchbar input{width:100%}
+.topline{align-items:flex-start}.table-wrap{margin-right:0}th,td{padding:9px 8px}pre{padding:12px;font-size:12px}}
+@media print{html{scroll-behavior:auto}body{font-size:10pt}.shell{display:block;max-width:none}aside,.searchbar,.print-button,.empty{display:none!important}
+main{padding:0}section,section[hidden]{display:block!important;padding:14px 0}h1{font-size:24pt}h2{font-size:16pt}
+h2,h3{break-after:avoid}tr,figure,.note{break-inside:avoid}.table-wrap{overflow:visible}table.api{min-width:0}
+pre{font-size:9pt}.atlas{width:384px}.tag{white-space:normal}a{color:inherit}footer{font-size:9pt}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside aria-label="문서 목차"><div class="side-inner">
+<p class="brand">RogueLike</p><p class="sub">맵 시스템 · 팀원 연결 가이드</p>
+<nav>
+<a href="#changes">01 추가된 기능</a><a href="#setup">02 적용 전 준비</a>
+<a href="#stage">03 스테이지 담당</a><a href="#enemy">04 적 생성·처치 담당</a>
+<a href="#boss">05 보스 담당</a><a href="#doors">06 문과 출구 동작</a>
+<a href="#state">07 기록과 참조 수명</a><a href="#navigation">08 이동·내비게이션</a>
+<a href="#tests">09 테스트·전달 점검</a><a href="#limits">10 현재 범위</a>
+</nav>
+<p class="side-footer">2026.10.10 기준<br>상세 구조: <a href="AI_MAP_HANDOFF.md">AI 인수인계 MD</a><br>기준 프로젝트: UE 5.8.2</p>
+</div></aside>
+<main>
+<header>
+<div class="topline"><span>TEAM HANDOFF / 2026.10.10</span><button class="print-button" id="printButton" type="button">인쇄 / PDF</button></div>
+<h1>맵 시스템 연결 가이드</h1>
+<p class="lead">2026.10.13 후속: 현재 팀 프로젝트에서는 <code>/Game/LevelTestXY</code>를 열고 Play하면 기존 팀 플레이어가 자동 생성됩니다. 플레이어 연결·이동·구르기·문 왕복 검증은 <a href="TEAM_PLAYER_INTEGRATION_KO.md">현재 플레이어 연결 기록</a>을 먼저 확인하세요. 아래 테스트 Pawn 미연결 설명은 원래 전달 당시 기록입니다. 실제 적과 다음 층 진행은 아직 후속 연결 대상입니다.</p>
+<p class="lead">랜덤 방·타일 배치 이후 추가된 방 크기, 전투 잠금, 문 애니메이션, 보스 출구를 팀원의 스테이지·적 시스템에 연결하는 방법입니다. 기존 Blueprint를 활용하며, 실제 적 생성과 다음 스테이지 진행은 담당자가 연결합니다.</p>
+<div class="searchbar"><label for="search">문서 검색</label><input type="search" id="search" placeholder="예: RegisterEnemy, 재방문, 실패" autocomplete="off"><button id="resetSearch" type="button">초기화</button><output id="searchCount" aria-live="polite">전체 10개 항목</output></div>
+</header>
+<p class="empty" id="emptyState">일치하는 항목이 없습니다.</p>
+
+<section id="changes" data-search>
+<h2>01. 랜덤 배치 이후 추가된 기능</h2>
+<div class="table-wrap"><table><thead><tr><th>기능</th><th>추가된 내용</th><th>확인 상태</th></tr></thead><tbody>
+<tr><td>XY 평면 이동</td><td>바닥, 플레이어, 문, Spawn 위치를 XY로 전환. 벽 충돌과 방 이동 유지.</td><td><span class="tag">플레이 확인</span></td></tr>
+<tr><td>방 타입별 크기</td><td>Treasure·Shop 11×11, 기본 15×15, Boss 25×25. 문·진입 위치도 크기에 맞게 계산.</td><td><span class="tag">플레이 확인</span></td></tr>
+<tr><td>스테이지 시작 API</td><td>방 수·Treasure 수를 받아 배치 생성 후 Start 방 로딩. 배치 생성 실패 시 기존 설정 복원.</td><td><span class="tag review">노드 검토</span></td></tr>
+<tr><td>전투 문 잠금</td><td>적 등록·처치 목록으로 잠금 관리. 생성 완료와 적 0명을 함께 확인. Start 전투 제외.</td><td><span class="tag">임시 Actor 테스트 보고</span></td></tr>
+<tr><td>재방문 기록</td><td>전투 클리어 좌표를 관리자에 보관. 클리어 방 재방문 시 전투 시작 거절.</td><td><span class="tag">사용자 긍정 보고</span></td></tr>
+<tr><td>일반 문 애니메이션</td><td>8프레임 닫힘·열림. 잠금 즉시 차단, 열림 완료 후 이동 감지 활성화.</td><td><span class="tag review">최신 노드 검토</span></td></tr>
+<tr><td>보스 스테이지 출구</td><td>유일한 입구 반대편에 3타일 출구. 보스 처치와 전체 적 정리 후 열림 애니메이션.</td><td><span class="tag review">최신 노드 검토</span></td></tr>
+<tr><td>출구 요청 이벤트</td><td>완료된 출구에 플레이어 진입 시 디스패처 발행. 중복 요청 잠금과 실패·취소 해제 제공.</td><td><span class="tag">초기 요청 테스트 확인</span></td></tr>
+<tr><td>NavMesh 기반 준비</td><td>동적 방 교체와 내비게이션 생성 범위 준비, 타일 풀 부족 해결.</td><td><span class="tag">표시·방 교체 확인</span></td></tr>
+</tbody></table></div>
+<p class="note">문서의 “노드 검토”는 연결·입력값을 확인했다는 뜻입니다. 최신 일반 문·보스 출구 애니메이션의 최종 플레이 결과와 실제 팀원 적 AI는 별도 검증 대상입니다.</p>
+<div class="table-wrap"><table><thead><tr><th>방 타입</th><th>전체 타일 크기</th><th>월드 크기</th></tr></thead><tbody>
+<tr><td>Treasure / Shop</td><td>11×11</td><td>352×352</td></tr>
+<tr><td>Start / Normal 등</td><td>15×15</td><td>480×480</td></tr>
+<tr><td>Boss</td><td>25×25</td><td>800×800</td></tr>
+</tbody></table></div><p>타일 한 칸은 32이며, 위 크기는 외곽 벽을 포함합니다. Boss·Shop·Treasure는 이웃이 하나인 막다른 방으로 배치됩니다.</p>
+</section>
+
+<section id="setup" data-search>
+<h2>02. 적용 전 준비</h2>
+<ol>
+<li><code>/Game/LevelTestXY</code>를 기준으로 확인하고, 실제 사용할 <code>BP_RoomManager</code> 인스턴스 참조를 보관합니다.</li>
+<li>관리자의 <code>RoomClass</code>는 <code>BP_RoomBase_XY</code>를 사용합니다. 방은 <code>BP_RoomBase</code>의 자식입니다.</li>
+<li>실제 플레이어를 <code>PlayerRef</code>에 연결합니다. 기본 BeginPlay는 <code>BP_TestPlayer</code> Cast를 사용하므로 다른 계열 플레이어라면 초기화·참조 타입·출구 비교를 함께 조정합니다.</li>
+<li>외부 StageController가 처음 시작한다면 기존 BeginPlay의 <code>StartStage(15,2)</code> 호출을 교체합니다. PlayerRef 초기화는 유지하고 첫 스테이지를 두 번 시작하지 않습니다.</li>
+<li>Blueprint와 변경한 레벨을 컴파일·저장합니다. 레벨이 External Actor를 사용하므로 변경된 레벨 관련 파일도 프로젝트와 함께 전달합니다.</li>
+</ol>
+<h3>팀원이 주로 사용할 에셋</h3>
+<div class="table-wrap"><table><thead><tr><th>에셋</th><th>역할</th></tr></thead><tbody>
+<tr><td><code>BP_RoomManager</code></td><td>배치·타입·현재 방·클리어 기록·스테이지 요청</td></tr>
+<tr><td><code>BP_RoomBase_XY</code></td><td>타일 크기·문·전투 적 목록·문/출구 애니메이션</td></tr>
+<tr><td><code>BP_Door</code>와 방향별 자식</td><td>일반 방 이동 감지</td></tr>
+<tr><td><code>BP_TestPlayer_Child_XY</code></td><td>검증용 XY 플레이어</td></tr>
+<tr><td><code>BP_DebugEnemy</code></td><td>검증용 표시 Actor. 실제 몬스터나 AI가 아님</td></tr>
+</tbody></table></div>
+<p class="note good">함수의 Target을 구분하세요. <strong>스테이지·보스 기록 API는 RoomManager</strong>, <strong>적 등록·전투 API는 현재 XY 방</strong>입니다.</p>
+</section>
+
+<section id="stage" data-search>
+<h2>03. 스테이지 담당: 시작과 다음 스테이지 연결</h2>
+<div class="table-wrap"><table class="api"><thead><tr><th>관리자 함수</th><th>입력</th><th>반환 / 사용 목적</th></tr></thead><tbody>
+<tr><td><code>StartStage</code></td><td>TotalRoomCount: Integer<br>TreasureCount: Integer</td><td>Success: Boolean<br>배치 생성 후 Start=(0,0) 방 로딩</td></tr>
+<tr><td><code>BuildStageLayout</code></td><td>동일</td><td>Success: Boolean<br>배열 생성만 수행. 실제 시작은 StartStage 사용</td></tr>
+<tr><td><code>ReleaseStageExitRequest</code></td><td>없음</td><td>대기 요청 잠금 해제</td></tr>
+<tr><td><code>OnStageExitRequested</code></td><td>BossRoomCoord: Int Point</td><td>출구에서 보내는 이벤트 디스패처</td></tr>
+</tbody></table></div>
+<h3>첫 스테이지</h3>
+<pre><code>PlayerRef 초기화
+→ RoomManager.StartStage(TotalRoomCount=15, TreasureCount=2)
+→ Success 확인
+→ 성공 후 새 방의 적 생성 처리 연결</code></pre>
+<p><code>TreasureCount ≥ 0</code>, <code>TotalRoomCount ≥ TreasureCount + 3</code>이어야 합니다. 생성은 최대 50번 재시도하며, 배치 조건을 못 맞추면 false입니다.</p>
+<h3>출구 요청 수신</h3>
+<ol>
+<li>실제 RoomManager의 <code>OnStageExitRequested</code>에 <code>Bind Event</code>를 한 번 연결합니다. 수신 Custom Event에는 BossRoomCoord 입력이 생깁니다.</li>
+<li>수신 이벤트에서 다음 스테이지의 방 수·Treasure 수를 준비하고 같은 관리자의 <code>StartStage</code>를 호출합니다.</li>
+<li>Success=true이면 스테이지 번호를 확정하고 다음 로직을 진행합니다. false이면 번호를 유지하고 <code>ReleaseStageExitRequest</code>를 호출합니다.</li>
+<li>취소한 요청도 Release를 호출합니다. 최종 스테이지는 담당자의 게임 완료 흐름으로 분기합니다.</li>
+</ol>
+<pre><code>OnStageExitRequested(BossRoomCoord)
+→ 다음 스테이지 설정 선택
+→ StartStage(다음 방 수, 다음 Treasure 수)
+→ 성공: 번호 확정 / 새 스테이지 시작
+→ 실패: 번호 유지 / ReleaseStageExitRequest</code></pre>
+<p class="note important"><strong>테스트 바인딩을 교체하세요.</strong> 기존 DebugStageExitRequested는 출력 후 Pending을 바로 해제합니다. 실제 전환 수신 이벤트와 함께 바인딩하면 중복 요청 잠금이 풀릴 수 있습니다.</p>
+<h3>반환값과 실패 범위</h3>
+<p><code>RequestStageExit.Accepted</code>는 요청을 전달했다는 뜻이며 전환 성공이 아닙니다. 디스패처 자체에는 성공 반환이 없습니다. 수신 이벤트가 없어도 현재 요청 함수는 Pending을 켤 수 있습니다.</p>
+<p><code>StartStage.Success</code>는 현재 배치 생성·LoadRoom 호출 완료를 뜻합니다. Actor Spawn 실패나 AI 준비까지 검증하는 값은 아닙니다. 배치 생성 실패 시 기존 배열·설정과 방을 유지하며 클리어 기록도 유지합니다.</p>
+<p>Release는 Pending만 해제합니다. 플레이어 위치는 복원하지 않으며 재요청은 감지 영역에서 나갔다 다시 들어올 때 발생합니다. 전환 중 이동 제한과 실패 후 플레이어 배치는 담당 컨트롤러에서 결정합니다.</p>
+</section>
+
+<section id="enemy" data-search>
+<h2>04. 적 담당: 생성과 처치 연결</h2>
+<p>RoomManager의 <code>CurrentRoom</code>을 <code>Cast To BP_RoomBase_XY</code>한 결과를 보관합니다. 아래 함수는 모두 <strong>해당 방 인스턴스</strong>가 Target입니다.</p>
+<div class="table-wrap"><table class="api"><thead><tr><th>방 함수</th><th>입력</th><th>반환 / 호출 시점</th></tr></thead><tbody>
+<tr><td><code>BeginEncounter</code></td><td>없음</td><td>Accepted: Boolean<br>적 생성 시작 전. true일 때만 생성</td></tr>
+<tr><td><code>RegisterEnemy</code></td><td>EnemyActor: Actor Object Reference</td><td>Accepted: Boolean<br>생성한 각 적 등록</td></tr>
+<tr><td><code>EndEnemySpawn</code></td><td>없음</td><td>모든 초기 생성·등록이 끝났을 때</td></tr>
+<tr><td><code>NotifyEnemyDefeated</code></td><td>EnemyActor: Actor Object Reference</td><td>Accepted: Boolean<br>적 처치 확정 시 등록 목록에서 제거</td></tr>
+</tbody></table></div>
+<h3>적 생성 순서</h3>
+<pre><code>방 로딩·플레이어 진입 배치 완료 / 방 변경 플래그=false
+→ BeginEncounter(Target=방)
+→ Accepted가 true인 경우에만 Spawn Actor
+→ 각 Spawn.ReturnValue를 RegisterEnemy에 전달
+→ 모든 생성·등록 완료 후 EndEnemySpawn</code></pre>
+<p>Start 방, 이미 클리어한 방, 이미 진행 중인 전투에서는 BeginEncounter가 false입니다. 외부에서 이 반환값을 무시하고 직접 스폰하면 이 규칙을 우회하므로 생성 분기를 반드시 연결합니다.</p>
+<p>0명을 생성해도 EndEnemySpawn은 호출합니다. 현재 동작은 문을 다시 열고 그 방을 전투 클리어로 기록하는 것입니다. Shop/Treasure의 적 생성 여부는 담당자의 정책이며, API가 고정으로 제외하는 것은 Start뿐입니다.</p>
+<h3>적 처치 순서</h3>
+<pre><code>적 처치 확정
+→ 등록 당시 보관한 방.NotifyEnemyDefeated(해당 적)
+→ 사망 연출 / Destroy Actor</code></pre>
+<p>등록은 Add Unique라 중복으로 적 수가 늘지 않습니다. 처치는 실제 Remove Item이 성공한 경우만 검사하며 중복 알림은 false입니다. 처치 알림의 Accepted=true는 처리 성공이며 “마지막 적이었다”는 뜻은 아닙니다.</p>
+<p class="note important"><strong>파괴 전에 알림을 보내세요.</strong> 강제 Destroy·디스폰이 자동으로 목록을 비우지 않습니다. 방 교체 때 생성한 적을 정리하는 책임도 적 시스템에 있습니다.</p>
+<h3>추가 소환과 생성 완료</h3>
+<p>전투 중 보스가 소환한 적도 RegisterEnemy로 등록할 수 있습니다. 단, 마지막 적이 없어져 전투가 종료되면 이후 등록은 거절됩니다. 비동기 소환 예약이나 웨이브 사이 공백이 있다면 생성 대기 상태를 종료 조건에 포함하도록 추가 연결해야 합니다.</p>
+<p>현재 방 로딩 완료 이벤트나 자동 스폰은 제공되지 않습니다. 일반 방 이동마다 <code>LoadRoom</code>의 마지막 방 변경 플래그 해제 이후에 담당자의 스폰 처리를 연결합니다. 필요하다면 별도 준비 완료 이벤트를 추가할 수 있습니다.</p>
+</section>
+
+<section id="boss" data-search>
+<h2>05. 보스 담당: 보스와 잡몹을 모두 처리하기</h2>
+<p><strong>보스와 잡몹을 같은 AliveEnemies 목록에 등록합니다.</strong> 보스용 목록을 따로 만들 필요는 없습니다. 보스 처치 사실만 관리자에 추가로 알립니다.</p>
+<pre><code>보스 생성: 일반 적과 동일하게 RegisterEnemy
+보스 사망:
+  RoomManager.NotifyBossDefeated(BossRoomCoord)
+  → 등록 당시 방.NotifyEnemyDefeated(보스 Actor)
+  → 사망 연출 / 삭제
+
+잡몹 사망:
+  등록 당시 방.NotifyEnemyDefeated(잡몹 Actor)</code></pre>
+<p>BossRoomCoord는 보스 생성 시 보관한 <strong>Int Point 방 좌표</strong>입니다. 배열 인덱스나 Actor 월드 위치를 전달하지 않습니다. 보스 알림은 현재 보스방에 대한 것만 받아들입니다.</p>
+<div class="table-wrap"><table><thead><tr><th>상황</th><th>일반 문</th><th>스테이지 출구</th></tr></thead><tbody>
+<tr><td>보스 처치, 잡몹 생존</td><td>잠금 유지</td><td>잠금 유지</td></tr>
+<tr><td>잡몹 처치, 보스 생존</td><td>잠금 유지</td><td>잠금 유지</td></tr>
+<tr><td>생성 완료·적 0명, 보스 처치 알림 없음</td><td>열림 애니메이션</td><td>잠금 유지</td></tr>
+<tr><td>생성 완료·적 0명·보스 처치 기록 있음</td><td>열림 애니메이션</td><td>열림 애니메이션 후 사용 가능</td></tr>
+</tbody></table></div>
+<p>보스를 Destroy만 하고 NotifyEnemyDefeated를 생략하면 목록이 남습니다. 반대로 일반 처치 알림만 보내고 NotifyBossDefeated를 생략하면 보스 출구가 열리지 않습니다.</p>
+<p>기존 K 키 테스트는 보스 처치 기록만 추가합니다. 목록에서 보스를 제거하는 알림과 같은 동작이 아닙니다.</p>
+</section>
+
+<section id="doors" data-search>
+<h2>06. 문과 출구: 그림·통행·감지를 분리</h2>
+<h3>일반 문</h3>
+<div class="flow"><span>잠금 요청</span><b>→</b><span>즉시 통행 차단·감지 해제</span><b>→</b><span>닫힘 애니메이션</span></div>
+<div class="flow"><span>해제 요청</span><b>→</b><span>차단 유지·열림 애니메이션</span><b>→</b><span>완료 후 통행·감지 허용</span></div>
+<p>전투 중에는 이웃 없는 벽을 문으로 바꾸지 않습니다. Connected 변수는 이웃 존재 여부이며 CombatLocked와 별개입니다. 현재 재생 중 요청이 반대로 바뀌면 Timeline은 같은 위치에서 재생 방향을 바꿉니다.</p>
+<h3>3타일 보스 출구</h3>
+<p>보스방의 유일한 입구 반대편 벽 중앙 세 칸을 사용합니다. 일반 이동용 RequestMove 대신 <code>OnStageExitRequested</code>로 스테이지 전환을 요청합니다.</p>
+<pre><code>보스 처치 기록 AND 전체 전투 클리어
+→ 출구 열림 애니메이션
+→ Frame 7 확정 / 충돌 갱신
+→ StageExitUnlocked=true
+→ StageExitBlocker 해제
+→ StageExitTrigger 감지 활성화
+→ 플레이어 진입 시 요청 발행</code></pre>
+<p>일반 문은 클리어 방 재방문 시 열린 상태입니다. 보스 출구는 현재 구현에서 재방문 시 닫힌 그림으로 배치된 뒤 열림 애니메이션을 다시 재생합니다.</p>
+<figure><img class="atlas" src="data:image/png;base64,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" alt="실제 문 타일 이미지. 네 방향별 8프레임이며 왼쪽은 닫힘, 오른쪽은 열림." width="256" height="128"><figcaption>프로젝트의 실제 32px 문 에셋. 이미지 행 순서: Up / Right / Down / Left. 각 행은 닫힘에서 열림으로 진행합니다.</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th>방향</th><th>닫힌 타일</th><th>열린 타일</th><th>프레임 계산</th></tr></thead><tbody>
+<tr><td>Up</td><td>0</td><td>7</td><td>Frame</td></tr><tr><td>Down</td><td>16</td><td>23</td><td>16 + Frame</td></tr>
+<tr><td>Left</td><td>24</td><td>31</td><td>24 + Frame</td></tr><tr><td>Right</td><td>8</td><td>15</td><td>8 + Frame</td></tr>
+</tbody></table></div>
+<p>Timeline은 0.56초, Frame 0~7입니다. 3타일 출구는 같은 문 그림을 세 칸 반복한 형태입니다. 별도 대형 문 그림은 아닙니다.</p>
+<p class="note">전투나 출구 애니메이션을 담당 코드에서 직접 SetDoorEnabled로 덮어쓰지 마세요. 적 등록·처치와 보스 알림 API를 사용하면 상태와 완료 시점이 함께 관리됩니다.</p>
+</section>
+
+<section id="state" data-search>
+<h2>07. 클리어 기록과 참조 수명</h2>
+<div class="table-wrap"><table><thead><tr><th>상태</th><th>보관 위치</th><th>뜻</th></tr></thead><tbody>
+<tr><td><code>ClearedEncounterRoomCoords</code></td><td>RoomManager</td><td>적 생성 완료·목록 0명으로 전투가 끝난 방</td></tr>
+<tr><td><code>ClearedBossRoomCoords</code></td><td>RoomManager</td><td>보스 처치 알림을 받은 보스방</td></tr>
+<tr><td><code>StageExitRequestPending</code></td><td>RoomManager</td><td>출구 요청을 전달하고 처리 중인 상태</td></tr>
+<tr><td><code>AliveEnemies</code></td><td>현재 XY 방</td><td>등록한 적 Actor 목록</td></tr>
+<tr><td><code>StageExitOpening / Unlocked</code></td><td>현재 XY 방</td><td>출구 재생 중 / 재생 완료·사용 가능</td></tr>
+</tbody></table></div>
+<p>방 하나만 원점에 존재하며, 이동할 때 기존 방 Actor를 제거하고 새 방을 생성합니다. <strong>Actor 참조가 그대로 살아 있다고 가정하지 마세요.</strong> 새 방의 적 생성 시 새 참조를 받고, 기존 방과 적을 정리합니다.</p>
+<p>두 클리어 배열은 새 스테이지 배치 생성 성공 시에만 비워집니다. 실패하면 현재 방의 기록을 유지합니다. 저장 파일이나 게임 재실행까지 보존되는 영구 기록은 아닙니다.</p>
+<h3>방 좌표와 월드 방향</h3>
+<div class="table-wrap"><table><thead><tr><th>방향</th><th>논리 방 좌표</th><th>실제 월드 이동</th></tr></thead><tbody>
+<tr><td>Up</td><td>(0,+1)</td><td>-Y</td></tr><tr><td>Down</td><td>(0,-1)</td><td>+Y</td></tr>
+<tr><td>Left</td><td>(-1,0)</td><td>-X</td></tr><tr><td>Right</td><td>(+1,0)</td><td>+X</td></tr>
+</tbody></table></div>
+<p>논리 좌표를 월드 좌표로 해석하거나 부호를 통일하지 않습니다. TileMap Roll은 -90입니다.</p>
+</section>
+
+<section id="navigation" data-search>
+<h2>08. 실제 캐릭터 이동과 내비게이션</h2>
+<ul>
+<li>실제 플레이어·적의 이동 충돌은 문 차단 박스의 <strong>WorldStatic</strong> 채널을 Block해야 합니다. 테스트 플레이어는 Sweep 이동을 사용합니다.</li>
+<li>문 감지 Box와 StageExitTrigger는 Overlap용이며 Navigation 장애물이 아닙니다. DoorBlocker와 StageExitBlocker는 통행 차단과 Navigation 반영용입니다.</li>
+<li>Recast Runtime Generation은 <code>Dynamic</code>입니다. Fixed Tile Pool Size=true, Tile Pool Size=64로 초기 타일 풀 부족을 해결했습니다.</li>
+<li>보스방은 800×800입니다. NavMeshBoundsVolume Brush X/Y=1000이 안내값이며 실제 최종 레벨 적용 여부를 확인합니다.</li>
+<li>AgentRadius·AgentHeight는 실제 적 체형에 맞춰 조정해야 합니다. AI MoveTo, 장애물 우회, 문 잠금 때의 경로 갱신은 실제 적으로 검증합니다.</li>
+<li>직교 카메라의 확대 정도는 Ortho Width로 조절합니다. 보스방 전체 표시용 1600은 안내 예시이며 고정 최종값이 아닙니다.</li>
+</ul>
+<p>NavMesh가 전체 방에 표시되고 방 교체 후 생성되는 것은 확인됐습니다. 실제 적 AI 검증이나 잔여 재빌드 경고 해결까지 완료된 것으로 간주하지 않습니다.</p>
+</section>
+
+<section id="tests" data-search>
+<h2>09. 테스트와 전달 점검</h2>
+<h3>현재 테스트 키</h3>
+<div class="table-wrap"><table><thead><tr><th>키</th><th>동작</th></tr></thead><tbody>
+<tr><td>J</td><td>현재 방 전투 시작 시도, 임시 Actor 두 개 등록, 생성 완료 알림</td></tr>
+<tr><td>U / O</td><td>첫 번째 / 두 번째 임시 Actor 처치 알림 후 삭제</td></tr>
+<tr><td>K</td><td>현재 좌표의 보스 처치 기록만 추가</td></tr>
+</tbody></table></div>
+<p>테스트 키는 RoomManager Auto Receive Input=Player0에서 사용합니다. 실제 적·컨트롤러 연결 후에는 임시 입력 경로를 제거하거나 비활성화합니다.</p>
+<h3>검증 시나리오</h3>
+<ol>
+<li>Start에서 J: 전투 거절, 문 상태 유지.</li>
+<li>일반 방에서 J → U → O: 즉시 잠금, 한 명 남으면 유지, 마지막 처치 후 열림 완료에만 이동 허용.</li>
+<li>같은 방 재방문 후 J: 전투 거절, 기존 클리어 기록 유지.</li>
+<li>Boss에서 J → K → U: 출구 잠금 유지. O 후 출구 애니메이션 완료에만 요청 허용.</li>
+<li>Boss에서 J → U → O: 일반 문만 열림. 이후 K로 보스 기록을 추가하면 출구 열림.</li>
+<li>실제 다음 스테이지 생성 성공: Start로 이동, 두 클리어 배열 초기화.</li>
+<li>실패·취소: 기존 방과 기록 유지, Pending 해제 후 재진입 요청 가능.</li>
+</ol>
+<h3>팀 적용 체크</h3>
+<ul class="checks">
+<li><label><input type="checkbox" data-check="player"><span>실제 PlayerRef와 RoomClass를 설정하고 플레이어 충돌 채널을 확인했다.</span></label></li>
+<li><label><input type="checkbox" data-check="stage"><span>첫 스테이지 자동 호출 중복을 제거하고 실제 출구 수신 이벤트를 바인딩했다.</span></label></li>
+<li><label><input type="checkbox" data-check="debug"><span>DebugStageExitRequested 바인딩과 임시 적 생성·키 입력을 실제 경로에서 제외했다.</span></label></li>
+<li><label><input type="checkbox" data-check="enemy"><span>BeginEncounter 반환값, 각 적 등록, 생성 완료, 처치 전 알림을 연결했다.</span></label></li>
+<li><label><input type="checkbox" data-check="boss"><span>보스도 적 목록에 등록하고 보스 기록 알림과 일반 처치 알림을 모두 연결했다.</span></label></li>
+<li><label><input type="checkbox" data-check="life"><span>방 교체·강제 삭제 때 적 정리와 참조 수명을 처리했다.</span></label></li>
+<li><label><input type="checkbox" data-check="animation"><span>최신 일반 문·보스 출구의 애니메이션 완료 전후 통행과 감지를 플레이로 확인했다.</span></label></li>
+<li><label><input type="checkbox" data-check="failure"><span>생성 실패·취소·최종 스테이지와 실제 적 AI 이동을 확인했다.</span></label></li>
+<li><label><input type="checkbox" data-check="save"><span>변경 Blueprint와 레벨을 컴파일·저장하고 프로젝트 파일을 함께 전달했다.</span></label></li>
+</ul>
+</section>
+
+<section id="limits" data-search>
+<h2>10. 현재 범위와 AI 인수인계</h2>
+<div class="table-wrap"><table><thead><tr><th>맵 작업에서 제공</th><th>팀원이 연결·완성</th></tr></thead><tbody>
+<tr><td>방·타일 배치, 타입별 크기, 방 이동</td><td>실제 캐릭터와 적의 스폰 정책</td></tr>
+<tr><td>등록 적 목록과 전투 잠금·재방문 기록</td><td>적 AI·체력·사망·소환 예약·삭제 정리</td></tr>
+<tr><td>일반 문·3타일 출구 프레임과 감지 타이밍</td><td>실제 플레이 검증, 최종 문 연출 조정</td></tr>
+<tr><td>StartStage와 출구 요청 디스패처</td><td>스테이지 데이터·번호·최종 완료·전환 중 플레이어 처리</td></tr>
+</tbody></table></div>
+<p>네트워크 복제, 영구 저장, 일반 방 준비 완료 이벤트, 로딩 실패까지 보장하는 완전 롤백, 자동 적 스폰은 현재 제공 기능이 아닙니다.</p>
+<p>AI에게 작업을 이어 맡길 때는 <a href="AI_MAP_HANDOFF.md">AI_MAP_HANDOFF.md</a>를 먼저 읽도록 요청하세요. 함수 계약, 변수, 좌표, 내부 연결과 남은 검증을 기록했습니다. 이 HTML과 MD를 같은 폴더에 두면 링크를 따라갈 수 있습니다.</p>
+<pre><code>AI_MAP_HANDOFF.md를 먼저 읽고 맵 시스템 연결을 도와줘.
+현재 Blueprint 구조와 함수 Target을 유지하고,
+내 적 생성·사망 시스템 및 StageController에 연결할 위치를 설명해줘.
+최신 애니메이션의 완료 시점과 실패 복구도 함께 검증해줘.</code></pre>
+</section>
+<footer>기준: 사용자 Blueprint 첨부·스크린샷·테스트 보고 및 기존 작업 기록. 최신 노드 검토와 실제 플레이 확인을 구분했습니다.<br>이 문서는 실제 다음 스테이지나 적 AI를 대신 구현하지 않습니다. 최종 연결 후 팀원의 실제 에셋으로 검증하세요.</footer>
+</main>
+</div>
+<script>
+(function(){
+  const sections=Array.from(document.querySelectorAll("section[data-search]"));
+  const search=document.getElementById("search");
+  const count=document.getElementById("searchCount");
+  const empty=document.getElementById("emptyState");
+  function filter(){
+    const q=search.value.trim().toLocaleLowerCase();
+    let visible=0;
+    sections.forEach(function(section){
+      const matches=!q||section.textContent.toLocaleLowerCase().includes(q);
+      section.hidden=!matches;
+      if(matches)visible++;
+    });
+    count.textContent=q?visible+"개 항목 일치":"전체 "+sections.length+"개 항목";
+    empty.style.display=visible?"none":"block";
+  }
+  search.addEventListener("input",filter);
+  document.getElementById("resetSearch").addEventListener("click",function(){search.value="";filter();search.focus();});
+  document.querySelectorAll("nav a").forEach(function(link){link.addEventListener("click",function(){search.value="";filter();});});
+  document.getElementById("printButton").addEventListener("click",function(){window.print();});
+  document.querySelectorAll("[data-check]").forEach(function(box){
+    const key="roguelike-map-guide-20261010-"+box.dataset.check;
+    try{box.checked=localStorage.getItem(key)==="true";}catch(e){}
+    box.addEventListener("change",function(){try{localStorage.setItem(key,String(box.checked));}catch(e){}});
+  });
+})();
+</script>
+</body>
+</html>

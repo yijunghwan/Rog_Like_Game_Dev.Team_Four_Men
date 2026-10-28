@@ -21,6 +21,7 @@ STAT_ROWS = [row for row in ROWS if "stat" in row]
 ASSETS = unreal.EditorAssetLibrary
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
 CHECK_ONLY = "--check" in sys.argv
+PIXELS_PER_UNREAL_UNIT = 32.0 / 100.0
 
 
 def relic_paths(row):
@@ -173,12 +174,12 @@ def sprite(row, texture):
         asset.set_editor_property("source_texture", texture)
         asset.set_editor_property("source_uv", unreal.Vector2D(0, 0))
         asset.set_editor_property("source_dimension", unreal.Vector2D(32, 32))
-        asset.set_editor_property("pixels_per_unreal_unit", 1.0)
+        asset.set_editor_property("pixels_per_unreal_unit", PIXELS_PER_UNREAL_UNIT)
         asset.set_editor_property("sprite_collision_domain", unreal.SpriteCollisionMode.NONE)
         save(asset)
     asset = load(path, unreal.PaperSprite)
     require(asset.get_editor_property("source_dimension") == unreal.Vector2D(32, 32), "Sprite dimensions: " + path)
-    require(asset.get_editor_property("pixels_per_unreal_unit") == 1.0, "Sprite scale: " + path)
+    require(abs(asset.get_editor_property("pixels_per_unreal_unit") - PIXELS_PER_UNREAL_UNIT) < 1e-6, "Sprite scale: " + path)
     require(asset.get_editor_property("source_texture") == texture, "Sprite texture: " + path)
     require(asset.get_editor_property("sprite_collision_domain") == unreal.SpriteCollisionMode.NONE, "Sprite collision: " + path)
     require(asset.get_editor_property("default_material") is not None, "Sprite material: " + path)

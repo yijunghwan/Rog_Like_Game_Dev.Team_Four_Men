@@ -311,7 +311,8 @@ FIELD_PURPOSE = {
     "BaseStats": "각 EARStatType의 기본값을 입력하는 맵. 런타임 수정치는 별도 적용한다.",
     "CombatTeam": "캐릭터의 전투 진영. 플레이어/적 팀 판정에 사용한다.",
     "RollDirectionMode": "일반 대시의 이동키 우선/마우스 전용 방향 모드.",
-    "RollDuration": "대시가 이동하는 시간(초). RollDistance와 함께 목표 속도가 정해진다.",
+    "RollDuration": "Use Roll Speed Stat=false일 때의 기존 구르기 시간. true면 RollDistance / RollSpeed로 계산한다.",
+    "bUseRollSpeedStat": "구르기 속도 스탯 사용. 기본 false로 기존 플레이어 보존. 시작 시 거리/속도를 확정한다.",
     "RollCooldown": "대시 종료·취소 뒤 다시 사용하기까지의 초. 0이면 비활성.",
     "PostHitInvulnerabilityDuration": "피격 후 일반 피해 무적이 지속되는 초.",
     "BaseFollowSpeed": "카메라가 가까울 때 사용하는 보간 반응 계수.",
@@ -489,6 +490,9 @@ def purpose(name: str, category: str, kind: str) -> str:
         "ReceiveShieldBroken": "피해/수동 제거로 총 실드가 양수→0이면 받는 직접 이벤트; 만료 제외",
         "ReceiveDamageApplied": "자신에게 피해가 적용되면 결과를 받는 직접 이벤트",
         "ReceiveActionCancelled": "취소된 액션 핸들·사유를 받는 직접 이벤트; 정상 종료 제외",
+        "ReceiveRollStarted": "구르기 시작 성공 후 실제 방향·지속시간·거리·액션 핸들을 받는 플레이어 직접 이벤트",
+        "ReceiveRollEnded": "시작을 알린 구르기의 정상 종료 후 같은 핸들을 받는 플레이어 직접 이벤트",
+        "ReceiveRollCancelled": "시작을 알린 구르기의 중도 취소 후 같은 핸들·취소 사유를 받는 플레이어 직접 이벤트",
         "ReceiveStatusRemoved": "제거된 상태 정보와 정확한 핸들을 받는 직접 이벤트",
     }
     if name in character_hooks:

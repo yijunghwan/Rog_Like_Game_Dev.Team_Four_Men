@@ -102,14 +102,16 @@ enum class EARStatType : uint8
 	StaminaRecoveryDelay,
 	RollStaminaCost,
 	RollDistance,
-	RollEvasionDuration,
+	/** Appended persisted ID; declaration order groups roll authoring options. cm / Player second. */
+	RollSpeed = 53,
+	RollEvasionDuration = 41,
 	MaxMana,
 	ManaRecoveryPerSecond,
 	MaxConsumableSlots,
 	CooldownReduction,
 	/** Player-only content value. No automatic income, spending, UI, or persistence. */
 	Money = 47,
-	Count = 53 UMETA(Hidden)
+	Count = 54 UMETA(Hidden)
 };
 
 UENUM(BlueprintType)
