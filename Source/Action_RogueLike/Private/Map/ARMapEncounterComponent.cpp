@@ -275,6 +275,7 @@ void UARMapEncounterComponent::ProcessWaiting()
 	for (int32 I = 0; I < Waiting.Num() && State == EARMapRoomState::Combat && Inspected++ < 64;)
 	{
 		const FWaiting W = Waiting[I]; FGuid Id; FARMapFailure F;
+		if (Now() < W.RetryAt) { ++I; continue; }
 		if (!Reserve(W.Plan,{W.Item},W.Source,Id,F,W.Repairs > 0))
 		{
 			if (F.Code == TEXT("AtCapacity"))
@@ -290,12 +291,15 @@ void UARMapEncounterComponent::ProcessWaiting()
 		if (W.bUseTransform) Transform = W.Transform;
 		else if (!Host->GetMarker(Planned.MarkerId,Transform)) { CancelExternalSpawn(Id); SetFault(FARMapFailure::Make(TEXT("MissingMarker"),TEXT("실행 시 소환점이 사라졌습니다."),Planned.MarkerId)); return; }
 		UClass* Class = Planned.EnemyClass.LoadSynchronous();
-		AARBaseEnemy* Enemy = Cast<AARBaseEnemy>(ARMapPlacement::SpawnDeferred(GetWorld(),Class,Transform,GetOwner(),R->Safety,F));
+		bool bTemporarilyBlocked = false;
+		AARBaseEnemy* Enemy = Cast<AARBaseEnemy>(ARMapPlacement::SpawnDeferred(GetWorld(),Class,Transform,GetOwner(),R->Safety,F,&bTemporarilyBlocked));
 		if (!Enemy || !RegisterExternalEnemy(Id,Enemy,W.Item,F))
 		{
 			if (Enemy) Enemy->Destroy(); CancelExternalSpawn(Id);
+			if (bTemporarilyBlocked) { Waiting[I].RetryAt = Now() + 0.2; ++I; continue; }
 			if (R->Safety.bRequireNavigation && Now() - StartedAt < 3) { ++I; continue; }
 			if (Waiting[I].Repairs++ < 2) { ++I; continue; }
+			UE_LOG(LogTemp,Warning,TEXT("Map spawn failed: plan=%s marker=%s code=%s detail=%s"),*W.Plan.ToString(),*Planned.MarkerId.ToString(),*F.Code.ToString(),*F.Message.ToString());
 			if (SuccessfulItems.FindOrAdd(W.Plan).Contains(W.Item)) { SetFault(FARMapFailure::Make(TEXT("SpawnFailed"),TEXT("살아 있던 적의 대체 생성이 3회 실패했습니다."),Planned.LogicalId)); return; }
 			Waiting.RemoveAt(I); continue;
 		}

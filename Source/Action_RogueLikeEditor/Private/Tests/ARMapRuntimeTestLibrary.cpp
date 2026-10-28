@@ -16,6 +16,19 @@
 #include "GameFramework/PlayerInput.h"
 #include "InputKeyEventArgs.h"
 #include "UObject/GarbageCollection.h"
+#include "PaperTileMap.h"
+
+FPaperTileInfo UARMapRuntimeTestLibrary::ReadTemplateTile(UPaperTileMap* Map,int32 X,int32 Y,int32 Layer)
+{
+	if (!Map || !Map->TileLayers.IsValidIndex(Layer) || !Map->TileLayers[Layer] || X<0 || Y<0 || X>=Map->MapWidth || Y>=Map->MapHeight) return FPaperTileInfo();
+	return Map->TileLayers[Layer]->GetCell(X,Y);
+}
+
+bool UARMapRuntimeTestLibrary::WriteTemplateTile(UPaperTileMap* Map,int32 X,int32 Y,int32 Layer,FPaperTileInfo Tile)
+{
+	if (!Map || !Map->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/Authoring/Tilemaps/")) || !Map->TileLayers.IsValidIndex(Layer) || !Map->TileLayers[Layer] || X<0 || Y<0 || X>=Map->MapWidth || Y>=Map->MapHeight) return false;
+	Map->Modify(); Map->TileLayers[Layer]->Modify(); Map->TileLayers[Layer]->SetCell(X,Y,Tile); Map->MarkPackageDirty(); return true;
+}
 
 AMapRuntimeProbeEnemy::AMapRuntimeProbeEnemy()
 {

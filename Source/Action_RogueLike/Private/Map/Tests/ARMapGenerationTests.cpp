@@ -59,6 +59,20 @@ bool FARMapManySeedsTest::RunTest(const FString&)
 	auto Tree = Example(); Tree.Settings.MaxExtraEdges = 0;
 	const auto R = FARMapLayoutGenerator::Generate(Tree);
 	TestEqual(TEXT("No extra edge means a tree"),R.Edges.Num(),R.Rooms.Num()-1);
+	int32 FullyConnectedMaps = 0;
+	for (int64 Seed = 0; Seed < 50; ++Seed)
+	{
+		auto Input = Example(Seed); Input.Settings.MaxExtraEdges = 8; Input.Settings.ExtraConnectionChance = 0;
+		const auto NoExtra = FARMapLayoutGenerator::Generate(Input); FARMapFailure Failure;
+		if (!TestTrue(TEXT("Zero chance generates a valid tree"),NoExtra.bSuccess && FARMapLayoutGenerator::Validate(Input,NoExtra,Failure))) break;
+		TestEqual(TEXT("Zero chance adds no optional edge"),NoExtra.Edges.Num(),NoExtra.Rooms.Num()-1);
+		Input.Settings.ExtraConnectionChance = 1;
+		const auto Full = FARMapLayoutGenerator::Generate(Input);
+		if (!TestTrue(TEXT("Full chance preserves mandatory conditions"),Full.bSuccess && FARMapLayoutGenerator::Validate(Input,Full,Failure))) break;
+		TestTrue(TEXT("Additional edges respect the configured cap"),Full.Edges.Num()-(Full.Rooms.Num()-1) <= Input.Settings.MaxExtraEdges);
+		FullyConnectedMaps += Full.Edges.Num() >= Full.Rooms.Num();
+	}
+	TestTrue(TEXT("Full chance can create optional loops"),FullyConnectedMaps > 0);
 	return true;
 }
 

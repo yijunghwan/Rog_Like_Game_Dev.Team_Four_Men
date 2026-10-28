@@ -5,6 +5,7 @@
 #include "UObject/StrongObjectPtr.h"
 #include "Map/ARMapRuntimeComponent.h"
 #include "Map/ARMapLayoutGenerator.h"
+#include "Map/ARMapTemplateTiles.h"
 #include "Map/ARMapEncounterComponent.h"
 #include "Foundation/Characters/ARBaseEnemy.h"
 #include "Components/SceneComponent.h"
@@ -30,8 +31,10 @@ bool UARMapRoomHostComponent::Prepare(UARMapRuntimeComponent* Runtime,UARMapRoom
 	TSet<FName> PlacementIds;
 	auto Fail = [&](const TCHAR* Message) { Failure = FARMapFailure::Make(TEXT("RoomPreparationFailed"),Message,Definition->VariantId); return false; };
 	if (!ARMapLegacy::Object(GetOwner(),TEXT("StageExitManager"),Runtime->GetOwner())) return Fail(TEXT("기존 방의 관리자 연결을 찾을 수 없습니다."));
+	if (!UARMapTemplateTiles::EnsureRoomTileSource(GetOwner(),Definition,Failure)) return false;
 	ARMapLegacy::FCall Generate(GetOwner(),TEXT("GenerateRoomTiles"));
 	if (!Generate.Value(TEXT("Room Coord"),Context.RoomKey.Coord) || !Generate.Byte(TEXT("Room Type"),uint8(Definition->RoomKind)) || !Generate.Invoke()) return Fail(TEXT("기존 타일 생성 함수의 계약이 다릅니다."));
+	if (!UARMapTemplateTiles::ApplyRoomTiles(GetOwner(),Definition,Failure)) return false;
 	SetRoomActive(false); SetDoors(Mask);
 	ARMapLegacy::Bool(GetOwner(),TEXT("EncounterActive"),false);
 	ARMapLegacy::Bool(GetOwner(),TEXT("EnemySpawnInProgress"),false);

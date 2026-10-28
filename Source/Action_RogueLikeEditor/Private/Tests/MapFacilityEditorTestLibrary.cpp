@@ -5,6 +5,9 @@
 #include "Input/Events.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "UnrealClient.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
 
 namespace
 {
@@ -31,6 +34,21 @@ TSharedPtr<SWidget> FindTagged(const TSharedRef<SWidget>& Widget, FName Tag)
 void UMapFacilityEditorTestLibrary::FocusViewport()
 {
 	if (FSlateApplication::IsInitialized()) FSlateApplication::Get().SetAllUserFocusToGameViewport();
+}
+
+int32 UMapFacilityEditorTestLibrary::GetMouseCaptureMode(UObject* WorldContext)
+{
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContext,EGetWorldErrorMode::ReturnNull) : nullptr;
+	const UGameViewportClient* Viewport = World ? World->GetGameViewport() : nullptr;
+	return Viewport ? static_cast<int32>(Viewport->GetMouseCaptureMode()) : INDEX_NONE;
+}
+
+bool UMapFacilityEditorTestLibrary::SetMouseCaptureMode(UObject* WorldContext,int32 Mode)
+{
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContext,EGetWorldErrorMode::ReturnNull) : nullptr;
+	UGameViewportClient* Viewport = World ? World->GetGameViewport() : nullptr;
+	if (!Viewport || Mode < 0 || Mode > static_cast<int32>(EMouseCaptureMode::CaptureDuringRightMouseDown)) return false;
+	Viewport->SetMouseCaptureMode(static_cast<EMouseCaptureMode>(Mode)); return true;
 }
 
 bool UMapFacilityEditorTestLibrary::SendKey(FName KeyName, bool bDown)

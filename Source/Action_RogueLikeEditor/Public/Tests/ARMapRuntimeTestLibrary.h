@@ -4,11 +4,13 @@
 #include "Foundation/Characters/ARBaseEnemy.h"
 #include "Map/ARMapDefinition.h"
 #include "Map/ARMapRuntimeRecords.h"
+#include "PaperTileLayer.h"
 #include "ARMapRuntimeTestLibrary.generated.h"
 
 struct FARCombatDamageResult;
 class UARMapEncounterComponent;
 class UARMapRuntimeComponent;
+class UPaperTileMap;
 
 USTRUCT(BlueprintType)
 struct FMapProbeResult
@@ -57,6 +59,8 @@ class ACTION_ROGUELIKEEDITOR_API UARMapRuntimeTestLibrary : public UBlueprintFun
 {
 	GENERATED_BODY()
 public:
+	UFUNCTION(BlueprintCallable, Category="맵|검증") static FPaperTileInfo ReadTemplateTile(UPaperTileMap* Map,int32 X,int32 Y,int32 Layer);
+	UFUNCTION(BlueprintCallable, Category="맵|검증") static bool WriteTemplateTile(UPaperTileMap* Map,int32 X,int32 Y,int32 Layer,FPaperTileInfo Tile);
 	UFUNCTION(BlueprintCallable, Category="맵|검증") static UARMapFloorDefinition* MakeContractFloor();
 	UFUNCTION(BlueprintCallable, Category="맵|검증") static UARMapSpawnPattern* MakeChildPattern(bool bImmediateDeath = false);
 	UFUNCTION(BlueprintCallable, Category="맵|검증") static void CollectTestGarbage();

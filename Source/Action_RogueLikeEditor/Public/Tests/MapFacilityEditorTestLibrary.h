@@ -14,6 +14,8 @@ class ACTION_ROGUELIKEEDITOR_API UMapFacilityEditorTestLibrary : public UBluepri
 	GENERATED_BODY()
 public:
 	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static void FocusViewport();
+	UFUNCTION(BlueprintPure, Category="Map|Editor Tests") static int32 GetMouseCaptureMode(UObject* WorldContext);
+	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static bool SetMouseCaptureMode(UObject* WorldContext,int32 Mode);
 	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static bool SendKey(FName KeyName, bool bDown);
 	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static void CaptureScreen(const FString& Filename);
 	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static bool ClickDesignPoint(UUserWidget* Widget, FVector2D DesignPoint);

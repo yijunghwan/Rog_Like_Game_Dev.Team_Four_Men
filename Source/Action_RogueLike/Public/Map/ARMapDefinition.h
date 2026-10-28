@@ -7,6 +7,7 @@
 
 class AARBaseEnemy;
 class UARMapRoomDefinition;
+class UPaperTileMap;
 
 UENUM(BlueprintType)
 enum class EARMapDeathRewardMode : uint8
@@ -114,6 +115,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="배정", meta=(DisplayName="허용 출입 방향", ClampMin="0", ClampMax="15", ToolTip="상=1, 하=2, 좌=4, 우=8. 합산합니다. 15는 네 방향 모두 허용.")) int32 AllowedEntrances = 15;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="방 구성", meta=(DisplayName="방 호스트 클래스")) TSoftClassPtr<AActor> RoomHostClass;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="방 구성", meta=(DisplayName="내부 배치 BP")) TSoftClassPtr<AActor> LayoutClass;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="방 구성", meta=(DisplayName="직접 제작한 방 타일맵", ToolTip="선택 사항. 원래 방과 동일한 크기·타일 단위·레이어 수를 사용합니다. 네 문 주변은 실제 연결에 맞춰 유지됩니다.")) TSoftObjectPtr<UPaperTileMap> TemplateTileMap;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="전투", meta=(DisplayName="전투 사용")) bool bUseCombat = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="전투", meta=(DisplayName="기본 소환 규칙")) TArray<FARMapSpawnRule> SpawnRules;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="전투", meta=(DisplayName="공유 소환 패턴")) TArray<TObjectPtr<UARMapSpawnPattern>> SharedPatterns;

@@ -1,13 +1,16 @@
 #include "ARMapPlacement.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/Pawn.h"
 #include "NavigationSystem.h"
 #include "NavigationData.h"
 #include "Engine/World.h"
+#include "Engine/OverlapResult.h"
 
 AActor* ARMapPlacement::SpawnDeferred(UWorld* World,UClass* Class,const FTransform& Origin,AActor* Owner,
-	const FARMapPlacementSafety& S,FARMapFailure& F)
+	const FARMapPlacementSafety& S,FARMapFailure& F,bool* bTemporarilyBlocked)
 {
+	if (bTemporarilyBlocked) *bTemporarilyBlocked = false;
 	if (!FMath::IsFinite(S.SearchRadiusCm) || S.SearchRadiusCm < 0 || !FMath::IsFinite(S.ClearanceCm) || S.ClearanceCm < 0 || S.CandidateLimit < 1 || S.CandidateLimit > 1024 || Origin.ContainsNaN())
 	{ F = FARMapFailure::Make(TEXT("InvalidPlacementSettings"),TEXT("안전 배치의 반경·후보 수(1~1024)·변환을 확인하세요.")); return nullptr; }
 	if (!World || !Class || !Class->IsChildOf(AActor::StaticClass()))
@@ -41,7 +44,23 @@ AActor* ARMapPlacement::SpawnDeferred(UWorld* World,UClass* Class,const FTransfo
 			FCollisionQueryParams Query(SCENE_QUERY_STAT(MapSpawnClearance),false);
 			FVector Center = T.GetLocation(); if (!Capsule) Center.Z += Radius;
 			const FCollisionShape Shape = Capsule ? FCollisionShape::MakeBox(FVector(Radius,Radius,FMath::Max(1.0f,HalfHeight-1))) : FCollisionShape::MakeSphere(Radius);
-			if (World->OverlapBlockingTestByChannel(Center,FQuat::Identity,ECC_Pawn,Shape,Query)) continue;
+			if (World->OverlapBlockingTestByChannel(Center,FQuat::Identity,ECC_Pawn,Shape,Query))
+			{
+				if (bTemporarilyBlocked)
+				{
+					TArray<FOverlapResult> Overlaps;
+					World->OverlapMultiByChannel(Overlaps,Center,FQuat::Identity,ECC_Pawn,Shape,Query);
+					bool bPawn = false, bOtherBlocker = false;
+					for (const FOverlapResult& Hit : Overlaps) if (Hit.bBlockingHit)
+					{
+						if (IsValid(Hit.GetActor()) && Hit.GetActor()->IsA<APawn>()) bPawn = true;
+						else bOtherBlocker = true;
+					}
+					// Wait only when this candidate is obstructed solely by characters.
+					*bTemporarilyBlocked |= bPawn && !bOtherBlocker;
+				}
+				continue;
+			}
 		}
 		if (AActor* Actor = World->SpawnActorDeferred<AActor>(Class,T,Owner,nullptr,ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding)) return Actor;
 	}

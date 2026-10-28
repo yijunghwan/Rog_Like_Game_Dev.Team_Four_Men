@@ -58,7 +58,7 @@ private:
 	double StartedAt = 0;
 	struct FWave { bool bRequested = false, bStarted = false, bComplete = false; double EligibleAt = -1; };
 	TArray<FWave> Waves;
-	struct FWaiting { FName Plan; int32 Item = 0; FName Source; int32 Repairs = 0; bool bUseTransform = false; FTransform Transform; };
+	struct FWaiting { FName Plan; int32 Item = 0; FName Source; int32 Repairs = 0; bool bUseTransform = false; FTransform Transform; double RetryAt = 0; };
 	TArray<FWaiting> Waiting;
 	TSet<FName> IssuedPlans;
 	TMap<FName,TSet<int32>> SuccessfulItems;
