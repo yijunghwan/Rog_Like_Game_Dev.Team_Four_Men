@@ -18,6 +18,18 @@ FARMapContext UARMapBlueprintLibrary::GetActorMapContext(AActor* Actor)
 	const auto* Context = IsValid(Actor) ? Actor->FindComponentByClass<UARMapActorContextComponent>() : nullptr;
 	return Context ? Context->Context : FARMapContext();
 }
+bool UARMapBlueprintLibrary::TrackEnemyEffect(AActor* Source,AActor* Effect)
+{
+	if (!IsValid(Effect)) return false;
+	const auto* Context = IsValid(Source) ? Source->FindComponentByClass<UARMapActorContextComponent>() : nullptr;
+	if (!Context) return true;
+	auto* Encounter = Context->Encounter.Get();
+	FARMapFailure Failure;
+	const FName Id(*FString::Printf(TEXT("EnemyEffect_%u"),Effect->GetUniqueID()));
+	if (IsValid(Encounter) && Encounter->RegisterCombatCleanupActor(Context->Context,Effect,Id,Failure)) return true;
+	Effect->Destroy();
+	return false;
+}
 bool UARMapBlueprintLibrary::LegacyStartStage(AActor* Manager)
 {
 	auto* R = Progress(Manager); return R && R->StartMapRun(R->InitialFloor,R->InitialSeed).bAccepted;

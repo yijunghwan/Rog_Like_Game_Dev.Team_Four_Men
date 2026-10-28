@@ -47,8 +47,8 @@ void UARPlayerStatusVisualComponent::BeginPlay()
     Layers.Add(CreateLayer(ShieldVisual,2));
     Layers.Add(CreateLayer(RootVisual,3));
     Layers.Add(CreateLayer(StunVisual,4));
-    const FVector Offsets[] = { FVector(3.125f,0,0), FVector(-3.125f,0,0), FVector(0,0,3.125f), FVector(0,0,-3.125f) };
-    for (const FVector& Offset : Offsets)
+    const FVector RimOffsets[] = { FVector(3.125f,0,0), FVector(-3.125f,0,0), FVector(0,0,3.125f), FVector(0,0,-3.125f) };
+    for (const FVector& Offset : RimOffsets)
     {
         auto* Layer = CreateLayer(nullptr,5);
         UMaterialInstanceDynamic* Mat = GoldMaterial ? UMaterialInstanceDynamic::Create(GoldMaterial, this) : nullptr;
