@@ -235,8 +235,8 @@ void AARMapVisualWorkbench::AddSpriteDecoration()
 void AARMapVisualWorkbench::CreateTileTemplate()
 {
 	if (!CheckEditor() || !IsValid(PreviewRoom) || !RoomDefinition) { Report(TEXT("먼저 방 미리보기를 여세요.")); return; }
-	if (!RoomDefinition->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/Authoring/")))
-	{ Report(TEXT("기존 에셋 보호: Authoring 폴더에 복제한 방 DA만 변경할 수 있습니다.")); return; }
+	if (!RoomDefinition->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/")))
+	{ Report(TEXT("Game/Maps 폴더의 방 DA만 변경할 수 있습니다.")); return; }
 	if (!RoomDefinition->TemplateTileMap.IsNull()) { Report(TEXT("이미 타일맵이 연결됐습니다. 기존 타일맵 열기 버튼을 사용하세요.")); return; }
 	const FString Name = NewTileName.ToString();
 	const FString PackageName = TEXT("/Game/Game/Maps/Authoring/Tilemaps/") + Name;
@@ -274,8 +274,8 @@ bool AARMapVisualWorkbench::SaveActorBlueprint(AActor*& Actor,bool bTemplate)
 {
 	if (!IsValid(Actor)) { Report(TEXT("먼저 방 미리보기를 여세요.")); return false; }
 	UBlueprint* BP = Cast<UBlueprint>(Actor->GetClass()->ClassGeneratedBy);
-	if (!BP || !BP->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/Authoring/")))
-	{ Report(TEXT("기존 에셋 보호: Authoring 폴더에 복제한 BP만 저장할 수 있습니다.")); return false; }
+	if (!BP || !BP->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/")))
+	{ Report(TEXT("Game/Maps 폴더의 BP만 저장할 수 있습니다.")); return false; }
 	if (!Actor->GetActorTransform().Equals(GetActorTransform()))
 	{ Report(TEXT("방/BP 전체 원점은 움직이지 말고 개별 장식이나 표시점만 움직이세요.")); return false; }
 	if (bTemplate) if (auto* Tile = Actor->FindComponentByClass<UPaperTileMapComponent>()) Tile->SetTileMap(OriginalTileMap);
@@ -309,8 +309,8 @@ void AARMapVisualWorkbench::SaveTemplate()
 {
 	if (!CheckEditor() || !IsValid(PreviewRoom)) { Report(TEXT("먼저 방 미리보기를 여세요.")); return; }
 	UBlueprint* BP = Cast<UBlueprint>(PreviewRoom->GetClass()->ClassGeneratedBy);
-	if (!BP || !BP->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/Authoring/")))
-	{ Report(TEXT("기존 에셋 보호: Authoring 폴더의 방 템플릿만 저장할 수 있습니다.")); return; }
+	if (!BP || !BP->GetOutermost()->GetName().StartsWith(TEXT("/Game/Game/Maps/")))
+	{ Report(TEXT("Game/Maps 폴더의 방 템플릿만 저장할 수 있습니다.")); return; }
 	TArray<UActorComponent*> Components;
 	for (const auto& Item : PendingDecorations) if (IsValid(Item)) Components.Add(Item.Get());
 	if (Components.IsEmpty()) { Report(TEXT("새로 추가한 장식이 없습니다. 기존 장식은 방 템플릿 BP에서 편집하세요.")); return; }

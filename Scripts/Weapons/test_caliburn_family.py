@@ -208,7 +208,7 @@ def tick(dt):
                 S['rt'].call_method('PublishUIState');states=S['rt'].get_item_ui_states();check(any(abs(float(prop(s,'MaximumValue'))-10)<.001 for s in states),'UI duration maximum10')
             if t<10.25:return
             check(not prop(S['fx'],'Inherited'),'Inheritance ends at10');check(not S['p'].get_stagger_component().is_super_armor_active() and not S['p'].get_status_effect_component().is_cc_immunity_active(),'X protection ends at10')
-            check(6.5<prop(S['fx'],'RecoilDeadline')-now()<=7,'Recoil remains7 seconds');check(abs(unreal.ARTimeBlueprintLibrary.get_time_group_rate(S['p'],unreal.ARTimeGroup.WORLD)-1)<.001,'World rate restored')
+            check(9.5<prop(S['fx'],'RecoilDeadline')-now()<=10,'Recoil lasts10 seconds');check(abs(unreal.ARTimeBlueprintLibrary.get_time_group_rate(S['p'],unreal.ARTimeGroup.WORLD)-1)<.001,'World rate restored')
             check(len(unreal.GameplayStatics.get_all_actors_of_class(world,unreal.ExcaliburDragonWings))==0,'Wings removed at inheritance end');finish();return
     except Exception:finish(traceback.format_exc())
 try:

@@ -8,7 +8,7 @@ import bp_authoring as a
 R={'success':False,'stages':[]}
 try:
     before=json.loads((OUT/'inspect.json').read_text(encoding='utf8'))
-    allowed={'Runtime':{'SetLightningStacks','GainLightningFromWeaponHit','TickWeapon','StartKnightSwordsmanship','HandleCombatHit','AdvanceCharge','PublishUIState','SetLiberationSkillCharges','GrantHeldSword','BeginSwordOrbit','TryLaunchHeldSword','GrantInheritanceUses','CanExecuteItemSkill','RegisterWeapon','UnregisterWeapon'},'OwnerEffects':{'ActivateInheritance','ApplyInheritanceProtection'},'Attack':{'InitializeExecution','TickExecution','TickTorch','FireTorchFullAttack','PerformHit','ConfigureFirstHit'},'MagicSword':{'InitializeSword','ResolveSwordTargets'},'Visual':set(),'GroundField':set()}
+    allowed={'Runtime':{'SetLightningStacks','GainLightningFromWeaponHit','TickWeapon','StartKnightSwordsmanship','HandleCombatHit','AdvanceCharge','PublishUIState','SetLiberationSkillCharges','GrantHeldSword','BeginSwordOrbit','TryLaunchHeldSword','GrantInheritanceUses','CanExecuteItemSkill','RegisterWeapon','UnregisterWeapon'},'OwnerEffects':{'ActivateInheritance','ApplyInheritanceProtection','EndInheritance'},'Attack':{'InitializeExecution','TickExecution','TickTorch','FireTorchFullAttack','PerformHit','ConfigureFirstHit','CacheFamilyConfiguration'},'MagicSword':{'InitializeSword','ResolveSwordTargets'},'Visual':{'UpdatePlayerDepthLayers'},'GroundField':set()}
     def signature(nodes):return sorted((n['name'],n['type'],tuple(sorted((p['name'],p['value'],tuple(sorted(p['links']))) for p in n['pins']))) for n in nodes)
     unchanged=0;changed_graphs={}
     for role,whitelist in allowed.items():
@@ -32,6 +32,14 @@ try:
     permitted|={'Content/Game/Art/Items/Weapons/Excalibur/Sprites/'+n+'.uasset' for n in ['S_caliburn_v19_white_center_32x64','S_sealed_caliburn_v03_caliburn_palette_32x64']}
     # Approved heat follow-up: exclude crossguard tips with a blade-width UV gate.
     permitted.add('Content/Game/Art/Items/Weapons/Excalibur/Materials/M_Excalibur_Blade.uasset')
+    # Approved 2026-11-01 start balance, pawn collision, and thrust-layer follow-ups.
+    permitted|={'Content/Game/Objects/Characters/Player/BP_Player_Pixel.uasset','Content/Game/Objects/Characters/Enemies/Blueprints/Ch1/BP_Goblin.uasset','Content/Game/Objects/Characters/Enemies/Blueprints/Ch1/BP_Goblin_Archer.uasset','Content/Game/Objects/Items/Weapons/Excalibur/Actors/BP_Excalibur_Visual.uasset'}
+    # A pre-existing user edit to this test map must match the independently saved pre-task hash.
+    map_rel='Content/Game/Tests/Maps/Test_Level2.umap'; snapshot=P/'Saved/DocumentationSync_20261030/protected.json'
+    if map_rel in changes and snapshot.exists():
+        recorded=json.loads(snapshot.read_text(encoding='utf8'));expected=recorded.get(map_rel) or recorded.get(map_rel.replace('/','\\'))
+        a.need(expected and hashlib.sha256((P/map_rel).read_bytes()).hexdigest()==expected,'Pre-existing test map edit must remain byte-identical')
+        permitted.add(map_rel)
     a.need(set(changes)<=permitted,'Unrelated files changed '+str(set(changes)-permitted));a.need(not unreal.ARItemCatalogBlueprintLibrary.validate_item_catalog(),'Catalog validation')
     a.need(len({r['item_id'] for r in R['stages']})==3,'Unique IDs')
     R.update(success=True,changed_files=changes,protected_files=len(before['protected'])-len(changes),unchanged_graphs=unchanged,changed_graphs=changed_graphs,inheritance_duration=unreal.get_default_object(a.cls('OwnerEffects')).get_editor_property('InheritanceDuration'))

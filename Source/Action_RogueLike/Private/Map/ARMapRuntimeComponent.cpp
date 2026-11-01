@@ -209,6 +209,7 @@ void UARMapRuntimeComponent::StageRoom()
 }
 void UARMapRuntimeComponent::Finish(bool bSuccess,FARMapFailure F)
 {
+	if (!bSuccess) UE_LOG(LogTemp, Warning, TEXT("Map transition failed: code=%s message=%s subject=%s attempts=%d"), *F.Code.ToString(), *F.Message.ToString(), *F.Subject.ToString(), F.Attempts);
 	if (Candidate)
 	{
 		if (auto* Host = Candidate->FindComponentByClass<UARMapRoomHostComponent>()) Host->Cleanup(TEXT("Rollback"));

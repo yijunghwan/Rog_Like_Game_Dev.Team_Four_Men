@@ -1,5 +1,7 @@
 # Action_RogueLike — Team Four Men
 
+현재 작업 브랜치의 0.5.0 이후 무기·플레이어 연동 후속은 [로컬 패치 요약](Docs/History/PATCH_NOTES_LOCAL_0_5_0_1_KO.md)과 [무기 현재 기준](Docs/Content/Weapons/README.md)에 정리했다. 공유VERSION0.5.0/로컬표기0.5.0.1을 유지하며, 반동10초·이번 문서 수정은 아직 로컬 미커밋이다. 아래0.5.0 통합 설명은 당시 공유본 기준이다.
+
 현재 버전: **0.5.0** · [버전 파일](VERSION) · [0.5.0 통합 패치노트](Docs/History/PATCH_NOTES_0_5_0_KO.md) · [0.4.1 패치노트](Docs/History/PATCH_NOTES_0_4_1_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
 이번 0.5.0 통합본은 0.4.1 맵·플레이어 후속에 hhc의 적 콘텐츠를 함께 포함한다. 2층 주술사의 불·물·바람·번개 공격, 공용 장판·토네이도·독 게이지와 3층 골렘 계열을 추가한다. 적 수치는 제작 중이며 최종 밸런스·패키징은 별도 검증한다. [적 수정 지도](Docs/Guides/hhc/ENEMY_BP_MAP_KO.md)를 참고한다.
