@@ -31,6 +31,8 @@
 
 이번 이행의 최초 백업은 프로젝트 밖 `_Backups/UI_Readability_Start_20261102`와 로컬 `Saved/UIReadability_20261102/BeforeApply`다. ArtSource/로그/백업은 공유하지 않는다. [편집 안내](../Guides/environment/RUN_UI_AUTHORING_GUIDE_KO.md)에 새 설정·태그 문법·무기 자세 자료를 기록했다.
 
+구현은 로컬 `762dcdc`에 보존했다. 커밋 후 소스 묶음 구성이 바뀐 상태에서도 Editor와 게임 Development 빌드를 다시 통과했다. 원본 로그는 `Saved/Logs/BuildEditor.log`, `BuildReadabilityGamePostCommit.log`다. ArtSource 추적0과 구현 커밋 후 작업 파일 차이0을 확인했다. 버전·공유 브랜치 반영은 별도다.
+
 ## 구현 전 이력 — UI8개 보완의 진단·계획
 
 사용자가 구현 전 계획/문제 파악/남은 작업 정리를 요청했다. 게임 기준은 `8c36fbb`이며 **이번 단계에서 게임 소스·BP·DA는 수정하지 않았다.** [가독성·장착 미리보기 수정 계획과 전체 남은 작업](RUN_UI_READABILITY_REVISION_PLAN_KO.md)에 원인·구현 순서·완료 기준을 기록했다.
