@@ -12,6 +12,7 @@ class UTexture2D;
 class ULevelEditorPlaySettings;
 class UPaperSpriteComponent;
 class UPaperFlipbookComponent;
+class UARMapRoomHostComponent;
 UCLASS()
 class ACTION_ROGUELIKEEDITOR_API UARRunUIAuthoringLibrary : public UBlueprintFunctionLibrary
 {
@@ -33,6 +34,8 @@ public:
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="게임 캡처 창 원점")) static FVector2D GetCaptureOrigin(UUserWidget* Widget);
 	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="검사용 게임 화면 크기 변경")) static bool ResizePlayView(UUserWidget* Widget,int32 Width,int32 Height);
 	UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="가독성 배치 이행")) static bool ApplyReadabilityLayouts();
+	UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="승인된 좌측 HUD 배치 적용", ToolTip="백업 후 HUD Designer 틀만 재구성합니다. 소지품·보상 화면과 전투 설정은 변경하지 않습니다.")) static bool ApplyLeftHUDLayout();
+	UFUNCTION(BlueprintPure, Category="런 UI 검사") static FVector GetRoomEntrance(UARMapRoomHostComponent* Host,int32 Direction);
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="실제 장착 자세를 미리보기 값으로 읽기")) static FARRunWeaponPreviewPose SampleWeaponPreviewPose(AARPlayerCharacter* Player,UPaperSpriteComponent* Blade,UPaperFlipbookComponent* Body,bool bInFront);
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="아이템 전투 설정 비교용 기록")) static FString DefinitionGameplaySnapshot(UARItemDefinition* Definition);
 private:

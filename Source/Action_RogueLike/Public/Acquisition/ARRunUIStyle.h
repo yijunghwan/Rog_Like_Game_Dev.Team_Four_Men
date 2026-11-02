@@ -41,7 +41,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="여백", meta=(DisplayName="테두리 안쪽 여백",ClampMin="5",ClampMax="12",ToolTip="텍스트와 아이콘이 차지하지 않는 공간입니다.")) float ContentPadding=6;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="아이콘", meta=(DisplayName="소지품 칸 크기",ClampMin="30",ClampMax="40")) float InventorySlotSize=32;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="아이콘", meta=(DisplayName="소지품 이미지 크기",ClampMin="16",ClampMax="28")) float InventoryIconSize=22;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="아이콘", meta=(DisplayName="스킬 프레임 크기",ClampMin="26",ClampMax="30")) float SkillFrameSize=30;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="아이콘", meta=(DisplayName="HUD 스킬 프레임 크기",ClampMin="20",ClampMax="20",ToolTip="좌측 HUD는 20픽셀 프레임과 16픽셀 이미지로 표시합니다. 소지품 이미지 크기와 별개입니다.")) float SkillFrameSize=20;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명창", meta=(DisplayName="설명창 너비",ClampMin="240",ClampMax="340")) float TooltipWidth=292;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명창", meta=(DisplayName="설명창 안쪽 여백",ClampMin="8",ClampMax="16")) float TooltipPadding=12;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명 문장", meta=(DisplayName="강조 글자색 목록")) TMap<FName,FLinearColor> DescriptionColors;

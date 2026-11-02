@@ -32,6 +32,7 @@
 #include "Layout/WidgetPath.h"
 #include "Framework/Notifications/NotificationManager.h"
 #include "UnrealClient.h"
+#include "Map/ARMapRoomHostComponent.h"
 #include "PaperSpriteComponent.h"
 #include "PaperFlipbookComponent.h"
 #include "PaperSprite.h"
@@ -90,6 +91,23 @@ bool UARRunUIAuthoringLibrary::ApplyReadabilityLayouts()
 	}
 	return true;
 }
+
+bool UARRunUIAuthoringLibrary::ApplyLeftHUDLayout()
+{
+	auto* Theme=LoadObject<UARRunUIStyle>(nullptr,TEXT("/Game/Game/UI/Styles/DA_RunUIStyle.DA_RunUIStyle"));
+	const FString Path=TEXT("/Game/Game/UI/Widgets/WBP_RunHUD");
+	auto* BP=LoadObject<UWidgetBlueprint>(nullptr,*(Path+TEXT(".WBP_RunHUD"))); if (!BP || !Theme) return false;
+	if (BP->WidgetTree) BP->WidgetTree->Rename(nullptr,GetTransientPackage(),REN_DontCreateRedirectors|REN_NonTransactional);
+	BP->WidgetTree=NewObject<UWidgetTree>(BP,TEXT("WidgetTree"),RF_Transactional); BP->WidgetVariableNameToGuidMap.Reset();
+	UARRunHUDWidget::BuildDefaultLayout(BP->WidgetTree,Theme);
+	BP->WidgetTree->ForEachWidget([BP](UWidget* W){BP->OnVariableAdded(W->GetFName());});
+	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP); FKismetEditorUtilities::CompileBlueprint(BP); if (BP->Status==BS_Error) return false;
+	CastChecked<UARRunHUDWidget>(BP->GeneratedClass->GetDefaultObject())->Style=Theme;
+	BP->MarkPackageDirty(); FSavePackageArgs Args; Args.TopLevelFlags=RF_Public|RF_Standalone;
+	return UPackage::SavePackage(BP->GetPackage(),BP,*FPackageName::LongPackageNameToFilename(Path,FPackageName::GetAssetPackageExtension()),Args);
+}
+FVector UARRunUIAuthoringLibrary::GetRoomEntrance(UARMapRoomHostComponent* Host,int32 Direction)
+{ FVector Result=FVector::ZeroVector; if (Host && Direction>=0 && Direction<4) Host->EntryLocation(uint8(Direction),Result); return Result; }
 
 bool UARRunUIAuthoringLibrary::RequestPlayWindow(int32 Width,int32 Height)
 {

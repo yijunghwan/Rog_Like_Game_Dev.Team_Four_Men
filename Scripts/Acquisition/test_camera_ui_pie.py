@@ -45,13 +45,13 @@ def suite():
         (O/(NAME+'_'+page+'-geometry.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
         h.Q.capture_screen(str(O/(NAME+'_'+page+'.png')))
     def hud_geometry(label):
-        v=H.get_camera_rect(hud);canvas=rect(hud,'ScreenCanvas');scale=min(v.z/640,v.w/360)
+        v=H.get_camera_rect(hud);canvas=rect(hud,'ScreenCanvas');scale=v.w/360
         (O/(NAME+'_layout_debug.json')).write_text(json.dumps({'camera':[v.x,v.y,v.z,v.w],'canvas':[canvas.x,canvas.y,canvas.z,canvas.w],'root':[H.get_widget_rect(hud).x,H.get_widget_rect(hud).y,H.get_widget_rect(hud).z,H.get_widget_rect(hud).w],'scale':h.named(hud,'PixelScale').get_editor_property('user_specified_scale')}),encoding='utf-8')
         ck(max(abs(canvas.x-v.x),abs(canvas.y-v.y),abs(canvas.z-v.z),abs(canvas.w-v.w))<3,label+' HUD가 실제 카메라 영역을 채움')
         hp=rect(hud,'HealthValue');mini=rect(hud,'MiniMap');skills=rect(hud,'SkillStrip')
-        ck(abs(hp.x-v.x-60*scale)<3 and abs(hp.y-v.y-20*scale)<3,label+' 체력 좌상단')
-        ck(abs(mini.x-v.x-v.z+99*scale)<3 and abs(mini.y-v.y-12*scale)<3,label+' 미니맵 우상단')
-        ck(abs(skills.x+skills.z*.5-v.x-v.z*.5)<3 and abs(skills.y-v.y-v.w+72*scale)<3,label+' 스킬 하단 중앙')
+        ck(abs(hp.x-v.x-40*scale)<3 and abs(hp.y-v.y-13*scale)<3,label+' 체력 좌상단')
+        ck(abs(mini.x-v.x-v.z+76*scale)<3 and abs(mini.y-v.y-12*scale)<3,label+' 미니맵 우상단')
+        ck(abs(skills.x-v.x-12*scale)<3 and abs(skills.y-v.y-v.w+(84 if v.z/v.w<1.6 else 50)*scale)<3,label+' 스킬 좌하단 반응형')
         return v
     capture('HUD',hud);yield .3
     view=hud_geometry('초기')

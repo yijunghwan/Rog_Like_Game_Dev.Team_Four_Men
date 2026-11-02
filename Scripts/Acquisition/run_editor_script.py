@@ -23,7 +23,7 @@ if args.camera_aspect:env['AR_UI_TEST_CAMERA_ASPECT']=str(args.camera_aspect)
 with (O/(args.name+'-stdout.log')).open('w',encoding='utf-8') as log:
     result=subprocess.run(cmd,cwd=P,stdout=log,stderr=subprocess.STDOUT,timeout=600,creationflags=subprocess.CREATE_NO_WINDOW,env=env)
 print('UE Python exit:',result.returncode,'log:',str(O/(args.name+'.log')))
-if script.name in ('test_run_ui_pie.py','import_run_ui.py','connect_weapon_hud.py','inspect_weapon_ui.py','apply_approved_ui.py','test_approved_ui_pie.py','test_camera_ui_pie.py','apply_camera_ui.py','sample_weapon_preview_pie.py','apply_readability_ui.py','test_readability_ui_pie.py'):
+if script.name in ('inspect_release_060.py','test_hud_backdrop_pie.py','test_left_hud_cache_pie.py','publish_left_hud_phases.py','apply_left_hud.py','test_left_hud_pie.py','test_run_ui_pie.py','import_run_ui.py','connect_weapon_hud.py','inspect_weapon_ui.py','apply_approved_ui.py','test_approved_ui_pie.py','test_camera_ui_pie.py','apply_camera_ui.py','sample_weapon_preview_pie.py','apply_readability_ui.py','test_readability_ui_pie.py'):
     receipt=O/(args.name+'-result.json')
     data=json.loads(receipt.read_text(encoding='utf-8')) if receipt.exists() else {}
     execution={'script':args.script,'exit_code':result.returncode,'script_success':data.get('success',False),

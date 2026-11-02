@@ -12,6 +12,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Map/ARMapRuntimeComponent.h"
+#include "Map/ARMapRoomHostComponent.h"
 #include "TimerManager.h"
 
 UARRunUIComponent::UARRunUIComponent()
@@ -25,6 +26,20 @@ bool UARRunUIComponent::UsesRunHUD(AActor* Actor)
 	return UI && UI->bEnabled && UI->HUDClass;
 }
 int32 UARRunUIComponent::GetFloorNumber() const { return IsValid(Map)?Map->GetFloorNumber():0; }
+FVector2D UARRunUIComponent::MiniMapScreenOffset(FIntPoint Delta) const
+{
+	FVector GraphX=FVector::ForwardVector,GraphY=FVector::RightVector;
+	if (Map && Map->GetCurrentHost())
+	{
+		FVector North,South,West,East; const auto* Host=Map->GetCurrentHost();
+		if (Host->EntryLocation(0,North) && Host->EntryLocation(1,South) && Host->EntryLocation(2,West) && Host->EntryLocation(3,East))
+		{ GraphX=(East-West).GetSafeNormal(); GraphY=(North-South).GetSafeNormal(); }
+	}
+	FRotator Camera(-90,0,0); FVector Location;
+	if (Player()) if (auto* PC=Cast<APlayerController>(Player()->GetController())) PC->GetPlayerViewPoint(Location,Camera);
+	const FRotationMatrix Basis(Camera); const FVector World=GraphX*Delta.X+GraphY*Delta.Y;
+	return {FVector::DotProduct(World,Basis.GetUnitAxis(EAxis::Y)),-FVector::DotProduct(World,Basis.GetUnitAxis(EAxis::Z))};
+}
 void UARRunUIComponent::BeginPlay()
 {
 	Super::BeginPlay(); if (!bEnabled || !Player()) { SetComponentTickEnabled(false); return; }

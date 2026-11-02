@@ -73,7 +73,7 @@ def suite():
         ck(bool(current) and status.result==unreal.ARRequestResult.SUCCESS,'실제 무기 교체 '+family);yield .3
         hud=unreal.WidgetLibrary.get_all_widgets_of_class(w,unreal.ARRunHUDWidget,False)
         ck(len(hud)==1,'교체 후 HUD 하나 '+family)
-        ck(len(named(hud[0],'SkillStrip').get_all_children())==main_count+2,'사용 가능한 메인 스킬·액티브 빈칸2 '+family)
+        ck(len(named(hud[0],'SkillStrip').get_all_children())==main_count,'사용 가능한 메인 스킬·미장착 액티브 숨김 '+family)
         ck(len(named(hud[0],'ResourceSkillStrip').get_all_children())==resource_count,'사용 가능한 전용 스킬 '+family)
         ck(current.get_editor_property('Effects').get_editor_property('StateWidget') is None,'중복 무기 UI 없음 '+family)
         if family=='Excalibur':equipped=current

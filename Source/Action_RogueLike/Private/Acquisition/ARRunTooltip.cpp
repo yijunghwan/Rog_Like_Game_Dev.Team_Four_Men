@@ -1,6 +1,7 @@
 #include "Acquisition/ARRunTooltip.h"
 #include "Acquisition/ARRunUIStyle.h"
 #include "Acquisition/ARRunRichText.h"
+#include "Acquisition/ARRunHUDWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/TextBlock.h"
@@ -21,10 +22,20 @@
 void UARRunTooltip::Attach(UWidget* Host,UARRunUIStyle* Style,const FText& Text)
 {
 	if (!Host || Text.IsEmpty()) return;
+	if (auto* Existing=Cast<UARRunTooltip>(Host->GetToolTip()); Existing && Existing->Theme==Style)
+	{
+		if (Existing->Description.EqualTo(Text)) return;
+		Existing->Description=Text; FString Heading,Body;
+		if (!Text.ToString().Split(TEXT("\n"),&Heading,&Body)) Heading=Text.ToString();
+		if (auto* Title=Cast<UTextBlock>(Existing->GetWidgetFromName(TEXT("TooltipTitle")))) Title->SetText(FText::FromString(UARRunRichText::Plain(Heading,Style)));
+		if (auto* Rich=Cast<UARRunRichText>(Existing->GetWidgetFromName(TEXT("TooltipBody")))) Rich->SetText(FText::FromString(UARRunRichText::Markup(Body,Style)));
+		if (auto* Scroll=Existing->GetWidgetFromName(TEXT("TooltipScroll"))) Scroll->SetVisibility(Body.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::SelfHitTestInvisible);
+		return;
+	}
 	auto* Owner=Cast<UUserWidget>(Host); if (!Owner) Owner=Host->GetTypedOuter<UUserWidget>();
 	auto* PC=Owner?Owner->GetOwningPlayer():nullptr;
 	auto* Tip=PC?CreateWidget<UARRunTooltip>(PC):CreateWidget<UARRunTooltip>(Host->GetWorld()); if (!Tip) return;
-	Tip->Theme=Style; Tip->Description=Text; Host->SetToolTip(Tip);
+	Tip->Theme=Style; Tip->Description=Text; Tip->bHUDScale=Owner && Owner->IsA<UARRunHUDWidget>(); Host->SetToolTip(Tip);
 }
 TSharedRef<SWidget> UARRunTooltip::RebuildWidget()
 {
@@ -37,13 +48,13 @@ TSharedRef<SWidget> UARRunTooltip::RebuildWidget()
 		auto* Content=WidgetTree->ConstructWidget<UVerticalBox>(); Border->SetContent(Content);
 		FString Heading,Body; const FString All=Description.ToString();
 		if (!All.Split(TEXT("\n"),&Heading,&Body)) Heading=All;
-		auto* Title=WidgetTree->ConstructWidget<UTextBlock>(); Title->SetText(FText::FromString(UARRunRichText::Plain(Heading,Theme))); Title->SetAutoWrapText(true);
+		auto* Title=WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("TooltipTitle")); Title->SetText(FText::FromString(UARRunRichText::Plain(Heading,Theme))); Title->SetAutoWrapText(true);
 		if (Theme) { Title->SetFont(Theme->TextFont(Theme->NameSize)); Title->SetColorAndOpacity(Theme->AccentColor); }
 		Content->AddChildToVerticalBox(Title)->SetPadding({0,0,0,Body.IsEmpty()?0.f:8.f});
-		if (!Body.IsEmpty())
 		{
-			auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(); Scroll->SetScrollBarVisibility(ESlateVisibility::Collapsed); Scroll->SetAllowOverscroll(false); Content->AddChildToVerticalBox(Scroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-			auto* Rich=WidgetTree->ConstructWidget<UARRunRichText>(); Rich->Configure(Theme,FText::FromString(Body)); Rich->SetWrapTextAt((Theme?Theme->TooltipWidth:292)-2*(Theme?Theme->TooltipPadding:12)); Scroll->AddChild(Rich);
+			auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(),TEXT("TooltipScroll")); Scroll->SetScrollBarVisibility(ESlateVisibility::Collapsed); Scroll->SetAllowOverscroll(false); Content->AddChildToVerticalBox(Scroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+			auto* Rich=WidgetTree->ConstructWidget<UARRunRichText>(UARRunRichText::StaticClass(),TEXT("TooltipBody")); Rich->Configure(Theme,FText::FromString(Body)); Rich->SetWrapTextAt((Theme?Theme->TooltipWidth:292)-2*(Theme?Theme->TooltipPadding:12)); Scroll->AddChild(Rich);
+			Scroll->SetVisibility(Body.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::SelfHitTestInvisible);
 		}
 		SetVisibility(ESlateVisibility::HitTestInvisible);
 	}
@@ -59,7 +70,7 @@ void UARRunTooltip::NativeTick(const FGeometry& G,float Delta)
 	const auto Rect=Projection.GetConstrainedViewRect(); const auto& VG=View->GetCachedGeometry();
 	const FVector2D A=VG.LocalToAbsolute(FVector2D(Rect.Min)*VG.GetLocalSize()/FVector2D(Pixels));
 	const FVector2D B=VG.LocalToAbsolute(FVector2D(Rect.Max)*VG.GetLocalSize()/FVector2D(Pixels));
-	const float PixelFit=FMath::Max(.1f,FMath::Min((B.X-A.X)/640.,(B.Y-A.Y)/360.));
+	const float PixelFit=FMath::Max(.1f,bHUDScale?(B.Y-A.Y)/360.:FMath::Min((B.X-A.X)/640.,(B.Y-A.Y)/360.));
 	const float Fit=PixelFit/FMath::Max(.01f,G.GetAccumulatedLayoutTransform().GetScale());
 	if (!FMath::IsNearlyEqual(PixelScale->GetUserSpecifiedScale(),Fit)) PixelScale->SetUserSpecifiedScale(Fit);
 	if (auto Window=FSlateApplication::Get().FindWidgetWindow(TakeWidget()); Window)

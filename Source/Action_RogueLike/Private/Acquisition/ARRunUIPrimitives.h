@@ -29,7 +29,7 @@ inline UCanvasPanel* Root(UWidgetTree* T,bool bShade=false)
 	auto* Size=T->ConstructWidget<USizeBox>(); Size->SetWidthOverride(640); Size->SetHeightOverride(360); Scale->SetContent(Size);
 	auto* C=Canvas(T,TEXT("ScreenCanvas")); Size->SetContent(C); return C;
 }
-inline void UpdateScale(UUserWidget* Owner,const FGeometry& G,bool bHUD=false)
+inline void UpdateScale(UUserWidget* Owner,const FGeometry& G,bool bHUD=false,bool bHeightScale=false)
 {
 	if (auto* S=Cast<UScaleBox>(Owner->GetWidgetFromName(TEXT("PixelScale"))))
 	{
@@ -37,7 +37,7 @@ inline void UpdateScale(UUserWidget* Owner,const FGeometry& G,bool bHUD=false)
 		const FMargin Padding(View.Min.X,View.Min.Y,G.GetLocalSize().X-View.Max.X,G.GetLocalSize().Y-View.Max.Y);
 		if (auto* Parent=Cast<UOverlaySlot>(S->Slot)) if (Parent->GetPadding()!=Padding) Parent->SetPadding(Padding);
 		if (auto* Shade=Owner->GetWidgetFromName(TEXT("ScreenShade"))) if (auto* Parent=Cast<UOverlaySlot>(Shade->Slot)) if (Parent->GetPadding()!=Padding) Parent->SetPadding(Padding);
-		const float Scale=FMath::Max(.01f,FMath::Min(Size.X/640.f,Size.Y/360.f));
+		const float Scale=FMath::Max(.01f,bHeightScale?Size.Y/360.f:FMath::Min(Size.X/640.f,Size.Y/360.f));
 		if (!FMath::IsNearlyEqual(S->GetUserSpecifiedScale(),Scale)) S->SetUserSpecifiedScale(Scale);
 		if (auto* Content=Cast<USizeBox>(S->GetContent()))
 		{

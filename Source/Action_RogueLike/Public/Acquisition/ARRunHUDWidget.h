@@ -19,6 +19,9 @@ protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& Geometry,float DeltaTime) override;
 private:
+	bool bNarrow=false;
+	bool bLayoutDirty=true;
+	void ApplyResponsiveLayout();
 	float RefreshDelay=0;
 	TArray<FGuid> CachedSkills;
 	TArray<FGuid> CachedResourceSkills;
@@ -28,6 +31,8 @@ private:
 	TArray<FString> CachedEffects;
 	TArray<TWeakObjectPtr<UTextBlock>> EffectTimes;
 	FString CachedMap;
+	FString CachedStateRows;
+	FString CachedCounters;
 	FGuid CachedWeapon;
 	void RefreshRuntimeData();
 };

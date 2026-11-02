@@ -1,8 +1,14 @@
 # Action_RogueLike — Team Four Men
 
-현재 작업 브랜치의 0.5.0 이후 무기·플레이어 연동 후속은 [로컬 패치 요약](Docs/History/PATCH_NOTES_LOCAL_0_5_0_1_KO.md)과 [무기 현재 기준](Docs/Content/Weapons/README.md)에 정리했다. 공유VERSION0.5.0/로컬표기0.5.0.1을 유지하며, 반동10초·이번 문서 수정은 아직 로컬 미커밋이다. 아래0.5.0 통합 설명은 당시 공유본 기준이다.
+현재 작업 버전: **0.6.0** · [버전 파일](VERSION) · [0.6.0 패치노트](Docs/History/PATCH_NOTES_0_6_0_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
-현재 버전: **0.5.0** · [버전 파일](VERSION) · [0.5.0 통합 패치노트](Docs/History/PATCH_NOTES_0_5_0_KO.md) · [0.4.1 패치노트](Docs/History/PATCH_NOTES_0_4_1_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+0.5.0 이후 칼리번2종·엑스칼리버/방향 표시·시작 밸런스·방 제작 도구 후속과 획득/거래 기반, 인벤토리·보상 선택 UI·HUD를 포함한다. 현재 브랜치는 `codex/acquisition-npc-ui`이며 PR/메인 반영은 담당자가 진행한다. 실제 월드 상자F/방 보상 연결과 NPC 서비스·대사·UI 연결은 후속 작업이다. [현재 UI 구현 범위](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [UI 편집 가이드](Docs/Guides/environment/RUN_UI_AUTHORING_GUIDE_KO.md) · [획득 기반 사용법](Docs/Guides/environment/ACQUISITION_CORE_GUIDE_KO.md).
+
+새 C++가 포함되어 있으므로 받은 뒤 Editor 빌드 후 실행한다. 기본 테스트 맵은 `Test_Level2`, 새 맵은 `/Game/Game/Maps/Main/LevelTestXY`다. 아래0.5.0/이전 버전 설명은 당시 이력이며 현재 상태는0.6.0 패치노트를 우선한다.
+
+## 이전 통합·제작 이력
+
+[0.5.0 통합 패치노트](Docs/History/PATCH_NOTES_0_5_0_KO.md) · [0.4.1 패치노트](Docs/History/PATCH_NOTES_0_4_1_KO.md) · [0.5.0.1 로컬 제작 기록](Docs/History/PATCH_NOTES_LOCAL_0_5_0_1_KO.md)
 
 이번 0.5.0 통합본은 0.4.1 맵·플레이어 후속에 hhc의 적 콘텐츠를 함께 포함한다. 2층 주술사의 불·물·바람·번개 공격, 공용 장판·토네이도·독 게이지와 3층 골렘 계열을 추가한다. 적 수치는 제작 중이며 최종 밸런스·패키징은 별도 검증한다. [적 수정 지도](Docs/Guides/hhc/ENEMY_BP_MAP_KO.md)를 참고한다.
 
@@ -10,7 +16,7 @@
 
 기본 시작 맵은 `Test_Level2`를 유지한다. 새 맵 시스템은 콘텐츠 브라우저의 **콘텐츠 → Game → Maps → Main → LevelTestXY**(`/Game/Game/Maps/Main/LevelTestXY`)에서 실행한다. 새 맵은 `BP_MapGameMode`로 `BP_Player_Pixel`을 생성하며 바닥에서 움직이지 못하던 문제를 수정했다. 시작방 앞쪽에는 F로 획득하는 임시 엑스칼리버 픽업이 있고, 시작방에 다시 들어오면 재생성된다. [현재 폴더 구성과 연결 범위](Docs/Map/0.4.0/GAME_MAPS_LAYOUT_KO.md)를 확인한다.
 
-이전 0.4.0은 0.3.3 이후의 플레이어·엑스칼리버 로컬 작업과 미정식0.3.4 작업분을 통합한 버전이다. [0.4.0 패치노트](Docs/History/PATCH_NOTES_0_4_0_KO.md)와 [통합 검사 기록](Docs/Integration/UPDATE034_INTEGRATION_KO.md)을 보존한다. 현재 통합 브랜치는 `codex/integrate-enemies-map041-20261028`이며 main/update 반영과 릴리스 태그 생성은 별도다.
+이전 0.4.0은 0.3.3 이후의 플레이어·엑스칼리버 로컬 작업과 미정식0.3.4 작업분을 통합한 버전이다. [0.4.0 패치노트](Docs/History/PATCH_NOTES_0_4_0_KO.md)와 [통합 검사 기록](Docs/Integration/UPDATE034_INTEGRATION_KO.md)을 보존한다. 당시0.5.0 통합 브랜치는 `codex/integrate-enemies-map041-20261028`이었다.
 
 0.4.0에는 로컬 후속 **0.3.3.3**까지 포함했다. 별도 HTML 연출은 **0.3.3.0**으로 게임과 구분한다. 달리기·마우스 검 대기·효과 앞뒤는 [로컬 기록](LOCAL_PATCHES.md) 및 [표시 설정](Docs/Content/Player/PLAYER_LOCAL_0333_KO.md), 구르기·먼지 기본 연결은 [0.3.3.2 안내](Docs/Content/Player/PLAYER_LOCAL_0332_KO.md)를 따른다. 과거 문서의 버전은 제작 당시 이력이다.
 
