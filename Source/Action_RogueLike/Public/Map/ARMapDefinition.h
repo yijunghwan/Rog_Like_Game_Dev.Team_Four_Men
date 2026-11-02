@@ -108,6 +108,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="방", meta=(DisplayName="방 변형 식별자")) FName VariantId;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="방", meta=(DisplayName="이름")) FText DisplayName;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="방", meta=(DisplayName="방 유형")) EARMapRoomKind RoomKind = EARMapRoomKind::Normal;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="표시", meta=(DisplayName="발견한 방 미니맵 아이콘", ToolTip="비어 있으면 방 유형에 맞는 공통 아이콘을 사용합니다. 미방문 방의 내용은 표시하지 않습니다.")) TSoftObjectPtr<class UTexture2D> MiniMapIcon;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="배정", meta=(DisplayName="선택 시 최소 배치 수", ClampMin="1")) int32 MinimumWhenSelected = 1;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="배정", meta=(DisplayName="최대 배치 수 사용")) bool bUseMaximum = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="배정", meta=(DisplayName="최대 배치 수", ClampMin="0")) int32 Maximum = 0;

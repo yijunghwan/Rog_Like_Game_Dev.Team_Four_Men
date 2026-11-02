@@ -18,7 +18,7 @@ if args.render:
 with (O/(args.name+'-stdout.log')).open('w',encoding='utf-8') as log:
     result=subprocess.run(cmd,cwd=P,stdout=log,stderr=subprocess.STDOUT,timeout=600,creationflags=subprocess.CREATE_NO_WINDOW,env=dict(os.environ,AR_UI_RUN_NAME=args.name))
 print('UE Python exit:',result.returncode,'log:',str(O/(args.name+'.log')))
-if script.name in ('test_run_ui_pie.py','import_run_ui.py','connect_weapon_hud.py','inspect_weapon_ui.py'):
+if script.name in ('test_run_ui_pie.py','import_run_ui.py','connect_weapon_hud.py','inspect_weapon_ui.py','apply_approved_ui.py','test_approved_ui_pie.py'):
     receipt=O/(args.name+'-result.json')
     data=json.loads(receipt.read_text(encoding='utf-8')) if receipt.exists() else {}
     execution={'script':args.script,'exit_code':result.returncode,'script_success':data.get('success',False),

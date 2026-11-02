@@ -4,6 +4,7 @@
 #include "Acquisition/ARRunUIStyle.h"
 #include "Blueprint/WidgetTree.h"
 #include "Kismet2/KismetEditorUtilities.h"
+#include "Kismet2/BlueprintEditorUtils.h"
 #include "Misc/PackageName.h"
 #include "UObject/SavePackage.h"
 #include "WidgetBlueprint.h"
@@ -13,11 +14,42 @@
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
+#include "Components/Button.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Foundation/Items/ARLoadoutItemInstance.h"
 #include "Foundation/Core/ARGameplayTags.h"
+
+FVector4 UARRunUIAuthoringLibrary::GetWidgetRect(UWidget* W)
+{
+	if (!IsValid(W)) return FVector4(); const auto& G=W->GetCachedGeometry(); const auto P=G.LocalToAbsolute(FVector2D::ZeroVector),Q=G.LocalToAbsolute(G.GetLocalSize()); return FVector4(P.X,P.Y,Q.X-P.X,Q.Y-P.Y);
+}
+UWidget* UARRunUIAuthoringLibrary::FindRewardButton(UUserWidget* W,int32 I,bool bReroll) { auto* Screen=Cast<UARRunUIWidget>(W); return Screen?Screen->RewardButton(I,bReroll):nullptr; }
+bool UARRunUIAuthoringLibrary::MovePointer(UWidget* W,FVector2D LocalPosition)
+{
+	if (!IsValid(W) || !FSlateApplication::IsInitialized()) return false;
+	const auto P=W->GetCachedGeometry().LocalToAbsolute(LocalPosition); auto& Slate=FSlateApplication::Get(); Slate.SetCursorPos(P);
+	return Slate.ProcessMouseMoveEvent(FPointerEvent(0,P,P,TSet<FKey>(),EKeys::Invalid,0,FModifierKeysState()));
+}
+bool UARRunUIAuthoringLibrary::ApplyApprovedLayouts()
+{
+	auto* Theme=LoadObject<UARRunUIStyle>(nullptr,TEXT("/Game/Game/UI/Styles/DA_RunUIStyle.DA_RunUIStyle")); if (!Theme) return false;
+	for (bool bHUD:{false,true})
+	{
+		const FString Name=bHUD?TEXT("WBP_RunHUD"):TEXT("WBP_RunUIRoot"),Path=TEXT("/Game/Game/UI/Widgets/")+Name;
+		auto* B=LoadObject<UWidgetBlueprint>(nullptr,*(Path+TEXT(".")+Name)); if (!B) return false;
+		if (B->WidgetTree) B->WidgetTree->Rename(nullptr,GetTransientPackage(),REN_DontCreateRedirectors|REN_NonTransactional);
+		B->WidgetTree=NewObject<UWidgetTree>(B,TEXT("WidgetTree"),RF_Transactional); B->WidgetVariableNameToGuidMap.Reset();
+		if (bHUD) UARRunHUDWidget::BuildDefaultLayout(B->WidgetTree,Theme); else UARRunUIWidget::BuildDefaultLayout(B->WidgetTree,Theme);
+		B->WidgetTree->ForEachWidget([B](UWidget* W){B->OnVariableAdded(W->GetFName());}); FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(B); FKismetEditorUtilities::CompileBlueprint(B);
+		if (B->Status==BS_Error) return false;
+		if (bHUD) CastChecked<UARRunHUDWidget>(B->GeneratedClass->GetDefaultObject())->Style=Theme; else CastChecked<UARRunUIWidget>(B->GeneratedClass->GetDefaultObject())->Style=Theme;
+		B->MarkPackageDirty(); FSavePackageArgs Args; Args.TopLevelFlags=RF_Public|RF_Standalone;
+		if (!UPackage::SavePackage(B->GetPackage(),B,*FPackageName::LongPackageNameToFilename(Path,FPackageName::GetAssetPackageExtension()),Args)) return false;
+	}
+	return true;
+}
 
 UARLoadoutItemInstance* UARRunUIAuthoringLibrary::GiveProbeRelic(AARPlayerCharacter* P,int32 Id,bool bActive,UTexture2D* Icon)
 {

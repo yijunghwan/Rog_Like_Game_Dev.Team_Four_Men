@@ -59,7 +59,8 @@ void UARRunUIComponent::FindMap()
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It) if (auto* Found=It->FindComponentByClass<UARMapRuntimeComponent>())
 	{
 		Map=Found; Map->OnFloorChanged.AddDynamic(this,&UARRunUIComponent::FloorChanged); Map->OnRoomEntered.AddDynamic(this,&UARRunUIComponent::RoomChanged);
-		FloorChanged(Map->GetFloorNumber(),Map->GetCurrentFloor()); break;
+		FloorChanged(Map->GetFloorNumber(),Map->GetCurrentFloor());
+		if (Map->GetFloorNumber()>0) RoomChanged(Map->GetContext(),Map->GetRoomDefinitionAt(Map->GetContext().RoomKey.Coord)); break;
 	}
 }
 void UARRunUIComponent::TickComponent(float Delta,ELevelTick Tick,FActorComponentTickFunction* Function)
@@ -120,7 +121,28 @@ void UARRunUIComponent::ForceClose() { if (bOwnsScreen && Player()) Player()->Ge
 void UARRunUIComponent::LoadoutChanged(int32 Revision) { if (Root) Root->MarkDirty(); OnRefresh.Broadcast(); }
 void UARRunUIComponent::StatChanged(AActor* Actor,EARStatType Stat,float Old,float New) { if (Root) Root->MarkDirty(); OnRefresh.Broadcast(); }
 void UARRunUIComponent::CapacityChanged(int32 Maximum) { if (Root) Root->MarkDirty(); }
-void UARRunUIComponent::RoomChanged(const FARMapContext& Context,UARMapRoomDefinition* Room) { ForceClose(); }
+void UARRunUIComponent::RoomChanged(const FARMapContext& Context,UARMapRoomDefinition* Room)
+{
+	if (Context.FloorRunId!=DiscoveryFloor) { VisitedRooms.Reset(); DiscoveryFloor=Context.FloorRunId; }
+	if (Room && !Context.RoomKey.bCheckpoint) VisitedRooms.Add(Context.RoomKey.Coord,Room);
+	ForceClose(); OnRefresh.Broadcast();
+}
+FARRunMapView UARRunUIComponent::GetMiniMap() const
+{
+	FARRunMapView Out; if (!IsValid(Map) || Map->GetFloorNumber()<1) return Out;
+	const auto Context=Map->GetContext(); if (Context.RoomKey.bCheckpoint) return Out;
+	const auto Layout=Map->GetLayout(); TSet<FIntPoint> Visited;
+	if (Context.FloorRunId==DiscoveryFloor) for (const auto& Entry:VisitedRooms) Visited.Add(Entry.Key);
+	Visited.Add(Context.RoomKey.Coord); TSet<FIntPoint> Visible=Visited;
+	for (const auto& Edge:Layout.Edges) { if (Visited.Contains(Edge.A)) Visible.Add(Edge.B); if (Visited.Contains(Edge.B)) Visible.Add(Edge.A); }
+	for (const auto& Room:Layout.Rooms) if (Visible.Contains(Room.Coord))
+	{
+		auto& Node=Out.Nodes.AddDefaulted_GetRef(); Node.Coordinate=Room.Coord; Node.bVisited=Visited.Contains(Room.Coord); Node.bCurrent=Room.Coord==Context.RoomKey.Coord;
+		if (Node.bVisited) Node.Definition=Map->GetRoomDefinitionAt(Room.Coord);
+	}
+	for (const auto& Edge:Layout.Edges) if (Visible.Contains(Edge.A) && Visible.Contains(Edge.B) && (Visited.Contains(Edge.A) || Visited.Contains(Edge.B))) Out.Edges.Add(Edge);
+	return Out;
+}
 void UARRunUIComponent::FloorChanged(int32 Number,UARMapFloorDefinition* Floor)
 {
 	if (Player()) Player()->GetAcquisitionComponent()->ApplyFloorCapacity(Number);

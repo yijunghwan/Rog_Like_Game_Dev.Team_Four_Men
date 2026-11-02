@@ -19,7 +19,16 @@ def ck(value,name):
     state['checks'].append({'name':name,'ok':bool(value)})
     if not value:raise AssertionError(name)
 
-def shot(name):Q.capture_screen(str(O/(name+'.png')))
+def shot(name):
+    Q.capture_screen(str(O/(name+'.png')))
+    c=state['player'].get_component_by_class(unreal.ARRunUIComponent)
+    root=c.get_root()
+    if not root or not root.is_in_viewport():
+        roots=unreal.WidgetLibrary.get_all_widgets_of_class(state['world'],unreal.ARRunHUDWidget,False)
+        root=roots[0] if roots else None
+    if root:
+        r=H.get_widget_rect(H.find_named_widget(root,'ScreenCanvas'))
+        (O/(name+'-rect.json')).write_text(json.dumps([r.x,r.y,r.z,r.w]),encoding='utf-8')
 def gid(value):return unreal.GuidLibrary.conv_guid_to_string(value)
 def named(root,name):
     value=H.find_named_widget(root,name);ck(value is not None,'화면 요소 '+name);return value
@@ -60,7 +69,7 @@ def suite():
         ck(bool(current) and status.result==unreal.ARRequestResult.SUCCESS,'실제 무기 교체 '+family);yield .3
         hud=unreal.WidgetLibrary.get_all_widgets_of_class(w,unreal.ARRunHUDWidget,False)
         ck(len(hud)==1,'교체 후 HUD 하나 '+family)
-        ck(len(named(hud[0],'SkillStrip').get_all_children())==main_count,'사용 가능한 메인 스킬 '+family)
+        ck(len(named(hud[0],'SkillStrip').get_all_children())==main_count+2,'사용 가능한 메인 스킬·액티브 빈칸2 '+family)
         ck(len(named(hud[0],'ResourceSkillStrip').get_all_children())==resource_count,'사용 가능한 전용 스킬 '+family)
         ck(current.get_editor_property('Effects').get_editor_property('StateWidget') is None,'중복 무기 UI 없음 '+family)
         if family=='Excalibur':equipped=current
@@ -100,10 +109,13 @@ def suite():
     ck('Item.State.Excalibur.Lightning' in tags and 'Item.State.Excalibur.MagicSwords' in tags,'전용 자원은 무기에서 공용 표시값으로 제공')
     shot('UI01b_HUD5');yield .25
     ck(ui.open_screen(unreal.ARUIScreen.INVENTORY,p).result==unreal.ARRequestResult.SUCCESS,'인벤토리 재열기');yield .4
-    root=c.get_root();rendered=slots(root)
+    root=c.get_root();rendered=[s for s in slots(root) if unreal.GuidLibrary.is_valid_guid(s.get_instance_id())]
     ck(len(rendered)==len(p.get_loadout_component().get_loadout_inventory()),'20개 패시브와 액티브 전체 UI 목록 생성')
-    scroll=named(root,'RightColumn').get_parent()
-    ck(Q.scroll_design_point(root,unreal.Vector2D(545*3,245*3),-5),'실제 목록 스크롤 입력');yield .3
+    scroll=next(s for s in descendants(named(root,'RightColumn')) if isinstance(s,unreal.ScrollBox))
+    area=H.get_widget_rect(root);target=H.get_widget_rect(scroll)
+    fit=min(area.z/1920,area.w/1080)
+    point=unreal.Vector2D(960+(target.x+target.z*.5-area.x-area.z*.5)/fit,540+(target.y+target.w*.5-area.y-area.w*.5)/fit)
+    ck(Q.scroll_design_point(root,point,-5),'실제 목록 스크롤 입력');yield .3
     ck(scroll.get_scroll_offset()>0,'화면 아래 유물까지 스크롤 가능')
     scroll.set_scroll_offset(0);yield .3
     ids=c.get_passive_order();inventory_before=p.get_loadout_component().get_loadout_inventory()
@@ -121,7 +133,7 @@ def suite():
     active_slot=next(s for s in slots(root) if gid(s.get_instance_id())==gid(active.get_instance_id()))
     yield from click(active_slot,True)
     confirm=named(root,'ConfirmContent');buttons=[w for w in confirm.get_all_children() if isinstance(w,unreal.Button)]
-    yield from click(buttons[0])
+    yield from click(buttons[1])
     ck(len(p.get_loadout_component().get_loadout_inventory())==len(inventory_before)-1,'파괴 최종 확인 후 실제 제거')
     ck(len(unreal.GameplayStatics.get_all_actors_of_class(w,unreal.ARLoadoutItemPickup))==state['initial_pickups'],'파괴가 월드 픽업을 추가하지 않음')
     c.force_close();yield .25
@@ -139,9 +151,7 @@ def suite():
     yield from key('I');ck(root.is_inventory_page(),'보상 중 I 인벤토리 페이지')
     ck(not chest.get_session().completed and p.get_acquisition_component().get_money()==money_before,'인벤토리 열람이 스킵/지급하지 않음')
     yield from key('Escape');ck(not root.is_inventory_page() and ui.is_screen_open(),'Esc 보상으로 복귀')
-    cards=named(root,'RewardCards');card=cards.get_all_children()[0]
-    rows=card.get_content().get_content();buttons=[w for w in rows.get_all_children() if isinstance(w,unreal.Button)]
-    yield from click(buttons[1]);after=chest.get_session()
+    yield from click(H.find_reward_button(root,0,True));after=chest.get_session()
     ck(after.rerolls_remaining==1 and after.cards[0].revision==1,'한 칸 리롤 실제 버튼')
     ck(gid(after.cards[1].card_id)==gid(first.cards[1].card_id) and after.cards[1].gold==first.cards[1].gold,'다른 카드 결과 유지')
     c.force_close();yield .3

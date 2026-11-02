@@ -3,6 +3,7 @@
 #include "Components/ActorComponent.h"
 #include "Engine/EngineBaseTypes.h"
 #include "Foundation/UI/ARUITypes.h"
+#include "Map/ARMapTypes.h"
 #include "ARRunUIComponent.generated.h"
 class AARPlayerCharacter;
 class UARRunUIWidget;
@@ -14,6 +15,23 @@ class UARMapRoomDefinition;
 class UARMapFloorDefinition;
 struct FARMapContext;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FARRunUIRefresh);
+
+USTRUCT(BlueprintType)
+struct ACTION_ROGUELIKE_API FARRunMapNode
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly) FIntPoint Coordinate=FIntPoint::ZeroValue;
+	UPROPERTY(BlueprintReadOnly) bool bVisited=false;
+	UPROPERTY(BlueprintReadOnly) bool bCurrent=false;
+	UPROPERTY(BlueprintReadOnly) TObjectPtr<UARMapRoomDefinition> Definition;
+};
+USTRUCT(BlueprintType)
+struct ACTION_ROGUELIKE_API FARRunMapView
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly) TArray<FARRunMapNode> Nodes;
+	UPROPERTY(BlueprintReadOnly) TArray<FARMapEdge> Edges;
+};
 
 /** One UIManager occupancy, with internal inventory/detail/confirmation navigation. */
 UCLASS(ClassGroup=(Acquisition), meta=(BlueprintSpawnableComponent, DisplayName="런 UI 연결"))
@@ -38,10 +56,13 @@ public:
 	AARPlayerCharacter* Player() const;
 	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="새 런 HUD 사용 중")) static bool UsesRunHUD(UPARAM(DisplayName="플레이어") AActor* Actor);
 	int32 GetFloorNumber() const;
+	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="발견한 지도 표시 조회")) FARRunMapView GetMiniMap() const;
 private:
 	UPROPERTY(Transient) TObjectPtr<UARRunUIWidget> Root;
 	UPROPERTY(Transient) TObjectPtr<UARMapRuntimeComponent> Map;
 	UPROPERTY(Transient) TArray<FGuid> PassiveOrder;
+	UPROPERTY(Transient) TMap<FIntPoint,TObjectPtr<UARMapRoomDefinition>> VisitedRooms;
+	FGuid DiscoveryFloor;
 	TOptional<EMouseCaptureMode> LastGameCapture;
 	TOptional<EMouseCaptureMode> RestoreCapture;
 	bool bWasPaused=false;

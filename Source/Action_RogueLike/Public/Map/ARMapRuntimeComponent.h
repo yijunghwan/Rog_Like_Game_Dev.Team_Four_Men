@@ -41,6 +41,7 @@ public:
 	bool UnregisterRoomActor(const FARMapContext& Context,AActor* Actor,FName LogicalId,AActor* NewOwner,FARMapFailure& Failure);
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 층 번호")) int32 GetFloorNumber() const { return FloorNumber; }
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 층 설정")) UARMapFloorDefinition* GetCurrentFloor() const { return CurrentFloor; }
+	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="좌표의 방 표시 설정 조회")) UARMapRoomDefinition* GetRoomDefinitionAt(FIntPoint Coordinate) const;
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 지도 복사 조회")) FARMapLayoutResult GetLayout() const { return CurrentLayout; }
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 방 문맥")) FARMapContext GetContext() const { return CurrentContext; }
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 방 호스트")) UARMapRoomHostComponent* GetCurrentHost() const { return CurrentHost; }

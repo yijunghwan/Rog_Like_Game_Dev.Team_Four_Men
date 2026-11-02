@@ -1,12 +1,12 @@
 # 런 UI 기본 제작·연결 안내
 
-기준: 2026-11-02. `codex/acquisition-npc-ui`에서 개발 중인2단계 UI 기본이다. 전체 완료 범위와 실제 검사 증거는 [구현 진행 기록](../../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)을 먼저 확인한다. 신규 상점/NPC 서비스·월드 상자·캐릭터 미리보기·세트·미니맵은 후속 단계다.
+기준: 2026-11-02. `codex/acquisition-npc-ui`의 HUD·인벤토리·보상 화면을 승인 시안의640×360 배치로 다시 구성했다. 전체 완료 범위와 실제 검사 증거는 [구현 진행 기록](../../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)을 먼저 확인한다. 신규 상점/NPC 서비스·월드 상자·세트 단계 표시는 후속 단계다.
 
 ## 게임에서 확인
 
 새 픽셀 플레이어 `BP_Player_Pixel`을 사용하는 맵에서 I로 인벤토리를 연다. 일반 인벤토리와 보상 화면은 세계 시간을 멈추지 않고 이동/공격을 막으며 화면 조작 중 실제 캐릭터의 마우스 조준을 유지한다. 기존 테스트 플레이어는 새 화면 설정이 기본 꺼짐이다.
 
-- 좌측: 실제 스탯 목록. 마우스를 올리면 기본값/고정 증가/합산 증가/배율/최종값을 확인한다.
+- 좌측: 실제 플레이어 대기 아틀라스·장착 무기 미리보기와 실제 스탯 목록. 미리보기만 마우스 방향을 따라본다. 스탯에 마우스를 올리면 기본값/고정 증가/합산 증가/배율/최종값을 확인한다.
 - 우측: 실제 장착 무기, 액티브 유물, 패시브 유물. 각 항목을 클릭하면 좌측이 DA 설명/스킬/제공 스탯으로 바뀐다.
 - 패시브는 드래그하여 표시 위치를 바꿀 수 있다. 아이템을 해제하거나 효과를 재등록하지 않는다. 목록은7개 고정이 아니며 스크롤된다.
 - 액티브는 우클릭 또는 상세의 버리기에서 확인창을 열고 최종 확정 때 무픽업 파괴한다. 취소는 소유를 바꾸지 않는다.
@@ -18,25 +18,26 @@
 
 | 콘텐츠 브라우저 경로 | 수정할 내용 |
 |---|---|
-| `/Game/Game/UI/Styles/DA_RunUIStyle` | 도트 글꼴/크기, 색상, 이미지, 스탯 한국어 이름 |
+| `/Game/Game/UI/Styles/DA_RunUIStyle` | 작은/본문/제목 글꼴, 색상, 이미지별9분할 여백, 미리보기 아틀라스·프레임 수·FPS, 스탯 한국어 이름 |
 | `/Game/Game/UI/Widgets/WBP_RunUIRoot` | Designer에서 화면 틀·패널·제목·공통 버튼 위치/크기 |
 | `/Game/Game/UI/Widgets/WBP_RunHUD` | 자원/스킬/무기 상태 표시 영역 위치/크기 |
 | `/Game/Game/UI/Art` | 임포트된 UI 구성 이미지133개 |
-| `/Game/Game/UI/Fonts/FF_Galmuri11_Font` | 갈무리11 조합 글꼴. 원본 라이선스는 `Docs/Licenses/Galmuri_OFL.txt` |
+| `/Game/Game/UI/Fonts/FF_Galmuri9_Font`, `FF_Galmuri11_Font`, `FF_Galmuri14_Font` | 작은 표시/본문/제목. 라이선스는 `Docs/Licenses/Galmuri_OFL.txt` |
 | `/Game/Game/Objects/Characters/Player/BP_Player_Pixel` | `런 UI 연결` 컴포넌트에서 새 화면 사용/스타일/루트/HUD 클래스 지정 |
 
 패널/이미지 폴더의 구성 요소를 가져온 것이다. 화면 전체 PNG를 버튼처럼 붙인 방식은 아니다. 월드/아이템 도트 기준은32×32이고, UI 패널은 원래 크기와9분할을 사용한다. 텍스처는 최근접 필터/밉맵 없음, 글꼴은 갈무리 라이선스 원본을 함께 보관한다.
 
 ### Designer 편집 시 유지할 이름
 
-루트는640×360 논리 화면을 ScaleBox로 맞춘다. 아래 이름은 C++가 데이터를 연결하는 지점이므로 이름/형식을 유지한다.
+루트는640×360 논리 화면을 실제 화면 픽셀 기준 정수 배율로 맞춘다.640×360보다 작은 창에서만 축소한다. 여백은 가운데 정렬한다. 글꼴 설정 크기는 시안의 픽셀 크기이며 C++에서 Slate 포인트로 변환한다. 아래 이름은 C++가 데이터를 연결하는 지점이므로 이름/형식을 유지한다.
 
 - `PageTitle`, `MoneyValue`, `FooterMessage`: TextBlock.
 - `InventoryButton`, `CloseButton`: Button.
-- `LeftColumn`, `RightColumn`, `ConfirmContent`: 패널형 컨테이너.
-- `RewardCards`, `PageActions`: 가로 패널형 컨테이너.
+- `ScreenCanvas`, `InventoryPage`, `RewardPage`, `LeftColumn`, `RightColumn`, `ConfirmContent`: CanvasPanel.
+- `RewardCards`, `RewardRerolls`, `PageActions`: CanvasPanel. 리롤 버튼은 카드 밖의 별도 줄이다.
 - `ConfirmPanel`: 확인창 패널. 처음에는 Collapsed다.
-- HUD의 `HealthBar`, `ManaBar`, `StaminaBar`와 각 `…Value`, `StatEffectIcons`, `WeaponName`, `RunMoney`, `SkillStrip`, `ResourceSkillStrip`, `WeaponStateHost`.
+- HUD의 `HealthBar`, `ShieldBar`, `ManaBar`, `StaminaBar`와 각 `…Value`, `WeaponName`, `RunMoney`, `RunFloor`, `SkillStrip`, `ResourceSkillStrip`, `WeaponStateHost`.
+- HUD의 `RunEffectIcons`, `SkillCharges`, `WeaponGauge`, `MiniMap`: CanvasPanel. 중첩수는 위 배지, 남은 시간은 아래 별도 줄이다.
 
 행/카드/아이템은 실제 목록 수에 맞춰 생성한다. 골드·남은 시간·품절 등을 이미지에 직접 그려 넣지 않는다. 스킬 목록과 비용/쿨타임은 기존 등록 스킬, 무기 고유 수치는 무기 인스턴스가 제공한 Item UI State를 읽으며 공통 HUD에서 전투 규칙을 다시 계산하지 않는다. 전용 위젯/세부 표시 마감은 후속 단계다.
 
@@ -48,6 +49,12 @@
 
 ArtSource 원본은 Git 공유 대상이 아니다. 임포트한 게임용 Content와 코드·문서·글꼴 라이선스만 공유한다.
 
+`apply_approved_ui.py`는 기존 틀을 승인 시안으로 바꾸는 명시적 이행 도구다. WBP 두 개·스타일·무기 표시 설정을 백업하고 적용한다. 기존 Designer를 덮어쓰므로 일반 편집 때 반복 실행하지 않는다. 최초 이행 백업은 `Saved/AcquisitionUI_20261102/BeforeApprovedLayout`이다.
+
+아이템 DA의 `인벤토리 무기 미리보기 텍스처`에는 실제 세로 무기 텍스처를 지정한다. 무기 UI 상태의 `짧은 표시 이름`, `표시 줄`, `0일 때 숨김`, `초 단위로 표시`, `충전을 표시할 스킬 식별자`는 표시만 바꾼다. 시간·자원·전투 규칙은 무기가 제공하며 HUD에서 재계산하지 않는다.
+
+미니맵은 방문한 방과 연결된 이웃만 표시하며 미방문 이웃은 물음표다. 방 DA의 `미니맵 아이콘`은 방문 후 사용한다. 비어 있으면 방 종류별 공통 아이콘을 사용한다. 지도 생성·문 개방·전투 규칙은 변경하지 않는다.
+
 공유 프로젝트에는 임포트 완료한 Content가 포함되므로 보통 이 생성 도구를 다시 실행할 필요가 없다. 무기 UI 연결 이행 도구 `connect_weapon_hud.py`는 로컬 엑스칼리버 제작 도구가 필요하며, 게임 실행에는 해당 외부 제작 도구가 필요하지 않다.
 
 실제 PIE 검사는 `Scripts/Acquisition/test_run_ui_pie.py`로 실행한다. 사용자가 작업 중인 에디터가 아닌 별도 검사 실행에서 원본 맵/DA를 저장하지 않고, 세 무기 교체·Money·I/Esc·화면 버튼·유물 제거·20개 표시·보상 리롤·입력 캡처 복원을 검사한다. `UI_PIE09`는112개 통과/엔진 종료0이다. 검사 도구는 PIE 종료·참조 정리·GC 이후 엔진의 스크립트 유지 플래그를 해제해 다음 tick에 자동 종료한다. 이전 비정상 종료 코드의 정확한 호출 위치는 미확정이며 기존 에디터 작업 종료 문제 전체를 해결했다고 확대 해석하지 않는다.
@@ -56,4 +63,4 @@ ArtSource 원본은 Git 공유 대상이 아니다. 임포트한 게임용 Conte
 
 이번 단계의 보상 UI는 `상자 보상 선택` 컴포넌트와 직접 연결되어 실제 리롤/선택/스킵을 실행할 수 있다. 하지만 방 DA에 바로 지정하는 월드 상자/상자 종류 선택 BP와 F 연결은3단계다. 현재 기존 NPC의 빈 상품 화면이 새로운 구매 시스템으로 바뀐 상태도 아니다. NPC 일시정지 문맥 내부 인벤토리, 대사·진화·성소는 각 서비스 연결 단계에서 검증한다.
 
-캐릭터·장착 무기 미리보기, 세트 단계 표시, 발견 기반 미니맵, 전용 무기 HUD의 최종 배치/표현, 버프 표기/성공 연출 마감은6단계에 남아 있다. 이 가이드의 기본 HUD 연결을 전체 UI 완성으로 설명하지 않는다.
+세트 단계 표시, 맞춤 에임 커서, 획득·개봉·선택의 최종 성공 연출과 NPC 화면 연결은 남아 있다. HUD·미리보기·미니맵 연결을 전체 획득/NPC/UI 완성으로 설명하지 않는다.

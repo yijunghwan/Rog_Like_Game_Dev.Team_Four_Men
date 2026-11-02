@@ -17,4 +17,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="화면 요소 마우스 클릭")) static bool ClickWidget(UPARAM(DisplayName="화면 요소") UWidget* Widget,UPARAM(DisplayName="마우스 버튼") FName MouseButton=TEXT("LeftMouseButton"));
 	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="임시 검사 유물 지급", ToolTip="저장하지 않는 PIE 검사 정의를 만들고 실제 획득 경로로 지급합니다."))
 	static UARLoadoutItemInstance* GiveProbeRelic(UPARAM(DisplayName="플레이어") AARPlayerCharacter* Player,UPARAM(DisplayName="검사 번호") int32 Id,UPARAM(DisplayName="액티브 유물") bool bActive,UPARAM(DisplayName="아이콘") UTexture2D* Icon);
+	UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="승인 시안 레이아웃 적용", ToolTip="기본 WBP 두 개의 Designer 틀을 승인 시안으로 재구성합니다. 먼저 백업합니다.")) static bool ApplyApprovedLayouts();
+	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="화면 요소 실제 영역")) static FVector4 GetWidgetRect(UWidget* Widget);
+	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="현재 보상 버튼 조회")) static UWidget* FindRewardButton(UUserWidget* Screen,int32 Index,bool bReroll);
+	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="화면 요소 안으로 포인터 이동")) static bool MovePointer(UWidget* Widget,FVector2D LocalPosition);
 };

@@ -1,141 +1,184 @@
 #include "Acquisition/ARRunHUDWidget.h"
-#include "Acquisition/ARRunUIStyle.h"
 #include "Acquisition/ARRunUIComponent.h"
 #include "Acquisition/ARAcquisitionComponent.h"
-#include "Blueprint/WidgetTree.h"
-#include "Components/Border.h"
-#include "Components/CanvasPanel.h"
-#include "Components/CanvasPanelSlot.h"
+#include "Acquisition/ARRunTooltip.h"
+#include "ARRunUIPrimitives.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
-#include "Components/Image.h"
-#include "Components/Overlay.h"
-#include "Components/OverlaySlot.h"
 #include "Components/ProgressBar.h"
-#include "Components/ScaleBox.h"
-#include "Components/SizeBox.h"
-#include "Components/TextBlock.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Foundation/Core/ARGameplayTags.h"
-#include "Map/ARMapRuntimeComponent.h"
-#include "EngineUtils.h"
+#include "Foundation/Status/ARStatusEffectDefinition.h"
+#include "Map/ARMapDefinition.h"
 
-void UARRunHUDWidget::BuildDefaultLayout(UWidgetTree* Tree,UARRunUIStyle* Theme)
+void UARRunHUDWidget::BuildDefaultLayout(UWidgetTree* T,UARRunUIStyle* Theme)
 {
-	if (!Tree || Tree->RootWidget) return;
-	auto* Scale=Tree->ConstructWidget<UScaleBox>(); Scale->SetStretch(EStretch::ScaleToFit); Tree->RootWidget=Scale;
-	auto* Size=Tree->ConstructWidget<USizeBox>(); Size->SetWidthOverride(640); Size->SetHeightOverride(360); Scale->SetContent(Size);
-	auto* C=Tree->ConstructWidget<UCanvasPanel>(); Size->SetContent(C);
-	auto Rect=[C](UWidget* W,FVector2D P,FVector2D S){ auto* Slot=C->AddChildToCanvas(W); Slot->SetPosition(P); Slot->SetSize(S); };
-	const TArray<const TCHAR*> Bars={TEXT("HealthBar"),TEXT("ManaBar"),TEXT("StaminaBar")};
-	const TArray<const TCHAR*> Labels={TEXT("HealthValue"),TEXT("ManaValue"),TEXT("StaminaValue")};
-	const TArray<FLinearColor> Colors={{.75f,.12f,.17f,1},{.12f,.4f,.72f,1},{.18f,.6f,.3f,1}};
+	if (!T || T->RootWidget) return; using namespace ARRunPixelUI;
+	auto* C=Root(T); Frame(T,Theme,C,{12,12},{151,61},TEXT("panel.hud"));
+	const TArray<const TCHAR*> Names={TEXT("HealthBar"),TEXT("ManaBar"),TEXT("StaminaBar")};
+	const TArray<const TCHAR*> Values={TEXT("HealthValue"),TEXT("ManaValue"),TEXT("StaminaValue")};
+	const TArray<const TCHAR*> Labels={TEXT("체력"),TEXT("마나"),TEXT("ST")};
+	const TArray<FName> Fills={TEXT("bar.fill.health"),TEXT("bar.fill.mana"),TEXT("bar.fill.stamina")};
 	for (int32 I=0;I<3;++I)
 	{
-		auto* Back=Tree->ConstructWidget<UBorder>(); Back->SetPadding(FMargin(3));
-		if (Theme) Back->SetBrush(Theme->Brush(TEXT("panel.main"),true)); Rect(Back,{12,12.f+I*18},{124,16});
-		auto* O=Tree->ConstructWidget<UOverlay>(); Back->SetContent(O);
-		auto* Bar=Tree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(),FName(Bars[I])); Bar->SetFillColorAndOpacity(Colors[I]); O->AddChildToOverlay(Bar)->SetHorizontalAlignment(HAlign_Fill);
-		auto* T=Tree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),FName(Labels[I])); T->SetJustification(ETextJustify::Center);
-		if (Theme) T->SetFont(Theme->TextFont(10)); auto* S=O->AddChildToOverlay(T); S->SetHorizontalAlignment(HAlign_Center); S->SetVerticalAlignment(VAlign_Center);
+		const float Y=18+I*17; Label(T,Theme,C,{19,Y},{28,12},FText::FromString(Labels[I]),10);
+		auto* Back=Frame(T,Theme,C,{50,Y-1},{105,14},TEXT("bar.frame")); Back->SetPadding(FMargin(4));
+		auto* O=T->ConstructWidget<UOverlay>(); Back->SetContent(O);
+		auto MakeBar=[&](FName Name,FName Fill)
+		{
+			auto* B=T->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(),Name); FProgressBarStyle S; S.BackgroundImage.DrawAs=ESlateBrushDrawType::NoDrawType;
+			if (Theme) S.FillImage=Theme->Brush(Fill); B->SetWidgetStyle(S); B->SetFillColorAndOpacity(FLinearColor::White); B->SetBorderPadding({0,0}); B->SetBarFillStyle(EProgressBarFillStyle::Scale);
+			auto* Slot=O->AddChildToOverlay(B); Slot->SetHorizontalAlignment(HAlign_Fill); Slot->SetVerticalAlignment(VAlign_Fill); return B;
+		};
+		if (I==0) MakeBar(TEXT("ShieldBar"),TEXT("bar.fill.shield")); MakeBar(Names[I],Fills[I]);
+		Label(T,Theme,C,{60,Y},{90,12},FText::GetEmpty(),10,ETextJustify::Center,Values[I]);
 	}
-	auto* Effects=Tree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(),TEXT("StatEffectIcons")); Rect(Effects,{12,81},{300,40});
-	auto* Weapon=Tree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("WeaponName")); if (Theme) Weapon->SetFont(Theme->TextFont(10)); Rect(Weapon,{12,66},{255,14});
-	auto* Money=Tree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("RunMoney")); if (Theme) Money->SetFont(Theme->TextFont()); Money->SetJustification(ETextJustify::Right); Rect(Money,{450,12},{175,18});
-	auto* Skills=Tree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(),TEXT("SkillStrip")); Rect(Skills,{220,297},{260,43});
-	auto* ResourceSkills=Tree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(),TEXT("ResourceSkillStrip")); Rect(ResourceSkills,{500,297},{50,43});
-	auto* State=Tree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(),TEXT("WeaponStateHost")); Rect(State,{200,278},{300,18});
+	Label(T,Theme,C,{135,18},{20,12},FText::GetEmpty(),10,ETextJustify::Right,TEXT("ShieldValue"));
+	Place(C,Canvas(T,TEXT("RunEffectIcons")),{12,77},{300,56});
+	Frame(T,Theme,C,{210,273},{208,25},TEXT("panel.hud"));
+	Label(T,Theme,C,{217,276},{193,11},FText::GetEmpty(),10,ETextJustify::Left,TEXT("WeaponName"),true);
+	auto* State=T->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(),TEXT("WeaponStateHost")); Place(C,State,{217,287},{193,12});
+	auto* Counters=T->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("StateCounters")); if (Theme) Counters->SetFont(Theme->TextFont(10)); State->AddChildToHorizontalBox(Counters);
+	auto* Resource=T->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(),TEXT("ResourceSkillStrip")); State->AddChildToHorizontalBox(Resource)->SetPadding({4,0});
+	Frame(T,Theme,C,{210,300},{208,55},TEXT("panel.hud"));
+	auto* Skills=T->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(),TEXT("SkillStrip")); Place(C,Skills,{215,305},{203,49});
+	Place(C,Canvas(T,TEXT("SkillCharges")),{215,300},{203,4});
+	auto* Gauge=Canvas(T,TEXT("WeaponGauge")); Place(C,Gauge,{252,250},{139,19}); Frame(T,Theme,Gauge,{0,0},{139,19},TEXT("panel.hud"));
+	Label(T,Theme,Gauge,{6,3},{127,14},FText::GetEmpty(),10,ETextJustify::Center,TEXT("GaugeValue"),true); Gauge->SetVisibility(ESlateVisibility::Collapsed);
+	auto* Map=Canvas(T,TEXT("MiniMap")); Place(C,Map,{541,12},{88,87}); Map->SetClipping(EWidgetClipping::ClipToBounds);
+	Label(T,Theme,C,{541,102},{88,16},FText::GetEmpty(),10,ETextJustify::Center,TEXT("RunFloor"),true);
+	Label(T,Theme,C,{541,118},{88,14},FText::GetEmpty(),10,ETextJustify::Center,TEXT("RunMoney"));
 }
 TSharedRef<SWidget> UARRunHUDWidget::RebuildWidget() { BuildDefaultLayout(WidgetTree,Style); return Super::RebuildWidget(); }
+void UARRunHUDWidget::NativeConstruct()
+{
+	Super::NativeConstruct();
+	// Keep the base resource-bar observer, while this layout owns its separate compact labels.
+	HealthValue=nullptr; ManaValue=nullptr; StaminaValue=nullptr;
+}
 void UARRunHUDWidget::NativeTick(const FGeometry& G,float Delta)
-{ Super::NativeTick(G,Delta); RefreshDelay-=Delta; if (RefreshDelay<=0) { RefreshDelay=.1f; RefreshRuntimeData(); } }
+{
+	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(GetWidgetFromName(TEXT("PixelScale")),G);
+	RefreshDelay-=Delta; if (RefreshDelay<=0) { RefreshDelay=.1f; RefreshRuntimeData(); }
+}
 void UARRunHUDWidget::RefreshRuntimeData()
 {
-	auto* P=Cast<AARPlayerCharacter>(GetOwningPlayerPawn()); if (!P || !P->GetUIManagerComponent()) return;
-	const auto Data=P->GetUIManagerComponent()->GetHUDSnapshot();
-	if (auto* T=Cast<UTextBlock>(GetWidgetFromName(TEXT("WeaponName")))) T->SetText(Data.bHasEquippedWeapon && Data.EquippedWeapon.Definition ? Data.EquippedWeapon.Definition->DisplayName:FText::GetEmpty());
-	const auto* Connection=P->FindComponentByClass<UARRunUIComponent>();
-	const int32 Floor=Connection?Connection->GetFloorNumber():0;
-	if (auto* T=Cast<UTextBlock>(GetWidgetFromName(TEXT("RunMoney")))) T->SetText(FText::FromString(FString::Printf(TEXT("%d층 · 골드 %.0f"),Floor,P->GetAcquisitionComponent()->GetMoney())));
+	using namespace ARRunPixelUI; auto* P=Cast<AARPlayerCharacter>(GetOwningPlayerPawn()); if (!P || !P->GetUIManagerComponent()) return;
+	SetRenderOpacity(P->GetUIManagerComponent()->IsScreenOpen()?0:1);
+	const auto Data=P->GetUIManagerComponent()->GetHUDSnapshot(); auto* Connection=P->FindComponentByClass<UARRunUIComponent>();
+	auto SetText=[&](FName Name,const FString& Value){ if (auto* T=Cast<UTextBlock>(GetWidgetFromName(Name))) T->SetText(FText::FromString(Value)); };
+	SetText(TEXT("RunFloor"),FString::Printf(TEXT("%d층 · 골드"),Connection?Connection->GetFloorNumber():0)); SetText(TEXT("RunMoney"),FText::AsNumber(FMath::RoundToInt64(P->GetAcquisitionComponent()->GetMoney())).ToString());
+	SetText(TEXT("HealthValue"),FString::Printf(TEXT("%.0f/%.0f"),Data.Health.Current,Data.Health.Maximum)); SetText(TEXT("ManaValue"),FString::Printf(TEXT("%.0f/%.0f"),Data.Mana.Current,Data.Mana.Maximum)); SetText(TEXT("StaminaValue"),FString::Printf(TEXT("%.0f/%.0f"),Data.Stamina.Current,Data.Stamina.Maximum));
+	SetText(TEXT("ShieldValue"),Data.Shield>0?FString::Printf(TEXT("+%.0f"),Data.Shield):FString());
+	if (auto* Value=GetWidgetFromName(TEXT("HealthValue"))) if (auto* Cell=Cast<UCanvasPanelSlot>(Value->Slot)) Cell->SetSize({Data.Shield>0?72.f:90.f,12});
+	const auto* Definition=Data.bHasEquippedWeapon?Data.EquippedWeapon.Definition.Get():nullptr;
+	FString Top=Definition?Definition->DisplayName.ToString():TEXT("무기 없음"),Bottom; bool bGauge=false;
+	if (Definition) for (const auto& State:Data.EquippedWeapon.UIStates)
+	{
+		const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& V){return V.StateId==State.StateId;});
+		if (!D || D->Placement==EARItemUIStatePlacement::Details || (D->bHUDHideWhenZero && State.CurrentValue<=0)) continue;
+		const FString Name=D->HUDShortLabel.IsEmpty()?D->DisplayName.ToString():D->HUDShortLabel.ToString();
+		const FString Value=D->bHUDTimeSeconds?FString::Printf(TEXT("%.1fs"),State.CurrentValue):State.MaximumValue>0?FString::Printf(TEXT("%.0f/%.0f"),State.CurrentValue,State.MaximumValue):FString::Printf(TEXT("%.0f"),State.CurrentValue);
+		if (D->HUDLine==2 && State.CurrentValue>0) { bGauge=true; SetText(TEXT("GaugeValue"),Name+TEXT(" ")+Value); }
+		else if (D->HUDLine==0) Top+=TEXT(" · ")+Name+Value;
+		else if (D->HUDLine==1) { if (!Bottom.IsEmpty()) Bottom+=TEXT("   "); Bottom+=Name+Value; }
+	}
+	SetText(TEXT("WeaponName"),Top); SetText(TEXT("StateCounters"),Bottom);
+	if (auto* W=GetWidgetFromName(TEXT("WeaponGauge"))) W->SetVisibility(bGauge?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+	auto InputLabel=[](const FARRegisteredSkillUIData& S)
+	{ if (S.ActiveRelicSlot>0) return FString(S.ActiveRelicSlot==1?TEXT("E"):TEXT("R")); FString V=S.InputTag.GetTagName().ToString(); int32 Dot=0; if (V.FindLastChar('.',Dot)) V=V.Mid(Dot+1); return V==TEXT("MouseRight")?FString(TEXT("RMB")):V; };
 	for (const bool bResource:{false,true}) if (auto* Rows=Cast<UHorizontalBox>(GetWidgetFromName(bResource?TEXT("ResourceSkillStrip"):TEXT("SkillStrip"))))
 	{
 		TArray<FARRegisteredSkillUIData> Skills=Data.Skills;
-		Skills.RemoveAll([bResource](const FARRegisteredSkillUIData& S)
+		Skills.RemoveAll([&](const auto& S){const auto* D=S.SourceDefinition.Get(); return S.InputTag==ARGameplayTags::Input_Skill_Primary || (D && D->RunHUDHiddenSkills.Contains(S.SkillId)) || bResource!=(D && D->RunHUDResourceSkills.Contains(S.SkillId));});
+		if (!bResource) for (int32 RelicSlot=1;RelicSlot<=2;++RelicSlot) if (!Skills.ContainsByPredicate([&](const auto& S){return S.ActiveRelicSlot==RelicSlot;})) { auto& Empty=Skills.AddDefaulted_GetRef(); Empty.ActiveRelicSlot=RelicSlot; Empty.DisplayName=FText::FromString(TEXT("비어 있는 액티브 유물 칸")); }
+		Skills.StableSort([](const auto& A,const auto& B){if ((A.ActiveRelicSlot>0)!=(B.ActiveRelicSlot>0)) return A.ActiveRelicSlot==0; if (A.ActiveRelicSlot!=B.ActiveRelicSlot) return A.ActiveRelicSlot<B.ActiveRelicSlot; return A.HUDSortOrder<B.HUDSortOrder;});
+		auto& Cached=bResource?CachedResourceSkills:CachedSkills; auto& Labels=bResource?ResourceSkillLabels:SkillLabels;
+		TArray<FGuid> Keys; for (const auto& S:Skills) Keys.Add(S.RegisteredHandle.Id); const bool bRebuild=Keys!=Cached || CachedWeapon!=Data.EquippedWeapon.InstanceId;
+		if (bRebuild) { Rows->ClearChildren(); Labels.Reset(); if (!bResource) SkillMasks.Reset(); Cached=Keys; }
+		bool bLastWasActive=false; for (int32 Index=0;Index<Skills.Num();++Index)
 		{
-			const auto* D=S.SourceDefinition.Get();
-			return S.InputTag==ARGameplayTags::Input_Skill_Primary || (D && D->RunHUDHiddenSkills.Contains(S.SkillId))
-				|| bResource!=(D && D->RunHUDResourceSkills.Contains(S.SkillId));
-		});
-		Skills.StableSort([](const FARRegisteredSkillUIData& A,const FARRegisteredSkillUIData& B)
-		{
-			if ((A.ActiveRelicSlot>0)!=(B.ActiveRelicSlot>0)) return A.ActiveRelicSlot==0;
-			if (A.ActiveRelicSlot!=B.ActiveRelicSlot) return A.ActiveRelicSlot<B.ActiveRelicSlot;
-			return A.HUDSortOrder<B.HUDSortOrder;
-		});
-		auto& Cached=bResource?CachedResourceSkills:CachedSkills;
-		auto& Labels=bResource?ResourceSkillLabels:SkillLabels;
-		TArray<FGuid> Keys; for (const auto& Skill:Skills) Keys.Add(Skill.RegisteredHandle.Id);
-		const bool bRebuild=Keys!=Cached;
-		if (bRebuild) { Rows->ClearChildren(); Labels.Reset(); Cached=Keys; }
-		for (int32 Index=0;Index<Skills.Num();++Index)
-		{
-			const auto& Skill=Skills[Index];
-			UTextBlock* Label=Labels.IsValidIndex(Index)?Labels[Index].Get():nullptr;
+			const auto& Skill=Skills[Index]; UTextBlock* Cool=Labels.IsValidIndex(Index)?Labels[Index].Get():nullptr;
 			if (bRebuild)
 			{
-			auto* Size=WidgetTree->ConstructWidget<USizeBox>(); Size->SetWidthOverride(40); Size->SetHeightOverride(40);
-			auto* Border=WidgetTree->ConstructWidget<UBorder>(); Border->SetPadding(FMargin(4)); if (Style) Border->SetBrush(Style->Brush(TEXT("slot.normal"))); Size->SetContent(Border);
-			auto* Overlay=WidgetTree->ConstructWidget<UOverlay>(); Border->SetContent(Overlay);
-			auto* Icon=WidgetTree->ConstructWidget<UImage>(); Icon->SetBrushFromTexture(Skill.Icon.LoadSynchronous()); Overlay->AddChildToOverlay(Icon);
-			Label=WidgetTree->ConstructWidget<UTextBlock>(); if (Style) Label->SetFont(Style->TextFont(10));
-			auto* L=Overlay->AddChildToOverlay(Label); L->SetHorizontalAlignment(HAlign_Center); L->SetVerticalAlignment(VAlign_Bottom);
-			Size->SetToolTipText(FText::FromString(Skill.DisplayName.ToString()+TEXT("\n")+Skill.Description.ToString()+FString::Printf(TEXT("\nMP %.0f · ST %.0f"),Skill.ResourceCost.Mana,Skill.ResourceCost.Stamina)));
-			Rows->AddChildToHorizontalBox(Size)->SetPadding(FMargin(2,0));
-			Labels.Add(Label);
+				auto* Size=WidgetTree->ConstructWidget<USizeBox>(); Size->SetWidthOverride(bResource?30:38); Size->SetHeightOverride(bResource?12:49); auto* Cell=Canvas(WidgetTree); Size->SetContent(Cell);
+				if (bResource)
+				{
+					Picture(WidgetTree,Cell,{0,0},{12,12},Skill.Icon.LoadSynchronous()); Label(WidgetTree,Style,Cell,{14,0},{16,12},FText::FromString(InputLabel(Skill)),10);
+					Cool=Label(WidgetTree,Style,Cell,{0,-11},{28,11},FText::GetEmpty(),10,ETextJustify::Center);
+				}
+				else
+				{
+					Frame(WidgetTree,Style,Cell,{0,0},{34,34}); if (auto* Texture=Skill.Icon.LoadSynchronous()) Picture(WidgetTree,Cell,{1,1},{32,32},Texture);
+					auto* Mask=Picture(WidgetTree,Cell,{1,1},{32,32},Style && Style->Images.Contains(TEXT("cooldown.mask"))?Style->Images[TEXT("cooldown.mask")].Get():nullptr); SkillMasks.Add(Mask);
+					Cool=Label(WidgetTree,Style,Cell,{1,10},{32,17},FText::GetEmpty(),12,ETextJustify::Center);
+					Label(WidgetTree,Style,Cell,{0,36},{34,12},FText::FromString(InputLabel(Skill)),10,ETextJustify::Center);
+					FString Cost; if (Skill.ResourceCost.Mana>0) Cost=FString::Printf(TEXT("MP%.0f"),Skill.ResourceCost.Mana); if (Skill.ResourceCost.Stamina>0) Cost+=(Cost.IsEmpty()?FString():TEXT(" "))+FString::Printf(TEXT("ST%.0f"),Skill.ResourceCost.Stamina);
+					if (!Cost.IsEmpty()) { auto* Back=WidgetTree->ConstructWidget<UImage>(); Back->SetColorAndOpacity(FLinearColor(.01f,.025f,.035f,.95f)); Place(Cell,Back,{1,24},{32,9}); Label(WidgetTree,Style,Cell,{1,24},{32,10},FText::FromString(Cost),9,ETextJustify::Center); }
+				}
+				UARRunTooltip::Attach(Size,Style,FText::FromString(Skill.DisplayName.ToString()+TEXT("\n")+Skill.Description.ToString()));
+				auto* CellSlot=Rows->AddChildToHorizontalBox(Size); if (!bResource && Skill.ActiveRelicSlot>0 && !bLastWasActive) CellSlot->SetPadding({12,0,0,0}); Labels.Add(Cool);
 			}
-			FString Input=Skill.InputTag.GetTagName().ToString(); int32 Dot=0; if (Input.FindLastChar('.',Dot)) Input=Input.Mid(Dot+1);
-			if (Input==TEXT("MouseRight")) Input=TEXT("RMB");
-			const FString Value=Skill.CooldownRemaining>0?FString::Printf(TEXT("%.1f"),Skill.CooldownRemaining):Skill.ActiveRelicSlot>0?FString::Printf(TEXT("R%d"),Skill.ActiveRelicSlot):Input;
-			if (Label) Label->SetText(FText::FromString(Value));
+			if (Cool) Cool->SetText(FText::FromString(Skill.CooldownRemaining>0?FString::Printf(TEXT("%.1f"),Skill.CooldownRemaining):FString()));
+			if (!bResource && SkillMasks.IsValidIndex(Index) && SkillMasks[Index].IsValid()) SkillMasks[Index]->SetVisibility(Skill.CooldownRemaining>0?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+			bLastWasActive=Skill.ActiveRelicSlot>0;
 		}
 	}
-	if (auto* Host=Cast<UHorizontalBox>(GetWidgetFromName(TEXT("WeaponStateHost"))))
+	CachedWeapon=Data.EquippedWeapon.InstanceId;
+	if (auto* Charges=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("SkillCharges"))))
 	{
-		TArray<FGameplayTag> Keys;
-		if (Data.bHasEquippedWeapon && Data.EquippedWeapon.Definition) for (const auto& S:Data.EquippedWeapon.UIStates)
+		Charges->ClearChildren(); if (Definition) for (const auto& State:Data.EquippedWeapon.UIStates)
 		{
-			const auto* D=Data.EquippedWeapon.Definition->UIStateDisplayDefinitions.FindByPredicate([&](const FARUIStateDisplayDefinition& V){return V.StateId==S.StateId;});
-			if (D && D->Placement!=EARItemUIStatePlacement::Details) Keys.Add(S.StateId);
+			const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& V){return V.StateId==State.StateId;}); if (!D || D->HUDSkillId.IsNone() || State.MaximumValue>6) continue;
+			TArray<FARRegisteredSkillUIData> S=Data.Skills; S.Sort([](const auto& A,const auto& B){return A.HUDSortOrder<B.HUDSortOrder;}); int32 I=0;
+			for (const auto& V:S) { if (V.SourceDefinition && V.SourceDefinition->RunHUDHiddenSkills.Contains(V.SkillId)) continue; if (V.SkillId==D->HUDSkillId) break; ++I; }
+			for (int32 N=0;N<FMath::RoundToInt(State.MaximumValue);++N) { auto* Dot=WidgetTree->ConstructWidget<UImage>(); Dot->SetColorAndOpacity(FLinearColor(N<State.CurrentValue?FColor(205,177,106):FColor(72,75,80))); Place(Charges,Dot,{I*38.f+2+N*10,1},{7,3}); }
 		}
-		const bool bRebuild=Keys!=CachedStates || CachedWeapon!=Data.EquippedWeapon.InstanceId;
-		if (bRebuild) { Host->ClearChildren(); StateLabels.Reset(); CachedStates=Keys; CachedWeapon=Data.EquippedWeapon.InstanceId; }
-		int32 Index=0;
-		if (Data.bHasEquippedWeapon && Data.EquippedWeapon.Definition) for (const auto& State:Data.EquippedWeapon.UIStates)
+	}
+	if (auto* Effects=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("RunEffectIcons"))))
+	{
+		struct FShown { FText Name; TSoftObjectPtr<UTexture2D> Icon; int32 Count; float Time; bool bPermanent; FString Key; }; TArray<FShown> Shown;
+		for (const auto& E:Data.StatEffects) Shown.Add({E.DisplayName,E.Icon,E.StackCount,E.LongestRemainingTime,E.bHasPermanent,FString::Printf(TEXT("%s:%d:%s"),*E.SourceId.ToString(),E.StackCount,*E.Icon.ToSoftObjectPath().ToString())});
+		for (const auto& E:Data.StatusEffects) if (E.Definition) Shown.Add({E.Definition->DisplayName,E.Definition->Icon,1,E.RemainingTime,false,E.Handle.Id.ToString()});
+		TArray<FString> Keys; for (const auto& E:Shown) Keys.Add(E.Key); const bool bRebuild=Keys!=CachedEffects;
+		if (bRebuild) { Effects->ClearChildren(); EffectTimes.Reset(); CachedEffects=Keys; }
+		for (int32 I=0;I<Shown.Num();++I)
 		{
-			const auto* D=Data.EquippedWeapon.Definition->UIStateDisplayDefinitions.FindByPredicate([&](const FARUIStateDisplayDefinition& V){return V.StateId==State.StateId;});
-			if (!D || D->Placement==EARItemUIStatePlacement::Details) continue;
-			UTextBlock* T=StateLabels.IsValidIndex(Index)?StateLabels[Index].Get():nullptr;
-			if (bRebuild)
+			const auto& E=Shown[I]; if (bRebuild)
 			{
-				auto* Row=WidgetTree->ConstructWidget<UHorizontalBox>();
-				auto* Size=WidgetTree->ConstructWidget<USizeBox>(); Size->SetWidthOverride(15); Size->SetHeightOverride(15);
-				auto* Icon=WidgetTree->ConstructWidget<UImage>(); Icon->SetBrushFromTexture(D->Icon.LoadSynchronous()); Size->SetContent(Icon); Row->AddChildToHorizontalBox(Size);
-				T=WidgetTree->ConstructWidget<UTextBlock>(); if (Style) { T->SetFont(Style->TextFont(9)); T->SetColorAndOpacity(Style->AccentColor); }
-				Row->AddChildToHorizontalBox(T)->SetPadding(FMargin(2,0));
-				Row->SetToolTipText(D->DisplayName); Host->AddChildToHorizontalBox(Row)->SetPadding(FMargin(3,0)); StateLabels.Add(T);
+				auto* C=Canvas(WidgetTree); Place(Effects,C,{I*43.f,0},{43,56}); Frame(WidgetTree,Style,C,{0,4},{36,36});
+				if (auto* Texture=E.Icon.LoadSynchronous()) Picture(WidgetTree,C,{2,6},{32,32},Texture); else Label(WidgetTree,Style,C,{2,12},{32,20},FText::FromString(E.Name.ToString().Left(2)),10,ETextJustify::Center);
+				Frame(WidgetTree,Style,C,{21,0},{19,15}); Label(WidgetTree,Style,C,{22,2},{17,12},FText::FromString(FString::Printf(TEXT("×%d"),E.Count)),10,ETextJustify::Center,NAME_None,true);
+				EffectTimes.Add(Label(WidgetTree,Style,C,{0,42},{39,12},FText::GetEmpty(),10,ETextJustify::Center)); UARRunTooltip::Attach(C,Style,E.Name);
 			}
-			if (T)
+			if (EffectTimes.IsValidIndex(I) && EffectTimes[I].IsValid()) EffectTimes[I]->SetText(FText::FromString(E.bPermanent?TEXT("∞"):FString::Printf(TEXT("%.1fs"),E.Time)));
+		}
+	}
+	if (auto* Map=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("MiniMap"))); Map && Connection)
+	{
+		const auto View=Connection->GetMiniMap(); FString Key;
+		for (const auto& N:View.Nodes) Key+=FString::Printf(TEXT("%d,%d:%d:%d;"),N.Coordinate.X,N.Coordinate.Y,N.bVisited,N.bCurrent);
+		if (Key!=CachedMap)
+		{
+			CachedMap=Key; Map->ClearChildren(); if (View.Nodes.Num())
 			{
-				const FString Value=D->DisplayType==EARItemUIStateDisplayType::SmallStack?FString::Printf(TEXT("%.0f/%.0f"),State.CurrentValue,State.MaximumValue)
-					:State.EffectiveDisplayType==EARItemUIStateDisplayType::Number
-					?FString::Printf(TEXT("%.1f"),State.CurrentValue)
-					:State.EffectiveDisplayType==EARItemUIStateDisplayType::Gauge?FString::Printf(TEXT("%.1fs"),State.CurrentValue)
-					:FString::Printf(TEXT("%.0f/%.0f"),State.CurrentValue,State.MaximumValue);
-				T->SetText(FText::FromString(Value));
+				auto* Back=WidgetTree->ConstructWidget<UImage>(); Back->SetColorAndOpacity(FLinearColor(.02f,.035f,.055f,.18f)); Place(Map,Back,{0,0},{88,87});
+				FIntPoint Min=View.Nodes[0].Coordinate,Max=Min; for (const auto& N:View.Nodes) { Min.X=FMath::Min(Min.X,N.Coordinate.X); Min.Y=FMath::Min(Min.Y,N.Coordinate.Y); Max.X=FMath::Max(Max.X,N.Coordinate.X); Max.Y=FMath::Max(Max.Y,N.Coordinate.Y); }
+				const float Scale=FMath::Min(1.f,FMath::Min(84.f/(FMath::Max(1,Max.X-Min.X)*28+16),83.f/(FMath::Max(1,Max.Y-Min.Y)*28+16)));
+				const float Step=FMath::Max(8.f,FMath::FloorToFloat(28*Scale)),Size=FMath::Max(6.f,FMath::FloorToFloat(16*Scale));
+				const FVector2D Origin((88-(Max.X-Min.X)*Step-Size)*.5f,(87-(Max.Y-Min.Y)*Step-Size)*.5f);
+				auto Pos=[&](FIntPoint C){return FVector2D(FMath::RoundToFloat(Origin.X+(C.X-Min.X)*Step),FMath::RoundToFloat(Origin.Y+(Max.Y-C.Y)*Step));};
+				for (const auto& Edge:View.Edges) { auto A=Pos(Edge.A)+FVector2D(Size*.5f),B=Pos(Edge.B)+FVector2D(Size*.5f); auto* Line=WidgetTree->ConstructWidget<UImage>(); Line->SetColorAndOpacity(FLinearColor(FColor(177,177,153))); Place(Map,Line,{FMath::Min(A.X,B.X),FMath::Min(A.Y,B.Y)},{FMath::Max(2.,FMath::Abs(A.X-B.X)),FMath::Max(2.,FMath::Abs(A.Y-B.Y))}); }
+				for (const auto& N:View.Nodes)
+				{
+					FName Icon=TEXT("map.unknown"); if (N.bVisited && N.Definition) switch(N.Definition->RoomKind)
+					{ case EARMapRoomKind::Start:Icon=TEXT("map.start");break; case EARMapRoomKind::Boss:Icon=TEXT("map.boss");break; case EARMapRoomKind::Shop:Icon=TEXT("map.shop");break; case EARMapRoomKind::Evolution:Icon=TEXT("map.evolution");break; case EARMapRoomKind::Shrine:Icon=TEXT("map.shrine");break; case EARMapRoomKind::Treasure:Icon=TEXT("map.treasure");break; case EARMapRoomKind::Trap:Icon=TEXT("map.trap");break; case EARMapRoomKind::Object:Icon=TEXT("map.object");break; default:Icon=TEXT("map.normal");break; }
+					if (N.bCurrent) Icon=TEXT("map.current"); auto* T=N.bVisited && N.Definition?N.Definition->MiniMapIcon.LoadSynchronous():nullptr;
+					if (!T && Style && Style->Images.Contains(Icon)) T=Style->Images[Icon].Get(); auto* B=Frame(WidgetTree,Style,Map,Pos(N.Coordinate)-FVector2D(1,1),{Size+2,Size+2}); B->SetBrushColor(N.bCurrent?FLinearColor::White:FLinearColor(.7f,.75f,.8f,1)); if (T) Picture(WidgetTree,Map,Pos(N.Coordinate),{Size,Size},T);
+				}
 			}
-			++Index;
 		}
 	}
 }

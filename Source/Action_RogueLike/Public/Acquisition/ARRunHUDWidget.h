@@ -4,6 +4,7 @@
 #include "ARRunHUDWidget.generated.h"
 class UARRunUIStyle;
 class UTextBlock;
+class UImage;
 UCLASS(Blueprintable, meta=(DisplayName="런 HUD 기본"))
 class ACTION_ROGUELIKE_API UARRunHUDWidget : public UARResourceHUDWidget
 {
@@ -12,6 +13,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 스타일", meta=(DisplayName="공통 스타일")) TObjectPtr<UARRunUIStyle> Style;
 	static void BuildDefaultLayout(UWidgetTree* Tree,UARRunUIStyle* Style);
 protected:
+	virtual void NativeConstruct() override;
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& Geometry,float DeltaTime) override;
 private:
@@ -20,8 +22,10 @@ private:
 	TArray<FGuid> CachedResourceSkills;
 	TArray<TWeakObjectPtr<UTextBlock>> SkillLabels;
 	TArray<TWeakObjectPtr<UTextBlock>> ResourceSkillLabels;
-	TArray<FGameplayTag> CachedStates;
-	TArray<TWeakObjectPtr<UTextBlock>> StateLabels;
+	TArray<TWeakObjectPtr<UImage>> SkillMasks;
+	TArray<FString> CachedEffects;
+	TArray<TWeakObjectPtr<UTextBlock>> EffectTimes;
+	FString CachedMap;
 	FGuid CachedWeapon;
 	void RefreshRuntimeData();
 };

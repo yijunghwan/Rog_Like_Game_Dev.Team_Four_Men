@@ -49,17 +49,18 @@ try:
                           ('lod_group',unreal.TextureGroup.TEXTUREGROUP_UI),('compression_settings',unreal.TextureCompressionSettings.TC_EDITOR_ICON),('srgb',True)]:
             texture.set_editor_property(key,value)
         save(texture);images[data['id']]=texture
-    factory=unreal.FontFileImportFactory()
-    factory.set_editor_property('batch_create_font_asset',unreal.BatchCreateFontAsset.CREATE_IF_NO_FONT_EXISTS)
-    face=import_file(S/'07_Fonts/Galmuri/Galmuri11.ttf',DEST+'/Fonts/FF_Galmuri11',factory)
-    assert isinstance(face,unreal.FontFace)
-    face.set_editor_property('hinting',unreal.FontHinting.MONOCHROME)
-    face.set_editor_property('loading_policy',unreal.FontLoadingPolicy.INLINE)
-    save(face)
-    fonts=[unreal.load_asset(path) for path in E.list_assets(DEST+'/Fonts',True,False)]
-    fonts=[a for a in fonts if isinstance(a,unreal.Font)]
-    assert len(fonts)==1,[(a.get_path_name(),a.get_class().get_name()) for a in fonts]
-    save(fonts[0])
+    font_map={}
+    for family in ('Galmuri11','Galmuri9','Galmuri14'):
+        factory=unreal.FontFileImportFactory()
+        factory.set_editor_property('batch_create_font_asset',unreal.BatchCreateFontAsset.CREATE_IF_NO_FONT_EXISTS)
+        face=import_file(S/('07_Fonts/Galmuri/'+family+'.ttf'),DEST+'/Fonts/FF_'+family,factory)
+        assert isinstance(face,unreal.FontFace)
+        face.set_editor_property('hinting',unreal.FontHinting.MONOCHROME)
+        face.set_editor_property('loading_policy',unreal.FontLoadingPolicy.INLINE)
+        save(face)
+        font=unreal.load_asset(DEST+'/Fonts/FF_'+family+'_Font');assert isinstance(font,unreal.Font)
+        save(font);font_map[family]=font
+    fonts=[font_map['Galmuri11']]
     license_dir=P/'Docs/Licenses';license_dir.mkdir(parents=True,exist_ok=True)
     shutil.copy2(S/'07_Fonts/Galmuri/LICENSE.txt',license_dir/'Galmuri_OFL.txt')
     style_path=DEST+'/Styles/DA_RunUIStyle'
@@ -70,10 +71,17 @@ try:
         R['created'].append(style_path)
     assert isinstance(style,unreal.ARRunUIStyle)
     if not style.get_editor_property('font'):style.set_editor_property('font',fonts[0])
+    if not style.get_editor_property('small_font'):style.set_editor_property('small_font',font_map['Galmuri9'])
+    if not style.get_editor_property('heading_font'):style.set_editor_property('heading_font',font_map['Galmuri14'])
     existing=dict(style.get_editor_property('images'))
     for key,value in images.items():
         if unreal.Name(key) not in existing:existing[unreal.Name(key)]=value
     style.set_editor_property('images',existing)
+    margins=dict(style.get_editor_property('slice_margins'))
+    for item in catalog['assets']:
+        if 'slice_normalized_ltrb' in item and unreal.Name(item['id']) not in margins:
+            l,t,r,b=item['slice_normalized_ltrb'];margins[unreal.Name(item['id'])]=unreal.Margin(left=l,top=t,right=r,bottom=b)
+    style.set_editor_property('slice_margins',margins)
     labels='''MAX_HEALTH 최대 체력
 RECOVERY_POWER 회복 효율
 PHYSICAL_DEFENSE 물리 방어력

@@ -42,6 +42,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display") FText ShortDescription;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display", meta=(MultiLine="true")) FText DetailedDescription;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display") TSoftObjectPtr<UTexture2D> Icon;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="인벤토리 무기 미리보기 텍스처", ToolTip="아이콘 대신 실제 검 전체 텍스처를 지정합니다. 전투 외형에는 영향을 주지 않습니다.")) TSoftObjectPtr<UTexture2D> InventoryPreviewTexture;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Stats") TArray<FARStatModifierSpec> DefaultStatModifiers;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Skills") TArray<FARSkillDefinition> SkillDefinitions;

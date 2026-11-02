@@ -1,4 +1,10 @@
 #include "Map/ARMapRuntimeComponent.h"
+
+UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coordinate) const
+{
+	const auto* Room=CurrentLayout.Rooms.FindByPredicate([&](const auto& R){return R.Coord==Coordinate;});
+	return Room && Variants.IsValidIndex(Room->VariantIndex)?Variants[Room->VariantIndex].Get():nullptr;
+}
 #include "Map/ARMapRoomHostComponent.h"
 #include "Map/ARMapEncounterComponent.h"
 #include "Map/ARMapGenerationTask.h"
