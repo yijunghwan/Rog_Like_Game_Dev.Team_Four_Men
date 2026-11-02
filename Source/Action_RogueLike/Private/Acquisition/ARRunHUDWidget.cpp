@@ -51,6 +51,44 @@ void UARRunHUDWidget::BuildDefaultLayout(UWidgetTree* T,UARRunUIStyle* Theme)
 	Label(T,Theme,C,{541,102},{88,16},FText::GetEmpty(),10,ETextJustify::Center,TEXT("RunFloor"),true);
 	Label(T,Theme,C,{541,118},{88,14},FText::GetEmpty(),10,ETextJustify::Center,TEXT("RunMoney"));
 	ApplyViewportAnchors(T);
+	ApplyReadabilityLayout(T,Theme);
+}
+void UARRunHUDWidget::ApplyReadabilityLayout(UWidgetTree* Tree,UARRunUIStyle* Theme)
+{
+	if (!Tree || !Theme) return;
+	auto SetRect=[&](FName Name,FVector2D Pos,FVector2D Size)
+	{ if (auto* W=Tree->FindWidget(Name)) if (auto* S=Cast<UCanvasPanelSlot>(W->Slot)) { S->SetPosition(Pos); S->SetSize(Size); } };
+	for (int32 I=0;I<3;++I) SetRect(I==0?TEXT("HealthValue"):I==1?TEXT("ManaValue"):TEXT("StaminaValue"),{60.f,20.f+22*I},{90,14});
+	SetRect(TEXT("ShieldValue"),{132,20},{20,14}); SetRect(TEXT("RunEffectIcons"),{12,96},{300,52});
+	SetRect(TEXT("WeaponName"),{-97,-114},{194,14}); SetRect(TEXT("WeaponStateHost"),{-97,-100},{194,12});
+	SetRect(TEXT("SkillStrip"),{-91,-72},{182,60}); SetRect(TEXT("SkillCharges"),{-91,-46},{182,2});
+	if (auto* C=Cast<UCanvasPanel>(Tree->FindWidget(TEXT("ScreenCanvas")))) for (auto* W:C->GetAllChildren())
+	{
+		if (auto* Slot=Cast<UCanvasPanelSlot>(W->Slot))
+		{
+			const auto Pos=Slot->GetPosition(); const auto Size=Slot->GetSize();
+			if (Cast<UBorder>(W))
+			{
+				if (Pos.Equals({12,12})) Slot->SetSize({151,79});
+				else if (Pos.Equals({-110,-87})) { Slot->SetPosition({-104,-120}); Slot->SetSize({208,38}); }
+				else if (Pos.Equals({-110,-60})) { Slot->SetPosition({-104,-78}); Slot->SetSize({208,72}); }
+				else if (FMath::IsNearlyEqual(Pos.X,50.f) && FMath::IsNearlyEqual(Size.X,105.f))
+				{ const int32 I=FMath::Clamp(FMath::RoundToInt((Pos.Y-17)/17),0,2); Slot->SetPosition({50.f,17.f+I*22}); Slot->SetSize({105,20}); }
+			}
+			if (auto* Text=Cast<UTextBlock>(W))
+			{
+				const auto Label=Text->GetText().ToString(); int32 I=Label==TEXT("체력")?0:Label==TEXT("마나")?1:Label==TEXT("ST")?2:-1;
+				if (I>=0) { Slot->SetPosition({19.f,20.f+22*I}); Slot->SetSize({28,14}); }
+				Text->SetFont(Theme->TextFont(Theme->SmallSize));
+			}
+		}
+	}
+	if (auto* State=Cast<UHorizontalBox>(Tree->FindWidget(TEXT("WeaponStateHost"))))
+	{
+		State->SetClipping(EWidgetClipping::ClipToBoundsAlways);
+		if (auto* Counts=Cast<UTextBlock>(Tree->FindWidget(TEXT("StateCounters"))))
+		{ Counts->SetFont(Theme->TextFont(8)); Counts->SetAutoWrapText(false); Counts->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis); if (auto* Slot=Cast<UHorizontalBoxSlot>(Counts->Slot)) Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill)); }
+	}
 }
 void UARRunHUDWidget::ApplyViewportAnchors(UWidgetTree* Tree)
 {
@@ -72,6 +110,7 @@ void UARRunHUDWidget::NativeConstruct()
 	// Keep the base resource-bar observer, while this layout owns its separate compact labels.
 	HealthValue=nullptr; ManaValue=nullptr; StaminaValue=nullptr;
 	ApplyViewportAnchors(WidgetTree);
+	ApplyReadabilityLayout(WidgetTree,Style);
 }
 void UARRunHUDWidget::NativeTick(const FGeometry& G,float Delta)
 {
@@ -87,7 +126,7 @@ void UARRunHUDWidget::RefreshRuntimeData()
 	SetText(TEXT("RunFloor"),FString::Printf(TEXT("%d층 · 골드"),Connection?Connection->GetFloorNumber():0)); SetText(TEXT("RunMoney"),FText::AsNumber(FMath::RoundToInt64(P->GetAcquisitionComponent()->GetMoney())).ToString());
 	SetText(TEXT("HealthValue"),FString::Printf(TEXT("%.0f/%.0f"),Data.Health.Current,Data.Health.Maximum)); SetText(TEXT("ManaValue"),FString::Printf(TEXT("%.0f/%.0f"),Data.Mana.Current,Data.Mana.Maximum)); SetText(TEXT("StaminaValue"),FString::Printf(TEXT("%.0f/%.0f"),Data.Stamina.Current,Data.Stamina.Maximum));
 	SetText(TEXT("ShieldValue"),Data.Shield>0?FString::Printf(TEXT("+%.0f"),Data.Shield):FString());
-	if (auto* Value=GetWidgetFromName(TEXT("HealthValue"))) if (auto* Cell=Cast<UCanvasPanelSlot>(Value->Slot)) Cell->SetSize({Data.Shield>0?72.f:90.f,12});
+	if (auto* Value=GetWidgetFromName(TEXT("HealthValue"))) if (auto* Cell=Cast<UCanvasPanelSlot>(Value->Slot)) Cell->SetSize({Data.Shield>0?69.f:90.f,14});
 	const auto* Definition=Data.bHasEquippedWeapon?Data.EquippedWeapon.Definition.Get():nullptr;
 	FString Top=Definition?Definition->DisplayName.ToString():TEXT("무기 없음"),Bottom; bool bGauge=false;
 	if (Definition) for (const auto& State:Data.EquippedWeapon.UIStates)
@@ -110,6 +149,13 @@ void UARRunHUDWidget::RefreshRuntimeData()
 		Skills.RemoveAll([&](const auto& S){const auto* D=S.SourceDefinition.Get(); return S.InputTag==ARGameplayTags::Input_Skill_Primary || (D && D->RunHUDHiddenSkills.Contains(S.SkillId)) || bResource!=(D && D->RunHUDResourceSkills.Contains(S.SkillId));});
 		if (!bResource) for (int32 RelicSlot=1;RelicSlot<=2;++RelicSlot) if (!Skills.ContainsByPredicate([&](const auto& S){return S.ActiveRelicSlot==RelicSlot;})) { auto& Empty=Skills.AddDefaulted_GetRef(); Empty.ActiveRelicSlot=RelicSlot; Empty.DisplayName=FText::FromString(TEXT("비어 있는 액티브 유물 칸")); }
 		Skills.StableSort([](const auto& A,const auto& B){if ((A.ActiveRelicSlot>0)!=(B.ActiveRelicSlot>0)) return A.ActiveRelicSlot==0; if (A.ActiveRelicSlot!=B.ActiveRelicSlot) return A.ActiveRelicSlot<B.ActiveRelicSlot; return A.HUDSortOrder<B.HUDSortOrder;});
+		const float Frame=Style?Style->SkillFrameSize:30,Step=Frame+4;
+		if (!bResource)
+		{
+			const float Width=Skills.Num()*Step+(Skills.Num()>2?12:0);
+			if (auto* Cell=Cast<UCanvasPanelSlot>(Rows->Slot)) { Cell->SetPosition({-Width*.5f,-72}); Cell->SetSize({Width,60}); }
+			if (auto* Charges=GetWidgetFromName(TEXT("SkillCharges"))) if (auto* Cell=Cast<UCanvasPanelSlot>(Charges->Slot)) { Cell->SetPosition({-Width*.5f,-72+Frame-6}); Cell->SetSize({Width,2}); }
+		}
 		auto& Cached=bResource?CachedResourceSkills:CachedSkills; auto& Labels=bResource?ResourceSkillLabels:SkillLabels;
 		TArray<FGuid> Keys; for (const auto& S:Skills) Keys.Add(S.RegisteredHandle.Id); const bool bRebuild=Keys!=Cached || CachedWeapon!=Data.EquippedWeapon.InstanceId;
 		if (bRebuild) { Rows->ClearChildren(); Labels.Reset(); if (!bResource) SkillMasks.Reset(); Cached=Keys; }
@@ -118,20 +164,20 @@ void UARRunHUDWidget::RefreshRuntimeData()
 			const auto& Skill=Skills[Index]; UTextBlock* Cool=Labels.IsValidIndex(Index)?Labels[Index].Get():nullptr;
 			if (bRebuild)
 			{
-				auto* Size=WidgetTree->ConstructWidget<USizeBox>(); Size->SetWidthOverride(bResource?30:38); Size->SetHeightOverride(bResource?12:49); auto* Cell=Canvas(WidgetTree); Size->SetContent(Cell);
+				auto* Size=WidgetTree->ConstructWidget<USizeBox>(); Size->SetWidthOverride(bResource?50:Step); Size->SetHeightOverride(bResource?12:60); auto* Cell=Canvas(WidgetTree); Size->SetContent(Cell);
 				if (bResource)
 				{
-					Picture(WidgetTree,Cell,{0,0},{12,12},Skill.Icon.LoadSynchronous()); Label(WidgetTree,Style,Cell,{14,0},{16,12},FText::FromString(InputLabel(Skill)),10);
-					Cool=Label(WidgetTree,Style,Cell,{0,-11},{28,11},FText::GetEmpty(),10,ETextJustify::Center);
+					Picture(WidgetTree,Cell,{0,1},{10,10},Skill.Icon.LoadSynchronous()); Label(WidgetTree,Style,Cell,{12,0},{10,12},FText::FromString(InputLabel(Skill)),8);
+					Cool=Label(WidgetTree,Style,Cell,{24,0},{26,12},FText::GetEmpty(),8,ETextJustify::Center);
 				}
 				else
 				{
-					Frame(WidgetTree,Style,Cell,{0,0},{34,34}); if (auto* Texture=Skill.Icon.LoadSynchronous()) Picture(WidgetTree,Cell,{1,1},{32,32},Texture);
-					auto* Mask=Picture(WidgetTree,Cell,{1,1},{32,32},Style && Style->Images.Contains(TEXT("cooldown.mask"))?Style->Images[TEXT("cooldown.mask")].Get():nullptr); SkillMasks.Add(Mask);
-					Cool=Label(WidgetTree,Style,Cell,{1,10},{32,17},FText::GetEmpty(),12,ETextJustify::Center);
-					Label(WidgetTree,Style,Cell,{0,36},{34,12},FText::FromString(InputLabel(Skill)),10,ETextJustify::Center);
+					ARRunPixelUI::Frame(WidgetTree,Style,Cell,{0,0},{Frame,Frame}); if (auto* Texture=Skill.Icon.LoadSynchronous()) Picture(WidgetTree,Cell,{6,4},{Frame-12,Frame-12},Texture);
+					auto* Mask=Picture(WidgetTree,Cell,{6,4},{Frame-12,Frame-12},Style && Style->Images.Contains(TEXT("cooldown.mask"))?Style->Images[TEXT("cooldown.mask")].Get():nullptr); SkillMasks.Add(Mask);
+					Cool=Label(WidgetTree,Style,Cell,{4,7},{Frame-8,15},FText::GetEmpty(),Style?Style->SmallSize:9,ETextJustify::Center);
+					Label(WidgetTree,Style,Cell,{0,Frame+16},{Frame,13},FText::FromString(InputLabel(Skill)),8,ETextJustify::Center);
 					FString Cost; if (Skill.ResourceCost.Mana>0) Cost=FString::Printf(TEXT("MP%.0f"),Skill.ResourceCost.Mana); if (Skill.ResourceCost.Stamina>0) Cost+=(Cost.IsEmpty()?FString():TEXT(" "))+FString::Printf(TEXT("ST%.0f"),Skill.ResourceCost.Stamina);
-					if (!Cost.IsEmpty()) { auto* Back=WidgetTree->ConstructWidget<UImage>(); Back->SetColorAndOpacity(FLinearColor(.01f,.025f,.035f,.95f)); Place(Cell,Back,{1,24},{32,9}); Label(WidgetTree,Style,Cell,{1,24},{32,10},FText::FromString(Cost),9,ETextJustify::Center); }
+					if (!Cost.IsEmpty()) Label(WidgetTree,Style,Cell,{0,Frame+2},{Frame,13},FText::FromString(Cost),8,ETextJustify::Center);
 				}
 				UARRunTooltip::Attach(Size,Style,FText::FromString(Skill.DisplayName.ToString()+TEXT("\n")+Skill.Description.ToString()));
 				auto* CellSlot=Rows->AddChildToHorizontalBox(Size); if (!bResource && Skill.ActiveRelicSlot>0 && !bLastWasActive) CellSlot->SetPadding({12,0,0,0}); Labels.Add(Cool);
@@ -149,7 +195,8 @@ void UARRunHUDWidget::RefreshRuntimeData()
 			const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& V){return V.StateId==State.StateId;}); if (!D || D->HUDSkillId.IsNone() || State.MaximumValue>6) continue;
 			TArray<FARRegisteredSkillUIData> S=Data.Skills; S.Sort([](const auto& A,const auto& B){return A.HUDSortOrder<B.HUDSortOrder;}); int32 I=0;
 			for (const auto& V:S) { if (V.SourceDefinition && V.SourceDefinition->RunHUDHiddenSkills.Contains(V.SkillId)) continue; if (V.SkillId==D->HUDSkillId) break; ++I; }
-			for (int32 N=0;N<FMath::RoundToInt(State.MaximumValue);++N) { auto* Dot=WidgetTree->ConstructWidget<UImage>(); Dot->SetColorAndOpacity(FLinearColor(N<State.CurrentValue?FColor(205,177,106):FColor(72,75,80))); Place(Charges,Dot,{I*38.f+2+N*10,1},{7,3}); }
+			const int32 Count=FMath::Max(1,FMath::RoundToInt(State.MaximumValue)); const float Frame=Style?Style->SkillFrameSize:30,DotWidth=(Frame-12-2*(Count-1))/Count;
+			for (int32 N=0;N<Count;++N) { auto* Dot=WidgetTree->ConstructWidget<UImage>(); Dot->SetColorAndOpacity(FLinearColor(N<State.CurrentValue?FColor(205,177,106):FColor(72,75,80))); Dot->SetVisibility(ESlateVisibility::HitTestInvisible); Place(Charges,Dot,{I*(Frame+4)+6+N*(DotWidth+2),0},{DotWidth,2}); }
 		}
 	}
 	if (auto* Effects=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("RunEffectIcons"))))
@@ -163,10 +210,10 @@ void UARRunHUDWidget::RefreshRuntimeData()
 		{
 			const auto& E=Shown[I]; if (bRebuild)
 			{
-				auto* C=Canvas(WidgetTree); Place(Effects,C,{I*43.f,0},{43,56}); Frame(WidgetTree,Style,C,{0,4},{36,36});
-				if (auto* Texture=E.Icon.LoadSynchronous()) Picture(WidgetTree,C,{2,6},{32,32},Texture); else Label(WidgetTree,Style,C,{2,12},{32,20},FText::FromString(E.Name.ToString().Left(2)),10,ETextJustify::Center);
-				Frame(WidgetTree,Style,C,{21,0},{19,15}); Label(WidgetTree,Style,C,{22,2},{17,12},FText::FromString(FString::Printf(TEXT("×%d"),E.Count)),10,ETextJustify::Center,NAME_None,true);
-				EffectTimes.Add(Label(WidgetTree,Style,C,{0,42},{39,12},FText::GetEmpty(),10,ETextJustify::Center)); UARRunTooltip::Attach(C,Style,E.Name);
+				auto* C=Canvas(WidgetTree); Place(Effects,C,{I*36.f,0},{36,50}); Frame(WidgetTree,Style,C,{0,4},{30,30});
+				if (auto* Texture=E.Icon.LoadSynchronous()) Picture(WidgetTree,C,{5,9},{20,20},Texture); else Label(WidgetTree,Style,C,{4,12},{22,16},FText::FromString(E.Name.ToString().Left(2)),8,ETextJustify::Center);
+				Frame(WidgetTree,Style,C,{17,0},{18,16}); Label(WidgetTree,Style,C,{20,3},{12,10},FText::FromString(FString::Printf(TEXT("×%d"),E.Count)),7,ETextJustify::Center,NAME_None,true);
+				EffectTimes.Add(Label(WidgetTree,Style,C,{0,36},{30,13},FText::GetEmpty(),8,ETextJustify::Center)); UARRunTooltip::Attach(C,Style,E.Name);
 			}
 			if (EffectTimes.IsValidIndex(I) && EffectTimes[I].IsValid()) EffectTimes[I]->SetText(FText::FromString(E.bPermanent?TEXT("∞"):FString::Printf(TEXT("%.1fs"),E.Time)));
 		}
@@ -174,7 +221,7 @@ void UARRunHUDWidget::RefreshRuntimeData()
 	if (auto* Map=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("MiniMap"))); Map && Connection)
 	{
 		const auto View=Connection->GetMiniMap(); FString Key;
-		for (const auto& N:View.Nodes) Key+=FString::Printf(TEXT("%d,%d:%d:%d;"),N.Coordinate.X,N.Coordinate.Y,N.bVisited,N.bCurrent);
+		for (const auto& N:View.Nodes) Key+=FString::Printf(TEXT("%d,%d:%d:%d:%s;"),N.Coordinate.X,N.Coordinate.Y,N.bVisited,N.bCurrent,N.Definition?*N.Definition->MiniMapIcon.ToSoftObjectPath().ToString():TEXT(""));
 		if (Key!=CachedMap)
 		{
 			CachedMap=Key; Map->ClearChildren(); if (View.Nodes.Num())
@@ -190,8 +237,14 @@ void UARRunHUDWidget::RefreshRuntimeData()
 				{
 					FName Icon=TEXT("map.unknown"); if (N.bVisited && N.Definition) switch(N.Definition->RoomKind)
 					{ case EARMapRoomKind::Start:Icon=TEXT("map.start");break; case EARMapRoomKind::Boss:Icon=TEXT("map.boss");break; case EARMapRoomKind::Shop:Icon=TEXT("map.shop");break; case EARMapRoomKind::Evolution:Icon=TEXT("map.evolution");break; case EARMapRoomKind::Shrine:Icon=TEXT("map.shrine");break; case EARMapRoomKind::Treasure:Icon=TEXT("map.treasure");break; case EARMapRoomKind::Trap:Icon=TEXT("map.trap");break; case EARMapRoomKind::Object:Icon=TEXT("map.object");break; default:Icon=TEXT("map.normal");break; }
-					if (N.bCurrent) Icon=TEXT("map.current"); auto* T=N.bVisited && N.Definition?N.Definition->MiniMapIcon.LoadSynchronous():nullptr;
+					auto* T=N.bVisited && N.Definition?N.Definition->MiniMapIcon.LoadSynchronous():nullptr;
 					if (!T && Style && Style->Images.Contains(Icon)) T=Style->Images[Icon].Get(); auto* B=Frame(WidgetTree,Style,Map,Pos(N.Coordinate)-FVector2D(1,1),{Size+2,Size+2}); B->SetBrushColor(N.bCurrent?FLinearColor::White:FLinearColor(.7f,.75f,.8f,1)); if (T) Picture(WidgetTree,Map,Pos(N.Coordinate),{Size,Size},T);
+					if (N.bCurrent)
+					{
+						const auto At=Pos(N.Coordinate)+FVector2D(Size*.5f,Size*.5f); const float Dot=FMath::Max(3.f,Size*.25f);
+						auto* Shadow=WidgetTree->ConstructWidget<UImage>(); Shadow->SetColorAndOpacity(FLinearColor(.025f,.035f,.05f,1)); Place(Map,Shadow,At-FVector2D(Dot*.5f+1,Dot*.5f+1),{Dot+2,Dot+2});
+						auto* Marker=WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(),MakeUniqueObjectName(WidgetTree,UImage::StaticClass(),TEXT("MiniMapCurrentMarker"))); Marker->SetColorAndOpacity(FLinearColor(FColor(255,239,153))); Place(Map,Marker,At-FVector2D(Dot*.5f,Dot*.5f),{Dot,Dot});
+					}
 				}
 			}
 		}

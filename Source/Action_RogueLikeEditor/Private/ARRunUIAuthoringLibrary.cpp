@@ -32,6 +32,64 @@
 #include "Layout/WidgetPath.h"
 #include "Framework/Notifications/NotificationManager.h"
 #include "UnrealClient.h"
+#include "PaperSpriteComponent.h"
+#include "PaperFlipbookComponent.h"
+#include "PaperSprite.h"
+#include "PaperFlipbook.h"
+#include "Kismet/GameplayStatics.h"
+#include "UObject/UnrealType.h"
+
+FString UARRunUIAuthoringLibrary::DefinitionGameplaySnapshot(UARItemDefinition* Definition)
+{
+	if (!Definition) return FString(); FString Result;
+	TArray<FARSkillDefinition> Skills=Definition->SkillDefinitions; for (auto& Skill:Skills) Skill.SkillDescription=FText::GetEmpty();
+	for (TFieldIterator<FProperty> It(Definition->GetClass());It;++It)
+	{
+		const auto* Property=*It; const FName Name=Property->GetFName();
+		if (Property->HasAnyPropertyFlags(CPF_Transient) || Name==TEXT("DetailedDescription") || Name==TEXT("InventoryPreviewPose")) continue;
+		const void* Value=Name==TEXT("SkillDefinitions")?static_cast<const void*>(&Skills):Property->ContainerPtrToValuePtr<void>(Definition);
+		FString Text; Property->ExportText_Direct(Text,Value,nullptr,Definition,PPF_None); Result+=Name.ToString()+TEXT("=")+Text+TEXT("\n");
+	}
+	return Result;
+}
+
+FARRunWeaponPreviewPose UARRunUIAuthoringLibrary::SampleWeaponPreviewPose(AARPlayerCharacter* Player,UPaperSpriteComponent* Blade,UPaperFlipbookComponent* Body,bool bInFront)
+{
+	FARRunWeaponPreviewPose Out;
+	auto* PC=IsValid(Player)?Cast<APlayerController>(Player->GetController()):nullptr;
+	const auto* Sprite=IsValid(Blade)?Blade->GetSprite():nullptr;
+	const auto* Flip=IsValid(Body)?Body->GetFlipbook():nullptr;
+	const auto* BodySprite=Flip?Flip->GetSpriteAtTime(Body->GetPlaybackPosition(),true):nullptr;
+	if (!PC || !Sprite || !BodySprite) return Out;
+	auto Project=[&](FVector World,FVector2D& Result){return UGameplayStatics::ProjectWorldToScreen(PC,World,Result,true);};
+	FVector2D BodyAt,BodyRight,Grip,Right,Down;
+	const auto BodyTransform=Body->GetComponentTransform(),BladeTransform=Blade->GetComponentTransform();
+	const float BodyUnit=BodySprite->GetUnrealUnitsPerPixel(),Unit=Sprite->GetUnrealUnitsPerPixel();
+	if (!Project(BodyTransform.GetLocation(),BodyAt) || !Project(BodyTransform.TransformPosition({BodyUnit,0,0}),BodyRight)
+		|| !Project(BladeTransform.GetLocation(),Grip) || !Project(BladeTransform.TransformPosition({Unit,0,0}),Right) || !Project(BladeTransform.TransformPosition({0,0,-Unit}),Down)) return Out;
+	const double Pixels=FVector2D::Distance(BodyAt,BodyRight); if (Pixels<.001) return Out;
+	const FVector2D Native=Sprite->GetSourceSize(); if (Native.X<=0 || Native.Y<=0) return Out;
+	Out.GripOffset=(Grip-BodyAt)/Pixels;
+	Out.Size={Native.X*FVector2D::Distance(Grip,Right)/Pixels,Native.Y*FVector2D::Distance(Grip,Down)/Pixels};
+	Out.Pivot=(Sprite->GetPivotPosition()-Sprite->GetSourceUV())/Native;
+	Out.AngleDegrees=FMath::RadiansToDegrees(FMath::Atan2((Down-Grip).Y,(Down-Grip).X))-90.f;
+	Out.bInFront=bInFront; Out.bValid=!Out.GripOffset.ContainsNaN() && Out.Size.X>0 && Out.Size.Y>0; return Out;
+}
+bool UARRunUIAuthoringLibrary::ApplyReadabilityLayouts()
+{
+	auto* Theme=LoadObject<UARRunUIStyle>(nullptr,TEXT("/Game/Game/UI/Styles/DA_RunUIStyle.DA_RunUIStyle")); if (!Theme) return false;
+	for (const bool bHUD:{false,true})
+	{
+		const FString Name=bHUD?TEXT("WBP_RunHUD"):TEXT("WBP_RunUIRoot"),Path=TEXT("/Game/Game/UI/Widgets/")+Name;
+		auto* BP=LoadObject<UWidgetBlueprint>(nullptr,*(Path+TEXT(".")+Name)); if (!BP || !BP->WidgetTree) return false;
+		if (bHUD) { UARRunHUDWidget::ApplyViewportAnchors(BP->WidgetTree); UARRunHUDWidget::ApplyReadabilityLayout(BP->WidgetTree,Theme); }
+		else UARRunUIWidget::ApplyReadabilityLayout(BP->WidgetTree,Theme);
+		FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP); FKismetEditorUtilities::CompileBlueprint(BP); if (BP->Status==BS_Error) return false;
+		BP->MarkPackageDirty(); FSavePackageArgs Args; Args.TopLevelFlags=RF_Public|RF_Standalone;
+		if (!UPackage::SavePackage(BP->GetPackage(),BP,*FPackageName::LongPackageNameToFilename(Path,FPackageName::GetAssetPackageExtension()),Args)) return false;
+	}
+	return true;
+}
 
 bool UARRunUIAuthoringLibrary::RequestPlayWindow(int32 Width,int32 Height)
 {
@@ -81,6 +139,13 @@ bool UARRunUIAuthoringLibrary::ApplyCameraAnchors()
 FVector4 UARRunUIAuthoringLibrary::GetWidgetRect(UWidget* W)
 {
 	if (!IsValid(W)) return FVector4(); const auto& G=W->GetCachedGeometry(); const auto P=G.LocalToAbsolute(FVector2D::ZeroVector),Q=G.LocalToAbsolute(G.GetLocalSize()); return FVector4(P.X,P.Y,Q.X-P.X,Q.Y-P.Y);
+}
+bool UARRunUIAuthoringLibrary::IsWidgetPresented(UWidget* W)
+{
+	if (!IsValid(W) || !FSlateApplication::IsInitialized()) return false;
+	const auto Slate=W->GetCachedWidget(); if (!Slate || !Slate->GetVisibility().IsVisible()) return false;
+	const auto Window=FSlateApplication::Get().FindWidgetWindow(Slate.ToSharedRef());
+	return Window && Window->IsVisible();
 }
 UWidget* UARRunUIAuthoringLibrary::FindRewardButton(UUserWidget* W,int32 I,bool bReroll) { auto* Screen=Cast<UARRunUIWidget>(W); return Screen?Screen->RewardButton(I,bReroll):nullptr; }
 bool UARRunUIAuthoringLibrary::MovePointer(UWidget* W,FVector2D LocalPosition)

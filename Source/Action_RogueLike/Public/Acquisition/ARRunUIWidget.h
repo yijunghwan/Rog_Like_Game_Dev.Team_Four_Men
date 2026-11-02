@@ -10,9 +10,10 @@ class UTextBlock;
 class UPanelWidget;
 class UButton;
 class UARRunUIWidget;
+class UARRunRichText;
 
 UENUM()
-enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel };
+enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat };
 
 /** Carries a stable item/card key rather than relying on the current widget index. */
 UCLASS()
@@ -41,6 +42,7 @@ public:
 	void Dispatch(EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0);
 	UARRunUIComponent* GetConnection() const { return Connection; }
 	static void BuildDefaultLayout(UWidgetTree* Tree,UARRunUIStyle* Style);
+	static void ApplyReadabilityLayout(UWidgetTree* Tree,UARRunUIStyle* Style);
 	UButton* RewardButton(int32 Index,bool bReroll) const;
 	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="인벤토리 페이지 표시 중")) bool IsInventoryPage() const { return bInventory; }
 protected:
@@ -59,6 +61,7 @@ private:
 	UPROPERTY(Transient) FText Message;
 	UPROPERTY(Transient) TMap<EARStatType,TObjectPtr<UTextBlock>> VitalLabels;
 	FGuid SelectedItem,DiscardItem;
+	TOptional<EARStatType> SelectedStat;
 	bool bInventory=true;
 	bool bDirty=true;
 	void Refresh();
@@ -66,6 +69,8 @@ private:
 	void RefreshReward();
 	void RefreshConfirmation();
 	UTextBlock* Text(UPanelWidget* Parent,const FText& Value,int32 Size=0);
+	UARRunRichText* Rich(UPanelWidget* Parent,const FText& Value,int32 Size=0);
+	FText StatInfo(EARStatType Type,bool bFull) const;
 	UButton* Button(UPanelWidget* Parent,const FText& Value,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true);
 	void Bind(UButton* Button,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0);
 	void ShowResult(const FARAcquisitionResult& Result);

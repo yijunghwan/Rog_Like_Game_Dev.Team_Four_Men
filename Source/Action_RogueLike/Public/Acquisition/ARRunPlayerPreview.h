@@ -6,6 +6,7 @@ class UARRunUIComponent;
 class UARRunUIStyle;
 class UImage;
 class UCanvasPanel;
+class UARRunWeaponPreviewDefinition;
 UCLASS()
 class ACTION_ROGUELIKE_API UARRunPlayerPreview : public UUserWidget
 {
@@ -24,4 +25,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UCanvasPanel> PreviewCanvas;
 	FGuid WeaponId;
 	int32 PreviewDirection=4;
+	UPROPERTY(Transient) TObjectPtr<UARRunWeaponPreviewDefinition> WeaponPose;
+	float DisplayAngle=90;
+	bool bAngleReady=false;
 };

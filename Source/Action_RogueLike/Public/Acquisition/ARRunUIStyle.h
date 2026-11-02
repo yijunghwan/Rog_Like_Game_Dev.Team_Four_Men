@@ -8,6 +8,22 @@
 class UTexture2D;
 class UFont;
 
+USTRUCT(BlueprintType)
+struct FARRunInlineIcon
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="이미지")) TObjectPtr<UTexture2D> Image;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="글줄 대비 크기",ClampMin="0.5",ClampMax="2")) float LineScale=1;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="이미지가 없을 때 표시할 이름")) FText Label;
+};
+USTRUCT(BlueprintType)
+struct FARRunStatDescription
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="짧은 설명",MultiLine="true")) FText Summary;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="상세 설명",MultiLine="true")) FText Detail;
+};
+
 UCLASS(BlueprintType, meta=(DisplayName="런 UI 공통 스타일"))
 class ACTION_ROGUELIKE_API UARRunUIStyle : public UDataAsset
 {
@@ -16,8 +32,21 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="도트 글꼴")) TObjectPtr<UFont> Font;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="작은 표시 글꼴")) TObjectPtr<UFont> SmallFont;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="제목 글꼴")) TObjectPtr<UFont> HeadingFont;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="본문 크기", ClampMin="8")) int32 BodySize=12;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="제목 크기", ClampMin="8")) int32 TitleSize=15;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="본문 크기", ClampMin="8",ClampMax="14")) int32 BodySize=9;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="제목 크기", ClampMin="10",ClampMax="18")) int32 TitleSize=14;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="항목과 이름 크기",ClampMin="9",ClampMax="14")) int32 NameSize=11;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="보조 글자 크기",ClampMin="8",ClampMax="11")) int32 SmallSize=9;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="스탯 글자 크기",ClampMin="9",ClampMax="12")) int32 StatSize=10;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="여백", meta=(DisplayName="스탯 행 높이",ClampMin="16",ClampMax="24")) float StatRowHeight=18;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="여백", meta=(DisplayName="테두리 안쪽 여백",ClampMin="5",ClampMax="12",ToolTip="텍스트와 아이콘이 차지하지 않는 공간입니다.")) float ContentPadding=6;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="아이콘", meta=(DisplayName="소지품 칸 크기",ClampMin="30",ClampMax="40")) float InventorySlotSize=32;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="아이콘", meta=(DisplayName="소지품 이미지 크기",ClampMin="16",ClampMax="28")) float InventoryIconSize=22;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="아이콘", meta=(DisplayName="스킬 프레임 크기",ClampMin="26",ClampMax="30")) float SkillFrameSize=30;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명창", meta=(DisplayName="설명창 너비",ClampMin="240",ClampMax="340")) float TooltipWidth=292;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명창", meta=(DisplayName="설명창 안쪽 여백",ClampMin="8",ClampMax="16")) float TooltipPadding=12;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명 문장", meta=(DisplayName="강조 글자색 목록")) TMap<FName,FLinearColor> DescriptionColors;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명 문장", meta=(DisplayName="문장 안 아이콘 목록")) TMap<FName,FARRunInlineIcon> DescriptionIcons;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="스탯 표시", meta=(DisplayName="스탯 기능 설명")) TMap<EARStatType,FARRunStatDescription> StatDescriptions;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="이미지", meta=(DisplayName="이미지 목록", ToolTip="제작 묶음 catalog.json의 ID입니다. 이미지 교체는 이 에셋에서 합니다.")) TMap<FName,TObjectPtr<UTexture2D>> Images;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="이미지", meta=(DisplayName="부품별 9분할 여백")) TMap<FName,FMargin> SliceMargins;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="플레이어 미리보기", meta=(DisplayName="현재 플레이어 대기 아틀라스")) TObjectPtr<UTexture2D> PlayerIdleAtlas;

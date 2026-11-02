@@ -1,13 +1,17 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "Acquisition/ARRunWeaponPreviewDefinition.h"
 #include "ARRunUIAuthoringLibrary.generated.h"
 class UWidget;
 class UUserWidget;
 class AARPlayerCharacter;
 class UARLoadoutItemInstance;
+class UARItemDefinition;
 class UTexture2D;
 class ULevelEditorPlaySettings;
+class UPaperSpriteComponent;
+class UPaperFlipbookComponent;
 UCLASS()
 class ACTION_ROGUELIKEEDITOR_API UARRunUIAuthoringLibrary : public UBlueprintFunctionLibrary
 {
@@ -20,6 +24,7 @@ public:
 	static UARLoadoutItemInstance* GiveProbeRelic(UPARAM(DisplayName="플레이어") AARPlayerCharacter* Player,UPARAM(DisplayName="검사 번호") int32 Id,UPARAM(DisplayName="액티브 유물") bool bActive,UPARAM(DisplayName="아이콘") UTexture2D* Icon);
 	UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="승인 시안 레이아웃 적용", ToolTip="기본 WBP 두 개의 Designer 틀을 승인 시안으로 재구성합니다. 먼저 백업합니다.")) static bool ApplyApprovedLayouts();
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="화면 요소 실제 영역")) static FVector4 GetWidgetRect(UWidget* Widget);
+	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="화면 요소가 실제 창에 표시 중인지 확인")) static bool IsWidgetPresented(UWidget* Widget);
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="현재 보상 버튼 조회")) static UWidget* FindRewardButton(UUserWidget* Screen,int32 Index,bool bReroll);
 	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="화면 요소 안으로 포인터 이동")) static bool MovePointer(UWidget* Widget,FVector2D LocalPosition);
 	UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="HUD 카메라 앵커 이행")) static bool ApplyCameraAnchors();
@@ -27,6 +32,9 @@ public:
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="실제 카메라 화면 영역")) static FVector4 GetCameraRect(UUserWidget* Widget);
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="게임 캡처 창 원점")) static FVector2D GetCaptureOrigin(UUserWidget* Widget);
 	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="검사용 게임 화면 크기 변경")) static bool ResizePlayView(UUserWidget* Widget,int32 Width,int32 Height);
+	UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="가독성 배치 이행")) static bool ApplyReadabilityLayouts();
+	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="실제 장착 자세를 미리보기 값으로 읽기")) static FARRunWeaponPreviewPose SampleWeaponPreviewPose(AARPlayerCharacter* Player,UPaperSpriteComponent* Blade,UPaperFlipbookComponent* Body,bool bInFront);
+	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="아이템 전투 설정 비교용 기록")) static FString DefinitionGameplaySnapshot(UARItemDefinition* Definition);
 private:
 	UPROPERTY(Transient) TObjectPtr<ULevelEditorPlaySettings> TestPlaySettings;
 };

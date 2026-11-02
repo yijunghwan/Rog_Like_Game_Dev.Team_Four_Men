@@ -13,7 +13,7 @@ FSlateBrush UARRunUIStyle::Brush(FName Key,bool bSlice) const
 FSlateFontInfo UARRunUIStyle::TextFont(int32 Size) const
 {
 	const int32 Actual=Size>0?Size:BodySize;
-	UFont* Face=Actual<=10 && SmallFont?SmallFont.Get():Actual>=15 && HeadingFont?HeadingFont.Get():Font.Get();
+	UFont* Face=Actual<=10 && SmallFont?SmallFont.Get():Actual>=14 && HeadingFont?HeadingFont.Get():Font.Get();
 	// Approved atlas sizes are pixels; Slate font sizes are points at 96 DPI.
 	return Face ? FSlateFontInfo(Face,Actual*.75f) : FCoreStyle::GetDefaultFontStyle(TEXT("Regular"),Actual*.75f);
 }

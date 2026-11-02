@@ -1,6 +1,7 @@
 #pragma once
 #include "Acquisition/ARRunUIStyle.h"
 #include "Acquisition/ARRunViewportLayout.h"
+#include "Engine/Texture2D.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
@@ -58,8 +59,16 @@ inline UTextBlock* Label(UWidgetTree* T,UARRunUIStyle* Style,UCanvasPanel* C,FVe
 	if (Style) { L->SetFont(Style->TextFont(FontSize)); L->SetColorAndOpacity(bAccent?Style->AccentColor:Style->TextColor); }
 	Place(C,L,P,Size); return L;
 }
-inline UImage* Picture(UWidgetTree* T,UCanvasPanel* C,FVector2D P,FVector2D Size,UTexture2D* Texture,FName Name=NAME_None)
-{ auto* I=T->ConstructWidget<UImage>(UImage::StaticClass(),Name); I->SetBrushFromTexture(Texture); Place(C,I,P,Size); return I; }
+inline UImage* Picture(UWidgetTree* T,UCanvasPanel* C,FVector2D P,FVector2D Size,UTexture2D* Texture,FName Name=NAME_None,bool bFit=true)
+{
+	auto* I=T->ConstructWidget<UImage>(UImage::StaticClass(),Name); I->SetBrushFromTexture(Texture);
+	if (bFit && Texture && Texture->GetSizeX()>0 && Texture->GetSizeY()>0)
+	{
+		const FVector2D Native(Texture->GetSizeX(),Texture->GetSizeY()); const double Fit=FMath::Min(Size.X/Native.X,Size.Y/Native.Y);
+		const FVector2D Draw=Native*Fit; P+=(Size-Draw)*.5; Size=Draw;
+	}
+	Place(C,I,P,Size); I->SetVisibility(ESlateVisibility::HitTestInvisible); return I;
+}
 inline void ScrollStyle(UScrollBox* S,UARRunUIStyle* Style)
 {
 	S->SetScrollbarThickness({8,8}); S->SetScrollbarPadding(FMargin(0)); S->SetAnimateWheelScrolling(false); S->SetAllowOverscroll(false);
