@@ -50,6 +50,20 @@ void UARRunHUDWidget::BuildDefaultLayout(UWidgetTree* T,UARRunUIStyle* Theme)
 	auto* Map=Canvas(T,TEXT("MiniMap")); Place(C,Map,{541,12},{88,87}); Map->SetClipping(EWidgetClipping::ClipToBounds);
 	Label(T,Theme,C,{541,102},{88,16},FText::GetEmpty(),10,ETextJustify::Center,TEXT("RunFloor"),true);
 	Label(T,Theme,C,{541,118},{88,14},FText::GetEmpty(),10,ETextJustify::Center,TEXT("RunMoney"));
+	ApplyViewportAnchors(T);
+}
+void UARRunHUDWidget::ApplyViewportAnchors(UWidgetTree* Tree)
+{
+	auto* Canvas=Tree?Cast<UCanvasPanel>(Tree->FindWidget(TEXT("ScreenCanvas"))):nullptr; if (!Canvas) return;
+	for (auto* Child:Canvas->GetAllChildren()) if (auto* Cell=Cast<UCanvasPanelSlot>(Child->Slot))
+	{
+		const auto Anchors=Cell->GetAnchors(); if (Anchors.Minimum!=FVector2D::ZeroVector || Anchors.Maximum!=FVector2D::ZeroVector) continue;
+		const FName Name=Child->GetFName(); const auto Pos=Cell->GetPosition();
+		if (Name==TEXT("MiniMap") || Name==TEXT("RunFloor") || Name==TEXT("RunMoney"))
+		{ Cell->SetAnchors(FAnchors(1,0)); Cell->SetPosition(Pos-FVector2D(640,0)); }
+		else if (Name==TEXT("WeaponName") || Name==TEXT("WeaponStateHost") || Name==TEXT("SkillStrip") || Name==TEXT("SkillCharges") || Name==TEXT("WeaponGauge") || (Cast<UBorder>(Child) && (Pos.Equals({210,273}) || Pos.Equals({210,300}))))
+		{ Cell->SetAnchors(FAnchors(.5f,1)); Cell->SetPosition(Pos-FVector2D(320,360)); }
+	}
 }
 TSharedRef<SWidget> UARRunHUDWidget::RebuildWidget() { BuildDefaultLayout(WidgetTree,Style); return Super::RebuildWidget(); }
 void UARRunHUDWidget::NativeConstruct()
@@ -57,10 +71,11 @@ void UARRunHUDWidget::NativeConstruct()
 	Super::NativeConstruct();
 	// Keep the base resource-bar observer, while this layout owns its separate compact labels.
 	HealthValue=nullptr; ManaValue=nullptr; StaminaValue=nullptr;
+	ApplyViewportAnchors(WidgetTree);
 }
 void UARRunHUDWidget::NativeTick(const FGeometry& G,float Delta)
 {
-	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(GetWidgetFromName(TEXT("PixelScale")),G);
+	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(this,G,true);
 	RefreshDelay-=Delta; if (RefreshDelay<=0) { RefreshDelay=.1f; RefreshRuntimeData(); }
 }
 void UARRunHUDWidget::RefreshRuntimeData()

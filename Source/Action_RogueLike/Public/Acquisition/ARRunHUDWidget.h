@@ -12,6 +12,7 @@ class ACTION_ROGUELIKE_API UARRunHUDWidget : public UARResourceHUDWidget
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 스타일", meta=(DisplayName="공통 스타일")) TObjectPtr<UARRunUIStyle> Style;
 	static void BuildDefaultLayout(UWidgetTree* Tree,UARRunUIStyle* Style);
+	static void ApplyViewportAnchors(UWidgetTree* Tree);
 protected:
 	virtual void NativeConstruct() override;
 	virtual TSharedRef<SWidget> RebuildWidget() override;

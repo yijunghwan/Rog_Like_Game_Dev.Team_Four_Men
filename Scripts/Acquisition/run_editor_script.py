@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,json,os,subprocess,sys
 P=Path(__file__).resolve().parents[2]
-A=argparse.ArgumentParser();A.add_argument('script');A.add_argument('--name',default='AssetImport');A.add_argument('--editor',action='store_true');A.add_argument('--render',action='store_true');args=A.parse_args()
+A=argparse.ArgumentParser();A.add_argument('script');A.add_argument('--name',default='AssetImport');A.add_argument('--editor',action='store_true');A.add_argument('--render',action='store_true');A.add_argument('--width',type=int);A.add_argument('--height',type=int);A.add_argument('--camera-aspect',type=float);args=A.parse_args()
 script=(P/args.script).resolve()
 assert script.is_relative_to(P/'Scripts/Acquisition') and script.is_file()
 assert args.name.replace('_','').replace('-','').isalnum()
@@ -15,10 +15,15 @@ cmd=['C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.
 if args.render:
     assert args.editor
     cmd.remove('-NullRHI');cmd+=['-windowed','-ResX=1280','-ResY=720','-ForceRes','-NoVSync']
+env=dict(os.environ,AR_UI_RUN_NAME=args.name)
+if args.width or args.height:
+    assert args.render and args.width and args.height and args.width>=320 and args.height>=180
+    env.update(AR_UI_TEST_WIDTH=str(args.width),AR_UI_TEST_HEIGHT=str(args.height))
+if args.camera_aspect:env['AR_UI_TEST_CAMERA_ASPECT']=str(args.camera_aspect)
 with (O/(args.name+'-stdout.log')).open('w',encoding='utf-8') as log:
-    result=subprocess.run(cmd,cwd=P,stdout=log,stderr=subprocess.STDOUT,timeout=600,creationflags=subprocess.CREATE_NO_WINDOW,env=dict(os.environ,AR_UI_RUN_NAME=args.name))
+    result=subprocess.run(cmd,cwd=P,stdout=log,stderr=subprocess.STDOUT,timeout=600,creationflags=subprocess.CREATE_NO_WINDOW,env=env)
 print('UE Python exit:',result.returncode,'log:',str(O/(args.name+'.log')))
-if script.name in ('test_run_ui_pie.py','import_run_ui.py','connect_weapon_hud.py','inspect_weapon_ui.py','apply_approved_ui.py','test_approved_ui_pie.py'):
+if script.name in ('test_run_ui_pie.py','import_run_ui.py','connect_weapon_hud.py','inspect_weapon_ui.py','apply_approved_ui.py','test_approved_ui_pie.py','test_camera_ui_pie.py','apply_camera_ui.py'):
     receipt=O/(args.name+'-result.json')
     data=json.loads(receipt.read_text(encoding='utf-8')) if receipt.exists() else {}
     execution={'script':args.script,'exit_code':result.returncode,'script_success':data.get('success',False),

@@ -20,6 +20,63 @@
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Foundation/Items/ARLoadoutItemInstance.h"
 #include "Foundation/Core/ARGameplayTags.h"
+#include "Acquisition/ARRunViewportLayout.h"
+#include "Editor.h"
+#include "Settings/LevelEditorPlaySettings.h"
+#include "PlayInEditorDataTypes.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/GameViewportClient.h"
+#include "GameFramework/PlayerController.h"
+#include "Widgets/SWindow.h"
+#include "Widgets/SViewport.h"
+#include "Layout/WidgetPath.h"
+#include "Framework/Notifications/NotificationManager.h"
+#include "UnrealClient.h"
+
+bool UARRunUIAuthoringLibrary::RequestPlayWindow(int32 Width,int32 Height)
+{
+	if (!GEditor || GEditor->PlayWorld || Width<320 || Height<180) return false;
+	// Only this isolated editor test process: startup toasts must not cover game buttons.
+	auto& Notifications=FSlateNotificationManager::Get(); Notifications.SetAllowNotifications(false);
+	TArray<TSharedRef<SWindow>> Toasts; Notifications.GetWindows(Toasts);
+	for (const auto& Toast:Toasts) FSlateApplication::Get().RequestDestroyWindow(Toast);
+	auto* Owner=GetMutableDefault<UARRunUIAuthoringLibrary>();
+	Owner->TestPlaySettings=DuplicateObject<ULevelEditorPlaySettings>(GetDefault<ULevelEditorPlaySettings>(),Owner);
+	auto* Settings=Owner->TestPlaySettings.Get(); Settings->NewWindowWidth=Width; Settings->NewWindowHeight=Height;
+	Settings->NewWindowPosition=FIntPoint(40,40); Settings->CenterNewWindow=false;
+	FRequestPlaySessionParams Params; Params.EditorPlaySettings=Settings; Params.bAllowOnlineSubsystem=false;
+	GEditor->RequestPlaySession(Params); return true;
+}
+FVector4 UARRunUIAuthoringLibrary::GetCameraRect(UUserWidget* W)
+{
+	if (!IsValid(W)) return FVector4(); const auto& G=W->GetCachedGeometry(); const auto R=ARRunUILayout::CameraRect(W,G);
+	const FVector2D A=G.LocalToAbsolute(R.Min),B=G.LocalToAbsolute(R.Max); return FVector4(A.X,A.Y,B.X-A.X,B.Y-A.Y);
+}
+FVector2D UARRunUIAuthoringLibrary::GetCaptureOrigin(UUserWidget* W)
+{
+	const auto* PC=IsValid(W)?W->GetOwningPlayer():nullptr; const auto* P=PC?PC->GetLocalPlayer():nullptr;
+	const auto Window=P && P->ViewportClient?P->ViewportClient->GetWindow():nullptr;
+	return Window.IsValid()?FVector2D(Window->GetPositionInScreen()):FVector2D::ZeroVector;
+}
+bool UARRunUIAuthoringLibrary::ResizePlayView(UUserWidget* W,int32 Width,int32 Height)
+{
+	if (!IsValid(W) || !W->GetWorld() || W->GetWorld()->WorldType!=EWorldType::PIE || Width<320 || Height<180) return false;
+	const auto* PC=W->GetOwningPlayer(); const auto* P=PC?PC->GetLocalPlayer():nullptr;
+	auto* Client=P?P->ViewportClient.Get():nullptr; const auto Window=Client?Client->GetWindow():nullptr;
+	if (!Window.IsValid() || !Client->Viewport) return false;
+	Window->BringToFront(true);
+	if (auto View=Client->GetGameViewportWidget()) FSlateApplication::Get().SetAllUserFocus(View.ToSharedRef(),EFocusCause::SetDirectly);
+	Window->Resize(FVector2D(Width,Height)); return true;
+}
+bool UARRunUIAuthoringLibrary::ApplyCameraAnchors()
+{
+	const FString Path=TEXT("/Game/Game/UI/Widgets/WBP_RunHUD");
+	auto* B=LoadObject<UWidgetBlueprint>(nullptr,*(Path+TEXT(".WBP_RunHUD"))); if (!B || !B->WidgetTree) return false;
+	UARRunHUDWidget::ApplyViewportAnchors(B->WidgetTree); FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(B); FKismetEditorUtilities::CompileBlueprint(B);
+	if (B->Status==BS_Error) return false;
+	B->MarkPackageDirty(); FSavePackageArgs Args; Args.TopLevelFlags=RF_Public|RF_Standalone;
+	return UPackage::SavePackage(B->GetPackage(),B,*FPackageName::LongPackageNameToFilename(Path,FPackageName::GetAssetPackageExtension()),Args);
+}
 
 FVector4 UARRunUIAuthoringLibrary::GetWidgetRect(UWidget* W)
 {
@@ -74,9 +131,19 @@ bool UARRunUIAuthoringLibrary::ClickWidget(UWidget* Widget,FName ButtonName)
 	if (!IsValid(Widget) || !FSlateApplication::IsInitialized()) return false;
 	const auto& G=Widget->GetCachedGeometry(); const FVector2D P=G.LocalToAbsolute(G.GetLocalSize()*.5f);
 	const FKey Button(ButtonName); TSet<FKey> Pressed; auto& Slate=FSlateApplication::Get();
+	// The isolated test editor may create a persistent startup toast after PIE begins.
+	// Close only notification windows, then route the click through the normal spatial hit test.
+	TArray<TSharedRef<SWindow>> Toasts; FSlateNotificationManager::Get().GetWindows(Toasts);
+	for (const auto& Toast:Toasts) Slate.RequestDestroyWindow(Toast);
+	if (auto Window=Slate.FindWidgetWindow(Widget->TakeWidget())) Window->BringToFront(true);
+	Slate.SetCursorPos(P);
+	const auto Hit=Slate.LocateWindowUnderMouse(P,Slate.GetInteractiveTopLevelWindows()); FString Path;
+	for (int32 I=0;I<Hit.Widgets.Num();++I) Path+=Hit.Widgets[I].Widget->GetTypeAsString()+TEXT("/");
 	Slate.ProcessMouseMoveEvent(FPointerEvent(0,P,P,Pressed,EKeys::Invalid,0,FModifierKeysState()));
 	Pressed.Add(Button); const bool Down=Slate.ProcessMouseButtonDownEvent(nullptr,FPointerEvent(0,P,P,Pressed,Button,0,FModifierKeysState()));
-	Pressed.Reset(); const bool Up=Slate.ProcessMouseButtonUpEvent(FPointerEvent(0,P,P,Pressed,Button,0,FModifierKeysState())); return Down&&Up;
+	Pressed.Reset(); const bool Up=Slate.ProcessMouseButtonUpEvent(FPointerEvent(0,P,P,Pressed,Button,0,FModifierKeysState()));
+	if (!Down || !Up) UE_LOG(LogTemp,Warning,TEXT("Run UI click %s at %s cursor %s down%d up%d hit %s"),*Widget->GetName(),*P.ToString(),*FVector2D(Slate.GetCursorPos()).ToString(),Down,Up,*Path);
+	return Down&&Up;
 }
 
 bool UARRunUIAuthoringLibrary::BuildWidgetAssets()

@@ -1,5 +1,6 @@
 #pragma once
 #include "Acquisition/ARRunUIStyle.h"
+#include "Acquisition/ARRunViewportLayout.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
@@ -27,14 +28,22 @@ inline UCanvasPanel* Root(UWidgetTree* T,bool bShade=false)
 	auto* Size=T->ConstructWidget<USizeBox>(); Size->SetWidthOverride(640); Size->SetHeightOverride(360); Scale->SetContent(Size);
 	auto* C=Canvas(T,TEXT("ScreenCanvas")); Size->SetContent(C); return C;
 }
-inline void UpdateScale(UWidget* ScaleWidget,const FGeometry& G)
+inline void UpdateScale(UUserWidget* Owner,const FGeometry& G,bool bHUD=false)
 {
-	if (auto* S=Cast<UScaleBox>(ScaleWidget))
+	if (auto* S=Cast<UScaleBox>(Owner->GetWidgetFromName(TEXT("PixelScale"))))
 	{
-		const float ParentScale=FMath::Max(.01f,G.GetAccumulatedLayoutTransform().GetScale());
-		const auto Size=G.GetLocalSize()*ParentScale; const float Fit=FMath::Min(Size.X/640.f,Size.Y/360.f);
-		const float Pixels=Fit>=1?FMath::FloorToFloat(Fit):FMath::Max(.1f,Fit);
-		const float Scale=Pixels/ParentScale; if (!FMath::IsNearlyEqual(S->GetUserSpecifiedScale(),Scale)) S->SetUserSpecifiedScale(Scale);
+		const FBox2D View=ARRunUILayout::CameraRect(Owner,G); const FVector2D Size=View.GetSize();
+		const FMargin Padding(View.Min.X,View.Min.Y,G.GetLocalSize().X-View.Max.X,G.GetLocalSize().Y-View.Max.Y);
+		if (auto* Parent=Cast<UOverlaySlot>(S->Slot)) if (Parent->GetPadding()!=Padding) Parent->SetPadding(Padding);
+		if (auto* Shade=Owner->GetWidgetFromName(TEXT("ScreenShade"))) if (auto* Parent=Cast<UOverlaySlot>(Shade->Slot)) if (Parent->GetPadding()!=Padding) Parent->SetPadding(Padding);
+		const float Scale=FMath::Max(.01f,FMath::Min(Size.X/640.f,Size.Y/360.f));
+		if (!FMath::IsNearlyEqual(S->GetUserSpecifiedScale(),Scale)) S->SetUserSpecifiedScale(Scale);
+		if (auto* Content=Cast<USizeBox>(S->GetContent()))
+		{
+			const float Width=bHUD?Size.X/Scale:640.f,Height=bHUD?Size.Y/Scale:360.f;
+			if (!FMath::IsNearlyEqual(Content->GetWidthOverride(),Width)) Content->SetWidthOverride(Width);
+			if (!FMath::IsNearlyEqual(Content->GetHeightOverride(),Height)) Content->SetHeightOverride(Height);
+		}
 	}
 }
 inline UBorder* Frame(UWidgetTree* T,UARRunUIStyle* Style,UCanvasPanel* C,FVector2D P,FVector2D Size,FName Key=TEXT("panel.main"),FName Name=NAME_None)

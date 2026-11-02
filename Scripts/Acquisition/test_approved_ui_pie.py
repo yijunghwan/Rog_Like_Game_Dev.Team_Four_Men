@@ -40,7 +40,8 @@ def suite():
     H.move_pointer(preview,unreal.Vector2D(137,100));yield .25
     h.shot('Approved_Inventory3');yield .25
     rect=H.get_widget_rect(H.find_named_widget(root,'ScreenCanvas'))
-    ck(abs(rect.z/640-round(rect.z/640))<.005,'DPI 적용 후에도 물리 픽셀 정수 배율')
+    camera=H.get_camera_rect(root);fit=min(camera.z/640,camera.w/360)
+    ck(abs(rect.z/640-fit)<.01,'카메라 출력 영역에 맞는 연속 배율')
     ck(abs(rect.z/rect.w-640/360)<.005,'시안 화면 종횡비 유지')
     H.move_pointer(H.find_named_widget(root,'ScreenCanvas'),unreal.Vector2D(80,185));yield 1.2
     h.shot('Approved_Tooltip');yield .25

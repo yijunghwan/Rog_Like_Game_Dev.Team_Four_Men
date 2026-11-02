@@ -36,6 +36,10 @@ def key(name):
     ck(Q.send_key(name,True),'화면 키 누름 '+name);yield .06
     Q.send_key(name,False);yield .25
 def click(widget,right=False):
+    for _ in range(20):
+        area=H.get_widget_rect(widget)
+        if area.z>1 and area.w>1:break
+        yield .05
     ck(H.click_widget(widget,'RightMouseButton' if right else 'LeftMouseButton'),'실제 마우스 '+widget.get_name());yield .3
 def descendants(widget):
     yield widget
@@ -196,10 +200,13 @@ def tick(dt):
     finally:state['busy']=False
 
 try:
+    unreal.SystemLibrary.execute_console_command(None,'Slate.bAllowNotifications 0')
     unreal.EditorLoadingAndSavingUtils.load_map('/Game/Game/Maps/Main/LevelTestXY')
     callback=unreal.register_slate_post_tick_callback(tick)
     unreal.EditorPythonScripting.set_keep_python_script_alive(True)
-    Level.editor_request_begin_play()
+    if os.environ.get('AR_UI_TEST_WIDTH'):
+        assert H.request_play_window(int(os.environ['AR_UI_TEST_WIDTH']),int(os.environ['AR_UI_TEST_HEIGHT']))
+    else:Level.editor_request_begin_play()
 except Exception:
     write_result({'success':False,'error':traceback.format_exc()})
     unreal.EditorPythonScripting.set_keep_python_script_alive(False)

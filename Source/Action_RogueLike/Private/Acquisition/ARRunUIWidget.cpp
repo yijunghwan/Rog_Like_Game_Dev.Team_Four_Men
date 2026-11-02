@@ -67,7 +67,7 @@ void UARRunUIWidget::NativeDestruct()
 { if (IsValid(Reward)) Reward->OnSessionChanged.RemoveDynamic(this,&UARRunUIWidget::MarkDirty); Super::NativeDestruct(); }
 void UARRunUIWidget::NativeTick(const FGeometry& G,float Delta)
 {
-	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(GetWidgetFromName(TEXT("PixelScale")),G); if (bDirty) Refresh();
+	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(this,G); if (bDirty) Refresh();
 	if (Connection && Connection->Player() && bInventory && !SelectedItem.IsValid())
 	{
 		const auto Snapshot=Connection->Player()->GetUIManagerComponent()->GetHUDSnapshot();

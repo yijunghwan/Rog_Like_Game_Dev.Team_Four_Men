@@ -7,6 +7,7 @@ class UUserWidget;
 class AARPlayerCharacter;
 class UARLoadoutItemInstance;
 class UTexture2D;
+class ULevelEditorPlaySettings;
 UCLASS()
 class ACTION_ROGUELIKEEDITOR_API UARRunUIAuthoringLibrary : public UBlueprintFunctionLibrary
 {
@@ -21,4 +22,11 @@ public:
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="화면 요소 실제 영역")) static FVector4 GetWidgetRect(UWidget* Widget);
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="현재 보상 버튼 조회")) static UWidget* FindRewardButton(UUserWidget* Screen,int32 Index,bool bReroll);
 	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="화면 요소 안으로 포인터 이동")) static bool MovePointer(UWidget* Widget,FVector2D LocalPosition);
+	UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="HUD 카메라 앵커 이행")) static bool ApplyCameraAnchors();
+	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="지정 크기 게임 창에서 검사 시작")) static bool RequestPlayWindow(int32 Width,int32 Height);
+	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="실제 카메라 화면 영역")) static FVector4 GetCameraRect(UUserWidget* Widget);
+	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="게임 캡처 창 원점")) static FVector2D GetCaptureOrigin(UUserWidget* Widget);
+	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="검사용 게임 화면 크기 변경")) static bool ResizePlayView(UUserWidget* Widget,int32 Width,int32 Height);
+private:
+	UPROPERTY(Transient) TObjectPtr<ULevelEditorPlaySettings> TestPlaySettings;
 };
