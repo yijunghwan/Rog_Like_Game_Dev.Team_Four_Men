@@ -12,6 +12,7 @@ class UARLoadoutComponent;
 class UARConsumableComponent;
 class UARInteractionComponent;
 class UARUIManagerComponent;
+class UARAcquisitionComponent;
 class UCameraComponent;
 class UInputAction;
 class USceneComponent;
@@ -46,6 +47,7 @@ struct ACTION_ROGUELIKE_API FARActiveRelicSlotInputBinding
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FARAimWorldLocationChangedSignature, AARPlayerCharacter*, Player, FVector, WorldLocation);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FARPassiveRelicCapacityChangedSignature, int32, Maximum);
 
 UCLASS(Blueprintable)
 class ACTION_ROGUELIKE_API AARPlayerCharacter : public AARBaseCharacter
@@ -59,6 +61,16 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+	/** -1 preserves legacy unlimited loadouts. This is a balance setting, not a stat enum ID. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="유물|보유 한도", meta=(DisplayName="최대 패시브 유물 수", ClampMin="-1", ToolTip="-1은 제한 없음, 0은 신규 획득 불가입니다. 7개를 초과해 설정할 수 있습니다. 낮춰도 기존 유물을 자동 제거하지 않습니다."))
+	int32 MaxPassiveRelicCount = -1;
+	UFUNCTION(BlueprintPure, Category="유물|보유 한도", meta=(DisplayName="최대 패시브 유물 수 조회"))
+	int32 GetMaxPassiveRelicCount() const { return MaxPassiveRelicCount; }
+	UFUNCTION(BlueprintCallable, Category="유물|보유 한도", meta=(DisplayName="최대 패시브 유물 수 설정", ToolTip="-1 이상만 허용합니다. 보유 수보다 낮추면 기존 유물은 유지하고 신규 획득만 차단합니다."))
+	bool SetMaxPassiveRelicCount(UPARAM(DisplayName="최대 보유 수") int32 NewMaximum);
+	UPROPERTY(BlueprintAssignable, Category="유물|보유 한도", meta=(DisplayName="패시브 유물 한도 변경"))
+	FARPassiveRelicCapacityChangedSignature OnPassiveRelicCapacityChanged;
 
 	UFUNCTION(BlueprintCallable, Category="AR|Roll") bool TryStartRoll(bool bForceMouseDirection = false);
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetRollCooldownRemaining() const;
@@ -80,6 +92,7 @@ public:
 	UFUNCTION(BlueprintPure, Category="AR|Player") UARConsumableComponent* GetConsumableComponent() const { return ConsumableComponent; }
 	UFUNCTION(BlueprintPure, Category="AR|Player") UARInteractionComponent* GetInteractionComponent() const { return InteractionComponent; }
 	UFUNCTION(BlueprintPure, Category="AR|Player") UARUIManagerComponent* GetUIManagerComponent() const { return UIManagerComponent; }
+	UFUNCTION(BlueprintPure, Category="획득", meta=(DisplayName="획득·거래 컴포넌트 조회")) UARAcquisitionComponent* GetAcquisitionComponent() const { return AcquisitionComponent; }
 	UFUNCTION(BlueprintPure, Category="AR|Player") UCameraComponent* GetTopDownCamera() const { return TopDownCamera; }
 	UFUNCTION(BlueprintPure, Category="AR|Player|Aim") FVector GetAimWorldLocation() const { return AimWorldLocation; }
 	UFUNCTION(BlueprintPure, Category="AR|Player|Aim") bool HasAimWorldLocation() const { return bHasAimWorldLocation; }
@@ -146,6 +159,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARConsumableComponent> ConsumableComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARInteractionComponent> InteractionComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARUIManagerComponent> UIManagerComponent;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="획득", meta=(DisplayName="획득·거래 처리")) TObjectPtr<UARAcquisitionComponent> AcquisitionComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<USceneComponent> CameraAnchor;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UCameraComponent> TopDownCamera;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARCameraFollowComponent> CameraFollowComponent;

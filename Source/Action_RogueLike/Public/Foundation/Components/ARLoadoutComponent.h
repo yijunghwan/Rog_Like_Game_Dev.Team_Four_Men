@@ -103,6 +103,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
 	bool DiscardLoadoutItem(FGuid InstanceId, FARLoadoutDropRequest& DropRequest, FARRequestStatus& Status);
 
+	/** Removes an owned relic and its effects without ever spawning a world pickup. */
+	UFUNCTION(BlueprintCallable, Category="유물|제거", meta=(DisplayName="소유 유물 파괴", ToolTip="실제 소유 인스턴스와 대상 종류를 검사합니다. 무기는 허용하지 않으며 기존 월드 드롭 노드는 변경하지 않습니다."))
+	bool DestroyOwnedRelic(UPARAM(DisplayName="유물 인스턴스") FGuid InstanceId,
+		UPARAM(DisplayName="대상 종류") EARLoadoutItemKind ExpectedKind, UPARAM(DisplayName="처리 결과") FARRequestStatus& Status);
+
+	UFUNCTION(BlueprintPure, Category="유물|보유 한도", meta=(DisplayName="현재 패시브 유물 수 조회"))
+	int32 GetPassiveRelicCount() const { return PassiveRelics.Num(); }
+
 	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
 	FARRequestStatus HandleSkillInput(FGameplayTag InputTag, FARSkillGroupHandle& GroupHandle);
 
@@ -168,6 +176,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
 	FARWeaponEvolutionResult RequestWeaponEvolution();
 
+	/** Read-only: unlike RequestWeaponEvolution, a single candidate is never automatically equipped. */
+	UFUNCTION(BlueprintPure, Category="무기|진화", meta=(DisplayName="무기 진화 미리보기 조회", ToolTip="유효 후보를 조회만 합니다. 무기 교체나 진화 예약을 실행하지 않습니다."))
+	FARWeaponEvolutionResult GetWeaponEvolutionPreview() const;
+
 	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
 	UARLoadoutItemInstance* CommitWeaponEvolution(FAREvolutionToken Token, const UARItemDefinition* Candidate, FARRequestStatus& Status);
 
@@ -185,6 +197,7 @@ private:
 	void PruneRememberedCooldowns() const;
 	void RememberAndShareCooldown(const FARRegisteredSkillRecord& Skill);
 	bool ValidateDefinition(const UARItemDefinition* Definition, FARRequestStatus& Status) const;
+	bool CheckRelicCapacity(const UARItemDefinition* Definition, FARRequestStatus& Status) const;
 	bool ValidateEvolutionCandidate(const UARItemDefinition* Current, const UARItemDefinition* Candidate, FARRequestStatus& Status) const;
 	UARLoadoutItemInstance* CreateAndRegisterInstance(const UARItemDefinition* Definition, FARRequestStatus& Status);
 	void UnregisterAndReleaseInstance(UARLoadoutItemInstance* Instance, EARItemRemovalReason Reason);
@@ -220,6 +233,7 @@ private:
 	bool bDispatchingSkillExecution = false;
 	bool bEndingPlay = false;
 	bool bRegisteringItem = false;
+	bool bRemovingOwnedRelic = false;
 	TSet<FSoftObjectPath> AcquiredDefinitions;
 	mutable TMap<FARRememberedSkillKey, FARRememberedSkillCooldown> RememberedCooldowns;
 	int32 LoadoutRevision = 0;

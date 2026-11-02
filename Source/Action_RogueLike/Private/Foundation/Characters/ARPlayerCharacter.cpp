@@ -1,6 +1,7 @@
 #include "Foundation/Characters/ARPlayerCharacter.h"
 
 #include "Camera/CameraComponent.h"
+#include "Acquisition/ARAcquisitionComponent.h"
 #include "Components/SceneComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedPlayerInput.h"
@@ -32,6 +33,7 @@ AARPlayerCharacter::AARPlayerCharacter()
 	ConsumableComponent = CreateDefaultSubobject<UARConsumableComponent>(TEXT("ConsumableComponent"));
 	InteractionComponent = CreateDefaultSubobject<UARInteractionComponent>(TEXT("InteractionComponent"));
 	UIManagerComponent = CreateDefaultSubobject<UARUIManagerComponent>(TEXT("UIManagerComponent"));
+	AcquisitionComponent = CreateDefaultSubobject<UARAcquisitionComponent>(TEXT("AcquisitionComponent"));
 	CameraAnchor = CreateDefaultSubobject<USceneComponent>(TEXT("CameraAnchor"));
 	CameraAnchor->SetupAttachment(RootComponent);
 	CameraAnchor->SetUsingAbsoluteLocation(true);
@@ -41,6 +43,17 @@ AARPlayerCharacter::AARPlayerCharacter()
 	TopDownCamera->ProjectionMode = ECameraProjectionMode::Orthographic;
 	TopDownCamera->OrthoWidth = 1536.0f;
 	CameraFollowComponent = CreateDefaultSubobject<UARCameraFollowComponent>(TEXT("CameraFollowComponent"));
+}
+
+bool AARPlayerCharacter::SetMaxPassiveRelicCount(int32 NewMaximum)
+{
+	if (NewMaximum < -1) return false;
+	if (MaxPassiveRelicCount != NewMaximum)
+	{
+		MaxPassiveRelicCount = NewMaximum;
+		OnPassiveRelicCapacityChanged.Broadcast(NewMaximum);
+	}
+	return true;
 }
 
 void AARPlayerCharacter::BeginPlay()

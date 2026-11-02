@@ -78,6 +78,12 @@ if IS_EXECUTION:
     template=template.replace('ACQUISITION_NPC_UI_FINAL_REVIEW_KO.md',MD.name)
     template=template.replace('빠르게 검토하려면 2번 구조 → 8번 개발 순서 → 9번 제작 방법 → 10번 남은 선택 → 11번 체크리스트 순으로 봅니다.','빠르게 검토하려면 1번 최종 답변 → 2번 구현 구성 → 10번 단계/완료 기준 → 11번 체크리스트 순으로 봅니다.')
     template=template.replace('<a href="'+MD.name+'">AI/개발자용 MD</a>','<a href="'+MD.name+'">AI/개발자용 MD</a><a href="ACQUISITION_NPC_UI_FINAL_REVIEW_KO.html">규칙·제작법 검토</a>')
+    template=template.replace('개발 전 검토','단계별 구현')
+    template=template.replace('최종 질문 답변 반영·실행 설계 완료 → 구현 대기. 이 문서는 구현 계획이며 실제 게임 연결은 아직 시작하지 않았습니다.',
+        '1단계 공용 획득 기반 구현·검증 완료. UI·월드 상자·NPC 전체 연결은 후속 단계입니다. 실제 완료 범위는 진행 기록을 확인하세요.')
+    template=template.replace('<div class="buttons">','<div class="buttons"><a href="ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md">현재 구현·검증 기록</a>',1)
+    template=template.replace('문서 작성·소스 읽기 검토 결과입니다. 브라우저 실제 조작·Unreal 빌드·PIE를 통과한 결과가 아닙니다. 실제 노드/파일은 구현 후 제작 가이드에 갱신합니다.',
+        '실행 설계의 전체 완료 기준입니다.1단계 Editor/게임 빌드·AR 자동 검사114개 통과와 아직 미검증인 UI/PIE 범위는 현재 구현·검증 기록을 따릅니다.')
 HTML.write_text(template.replace('__NAV__',nav).replace('__BODY__','\n'.join(out)),encoding='utf-8')
 
 class Audit(HTMLParser):
@@ -102,7 +108,7 @@ assert '## 10.'in source
 if not IS_EXECUTION:
     assert '아직 게임에 연결'in source or '실제 게임 기능은 아직 연결하지 않았다'in source
 else:
-    assert '현재 단계에서는 추가 질문이 없다'in source and '최종 질문 답변 반영'in source
+    assert '현재 단계에서는 추가 질문이 없다'in source and ('최종 질문 답변 반영'in source or '사용자 구현 승인'in source)
 result={'document':str(HTML.relative_to(ROOT)),'sections':len(toc),'tables':parser.tables,'review_checkboxes':parser.checks,'links_checked':len(parser.links),'all_local_links_exist':True,'all_anchor_links_exist':True,'browser_render_tested':False,'unreal_changed':False}
 ((ROOT/'Saved/UIReview_20261102')/('execution_plan_validation.json' if IS_EXECUTION else 'implementation_review_validation.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps(result,ensure_ascii=False))

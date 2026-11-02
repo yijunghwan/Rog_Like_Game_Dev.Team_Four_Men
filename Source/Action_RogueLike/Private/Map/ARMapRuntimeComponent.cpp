@@ -16,7 +16,7 @@
 
 namespace
 {
-const FIntPoint Offsets[] = {{0,1},{0,-1},{-1,0},{1,0}};
+const FIntPoint MapRuntimeNeighborOffsets[] = {{0,1},{0,-1},{-1,0},{1,0}};
 uint8 Opposite(uint8 D) { return D < 4 ? (D ^ 1) : 4; }
 }
 
@@ -74,7 +74,7 @@ FARMapRequestResult UARMapRuntimeComponent::RequestAdjacentRoom(FGuid RoomId,uin
 	FARMapFailure F; if (!CanRequest(F)) { FARMapRequestResult R; R.Failure = F; return R; }
 	if (!CurrentHost || CurrentContext.RoomInstanceId != RoomId || Direction >= 4 || CurrentContext.RoomKey.bCheckpoint) return Reject(TEXT("StaleContext"),TEXT("원래 방 문맥 또는 방향이 올바르지 않습니다."));
 	if (const auto* E = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>(); E && E->IsDoorLocked()) return Reject(TEXT("DoorLocked"),TEXT("전투 또는 별도 요청으로 문이 잠겨 있습니다."));
-	const auto Coord = CurrentContext.RoomKey.Coord + Offsets[Direction];
+	const auto Coord = CurrentContext.RoomKey.Coord + MapRuntimeNeighborOffsets[Direction];
 	if (!CurrentLayout.IsConnected(CurrentContext.RoomKey.Coord,Coord)) return Reject(TEXT("NotConnected"),TEXT("실제 문으로 연결된 방이 아닙니다."));
 	const auto* Slot = CurrentLayout.Rooms.FindByPredicate([&](const auto& R) { return R.Coord == Coord; });
 	if (!Slot || !Variants.IsValidIndex(Slot->VariantIndex)) return Reject(TEXT("MissingRoom"),TEXT("목적 방 설정을 찾을 수 없습니다."));
