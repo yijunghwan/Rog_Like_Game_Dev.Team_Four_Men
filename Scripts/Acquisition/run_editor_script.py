@@ -1,0 +1,29 @@
+"""Run project-owned UE Python and preserve script results and the raw process exit separately."""
+from pathlib import Path
+import argparse,json,os,subprocess,sys
+P=Path(__file__).resolve().parents[2]
+A=argparse.ArgumentParser();A.add_argument('script');A.add_argument('--name',default='AssetImport');A.add_argument('--editor',action='store_true');A.add_argument('--render',action='store_true');args=A.parse_args()
+script=(P/args.script).resolve()
+assert script.is_relative_to(P/'Scripts/Acquisition') and script.is_file()
+assert args.name.replace('_','').replace('-','').isalnum()
+context=(P/'Docs/History/작업_기록_검증.md').read_text(encoding='utf-8-sig').splitlines()[:7]
+O=P/'Saved/AcquisitionUI_20261102';O.mkdir(exist_ok=True)
+(O/(args.name+'-context.txt')).write_text('\n'.join(context),encoding='utf-8')
+mode=['-ExecutePythonScript='+str(script),'-RenderOffscreen'] if args.editor else ['-run=pythonscript','-script='+str(script)]
+cmd=['C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe',str(P/'Action_RogueLike.uproject')]+mode+[
+     '-NullRHI','-unattended','-nosound','-nop4','-nosplash','-abslog='+str(O/(args.name+'.log'))]
+if args.render:
+    assert args.editor
+    cmd.remove('-NullRHI');cmd+=['-windowed','-ResX=1280','-ResY=720','-ForceRes','-NoVSync']
+with (O/(args.name+'-stdout.log')).open('w',encoding='utf-8') as log:
+    result=subprocess.run(cmd,cwd=P,stdout=log,stderr=subprocess.STDOUT,timeout=600,creationflags=subprocess.CREATE_NO_WINDOW,env=dict(os.environ,AR_UI_RUN_NAME=args.name))
+print('UE Python exit:',result.returncode,'log:',str(O/(args.name+'.log')))
+if script.name in ('test_run_ui_pie.py','import_run_ui.py','connect_weapon_hud.py','inspect_weapon_ui.py'):
+    receipt=O/(args.name+'-result.json')
+    data=json.loads(receipt.read_text(encoding='utf-8')) if receipt.exists() else {}
+    execution={'script':args.script,'exit_code':result.returncode,'script_success':data.get('success',False),
+               'checks':len(data.get('checks',[])),'result':str(receipt),'error':data.get('error')}
+    (O/(args.name+'-execution.json')).write_text(json.dumps(execution,ensure_ascii=False,indent=2),encoding='utf-8')
+    print('Script checks:',execution['checks'],'success:',execution['script_success'],'report:',str(receipt))
+    if not data.get('success',False):sys.exit(1)
+sys.exit(result.returncode)

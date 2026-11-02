@@ -1,0 +1,60 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Engine/EngineBaseTypes.h"
+#include "Foundation/UI/ARUITypes.h"
+#include "ARRunUIComponent.generated.h"
+class AARPlayerCharacter;
+class UARRunUIWidget;
+class UARRunHUDWidget;
+class UARRunUIStyle;
+class UARRewardSessionComponent;
+class UARMapRuntimeComponent;
+class UARMapRoomDefinition;
+class UARMapFloorDefinition;
+struct FARMapContext;
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FARRunUIRefresh);
+
+/** One UIManager occupancy, with internal inventory/detail/confirmation navigation. */
+UCLASS(ClassGroup=(Acquisition), meta=(BlueprintSpawnableComponent, DisplayName="런 UI 연결"))
+class ACTION_ROGUELIKE_API UARRunUIComponent : public UActorComponent
+{
+	GENERATED_BODY()
+public:
+	UARRunUIComponent();
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void TickComponent(float DeltaTime,ELevelTick TickType,FActorComponentTickFunction* Function) override;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 연결", meta=(DisplayName="새 런 UI 사용", ToolTip="기존 테스트 플레이어와 시설 화면은 기본 경로를 유지합니다.")) bool bEnabled=false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 연결", meta=(DisplayName="공통 스타일")) TObjectPtr<UARRunUIStyle> Style;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 연결", meta=(DisplayName="기본 화면 클래스")) TSubclassOf<UARRunUIWidget> RootClass;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 연결", meta=(DisplayName="기본 HUD 클래스")) TSubclassOf<UARRunHUDWidget> HUDClass;
+	UFUNCTION(BlueprintCallable, Category="런 UI", meta=(DisplayName="상자 선택 화면 열기")) bool OpenReward(UPARAM(DisplayName="상자 선택") UARRewardSessionComponent* Chest,UPARAM(DisplayName="난수 시드") int32 Seed);
+	UFUNCTION(BlueprintCallable, Category="런 UI", meta=(DisplayName="화면 강제 종료", ToolTip="보상/스킵을 지급하지 않고 화면만 닫습니다.")) void ForceClose();
+	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="표시할 패시브 순서 조회")) TArray<FGuid> GetPassiveOrder();
+	UFUNCTION(BlueprintCallable, Category="런 UI", meta=(DisplayName="패시브 표시 순서 변경")) bool ReorderPassive(UPARAM(DisplayName="옮길 유물") FGuid Source,UPARAM(DisplayName="대상 위치 유물") FGuid Target);
+	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="활성 기본 화면")) UARRunUIWidget* GetRoot() const { return Root; }
+	UPROPERTY(BlueprintAssignable, Category="런 UI", meta=(DisplayName="화면 새로고침 요청")) FARRunUIRefresh OnRefresh;
+	AARPlayerCharacter* Player() const;
+	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="새 런 HUD 사용 중")) static bool UsesRunHUD(UPARAM(DisplayName="플레이어") AActor* Actor);
+	int32 GetFloorNumber() const;
+private:
+	UPROPERTY(Transient) TObjectPtr<UARRunUIWidget> Root;
+	UPROPERTY(Transient) TObjectPtr<UARMapRuntimeComponent> Map;
+	UPROPERTY(Transient) TArray<FGuid> PassiveOrder;
+	TOptional<EMouseCaptureMode> LastGameCapture;
+	TOptional<EMouseCaptureMode> RestoreCapture;
+	bool bWasPaused=false;
+	bool bOwnsPause=false;
+	bool bOwnsScreen=false;
+	float MapSearchDelay=0;
+	UFUNCTION() void Opened(EARUIScreen Screen,UObject* Context);
+	UFUNCTION() void Closed(EARUIScreen Screen);
+	UFUNCTION() void Back(EARUIScreen Screen);
+	UFUNCTION() void LoadoutChanged(int32 Revision);
+	UFUNCTION() void StatChanged(AActor* Actor,EARStatType Stat,float Old,float New);
+	UFUNCTION() void CapacityChanged(int32 Maximum);
+	UFUNCTION() void RoomChanged(const FARMapContext& Context,UARMapRoomDefinition* Room);
+	UFUNCTION() void FloorChanged(int32 Number,UARMapFloorDefinition* Floor);
+	void FindMap();
+};

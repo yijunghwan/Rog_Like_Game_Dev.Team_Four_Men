@@ -1,0 +1,143 @@
+#include "Acquisition/ARRunUIComponent.h"
+#include "Acquisition/ARRunUIWidget.h"
+#include "Acquisition/ARRunHUDWidget.h"
+#include "Acquisition/ARRewardSessionComponent.h"
+#include "Acquisition/ARAcquisitionComponent.h"
+#include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Components/ARUIManagerComponent.h"
+#include "Foundation/Components/ARLoadoutComponent.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Map/ARMapRuntimeComponent.h"
+#include "TimerManager.h"
+
+UARRunUIComponent::UARRunUIComponent()
+{
+	PrimaryComponentTick.bCanEverTick=true; PrimaryComponentTick.bTickEvenWhenPaused=true;
+}
+AARPlayerCharacter* UARRunUIComponent::Player() const { return Cast<AARPlayerCharacter>(GetOwner()); }
+bool UARRunUIComponent::UsesRunHUD(AActor* Actor)
+{
+	const auto* UI=IsValid(Actor)?Actor->FindComponentByClass<UARRunUIComponent>():nullptr;
+	return UI && UI->bEnabled && UI->HUDClass;
+}
+int32 UARRunUIComponent::GetFloorNumber() const { return IsValid(Map)?Map->GetFloorNumber():0; }
+void UARRunUIComponent::BeginPlay()
+{
+	Super::BeginPlay(); if (!bEnabled || !Player()) { SetComponentTickEnabled(false); return; }
+	auto* P=Player(); auto* UI=P->GetUIManagerComponent();
+	UI->OnScreenOpenRequested.AddDynamic(this,&UARRunUIComponent::Opened);
+	UI->OnScreenCloseRequested.AddDynamic(this,&UARRunUIComponent::Closed);
+	UI->OnScreenBackRequested.AddDynamic(this,&UARRunUIComponent::Back);
+	P->GetLoadoutComponent()->OnLoadoutChanged.AddDynamic(this,&UARRunUIComponent::LoadoutChanged);
+	P->GetStatsComponent()->OnFinalStatChanged.AddDynamic(this,&UARRunUIComponent::StatChanged);
+	P->OnPassiveRelicCapacityChanged.AddDynamic(this,&UARRunUIComponent::CapacityChanged);
+	if (auto* View=GetWorld()->GetGameViewport()) LastGameCapture=View->GetMouseCaptureMode();
+	FindMap();
+}
+void UARRunUIComponent::EndPlay(const EEndPlayReason::Type Reason)
+{
+	ForceClose();
+	if (auto* P=Player())
+	{
+		P->GetUIManagerComponent()->OnScreenOpenRequested.RemoveDynamic(this,&UARRunUIComponent::Opened);
+		P->GetUIManagerComponent()->OnScreenCloseRequested.RemoveDynamic(this,&UARRunUIComponent::Closed);
+		P->GetUIManagerComponent()->OnScreenBackRequested.RemoveDynamic(this,&UARRunUIComponent::Back);
+		P->GetLoadoutComponent()->OnLoadoutChanged.RemoveDynamic(this,&UARRunUIComponent::LoadoutChanged);
+		P->GetStatsComponent()->OnFinalStatChanged.RemoveDynamic(this,&UARRunUIComponent::StatChanged);
+		P->OnPassiveRelicCapacityChanged.RemoveDynamic(this,&UARRunUIComponent::CapacityChanged);
+	}
+	if (IsValid(Map)) { Map->OnFloorChanged.RemoveDynamic(this,&UARRunUIComponent::FloorChanged); Map->OnRoomEntered.RemoveDynamic(this,&UARRunUIComponent::RoomChanged); }
+	Super::EndPlay(Reason);
+}
+void UARRunUIComponent::FindMap()
+{
+	if (Map || !GetWorld()) return;
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It) if (auto* Found=It->FindComponentByClass<UARMapRuntimeComponent>())
+	{
+		Map=Found; Map->OnFloorChanged.AddDynamic(this,&UARRunUIComponent::FloorChanged); Map->OnRoomEntered.AddDynamic(this,&UARRunUIComponent::RoomChanged);
+		FloorChanged(Map->GetFloorNumber(),Map->GetCurrentFloor()); break;
+	}
+}
+void UARRunUIComponent::TickComponent(float Delta,ELevelTick Tick,FActorComponentTickFunction* Function)
+{
+	Super::TickComponent(Delta,Tick,Function);
+	if (!bEnabled || !Player()) return;
+	if (!Map) { MapSearchDelay-=Delta; if (MapSearchDelay<=0) { MapSearchDelay=1; FindMap(); } }
+	if (!Player()->GetUIManagerComponent()->IsScreenOpen())
+		if (auto* View=GetWorld()->GetGameViewport()) LastGameCapture=View->GetMouseCaptureMode();
+	if (bOwnsScreen && Root)
+	{
+		auto* C=Cast<UARRewardSessionComponent>(Player()->GetUIManagerComponent()->GetCurrentContext());
+		if (C && (!IsValid(C->GetOwner()) || C->GetOwner()->IsActorBeingDestroyed())) ForceClose();
+	}
+}
+bool UARRunUIComponent::OpenReward(UARRewardSessionComponent* Chest,int32 Seed)
+{
+	if (!bEnabled || !Player() || !IsValid(Chest) || Player()->GetUIManagerComponent()->IsScreenOpen()) return false;
+	FText Error; if (!Chest->Open(Player(),Seed,Error)) return false;
+	if (auto* View=GetWorld()->GetGameViewport()) LastGameCapture=View->GetMouseCaptureMode();
+	return Player()->GetUIManagerComponent()->OpenScreen(EARUIScreen::Custom,Chest).IsSuccess() && bOwnsScreen;
+}
+void UARRunUIComponent::Opened(EARUIScreen Screen,UObject* Value)
+{
+	if (!bEnabled || !Player() || bOwnsScreen) return;
+	if (Screen != EARUIScreen::Inventory && !Cast<UARRewardSessionComponent>(Value)) return;
+	auto* PC=Cast<APlayerController>(Player()->GetController());
+	if (!PC || !PC->IsLocalController()) { Player()->GetUIManagerComponent()->CloseCurrentScreen(); return; }
+	RestoreCapture=LastGameCapture;
+	bWasPaused=UGameplayStatics::IsGamePaused(this); bOwnsPause=false;
+	Root=CreateWidget<UARRunUIWidget>(PC,RootClass.Get() ? RootClass.Get() : UARRunUIWidget::StaticClass());
+	if (!Root) { Player()->GetUIManagerComponent()->CloseCurrentScreen(); return; }
+	bOwnsScreen=true; Root->Style=Style; Root->Configure(this,Value); Root->AddToViewport(60);
+	if (IsValid(Root) && bOwnsScreen) Root->SetKeyboardFocus();
+}
+void UARRunUIComponent::Closed(EARUIScreen Screen)
+{
+	if (!bOwnsScreen) return;
+	bOwnsScreen=false;
+	if (Root) { Root->RemoveFromParent(); Root=nullptr; }
+	if (bOwnsPause) { UGameplayStatics::SetGamePaused(this,bWasPaused); bOwnsPause=false; }
+	if (RestoreCapture.IsSet() && GetWorld())
+	{
+		const auto Desired=RestoreCapture.GetValue(); RestoreCapture.Reset();
+		const TWeakObjectPtr<AARPlayerCharacter> P=Player();
+		GetWorld()->GetTimerManager().SetTimerForNextTick([P,Desired]()
+		{
+			auto* Owner=P.Get(); if (!Owner || Owner->IsActorBeingDestroyed() || Owner->GetUIManagerComponent()->IsScreenOpen()) return;
+			auto* PC=Cast<APlayerController>(Owner->GetController()); auto* World=Owner->GetWorld();
+			if (!PC || !PC->IsLocalController() || PC->GetPawn()!=Owner || !World || World->bIsTearingDown) return;
+			// Match the existing NPC safeguard: another input owner may have changed capture meanwhile.
+			if (auto* View=World->GetGameViewport(); View && View->GetMouseCaptureMode()==EMouseCaptureMode::CapturePermanently) View->SetMouseCaptureMode(Desired);
+		});
+	}
+}
+void UARRunUIComponent::Back(EARUIScreen Screen) { if (Root) Root->Back(); }
+void UARRunUIComponent::ForceClose() { if (bOwnsScreen && Player()) Player()->GetUIManagerComponent()->CloseCurrentScreen(); }
+void UARRunUIComponent::LoadoutChanged(int32 Revision) { if (Root) Root->MarkDirty(); OnRefresh.Broadcast(); }
+void UARRunUIComponent::StatChanged(AActor* Actor,EARStatType Stat,float Old,float New) { if (Root) Root->MarkDirty(); OnRefresh.Broadcast(); }
+void UARRunUIComponent::CapacityChanged(int32 Maximum) { if (Root) Root->MarkDirty(); }
+void UARRunUIComponent::RoomChanged(const FARMapContext& Context,UARMapRoomDefinition* Room) { ForceClose(); }
+void UARRunUIComponent::FloorChanged(int32 Number,UARMapFloorDefinition* Floor)
+{
+	if (Player()) Player()->GetAcquisitionComponent()->ApplyFloorCapacity(Number);
+	ForceClose(); OnRefresh.Broadcast();
+}
+TArray<FGuid> UARRunUIComponent::GetPassiveOrder()
+{
+	if (!Player()) return {};
+	TArray<FGuid> Current;
+	for (const auto& Item:Player()->GetLoadoutComponent()->GetLoadoutInventory()) if (Item.Kind==EARLoadoutItemKind::PassiveRelic) Current.Add(Item.InstanceId);
+	PassiveOrder.RemoveAll([&](FGuid Id){return !Current.Contains(Id);});
+	for (FGuid Id:Current) PassiveOrder.AddUnique(Id);
+	return PassiveOrder;
+}
+bool UARRunUIComponent::ReorderPassive(FGuid Source,FGuid Target)
+{
+	GetPassiveOrder(); const int32 A=PassiveOrder.Find(Source),B=PassiveOrder.Find(Target);
+	if (A==INDEX_NONE || B==INDEX_NONE || A==B) return false;
+	PassiveOrder.RemoveAt(A); PassiveOrder.Insert(Source,B); LoadoutChanged(0); return true;
+}

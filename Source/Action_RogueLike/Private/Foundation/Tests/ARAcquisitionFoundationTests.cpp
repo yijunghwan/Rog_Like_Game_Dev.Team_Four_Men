@@ -12,6 +12,7 @@
 #include "Foundation/Interaction/ARItemPickupActors.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Acquisition/ARRewardSessionComponent.h"
+#include "Acquisition/ARRunUIComponent.h"
 #include "Foundation/Blueprint/ARResourceBlueprintLibrary.h"
 #include "Foundation/Components/ARManaComponent.h"
 #include "Foundation/Components/ARStaminaComponent.h"
@@ -269,6 +270,32 @@ bool FARRewardSkipTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Only skip gold paid"),P->GetAcquisitionComponent()->GetMoney(),5.0);
 	TestFalse(TEXT("Cannot duplicate skip"),C->Skip(Session.SessionId).IsSuccess());
 	TestEqual(TEXT("Repeated skip pays nothing"),P->GetAcquisitionComponent()->GetMoney(),5.0);
+	return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARRunUIOrderTest, "AR.Acquisition.UI.PassivePresentationOrder",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARRunUIOrderTest::RunTest(const FString& Parameters)
+{
+	using namespace ARAcquisitionTests;
+	FScope S; auto* P=S.Player; auto* L=P->GetLoadoutComponent(); auto* UI=P->FindComponentByClass<UARRunUIComponent>();
+	TestNotNull(TEXT("Player has opt-in connection"),UI); if (!UI) return false;
+	TestFalse(TEXT("Legacy player keeps old UI"),UI->bEnabled);
+	P->SetMaxPassiveRelicCount(20);
+	for (int32 I=0;I<20;++I)
+	{
+		auto* D=Definition(I+1); FARStatModifierSpec M; M.Value=1; D->DefaultStatModifiers.Add(M);
+		TestNotNull(TEXT("Twenty passive fixtures"),Acquire(P,D));
+	}
+	const auto Before=L->GetLoadoutInventory(); const auto Order=UI->GetPassiveOrder();
+	TestEqual(TEXT("Presentation includes every owned passive"),Order.Num(),20);
+	TestTrue(TEXT("Last moves before first"),UI->ReorderPassive(Order[19],Order[0]));
+	TestEqual(TEXT("Presentation order changed"),UI->GetPassiveOrder()[0],Order[19]);
+	TestEqual(TEXT("Inventory registration order is untouched"),L->GetLoadoutInventory()[0].InstanceId,Before[0].InstanceId);
+	TestEqual(TEXT("No effect was removed or duplicated"),P->GetStatsComponent()->GetFinalStat(EARStatType::AttackPower),20.f);
+	TestFalse(TEXT("Unknown drag target rejected"),UI->ReorderPassive(Order[0],FGuid::NewGuid()));
+	FARRequestStatus Status; L->DestroyOwnedRelic(Order[19],EARLoadoutItemKind::PassiveRelic,Status);
+	TestEqual(TEXT("Removed relic disappears from presentation"),UI->GetPassiveOrder().Num(),19);
+	TestEqual(TEXT("Remaining effect total"),P->GetStatsComponent()->GetFinalStat(EARStatType::AttackPower),19.f);
 	return true;
 }
 #endif

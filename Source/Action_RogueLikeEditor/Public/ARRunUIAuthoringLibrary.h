@@ -1,0 +1,20 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "ARRunUIAuthoringLibrary.generated.h"
+class UWidget;
+class UUserWidget;
+class AARPlayerCharacter;
+class UARLoadoutItemInstance;
+class UTexture2D;
+UCLASS()
+class ACTION_ROGUELIKEEDITOR_API UARRunUIAuthoringLibrary : public UBlueprintFunctionLibrary
+{
+	GENERATED_BODY()
+public:
+	UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="기본 런 UI 에셋 생성", ToolTip="없는 WBP만 생성합니다. 기존 Designer 편집을 덮어쓰지 않습니다.")) static bool BuildWidgetAssets();
+	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="이름으로 화면 요소 조회")) static UWidget* FindNamedWidget(UPARAM(DisplayName="화면") UUserWidget* Screen,UPARAM(DisplayName="요소 이름") FName Name);
+	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="화면 요소 마우스 클릭")) static bool ClickWidget(UPARAM(DisplayName="화면 요소") UWidget* Widget,UPARAM(DisplayName="마우스 버튼") FName MouseButton=TEXT("LeftMouseButton"));
+	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="임시 검사 유물 지급", ToolTip="저장하지 않는 PIE 검사 정의를 만들고 실제 획득 경로로 지급합니다."))
+	static UARLoadoutItemInstance* GiveProbeRelic(UPARAM(DisplayName="플레이어") AARPlayerCharacter* Player,UPARAM(DisplayName="검사 번호") int32 Id,UPARAM(DisplayName="액티브 유물") bool bActive,UPARAM(DisplayName="아이콘") UTexture2D* Icon);
+};

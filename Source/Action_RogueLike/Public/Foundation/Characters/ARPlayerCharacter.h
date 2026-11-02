@@ -13,6 +13,7 @@ class UARConsumableComponent;
 class UARInteractionComponent;
 class UARUIManagerComponent;
 class UARAcquisitionComponent;
+class UARRunUIComponent;
 class UCameraComponent;
 class UInputAction;
 class USceneComponent;
@@ -160,6 +161,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARInteractionComponent> InteractionComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARUIManagerComponent> UIManagerComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="획득", meta=(DisplayName="획득·거래 처리")) TObjectPtr<UARAcquisitionComponent> AcquisitionComponent;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="런 UI", meta=(DisplayName="런 UI 연결")) TObjectPtr<UARRunUIComponent> RunUIComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<USceneComponent> CameraAnchor;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UCameraComponent> TopDownCamera;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARCameraFollowComponent> CameraFollowComponent;

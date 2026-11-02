@@ -2,6 +2,7 @@
 
 #include "Camera/CameraComponent.h"
 #include "Acquisition/ARAcquisitionComponent.h"
+#include "Acquisition/ARRunUIComponent.h"
 #include "Components/SceneComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedPlayerInput.h"
@@ -34,6 +35,7 @@ AARPlayerCharacter::AARPlayerCharacter()
 	InteractionComponent = CreateDefaultSubobject<UARInteractionComponent>(TEXT("InteractionComponent"));
 	UIManagerComponent = CreateDefaultSubobject<UARUIManagerComponent>(TEXT("UIManagerComponent"));
 	AcquisitionComponent = CreateDefaultSubobject<UARAcquisitionComponent>(TEXT("AcquisitionComponent"));
+	RunUIComponent = CreateDefaultSubobject<UARRunUIComponent>(TEXT("RunUIComponent"));
 	CameraAnchor = CreateDefaultSubobject<USceneComponent>(TEXT("CameraAnchor"));
 	CameraAnchor->SetupAttachment(RootComponent);
 	CameraAnchor->SetUsingAbsoluteLocation(true);
@@ -452,6 +454,8 @@ void AARPlayerCharacter::HandleUIBackPressed(const FInputActionValue& Value)
 
 void AARPlayerCharacter::UpdateAimFromCursor()
 {
+	// UI pointer motion belongs to the screen/preview, not the live pawn's aim.
+	if (RunUIComponent && RunUIComponent->bEnabled && UIManagerComponent && UIManagerComponent->IsScreenOpen()) return;
 	if (const AARPlayerController* PlayerController = Cast<AARPlayerController>(GetController()))
 	{
 		FVector CursorPoint;

@@ -1,6 +1,8 @@
 # 획득·NPC·UI 구현 실행 설계와 체크리스트
 
-기준: 2026-11-02. 상태: **사용자 구현 승인 후1단계 공용 획득 기반 구현·검증 완료**. [단계별 실제 진행 기록](ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)을 먼저 확인한다. 아래는 전체 실행 설계이며, 예정 구성 중 UI·상자 Actor·NPC/대사·HUD 연결까지 전부 구현한 상태는 아니다.
+사용자 구현 승인 범위에서 단계별 개발 중이다. 완료한 단계와 아직 연결하지 않은 기능은 아래 진행 기록으로 구분한다.
+
+기준: 2026-11-02. 상태: **1단계 공용 획득 기반과2단계 인벤토리·보상 UI/HUD 기본 연결 구현**. [단계별 실제 진행 기록](ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)을 먼저 확인한다. 아래는 전체 실행 설계이며, 실제 월드 상자·NPC/대사·미니맵·미리보기·화면 마감까지 전부 구현한 상태는 아니다.
 
 [요구·구조 최종 검토](ACQUISITION_NPC_UI_FINAL_REVIEW_KO.html) · [화면·연출 검토](../../ArtSource/UI/UI_Asset_Pack_20261102/Review/index.html) · [요구 이력](ACQUISITION_NPC_UI_DESIGN_KO.md)
 

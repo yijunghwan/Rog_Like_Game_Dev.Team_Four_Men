@@ -47,6 +47,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Skills") TArray<FARSkillDefinition> SkillDefinitions;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Runtime") TSubclassOf<UARItemInstance> RuntimeBehaviorClass;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UI") TArray<FARUIStateDisplayDefinition> UIStateDisplayDefinitions;
+	/** Presentation only; does not unregister skills or change legacy HUD behavior. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="런 HUD에서 숨길 스킬")) TSet<FName> RunHUDHiddenSkills;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="전용 자원 옆에 표시할 스킬")) TSet<FName> RunHUDResourceSkills;
 
 	/** Used only by weapons; other types must leave these fields empty/default. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Evolution") FName EvolutionGroupId = NAME_None;
