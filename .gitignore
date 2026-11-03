@@ -65,3 +65,6 @@ __pycache__/
 # Local Excalibur production tools (external directory junction; never upload)
 /Scripts/Weapons/Excalibur/
 /Scripts/Weapons/Excalibur
+
+# Local pre-change safety copies.
+/_Backups/

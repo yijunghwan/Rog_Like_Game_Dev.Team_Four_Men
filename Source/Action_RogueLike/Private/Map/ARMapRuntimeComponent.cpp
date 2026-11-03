@@ -1,4 +1,10 @@
 #include "Map/ARMapRuntimeComponent.h"
+
+UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coordinate) const
+{
+	const auto* Room=CurrentLayout.Rooms.FindByPredicate([&](const auto& R){return R.Coord==Coordinate;});
+	return Room && Variants.IsValidIndex(Room->VariantIndex)?Variants[Room->VariantIndex].Get():nullptr;
+}
 #include "Map/ARMapRoomHostComponent.h"
 #include "Map/ARMapEncounterComponent.h"
 #include "Map/ARMapGenerationTask.h"
@@ -13,10 +19,23 @@
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "Misc/Crc.h"
+
+bool UARMapRuntimeComponent::GetRoomRandomSeed(const FARMapContext& C,FName Purpose,int32& Seed) const
+{
+	Seed=0;
+	if (bEnding || C.RunId!=RunId || !C.RoomInstanceId.IsValid() || Purpose.IsNone()) return false;
+	const bool Current=C.RoomInstanceId==CurrentContext.RoomInstanceId && C.FloorRunId==CurrentContext.FloorRunId && C.RoomKey.ToName()==CurrentContext.RoomKey.ToName();
+	const bool Pending=TransitionState==EARMapTransitionState::Preparing && C.RoomInstanceId==PendingContext.RoomInstanceId && C.FloorRunId==PendingContext.FloorRunId && C.RoomKey.ToName()==PendingContext.RoomKey.ToName();
+	if (!Current && !Pending) return false;
+	const int32 Number=Pending && !Current && bFloorChange?PendingFloorNumber:FloorNumber;
+	const FString Key=FString::Printf(TEXT("%lld/%d/%s/%s"),MasterSeed,Number,*C.RoomKey.ToName().ToString(),*Purpose.ToString());
+	Seed=int32(FCrc::StrCrc32(*Key)); return true;
+}
 
 namespace
 {
-const FIntPoint Offsets[] = {{0,1},{0,-1},{-1,0},{1,0}};
+const FIntPoint MapRuntimeNeighborOffsets[] = {{0,1},{0,-1},{-1,0},{1,0}};
 uint8 Opposite(uint8 D) { return D < 4 ? (D ^ 1) : 4; }
 }
 
@@ -74,7 +93,7 @@ FARMapRequestResult UARMapRuntimeComponent::RequestAdjacentRoom(FGuid RoomId,uin
 	FARMapFailure F; if (!CanRequest(F)) { FARMapRequestResult R; R.Failure = F; return R; }
 	if (!CurrentHost || CurrentContext.RoomInstanceId != RoomId || Direction >= 4 || CurrentContext.RoomKey.bCheckpoint) return Reject(TEXT("StaleContext"),TEXT("원래 방 문맥 또는 방향이 올바르지 않습니다."));
 	if (const auto* E = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>(); E && E->IsDoorLocked()) return Reject(TEXT("DoorLocked"),TEXT("전투 또는 별도 요청으로 문이 잠겨 있습니다."));
-	const auto Coord = CurrentContext.RoomKey.Coord + Offsets[Direction];
+	const auto Coord = CurrentContext.RoomKey.Coord + MapRuntimeNeighborOffsets[Direction];
 	if (!CurrentLayout.IsConnected(CurrentContext.RoomKey.Coord,Coord)) return Reject(TEXT("NotConnected"),TEXT("실제 문으로 연결된 방이 아닙니다."));
 	const auto* Slot = CurrentLayout.Rooms.FindByPredicate([&](const auto& R) { return R.Coord == Coord; });
 	if (!Slot || !Variants.IsValidIndex(Slot->VariantIndex)) return Reject(TEXT("MissingRoom"),TEXT("목적 방 설정을 찾을 수 없습니다."));
@@ -209,6 +228,7 @@ void UARMapRuntimeComponent::StageRoom()
 }
 void UARMapRuntimeComponent::Finish(bool bSuccess,FARMapFailure F)
 {
+	if (!bSuccess) UE_LOG(LogTemp, Warning, TEXT("Map transition failed: code=%s message=%s subject=%s attempts=%d"), *F.Code.ToString(), *F.Message.ToString(), *F.Subject.ToString(), F.Attempts);
 	if (Candidate)
 	{
 		if (auto* Host = Candidate->FindComponentByClass<UARMapRoomHostComponent>()) Host->Cleanup(TEXT("Rollback"));

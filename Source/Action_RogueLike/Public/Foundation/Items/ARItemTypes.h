@@ -66,6 +66,11 @@ struct ACTION_ROGUELIKE_API FARUIStateDisplayDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(ClampMin="1", ClampMax="6", EditCondition="DisplayType==EARItemUIStateDisplayType::SmallStack", EditConditionHides)) int32 MaxDisplaySlots = 6;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly) bool bShowNumberAlongside = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly) EARItemUIStatePlacement Placement = EARItemUIStatePlacement::Both;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="짧은 표시 이름")) FText HUDShortLabel;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="표시 줄", ToolTip="0=무기 이름 옆, 1=전용 자원 줄, 2=별도 시간 게이지", ClampMin="0", ClampMax="2")) int32 HUDLine=1;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="0일 때 숨김")) bool bHUDHideWhenZero=false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="충전을 표시할 스킬 식별자")) FName HUDSkillId;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="초 단위로 표시", ToolTip="표시 형식만 바꿉니다. 시간과 자원 값은 무기가 제공합니다.")) bool bHUDTimeSeconds=false;
 };
 
 USTRUCT(BlueprintType)

@@ -5,6 +5,7 @@
 #include "Engine/EngineBaseTypes.h"
 #include "Foundation/Interaction/ARItemPickupActors.h"
 #include "Foundation/UI/ARUITypes.h"
+#include "Map/ARMapActorContract.h"
 #include "MapFacilityPresentation.generated.h"
 
 class UTexture2D;
@@ -21,9 +22,11 @@ struct FSlateBrush;
 struct FButtonStyle;
 struct FScrollBarStyle;
 class AMapFacilityNPC;
+class UARFacilityServiceComponent;
+class UARDialogueComponent;
 
 UENUM(BlueprintType)
-enum class EMapFacilityKind : uint8 { Shop, Evolution, Shrine };
+enum class EMapFacilityKind : uint8 { Shop UMETA(DisplayName="상점"), Evolution UMETA(DisplayName="진화 NPC"), Shrine UMETA(DisplayName="성소") };
 
 /** Display data only. Keys and price text are supplied by the system owning the transaction. */
 USTRUCT(BlueprintType)
@@ -117,9 +120,9 @@ private:
 	float Elapsed = 0;
 };
 
-/** Uses the existing player interaction interface; has no purchase, evolution, or healing logic. */
+/** Uses the shared interaction contract; services and dialogue live on NPC components. */
 UCLASS(Blueprintable)
-class ACTION_ROGUELIKE_API AMapFacilityNPC : public AARItemPickupBase
+class ACTION_ROGUELIKE_API AMapFacilityNPC : public AARItemPickupBase, public IARMapActorContract
 {
 	GENERATED_BODY()
 public:
@@ -129,6 +132,12 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual bool CanInteract_Implementation(AARPlayerCharacter* Interactor, FText& FailureReason) const override;
 	virtual FARRequestStatus Interact_Implementation(AARPlayerCharacter* Interactor) override;
+	virtual bool CaptureMapActorState_Implementation(UObject* Outer,UARMapActorState*& State) override;
+	virtual bool RestoreMapActorState_Implementation(UARMapActorState* State) override;
+	virtual void SetMapActorActive_Implementation(bool bActive) override;
+	virtual void BeginMapCleanup_Implementation(FName Reason) override;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NPC 서비스",meta=(DisplayName="상품·이용 설정")) TObjectPtr<UARFacilityServiceComponent> Services;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NPC 서비스",meta=(DisplayName="조건 대사 설정")) TObjectPtr<UARDialogueComponent> Dialogue;
 	UFUNCTION(BlueprintCallable, Category="Map|Facility") void ClosePresentation();
 	UFUNCTION(BlueprintPure, Category="Map|Facility") bool IsPromptVisible() const;
 	UFUNCTION(BlueprintImplementableEvent, Category="Map|Facility") void OnPresentationOpened(UMapFacilityWidget* Screen);
@@ -156,4 +165,5 @@ private:
 	TOptional<EMouseCaptureMode> PreviousMouseCaptureMode;
 	bool bWasPaused = false;
 	bool bOwnsPause = false;
+	bool bFacilityActive = true;
 };

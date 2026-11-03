@@ -114,9 +114,8 @@ FARLoadoutAcquisitionResult UARLoadoutComponent::BeginLoadoutAcquisition(const U
 	{
 		return Result;
 	}
-	if (Definition->GetItemKind() == EARLoadoutItemKind::ActiveRelic && ActiveRelics.Num() >= MaxActiveRelics)
+	if (!CheckRelicCapacity(Definition, Result.Status))
 	{
-		Result.Status.Result = EARRequestResult::SlotFull;
 		return Result;
 	}
 	Result.Token.Id = FGuid::NewGuid();
@@ -149,15 +148,21 @@ UARLoadoutItemInstance* UARLoadoutComponent::CommitLoadoutAcquisition(FARAcquisi
 	{
 		return nullptr;
 	}
-	if (Definition->GetItemKind() == EARLoadoutItemKind::ActiveRelic && ActiveRelics.Num() >= MaxActiveRelics)
+	if (!CheckRelicCapacity(Definition, Status))
 	{
-		Status.Result = EARRequestResult::SlotFull;
 		return nullptr;
 	}
 
 	UARLoadoutItemInstance* NewInstance = CreateAndRegisterInstance(Definition, Status);
 	if (!NewInstance)
 	{
+		return nullptr;
+	}
+	// Registration BP can change the player limit. Recheck before inventory ownership commits.
+	if (!CheckRelicCapacity(Definition, Status))
+	{
+		TStrongObjectPtr<UARLoadoutItemInstance> RejectedInstance(NewInstance);
+		UnregisterAndReleaseInstance(NewInstance, EARItemRemovalReason::Discarded);
 		return nullptr;
 	}
 	if (Definition->GetItemKind() == EARLoadoutItemKind::Weapon)
@@ -202,6 +207,7 @@ bool UARLoadoutComponent::DiscardLoadoutItem(FGuid InstanceId, FARLoadoutDropReq
 	const UARStatsComponent::FScopedNotifications Notifications(StatsComponent);
 	Status.Result = EARRequestResult::InvalidHandle;
 	DropRequest = FARLoadoutDropRequest();
+	if (bRemovingOwnedRelic) { Status.Result = EARRequestResult::Blocked; return false; }
 	if (EquippedWeapon && EquippedWeapon->GetInstanceId() == InstanceId)
 	{
 		Status.Result = EARRequestResult::Rejected;
@@ -244,6 +250,40 @@ bool UARLoadoutComponent::DiscardLoadoutItem(FGuid InstanceId, FARLoadoutDropReq
 	SourceArray->RemoveAt(ItemIndex);
 	UnregisterAndReleaseInstance(Instance, EARItemRemovalReason::Discarded);
 	NotifyLoadoutChanged();
+	Status.Result = EARRequestResult::Success;
+	return true;
+}
+
+bool UARLoadoutComponent::DestroyOwnedRelic(FGuid InstanceId, EARLoadoutItemKind ExpectedKind, FARRequestStatus& Status)
+{
+	Status.Result = EARRequestResult::InvalidHandle;
+	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed())
+	{
+		Status.Result = EARRequestResult::InvalidOwner;
+		return false;
+	}
+	if (bRegisteringItem || bRemovingOwnedRelic)
+	{
+		Status.Result = EARRequestResult::Blocked;
+		return false;
+	}
+	if (ExpectedKind != EARLoadoutItemKind::ActiveRelic && ExpectedKind != EARLoadoutItemKind::PassiveRelic)
+	{
+		Status.Result = EARRequestResult::Rejected;
+		return false;
+	}
+	auto& Items = ExpectedKind == EARLoadoutItemKind::PassiveRelic ? PassiveRelics : ActiveRelics;
+	const int32 Index = Items.IndexOfByPredicate([InstanceId](const UARLoadoutItemInstance* Item)
+	{
+		return IsValid(Item) && Item->GetInstanceId() == InstanceId;
+	});
+	if (Index == INDEX_NONE) return false;
+	TGuardValue<bool> RemovalGuard(bRemovingOwnedRelic, true);
+	const UARStatsComponent::FScopedNotifications Notifications(StatsComponent);
+	TStrongObjectPtr<UARLoadoutItemInstance> Instance(Items[Index].Get());
+	Items.RemoveAt(Index);
+	UnregisterAndReleaseInstance(Instance.Get(), EARItemRemovalReason::Discarded);
+	if (IsValid(PlayerOwner) && !PlayerOwner->IsActorBeingDestroyed()) NotifyLoadoutChanged();
 	Status.Result = EARRequestResult::Success;
 	return true;
 }
@@ -782,7 +822,7 @@ bool UARLoadoutComponent::GetLoadoutDefinitionDisplayData(const UARItemDefinitio
 	return true;
 }
 
-FARWeaponEvolutionResult UARLoadoutComponent::RequestWeaponEvolution()
+FARWeaponEvolutionResult UARLoadoutComponent::GetWeaponEvolutionPreview() const
 {
 	FARWeaponEvolutionResult Result;
 	const UARItemDefinition* Weapon = EquippedWeapon ? EquippedWeapon->GetItemDefinition() : nullptr;
@@ -816,7 +856,15 @@ FARWeaponEvolutionResult UARLoadoutComponent::RequestWeaponEvolution()
 		Result.Status.Result = EARRequestResult::InvalidDefinition;
 		return Result;
 	}
+	Result.bRequiresSelection = Result.Candidates.Num() > 1;
+	Result.Status.Result = EARRequestResult::Success;
+	return Result;
+}
 
+FARWeaponEvolutionResult UARLoadoutComponent::RequestWeaponEvolution()
+{
+	FARWeaponEvolutionResult Result = GetWeaponEvolutionPreview();
+	if (!Result.Status.IsSuccess()) return Result;
 	Result.Token.Id = FGuid::NewGuid();
 	FARPendingEvolution Pending;
 	Pending.Revision = LoadoutRevision;
@@ -874,7 +922,7 @@ UARLoadoutItemInstance* UARLoadoutComponent::CommitWeaponEvolution(FAREvolutionT
 
 bool UARLoadoutComponent::ValidateDefinition(const UARItemDefinition* Definition, FARRequestStatus& Status) const
 {
-	if (bRegisteringItem)
+	if (bRegisteringItem || bRemovingOwnedRelic)
 	{
 		Status.Result = EARRequestResult::Blocked;
 		return false;
@@ -924,6 +972,24 @@ bool UARLoadoutComponent::ValidateDefinition(const UARItemDefinition* Definition
 		SkillIds.Add(Skill.SkillId);
 	}
 	Status.Result = EARRequestResult::Success;
+	return true;
+}
+
+bool UARLoadoutComponent::CheckRelicCapacity(const UARItemDefinition* Definition, FARRequestStatus& Status) const
+{
+	const EARLoadoutItemKind Kind = Definition->GetItemKind();
+	const int32 PassiveMaximum = PlayerOwner ? PlayerOwner->GetMaxPassiveRelicCount() : -1;
+	if (Kind == EARLoadoutItemKind::PassiveRelic && PassiveMaximum < -1)
+	{
+		Status.Result = EARRequestResult::InvalidDefinition;
+		return false;
+	}
+	if ((Kind == EARLoadoutItemKind::ActiveRelic && ActiveRelics.Num() >= MaxActiveRelics)
+		|| (Kind == EARLoadoutItemKind::PassiveRelic && PassiveMaximum >= 0 && PassiveRelics.Num() >= PassiveMaximum))
+	{
+		Status.Result = EARRequestResult::SlotFull;
+		return false;
+	}
 	return true;
 }
 

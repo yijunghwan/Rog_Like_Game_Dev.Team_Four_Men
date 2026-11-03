@@ -37,10 +37,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category="맵|상태", meta=(DisplayName="배치 상태 변경 기록", ToolTip="일회성 사용·파괴 전 호출합니다. 보존 계약의 상태를 복사해 저장합니다.")) bool RecordActorStateChanged(const FARMapContext& Context,FARMapFailure& Failure);
 	UFUNCTION(BlueprintCallable, Category="맵|등록", meta=(DisplayName="방 귀속 액터 등록", ToolTip="생성 때 받은 원래 문맥을 사용합니다. 환경·NPC·보상·전투 잔여물의 수명을 구분합니다."))
 	bool RegisterRoomActor(const FARMapContext& Context,AActor* Actor,FName LogicalId,EARMapActorRole Role,bool bSaveState,FARMapFailure& Failure);
+	/** Also accepts the staged room while its reward actors are being prepared. Read-only. */
+	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="방 전용 난수 시드 조회",ToolTip="현재 또는 준비 중인 원래 방 문맥과 용도별로 같은 런 시드에서 재현 가능한 난수 시드를 반환합니다."))
+	bool GetRoomRandomSeed(UPARAM(DisplayName="원래 방 문맥") const FARMapContext& Context,UPARAM(DisplayName="난수 용도") FName Purpose,UPARAM(DisplayName="난수 시드") int32& Seed) const;
 	UFUNCTION(BlueprintCallable, Category="맵|등록", meta=(DisplayName="방 귀속 해제·이관", ToolTip="전투 적 집계를 우회할 수 없습니다. 환경·NPC·보상·잔여물만 이관하며 원래 방에는 재생성 금지 기록을 남깁니다."))
 	bool UnregisterRoomActor(const FARMapContext& Context,AActor* Actor,FName LogicalId,AActor* NewOwner,FARMapFailure& Failure);
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 층 번호")) int32 GetFloorNumber() const { return FloorNumber; }
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 층 설정")) UARMapFloorDefinition* GetCurrentFloor() const { return CurrentFloor; }
+	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="좌표의 방 표시 설정 조회")) UARMapRoomDefinition* GetRoomDefinitionAt(FIntPoint Coordinate) const;
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 지도 복사 조회")) FARMapLayoutResult GetLayout() const { return CurrentLayout; }
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 방 문맥")) FARMapContext GetContext() const { return CurrentContext; }
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 방 호스트")) UARMapRoomHostComponent* GetCurrentHost() const { return CurrentHost; }
