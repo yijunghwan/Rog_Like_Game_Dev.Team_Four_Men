@@ -17,6 +17,7 @@ public class Action_RogueLikeEditor : ModuleRules
 			"BlueprintGraph",
 
 			"UMG",
+			"UMGEditor",
 			"Slate",
 			"SlateCore",
 			"InputCore",

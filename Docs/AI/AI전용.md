@@ -45,6 +45,8 @@
 
 `Docs/Foundation`은 설계·계약과 과거 기록을 포함한다. 일부 문서의 '구현 전', 테스트 수, 완성도 등은 과거 상태다. 최신 구현 여부를 그 문구만으로 판단하지 않는다. 이전 `Docs/AGENT_HANDOFF_CURRENT.md`는 `Docs/Archive/Local`로 옮긴 로컬 과거 기록이며 팀 공유본에서 제외한다. [과거 문서 보관 안내](../Archive/README_KO.md)와 현재 상태인 [작업 기록·검증](../History/작업_기록_검증.md)을 구분한다. 개별 유물은 [유물 콘텐츠](../Content/Relics/README.md), 엑스칼리버는 [전용 인계](../Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md)를 추가로 읽는다. 엑스칼리버 외부 제작 도구는 Git clone에 포함되지 않는다.
 
+NPC 서비스 제작은 [한국어 HTML](../Guides/environment/NPC_SERVICE_GUIDE_KO.html)과 [AI·개발자용 MD](../Guides/environment/NPC_SERVICE_GUIDE_KO.md)를 추가로 읽는다. 신규 서비스/대사 컴포넌트와 기존 화면 경로를 구분하고 실제 완료 여부는 구현 진행 기록을 확인한다.
+
 ## 3. 역할과 폴더 구조
 
 **C++는 공통 판정·상태·수명을, Blueprint는 개별 콘텐츠를 담당한다.** 특정 무기·유물·적을 만들 때마다 Foundation에 전용 C++ 분기를 추가하지 않는다. 새 공통 기능이 정말 필요하면 기존 API로 불가능한 이유와 변경 범위를 설명한다.

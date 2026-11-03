@@ -1,0 +1,109 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "Acquisition/ARAcquisitionTypes.h"
+#include "ARRunUIWidget.generated.h"
+class UARRunUIComponent;
+class UARRunUIStyle;
+class UARRewardSessionComponent;
+class UARFacilityServiceComponent;
+class UTextBlock;
+class UPanelWidget;
+class UButton;
+class UARRunUIWidget;
+class UARRunRichText;
+
+UENUM()
+enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat,
+	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem };
+
+/** Carries a stable item/card key rather than relying on the current widget index. */
+UCLASS()
+class ACTION_ROGUELIKE_API UARRunUIActionBinding : public UObject
+{
+	GENERATED_BODY()
+public:
+	TWeakObjectPtr<UARRunUIWidget> Screen;
+	EARRunUIAction Action=EARRunUIAction::Close;
+	FGuid Id;
+	int32 Revision=0;
+	UFUNCTION() void Invoke();
+};
+
+UCLASS(Blueprintable, meta=(DisplayName="런 기본 화면"))
+class ACTION_ROGUELIKE_API UARRunUIWidget : public UUserWidget
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 스타일", meta=(DisplayName="공통 스타일")) TObjectPtr<UARRunUIStyle> Style;
+	void Configure(UARRunUIComponent* Owner,UObject* Context);
+	void Back();
+	void ToggleInventory();
+	UFUNCTION() void MarkDirty() { bDirty=true; }
+	void ShowDiscardConfirmation(FGuid Id);
+	void Dispatch(EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0);
+	UARRunUIComponent* GetConnection() const { return Connection; }
+	static void BuildDefaultLayout(UWidgetTree* Tree,UARRunUIStyle* Style);
+	static void ApplyReadabilityLayout(UWidgetTree* Tree,UARRunUIStyle* Style);
+	UButton* RewardButton(int32 Index,bool bReroll) const;
+	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="인벤토리 페이지 표시 중")) bool IsInventoryPage() const { return bInventory; }
+protected:
+	virtual TSharedRef<SWidget> RebuildWidget() override;
+	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
+	virtual void NativeTick(const FGeometry& Geometry,float DeltaTime) override;
+	virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry,const FKeyEvent& Event) override;
+private:
+	UPROPERTY(Transient) TObjectPtr<UARRunUIComponent> Connection;
+	UPROPERTY(Transient) TObjectPtr<UARRewardSessionComponent> Reward;
+	UPROPERTY(Transient) TObjectPtr<UARFacilityServiceComponent> Facility;
+	UPROPERTY(Transient) TMap<FGuid,TObjectPtr<UARItemDefinition>> FacilityCandidates;
+	FGuid SelectedOffer,RemovalTarget;
+	int32 SelectedOfferRevision=0;
+	bool bRemoving=false;
+	void RefreshFacility();
+	bool DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revision);
+	bool BackFacility();
+	UPROPERTY(Transient) TArray<TObjectPtr<UARRunUIActionBinding>> Bindings;
+	UPROPERTY(Transient) TArray<TObjectPtr<UButton>> ChoiceButtons;
+	UPROPERTY(Transient) TArray<TObjectPtr<UButton>> RerollButtons;
+	UPROPERTY(Transient) TObjectPtr<UObject> Context;
+	UPROPERTY(Transient) FText Message;
+	UPROPERTY(Transient) TMap<EARStatType,TObjectPtr<UTextBlock>> VitalLabels;
+	FGuid SelectedItem,DiscardItem;
+	TOptional<EARStatType> SelectedStat;
+	bool bInventory=true;
+	bool bDirty=true;
+	void Refresh();
+	void RefreshInventory();
+	void RefreshReward();
+	void RefreshConfirmation();
+	UTextBlock* Text(UPanelWidget* Parent,const FText& Value,int32 Size=0);
+	UARRunRichText* Rich(UPanelWidget* Parent,const FText& Value,int32 Size=0);
+	FText StatInfo(EARStatType Type,bool bFull) const;
+	UButton* Button(UPanelWidget* Parent,const FText& Value,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true);
+	void Bind(UButton* Button,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0);
+	void ShowResult(const FARAcquisitionResult& Result);
+	void CloseByUser();
+	UButton* ActionAt(class UCanvasPanel* Canvas,FVector2D Position,FVector2D Size,const FText& Label,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true,bool bChrome=true);
+};
+
+/** Mouse interactions only reorder passive display IDs; item registration is untouched. */
+UCLASS()
+class ACTION_ROGUELIKE_API UARRunItemSlot : public UUserWidget
+{
+	GENERATED_BODY()
+public:
+	void Configure(UARRunUIWidget* Screen,FGuid InstanceId,bool bPassive);
+	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="소지품 칸 인스턴스 식별자")) FGuid GetInstanceId() const { return Id; }
+protected:
+	virtual TSharedRef<SWidget> RebuildWidget() override;
+	virtual FReply NativeOnMouseButtonDown(const FGeometry& Geometry,const FPointerEvent& Event) override;
+	virtual FReply NativeOnMouseButtonUp(const FGeometry& Geometry,const FPointerEvent& Event) override;
+	virtual void NativeOnDragDetected(const FGeometry& Geometry,const FPointerEvent& Event,UDragDropOperation*& Operation) override;
+	virtual bool NativeOnDrop(const FGeometry& Geometry,const FDragDropEvent& Event,UDragDropOperation* Operation) override;
+private:
+	UPROPERTY(Transient) TWeakObjectPtr<UARRunUIWidget> Screen;
+	FGuid Id;
+	bool bPassive=false;
+};

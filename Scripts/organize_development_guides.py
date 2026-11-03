@@ -29,6 +29,8 @@ PAGES = [
     ('enemy', 'hhc/ENEMY_ACTION_GUIDE_KO.html', '적 액션', '직접 액션 시작·공격 타이머·취소·종료'),
     ('environment', 'environment/ENEMY_SPAWN_GUIDE_KO.html', '적 스폰', '적 클래스 생성·확률·가중치·실패 처리'),
     ('environment', 'environment/MAP_CONTENT_CREATION_GUIDE_KO.html', '층·방·소환 제작', '층/방 DA·배치 BP·웨이브·추가 소환·보상·재방문 제작 순서'),
+    ('environment', 'environment/WORLD_REWARD_CHEST_GUIDE_KO.html', '월드 보상 상자', '종류 선택 BP·상자 보상·F·방 클리어·재방문 보존'),
+    ('environment', 'environment/NPC_SERVICE_GUIDE_KO.html', 'NPC 상품·서비스·대사', '상점 그룹·구매/리롤·무료 진화·성소·조건 대사·정지/인벤토리·재방문'),
     ('environment', 'environment/ITEM_SEARCH_GUIDE_KO.html', '아이템 검색', 'DA 검색·소유 제외·중복 없이 N개 추첨'),
     ('environment', 'environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html', '픽업 소환', 'DA 결과→픽업 생성·여러 외형 선택'),
     ('precautions', 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html', '액션 생명주기', '핸들·자동 정리·타이머·취소 이벤트 책임'),
@@ -815,7 +817,7 @@ def main():
     # Rewrite moved common references and split enemy anchors across every canonical page.
     for category,url,_,_ in PAGES:
         # This independently authored guide includes its own responsive navigation and search.
-        if url == 'environment/MAP_CONTENT_CREATION_GUIDE_KO.html':
+        if url in ('environment/MAP_CONTENT_CREATION_GUIDE_KO.html', 'environment/WORLD_REWARD_CHEST_GUIDE_KO.html', 'environment/NPC_SERVICE_GUIDE_KO.html'):
             continue
         path=GUIDES/url
         text=rewrite_links(path.read_text(encoding='utf-8'),path,path)

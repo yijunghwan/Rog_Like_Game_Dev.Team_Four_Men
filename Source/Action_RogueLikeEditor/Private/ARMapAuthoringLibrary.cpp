@@ -134,7 +134,7 @@ UActorComponent* UARMapAuthoringLibrary::EnsureMapComponent(UBlueprint* BP, TSub
 }
 bool UARMapAuthoringLibrary::AttachLayoutMarkersToOrigin(UBlueprint* BP)
 {
-	if (!BP || !BP->GeneratedClass || !BP->GeneratedClass->IsChildOf(AARMapLayoutActor::StaticClass()) || !BP->SimpleConstructionScript || (!BP->GetPathName().StartsWith(TEXT("/Game/Game/Maps/Layouts/")) && !BP->GetPathName().StartsWith(TEXT("/Game/MAPS/Layouts/")))) return false;
+	if (!BP || !BP->GeneratedClass || !BP->GeneratedClass->IsChildOf(AARMapLayoutActor::StaticClass()) || !BP->SimpleConstructionScript || (!BP->GetPathName().StartsWith(TEXT("/Game/Game/Maps/Layouts/")) && !BP->GetPathName().StartsWith(TEXT("/Game/Game/Maps/Rewards/")) && !BP->GetPathName().StartsWith(TEXT("/Game/MAPS/Layouts/")))) return false;
 	auto* Default = BP->GeneratedClass->GetDefaultObject<AActor>();
 	auto* Origin = Default->GetRootComponent();
 	if (!Origin || Origin->CreationMethod != EComponentCreationMethod::Native) return false;

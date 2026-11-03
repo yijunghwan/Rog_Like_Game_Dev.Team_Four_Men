@@ -6,9 +6,11 @@
 #include "Map/ARMapRuntimeComponent.h"
 #include "Map/ARMapLayoutGenerator.h"
 #include "Map/ARMapTemplateTiles.h"
+#include "Map/MapFacilityPresentation.h"
 #include "Map/ARMapEncounterComponent.h"
 #include "Foundation/Characters/ARBaseEnemy.h"
 #include "Components/SceneComponent.h"
+#include "Components/ChildActorComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -84,6 +86,24 @@ bool UARMapRoomHostComponent::Prepare(UARMapRuntimeComponent* Runtime,UARMapRoom
 		{ Failure = FARMapFailure::Make(TEXT("MissingMarker"),TEXT("초기 웨이브 소환점이 배치 BP에 없습니다."),Rule.RuleId); return false; }
 		for (const auto& Candidate : Rule.Candidates) if (Candidate.Weight > 0 && !Candidate.EnemyClass.LoadSynchronous()) return Fail(TEXT("소환할 적 클래스를 불러올 수 없습니다."));
 	}
+	// Existing template child NPCs receive the same per-room state contract as layout placements.
+	bool FacilitiesValid=true;
+	EachActor(GetOwner(),[&](AActor* Actor)
+	{
+		auto* NPC=Cast<AMapFacilityNPC>(Actor); if (!NPC || !FacilitiesValid) return;
+		if (const auto* C=NPC->FindComponentByClass<UARMapActorContextComponent>(); C && !C->LogicalId.IsNone()) return;
+		FString Path;
+		for (AActor* Child=NPC;Child && Child!=GetOwner();Child=Child->GetParentActor())
+		{
+			const auto* Parent=Child->GetParentComponent(); if (!Parent) break;
+			Path=Parent->GetName()+(Path.IsEmpty()?FString():TEXT("/")+Path);
+		}
+		const FName Id(*(TEXT("TemplateFacility/")+(Path.IsEmpty()?NPC->GetName():Path))); PlacementIds.Add(Id);
+		if (!RegisterActor(NPC,Id,EARMapActorRole::NPC,true,Failure)) { FacilitiesValid=false; return; }
+		if (const auto* Saved=Record.Actors.FindByPredicate([&](const auto& S){return S.LogicalId==Id;}))
+			FacilitiesValid=RestoreActor(NPC,*Saved,Failure);
+	});
+	if (!FacilitiesValid) return false;
 	for (const auto& Saved : Record.Actors)
 	{
 		if (PlacementIds.Contains(Saved.LogicalId) || Saved.Role == EARMapActorRole::Reward || Saved.bRemoved || (Saved.State && Saved.State->bConsumed)) continue;

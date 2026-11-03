@@ -3,6 +3,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "Foundation/UI/ARResourceHUDWidget.h"
+#include "Acquisition/ARRunUIComponent.h"
+#include "Acquisition/ARRunHUDWidget.h"
 
 AARPlayerController::AARPlayerController()
 {
@@ -28,10 +30,15 @@ void AARPlayerController::BeginPlay()
 void AARPlayerController::RefreshResourceHUD()
 {
 	if (!IsLocalController() || !HasActorBegunPlay() || !bShowResourceHUD || !GetLocalPlayer()) return;
+	UClass* DesiredClass=nullptr;
+	if (const auto* Connection=GetPawn()?GetPawn()->FindComponentByClass<UARRunUIComponent>():nullptr)
+		if (Connection->bEnabled && Connection->HUDClass) DesiredClass=Connection->HUDClass.Get();
+	if (!DesiredClass) DesiredClass=ResourceHUDClass.IsNull()?nullptr:ResourceHUDClass.LoadSynchronous();
+	if (!DesiredClass) DesiredClass=UARResourceHUDWidget::StaticClass();
+	if (ResourceHUD && ResourceHUD->GetClass()!=DesiredClass) { ResourceHUD->RemoveFromParent(); ResourceHUD=nullptr; }
 	if (!ResourceHUD)
 	{
-		UClass* Class = ResourceHUDClass.IsNull() ? nullptr : ResourceHUDClass.LoadSynchronous();
-		ResourceHUD = CreateWidget<UARResourceHUDWidget>(this, Class ? Class : UARResourceHUDWidget::StaticClass());
+		ResourceHUD = CreateWidget<UARResourceHUDWidget>(this, DesiredClass);
 		if (ResourceHUD) ResourceHUD->AddToViewport(10);
 	}
 	if (ResourceHUD) ResourceHUD->ObservePawn(GetPawn());

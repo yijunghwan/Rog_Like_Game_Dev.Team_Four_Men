@@ -1,0 +1,192 @@
+#include "Acquisition/ARAcquisitionComponent.h"
+#include "Foundation/Blueprint/ARResourceBlueprintLibrary.h"
+#include "Foundation/Blueprint/ARStatsBlueprintLibrary.h"
+#include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Components/ARHealthComponent.h"
+#include "Foundation/Components/ARLoadoutComponent.h"
+#include "Foundation/Components/ARManaComponent.h"
+#include "Foundation/Components/ARStaminaComponent.h"
+#include "Foundation/Core/ARGameplayTags.h"
+#include "Foundation/Items/ARItemDefinition.h"
+#include "Foundation/Items/ARLoadoutItemInstance.h"
+#include "UObject/StrongObjectPtr.h"
+
+UARAcquisitionComponent::UARAcquisitionComponent() { PrimaryComponentTick.bCanEverTick = false; }
+AARPlayerCharacter* UARAcquisitionComponent::Player() const { return Cast<AARPlayerCharacter>(GetOwner()); }
+double UARAcquisitionComponent::GetMoney() const
+{
+	const auto* P = Player(); return IsValid(P) ? P->GetStatsComponent()->GetBaseStat(EARStatType::Money) : 0;
+}
+FARAcquisitionResult UARAcquisitionComponent::Failure(FGuid Id, EARRequestResult Code, FName Reason, const TCHAR* Message) const
+{
+	FARAcquisitionResult R; R.RequestId = Id; R.Status.Result = Code; R.Reason = Reason; R.Message = FText::FromString(Message); return R;
+}
+bool UARAcquisitionComponent::Prepare(FGuid Id, const FString& Key, FARAcquisitionResult& R) const
+{
+	if (!Id.IsValid()) { R = Failure(Id, EARRequestResult::InvalidHandle, TEXT("InvalidRequest"), TEXT("요청 식별자가 없습니다.")); return false; }
+	if (const auto* Receipt = Receipts.Find(Id))
+	{
+		R = Receipt->Key == Key ? Receipt->Result : Failure(Id, EARRequestResult::StaleRequest, TEXT("StaleRequest"), TEXT("같은 요청 식별자를 다른 거래에 사용할 수 없습니다."));
+		return false;
+	}
+	if (bProcessing) { R = Failure(Id, EARRequestResult::Blocked, TEXT("Busy"), TEXT("이전 요청을 처리 중입니다.")); return false; }
+	const auto* P = Player();
+	if (!IsValid(P) || P->IsActorBeingDestroyed() || !P->GetHealthComponent() || P->GetHealthComponent()->IsDead())
+	{
+		R = Failure(Id, EARRequestResult::InvalidOwner, TEXT("InvalidPlayer"), TEXT("현재 플레이어는 요청을 처리할 수 없습니다.")); return false;
+	}
+	return true;
+}
+FARAcquisitionResult UARAcquisitionComponent::Finish(FGuid Id, const FString& Key, FARAcquisitionResult R)
+{
+	R.RequestId = Id;
+	if (R.IsSuccess() && R.Message.IsEmpty()) R.Message = FText::FromString(TEXT("처리가 완료되었습니다."));
+	Receipts.Add(Id, FReceipt{Key,R}); LastResult = R; OnAcquisitionFinished.Broadcast(R); return R;
+}
+bool UARAcquisitionComponent::ApplyFloorCapacity(int32 Floor)
+{
+	if (!bUseFloorCapacities || Floor < 1 || !FloorCapacities.IsValidIndex(Floor-1) || !Player()) return false;
+	return Player()->SetMaxPassiveRelicCount(FloorCapacities[Floor-1]);
+}
+
+FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedReward& Reward, int32 Price, FGuid RequestId)
+{
+	const auto& Spec = Reward.Stat.Modifier;
+	const FString Key = FString::Printf(TEXT("Reward|%s|%d|%d|%s|%s|%d|%d|%d|%d|%.9g|%.9g|%d|%d|%d|%s"),
+		*Reward.CardId.ToString(), Reward.Revision, int32(Reward.Kind), *GetPathNameSafe(Reward.Relic),
+		*Reward.Stat.RewardId.ToString(), Reward.Gold, Price, int32(Spec.StatType), int32(Spec.Operation),
+		double(Spec.Value), double(Spec.Duration), int32(Spec.bStackOnly), int32(Spec.bGuaranteeInvulnerability),
+		int32(Spec.bGuaranteeEvasion), *Spec.StackGroupHandle.Id.ToString());
+	FARAcquisitionResult R; if (!Prepare(RequestId, Key, R)) return R;
+	TGuardValue<bool> Guard(bProcessing, true);
+	TStrongObjectPtr<AARPlayerCharacter> OwnerGuard(Player());
+	auto* P = OwnerGuard.Get(); auto* Stats = P->GetStatsComponent(); auto* L = P->GetLoadoutComponent();
+	if (Price < 0 || Reward.Gold < 0 || !FMath::IsFinite(float(GetMoney()) + float(Reward.Gold)))
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidAmount"), TEXT("골드 설정이 올바르지 않습니다.")));
+	if (GetMoney() < Price) return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("골드가 부족합니다.")));
+	FARLoadoutAcquisitionResult Pending;
+	if (Reward.Kind == EARRewardKind::Relic)
+	{
+		if (!Reward.Relic || (Reward.Relic->ItemTypeTag != ARGameplayTags::Item_Type_PassiveRelic && Reward.Relic->ItemTypeTag != ARGameplayTags::Item_Type_ActiveRelic))
+			return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidRelic"), TEXT("유물 정의를 확인하세요.")));
+		for (const auto& Owned : L->GetLoadoutInventory()) if (Owned.Definition == Reward.Relic)
+			return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::Rejected, TEXT("AlreadyOwned"), TEXT("이미 보유한 유물입니다.")));
+		Pending = L->BeginLoadoutAcquisition(Reward.Relic);
+		if (!Pending.Status.IsSuccess())
+		{
+			R.Status = Pending.Status; R.Reason = Pending.Status.Result == EARRequestResult::SlotFull ? TEXT("SlotFull") : TEXT("InvalidRelic");
+			R.Message = FText::FromString(TEXT("유물 보유 한도 또는 정의를 확인하세요.")); return Finish(RequestId, Key, R);
+		}
+	}
+	else if (Reward.Kind == EARRewardKind::Stat && (Reward.Stat.RewardId.IsNone() || !FMath::IsFinite(Spec.Value)))
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidStat"), TEXT("강화 설정이 올바르지 않습니다.")));
+	else if (Reward.Kind != EARRewardKind::Stat && Reward.Kind != EARRewardKind::Gold)
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidReward"), TEXT("지원하지 않는 보상 종류입니다.")));
+	{
+		const UARStatsComponent::FScopedNotifications Notifications(Stats);
+		if (Price > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, -float(Price)))
+		{
+			if (Pending.Token.Id.IsValid()) L->CancelLoadoutAcquisition(Pending.Token);
+			return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("비용 결제에 실패했습니다.")));
+		}
+		bool bApplied = Reward.Kind == EARRewardKind::Gold;
+		FARStatModifierHandle ModifierHandle;
+		UARLoadoutItemInstance* Instance = nullptr;
+		if (Reward.Kind == EARRewardKind::Relic)
+		{
+			FARRequestStatus Status; Instance = L->CommitLoadoutAcquisition(Pending.Token, Status); bApplied = Instance != nullptr && Status.IsSuccess();
+		}
+		else if (Reward.Kind == EARRewardKind::Stat)
+		{
+			FARStatModifierSpec Applied = Spec;
+			Applied.Duration = -1; Applied.Source.Category = EARModifierSourceCategory::Other; Applied.Source.SourceId = Reward.Stat.RewardId;
+			Applied.bAffectedByTenacity = false;
+			// Owned-item AddStatModifier deliberately rejects permanent base edits.
+			// Rewards use the public application path, whose success is independent of a handle.
+			ModifierHandle = UARStatsBlueprintLibrary::ApplyStatModifier(P, Applied, bApplied);
+		}
+		TStrongObjectPtr<UARLoadoutItemInstance> GrantedPin(Instance);
+		if (!bApplied)
+		{
+			R = Failure(RequestId, EARRequestResult::Rejected, TEXT("ApplyFailed"), TEXT("보상을 적용하지 못했습니다."));
+			if (Price > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, float(Price))) R.bOutcomeKnown = false;
+		}
+		else if (P->IsActorBeingDestroyed() || P->GetHealthComponent()->IsDead()
+			|| (Reward.Gold > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, float(Reward.Gold))))
+		{
+			R = Failure(RequestId, EARRequestResult::Rejected, TEXT("Interrupted"), TEXT("보상 확정 중 플레이어 상태가 변경되었습니다."));
+			bool bUndone = true;
+			if (Instance) { FARRequestStatus Status; bUndone = L->DestroyOwnedRelic(Instance->GetInstanceId(), Reward.Relic->GetItemKind(), Status); }
+			else if (Reward.Kind == EARRewardKind::Stat) bUndone = ModifierHandle.IsValid() ? Stats->RemoveStatModifier(ModifierHandle) : Stats->ApplyPermanentFlat(Spec.StatType, -Spec.Value);
+			if (Price > 0) bUndone = Stats->ApplyPermanentFlat(EARStatType::Money, float(Price)) && bUndone;
+			R.bOutcomeKnown = bUndone;
+		}
+		else { R.Status.Result = EARRequestResult::Success; R.Reason = TEXT("Success"); }
+	}
+	return Finish(RequestId, Key, R);
+}
+
+FARAcquisitionResult UARAcquisitionComponent::ExecuteRelicRemoval(FGuid InstanceId, EARLoadoutItemKind Kind, int32 Price, FGuid RequestId)
+{
+	const FString Key = FString::Printf(TEXT("Remove|%s|%d|%d"), *InstanceId.ToString(), int32(Kind), Price);
+	FARAcquisitionResult R; if (!Prepare(RequestId, Key, R)) return R;
+	TGuardValue<bool> Guard(bProcessing, true); TStrongObjectPtr<AARPlayerCharacter> OwnerGuard(Player());
+	auto* P = OwnerGuard.Get(); auto* Stats = P->GetStatsComponent(); auto* L = P->GetLoadoutComponent();
+	if (Price < 0 || (Kind != EARLoadoutItemKind::PassiveRelic && Kind != EARLoadoutItemKind::ActiveRelic))
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidRemoval"), TEXT("제거 종류/비용을 확인하세요.")));
+	const auto Owned = L->GetLoadoutInventory();
+	if (!Owned.ContainsByPredicate([&](const FARLoadoutItemSnapshot& Item) { return Item.InstanceId == InstanceId && Item.Kind == Kind; }))
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidHandle, TEXT("InvalidTarget"), TEXT("제거할 소유 유물이 없습니다.")));
+	if (GetMoney() < Price) return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("골드가 부족합니다.")));
+	{
+		const UARStatsComponent::FScopedNotifications Notifications(Stats);
+		if (Price > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, -float(Price)))
+			return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("비용 결제에 실패했습니다.")));
+		if (!L->DestroyOwnedRelic(InstanceId, Kind, R.Status))
+		{
+			R.Reason = TEXT("RemoveFailed"); R.bOutcomeKnown = Price <= 0 || Stats->ApplyPermanentFlat(EARStatType::Money, float(Price));
+		}
+		else R.Reason = TEXT("Success");
+	}
+	return Finish(RequestId, Key, R);
+}
+
+FARAcquisitionResult UARAcquisitionComponent::ExecuteEvolution(UARItemDefinition* Candidate, FGuid RequestId)
+{
+	const FString Key = FString::Printf(TEXT("Evolve|%s"), *GetPathNameSafe(Candidate));
+	FARAcquisitionResult R; if (!Prepare(RequestId, Key, R)) return R;
+	TGuardValue<bool> Guard(bProcessing, true); TStrongObjectPtr<AARPlayerCharacter> OwnerGuard(Player());
+	auto* L = OwnerGuard->GetLoadoutComponent(); const auto Preview = L->GetWeaponEvolutionPreview();
+	if (!Preview.Status.IsSuccess() || (Preview.Candidates.Num() > 1 && !Candidate))
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("CannotEvolve"), TEXT("진화할 다음 무기를 확인하세요.")));
+	if (!Candidate && Preview.Candidates.Num() == 1) Candidate = Preview.Candidates[0].LoadSynchronous();
+	if (!Preview.Candidates.ContainsByPredicate([Candidate](const TSoftObjectPtr<UARItemDefinition>& Ref) { return Ref.Get() == Candidate; }))
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("CannotEvolve"), TEXT("현재 무기의 유효한 다음 단계가 아닙니다.")));
+	const auto Actual = L->RequestWeaponEvolution(); R.Status = Actual.Status;
+	if (Actual.Status.IsSuccess() && Actual.bRequiresSelection) L->CommitWeaponEvolution(Actual.Token, Candidate, R.Status);
+	R.Reason = R.IsSuccess() ? TEXT("Success") : TEXT("CannotEvolve");
+	return Finish(RequestId, Key, R);
+}
+
+FARAcquisitionResult UARAcquisitionComponent::ExecuteHealing(EARHealthRestoreMode Mode, float Amount, int32 Price, FGuid RequestId)
+{
+	const FString Key = FString::Printf(TEXT("Heal|%d|%.9g|%d"), int32(Mode), double(Amount), Price);
+	FARAcquisitionResult R; if (!Prepare(RequestId, Key, R)) return R;
+	TGuardValue<bool> Guard(bProcessing, true); TStrongObjectPtr<AARPlayerCharacter> OwnerGuard(Player());
+	auto* P = OwnerGuard.Get(); auto* Stats = P->GetStatsComponent();
+	if (!FMath::IsFinite(Amount) || Amount < 0 || Price < 0 || uint8(Mode) > uint8(EARHealthRestoreMode::MissingPercent))
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidHealing"), TEXT("회복 설정을 확인하세요.")));
+	if (GetMoney() < Price) return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("골드가 부족합니다.")));
+	const float Current = P->GetHealthComponent()->GetCurrentHealth(), Maximum = P->GetHealthComponent()->GetMaxHealth();
+	const float Health = Mode == EARHealthRestoreMode::MaximumPercent ? Maximum * Amount / 100.f
+		: Mode == EARHealthRestoreMode::MissingPercent ? (Maximum - Current) * Amount / 100.f : Amount;
+	if (!FMath::IsFinite(Health)) return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidHealing"), TEXT("회복량이 유효하지 않습니다.")));
+	if (Price > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, -float(Price)))
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("비용 결제에 실패했습니다.")));
+	FARSourceInfo Source; Source.SourceId = TEXT("FacilityHealing");
+	UARResourceBlueprintLibrary::RestoreHealth(P, Health, Source);
+	UARResourceBlueprintLibrary::RestoreMana(P, P->GetManaComponent()->GetMax(), Source);
+	UARResourceBlueprintLibrary::RestoreStamina(P, P->GetStaminaComponent()->GetMax(), Source);
+	R.Status.Result = EARRequestResult::Success; R.Reason = TEXT("Success");
+	return Finish(RequestId, Key, R);
+}
