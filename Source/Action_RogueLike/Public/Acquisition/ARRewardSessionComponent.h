@@ -30,11 +30,14 @@ public:
 	/** Capture contains values/asset references only, never the interacting player. */
 	void Capture(FARRewardSession& OutSession, FARRewardChestSettings& OutSettings) const;
 	bool Restore(const FARRewardSession& InSession, const FARRewardChestSettings& InSettings);
+	/** A world owner disables requests before room cleanup; snapshots remain available. Existing owners default to enabled. */
+	void SetRequestsEnabled(bool bEnabled) { bRequestsEnabled=bEnabled; }
 private:
 	UPROPERTY(Transient) FARRewardSession Session;
 	UPROPERTY(Transient) FARRewardChestSettings FrozenSettings;
 	UPROPERTY(Transient) TWeakObjectPtr<AARPlayerCharacter> Interactor;
 	bool bProcessing = false;
+	bool bRequestsEnabled = true;
 	bool ValidateSettings(const FARRewardChestSettings& Value, double Luck, FText& Error) const;
 	bool Draw(FARRewardSession& Value, int32 ReplaceIndex, FARResolvedReward& Out, FText& Error) const;
 	bool IsPlayerUsable() const;

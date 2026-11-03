@@ -45,7 +45,8 @@ def suite():
         skill=h.named(hud,'SkillStrip');cells=skill.get_all_children()
         for i,cell in enumerate(cells):
             r=H.get_widget_rect(cell)
-            ck(abs(r.z-20*scale)<2,'스킬 프레임 실제20 '+str(i))
+            frame=next(x for x in cell.get_all_children() if isinstance(x,unreal.Border))
+            ck(abs(H.get_widget_rect(frame).z-20*scale)<2,'스킬 프레임 실제20 '+str(i))
             image=[x for x in cell.get_all_children() if isinstance(x,unreal.Image)][0]
             ir=H.get_widget_rect(image);ck(ir.z<=16*scale+1 and ir.w<=16*scale+1,'아이콘 여백16 '+str(i))
         sr=H.get_widget_rect(skill);ck(abs(sr.x-view.x-12*scale)<2,label+' 좌측 스킬 기준선')

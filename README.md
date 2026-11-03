@@ -2,7 +2,7 @@
 
 현재 작업 버전: **0.6.0** · [버전 파일](VERSION) · [0.6.0 패치노트](Docs/History/PATCH_NOTES_0_6_0_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
-0.5.0 이후 칼리번2종·엑스칼리버/방향 표시·시작 밸런스·방 제작 도구 후속과 획득/거래 기반, 인벤토리·보상 선택 UI·HUD를 포함한다. 현재 브랜치는 `codex/acquisition-npc-ui`이며 PR/메인 반영은 담당자가 진행한다. 실제 월드 상자F/방 보상 연결과 NPC 서비스·대사·UI 연결은 후속 작업이다. [현재 UI 구현 범위](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [UI 편집 가이드](Docs/Guides/environment/RUN_UI_AUTHORING_GUIDE_KO.md) · [획득 기반 사용법](Docs/Guides/environment/ACQUISITION_CORE_GUIDE_KO.md).
+0.5.0 이후 칼리번2종·엑스칼리버/방향 표시·시작 밸런스·방 제작 후속, 획득/거래·월드 상자/클리어 보상, 인벤토리·HUD·미니맵과 상점/진화/성소 NPC·조건 대사를 포함한다. 현재 브랜치는 `codex/acquisition-npc-ui`이며 기존0.6.0 이력을 보존한 추가 공유본이다. 세트 효과 표시·도트 커서·추가 성공 연출·실사용 밸런스는 후속이다. [현재 구현/검증](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [UI 제작](Docs/Guides/environment/RUN_UI_AUTHORING_GUIDE_KO.md) · [상자 제작](Docs/Guides/environment/WORLD_REWARD_CHEST_GUIDE_KO.html) · [NPC 제작](Docs/Guides/environment/NPC_SERVICE_GUIDE_KO.html).
 
 새 C++가 포함되어 있으므로 받은 뒤 Editor 빌드 후 실행한다. 기본 테스트 맵은 `Test_Level2`, 새 맵은 `/Game/Game/Maps/Main/LevelTestXY`다. 아래0.5.0/이전 버전 설명은 당시 이력이며 현재 상태는0.6.0 패치노트를 우선한다.
 

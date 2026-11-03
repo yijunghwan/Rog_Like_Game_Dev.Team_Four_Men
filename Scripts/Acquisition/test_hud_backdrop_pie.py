@@ -29,12 +29,14 @@ def suite():
         for panel in (upper,lower):
             ck(panel.get_visibility()==unreal.SlateVisibility.HIT_TEST_INVISIBLE,label+' 바탕은 입력을 막지 않음')
             ck(panel.slot.get_z_order()<0,label+' 정보 아래에 바탕 배치')
-            fill=panel.get_all_children()[1].get_editor_property('color_and_opacity')
+            fill=panel.get_all_children()[0].get_editor_property('color_and_opacity')
             ck(.5<fill.a<.9,label+' 반투명 바탕')
             contained(view,H.get_widget_rect(panel),label+' 카메라 안 바탕')
         contained(ur,rect('ResourceGroup'),label+' 자원 묶음 안쪽 여백',3*scale)
-        for cell in h.named(hud,'RunEffectIcons').get_all_children():contained(ur,H.get_widget_rect(cell),label+' 버프까지 바탕에 포함')
-        for row in h.named(hud,'WeaponStateHost').get_all_children():contained(lr,H.get_widget_rect(row),label+' 추가된 상태 줄 포함',3*scale)
+        for cell in h.named(hud,'RunEffectIcons').get_all_children():
+            ck(H.get_widget_rect(cell).y>=ur.y+ur.w+3*scale-1,label+' 버프는 바탕 밖에 분리')
+        for row in h.named(hud,'WeaponStateHost').get_all_children():
+            rr=H.get_widget_rect(row);ck(rr.y+rr.w<=lr.y-3*scale+1,label+' 상태 줄은 자체 배경으로 분리')
         cells=h.named(hud,'SkillStrip').get_all_children();ck(len(cells)==3+len(active_keys),label+' 장착된 스킬만 표시')
         keys=[]
         for cell in cells:
@@ -43,7 +45,9 @@ def suite():
         ck(keys==active_keys,label+' 장착한 E/R 키만 표시')
         if len(active_keys)==1:
             at=cells[-1].slot.get_position();narrow=view.z/view.w<1.6
-            ck(abs(at.x-(0 if narrow else 73))<.1,label+' 한 개만 남아도 빈자리 없이 정렬')
+            previous=cells[-2].slot
+            expected=0 if narrow else previous.get_position().x+previous.get_size().x+4
+            ck(abs(at.x-expected)<.1,label+' 한 개만 남아도 빈자리 없이 정렬')
         (O/(NAME+'_'+label+'-geometry.json')).write_text(json.dumps({'upper':[ur.x,ur.y,ur.z,ur.w],'lower':[lr.x,lr.y,lr.z,lr.w],'keys':keys,'camera':[view.x,view.y,view.z,view.w]},ensure_ascii=False,indent=2),encoding='utf-8')
         return ur,lr
     def shot(label,keys):
@@ -51,9 +55,9 @@ def suite():
     initial=shot('NoActive',[]);yield .2
     ck(h.Q.set_mouse_capture_mode(w,2),'실제 전투 입력')
     h.K.input_player_key(w,'X',True);yield .08;h.K.input_player_key(w,'X',False);yield .35
-    one=shot('Cast',[]);ck(one[1].w>initial[1].w,'시전 줄이 생기면 바탕 확장');yield 2
+    one=shot('Cast',[]);ck(abs(one[1].w-initial[1].w)<1,'시전 줄이 생겨도 기본 바탕 유지');yield 2
     h.K.input_player_key(w,'LeftShift',True);yield .4
-    two=shot('TwoRows',[]);ck(two[1].w>one[1].w,'계승+차징 두 줄 바탕 확장');yield .2
+    two=shot('TwoRows',[]);ck(abs(two[1].w-one[1].w)<1,'계승+차징 두 줄이어도 기본 바탕 유지');yield .2
     h.K.input_player_key(w,'LeftShift',False);yield .4
     e=h.give(p,101,True);yield .3;shot('EOnly',['E']);yield .2
     r=h.give(p,102,True);yield .3;shot('Both',['E','R']);yield .2

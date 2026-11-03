@@ -19,6 +19,19 @@ UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coor
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "Misc/Crc.h"
+
+bool UARMapRuntimeComponent::GetRoomRandomSeed(const FARMapContext& C,FName Purpose,int32& Seed) const
+{
+	Seed=0;
+	if (bEnding || C.RunId!=RunId || !C.RoomInstanceId.IsValid() || Purpose.IsNone()) return false;
+	const bool Current=C.RoomInstanceId==CurrentContext.RoomInstanceId && C.FloorRunId==CurrentContext.FloorRunId && C.RoomKey.ToName()==CurrentContext.RoomKey.ToName();
+	const bool Pending=TransitionState==EARMapTransitionState::Preparing && C.RoomInstanceId==PendingContext.RoomInstanceId && C.FloorRunId==PendingContext.FloorRunId && C.RoomKey.ToName()==PendingContext.RoomKey.ToName();
+	if (!Current && !Pending) return false;
+	const int32 Number=Pending && !Current && bFloorChange?PendingFloorNumber:FloorNumber;
+	const FString Key=FString::Printf(TEXT("%lld/%d/%s/%s"),MasterSeed,Number,*C.RoomKey.ToName().ToString(),*Purpose.ToString());
+	Seed=int32(FCrc::StrCrc32(*Key)); return true;
+}
 
 namespace
 {

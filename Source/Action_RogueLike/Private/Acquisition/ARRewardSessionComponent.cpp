@@ -15,7 +15,8 @@ FARAcquisitionResult UARRewardSessionComponent::Fail(FName Reason, const TCHAR* 
 bool UARRewardSessionComponent::IsPlayerUsable() const
 {
 	const auto* P = Interactor.Get();
-	return IsValid(P) && !P->IsActorBeingDestroyed() && P->GetHealthComponent() && !P->GetHealthComponent()->IsDead();
+	return bRequestsEnabled && IsValid(GetOwner()) && !GetOwner()->IsActorBeingDestroyed()
+		&& IsValid(P) && !P->IsActorBeingDestroyed() && P->GetHealthComponent() && !P->GetHealthComponent()->IsDead();
 }
 bool UARRewardSessionComponent::ValidateSettings(const FARRewardChestSettings& V, double Luck, FText& Error) const
 {

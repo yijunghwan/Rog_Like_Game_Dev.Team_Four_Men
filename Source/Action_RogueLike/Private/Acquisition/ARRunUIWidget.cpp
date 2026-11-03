@@ -6,6 +6,7 @@
 #include "Acquisition/ARRunRichText.h"
 #include "Acquisition/ARRewardSessionComponent.h"
 #include "Acquisition/ARAcquisitionComponent.h"
+#include "Acquisition/ARFacilityServiceComponent.h"
 #include "ARRunUIPrimitives.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Blueprint/DragDropOperation.h"
@@ -78,8 +79,9 @@ void UARRunUIWidget::ApplyReadabilityLayout(UWidgetTree* T,UARRunUIStyle* Theme)
 TSharedRef<SWidget> UARRunUIWidget::RebuildWidget() { BuildDefaultLayout(WidgetTree,Style); return Super::RebuildWidget(); }
 void UARRunUIWidget::Configure(UARRunUIComponent* Owner,UObject* Value)
 {
-	Connection=Owner; Context=Value; Reward=Cast<UARRewardSessionComponent>(Value); bInventory=!Reward;
+	Connection=Owner; Context=Value; Reward=Cast<UARRewardSessionComponent>(Value); Facility=Cast<UARFacilityServiceComponent>(Value); bInventory=!Reward && !Facility;
 	if (Reward) Reward->OnSessionChanged.AddUniqueDynamic(this,&UARRunUIWidget::MarkDirty); bDirty=true;
+	if (Facility) Facility->OnChanged.AddUniqueDynamic(this,&UARRunUIWidget::MarkDirty);
 }
 void UARRunUIWidget::NativeConstruct()
 {
@@ -93,7 +95,11 @@ void UARRunUIWidget::NativeConstruct()
 	Refresh();
 }
 void UARRunUIWidget::NativeDestruct()
-{ if (IsValid(Reward)) Reward->OnSessionChanged.RemoveDynamic(this,&UARRunUIWidget::MarkDirty); Super::NativeDestruct(); }
+{
+	if (IsValid(Reward)) Reward->OnSessionChanged.RemoveDynamic(this,&UARRunUIWidget::MarkDirty);
+	if (IsValid(Facility)) { Facility->OnChanged.RemoveDynamic(this,&UARRunUIWidget::MarkDirty); Facility->Close(); }
+	Super::NativeDestruct();
+}
 void UARRunUIWidget::NativeTick(const FGeometry& G,float Delta)
 {
 	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(this,G); if (bDirty) Refresh();
@@ -147,7 +153,16 @@ void UARRunUIWidget::Refresh()
 	if (Bindings.Num()>2) Bindings.SetNum(2); ChoiceButtons.Reset(); RerollButtons.Reset(); VitalLabels.Reset();
 	for (const auto* Name:{TEXT("LeftColumn"),TEXT("RightColumn"),TEXT("RewardCards"),TEXT("RewardRerolls"),TEXT("PageActions"),TEXT("ConfirmContent")}) if (auto* P=Cast<UPanelWidget>(GetWidgetFromName(Name))) P->ClearChildren();
 	GetWidgetFromName(TEXT("InventoryPage"))->SetVisibility(bInventory?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
-	GetWidgetFromName(TEXT("RewardPage"))->SetVisibility(bInventory?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
+	GetWidgetFromName(TEXT("RewardPage"))->SetVisibility(!bInventory && Reward?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
+	if (auto* Page=GetWidgetFromName(TEXT("FacilityPage"))) Page->SetVisibility(ESlateVisibility::Collapsed);
+	if (Facility && !bInventory)
+	{
+		for (const auto* Name:{TEXT("CloseButton"),TEXT("InventoryButton"),TEXT("PageTitle"),TEXT("MoneyValue"),TEXT("FooterMessage"),TEXT("ConfirmPanel")}) GetWidgetFromName(Name)->SetVisibility(ESlateVisibility::Collapsed);
+		RefreshFacility(); return;
+	}
+	GetWidgetFromName(TEXT("PageTitle"))->SetVisibility(ESlateVisibility::HitTestInvisible);
+	GetWidgetFromName(TEXT("InventoryButton"))->SetVisibility(ESlateVisibility::Visible);
+	GetWidgetFromName(TEXT("FooterMessage"))->SetVisibility(ESlateVisibility::HitTestInvisible);
 	GetWidgetFromName(TEXT("CloseButton"))->SetVisibility(bInventory?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
 	GetWidgetFromName(TEXT("MoneyValue"))->SetVisibility(bInventory?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
 	if (auto* Title=Cast<UTextBlock>(GetWidgetFromName(TEXT("PageTitle"))))
@@ -307,6 +322,7 @@ void UARRunUIWidget::Dispatch(EARRunUIAction Action,FGuid Id,int32 Revision)
 {
 	TStrongObjectPtr<UARRunUIWidget> KeepAlive(this);
 	if (!Connection || !Connection->Player()) return;
+	if (Facility && !bInventory && DispatchFacility(Action,Id,Revision)) return;
 	if (DiscardItem.IsValid() && Action!=EARRunUIAction::Cancel && Action!=EARRunUIAction::ConfirmDiscard && Action!=EARRunUIAction::Close) return;
 	switch (Action)
 	{
@@ -338,13 +354,14 @@ void UARRunUIWidget::Back()
 	if (DiscardItem.IsValid()) { DiscardItem.Invalidate(); bDirty=true; return; }
 	if (SelectedStat.IsSet()) { SelectedStat.Reset(); bDirty=true; return; }
 	if (SelectedItem.IsValid()) { SelectedItem.Invalidate(); bDirty=true; return; }
+	if (Facility && BackFacility()) return;
 	if (bInventory && Reward) { bInventory=false; Message=FText::GetEmpty(); bDirty=true; return; }
 	CloseByUser();
 }
 void UARRunUIWidget::ToggleInventory()
 {
 	if (DiscardItem.IsValid()) return;
-	if (Reward) { bInventory=!bInventory; SelectedItem.Invalidate(); SelectedStat.Reset(); Message=FText::GetEmpty(); bDirty=true; }
+	if (Reward || Facility) { bInventory=!bInventory; SelectedItem.Invalidate(); SelectedStat.Reset(); Message=FText::GetEmpty(); bDirty=true; }
 	else if (Connection) Connection->ForceClose();
 }
 FReply UARRunUIWidget::NativeOnPreviewKeyDown(const FGeometry& G,const FKeyEvent& E)

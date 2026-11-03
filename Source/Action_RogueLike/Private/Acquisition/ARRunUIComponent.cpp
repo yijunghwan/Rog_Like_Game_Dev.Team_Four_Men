@@ -3,6 +3,9 @@
 #include "Acquisition/ARRunHUDWidget.h"
 #include "Acquisition/ARRewardSessionComponent.h"
 #include "Acquisition/ARAcquisitionComponent.h"
+#include "Acquisition/ARRewardAssetCache.h"
+#include "Acquisition/ARFacilityServiceComponent.h"
+#include "Foundation/Components/ARHealthComponent.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
@@ -43,6 +46,7 @@ FVector2D UARRunUIComponent::MiniMapScreenOffset(FIntPoint Delta) const
 void UARRunUIComponent::BeginPlay()
 {
 	Super::BeginPlay(); if (!bEnabled || !Player()) { SetComponentTickEnabled(false); return; }
+	if (auto* Assets=GetWorld()->GetSubsystem<UARRewardAssetCache>()) Assets->RequestCatalog();
 	auto* P=Player(); auto* UI=P->GetUIManagerComponent();
 	UI->OnScreenOpenRequested.AddDynamic(this,&UARRunUIComponent::Opened);
 	UI->OnScreenCloseRequested.AddDynamic(this,&UARRunUIComponent::Closed);
@@ -87,9 +91,21 @@ void UARRunUIComponent::TickComponent(float Delta,ELevelTick Tick,FActorComponen
 		if (auto* View=GetWorld()->GetGameViewport()) LastGameCapture=View->GetMouseCaptureMode();
 	if (bOwnsScreen && Root)
 	{
+		if (Player()->GetHealthComponent()->IsDead()) { ForceClose(); return; }
 		auto* C=Cast<UARRewardSessionComponent>(Player()->GetUIManagerComponent()->GetCurrentContext());
 		if (C && (!IsValid(C->GetOwner()) || C->GetOwner()->IsActorBeingDestroyed())) ForceClose();
+		const auto* S=Cast<UARFacilityServiceComponent>(Player()->GetUIManagerComponent()->GetCurrentContext());
+		if (S && (!IsValid(S->GetOwner()) || S->GetOwner()->IsActorBeingDestroyed())) ForceClose();
 	}
+}
+bool UARRunUIComponent::OpenFacility(UARFacilityServiceComponent* Service,EARFacilityType Kind)
+{
+	if (!bEnabled || !Player() || !IsValid(Service) || Player()->GetUIManagerComponent()->IsScreenOpen()) return false;
+	FText Error; if (!Service->Open(Player(),Kind,Error))
+	{ UE_LOG(LogTemp,Warning,TEXT("NPC 화면 준비: %s / %s"),*Error.ToString(),*Service->GetPathName()); return false; }
+	if (auto* View=GetWorld()->GetGameViewport()) LastGameCapture=View->GetMouseCaptureMode();
+	const bool Open=Player()->GetUIManagerComponent()->OpenScreen(Kind==EARFacilityType::Shop?EARUIScreen::Shop:EARUIScreen::Custom,Service).IsSuccess() && bOwnsScreen;
+	if (!Open) Service->Close(); return Open;
 }
 bool UARRunUIComponent::OpenReward(UARRewardSessionComponent* Chest,int32 Seed)
 {
@@ -101,7 +117,7 @@ bool UARRunUIComponent::OpenReward(UARRewardSessionComponent* Chest,int32 Seed)
 void UARRunUIComponent::Opened(EARUIScreen Screen,UObject* Value)
 {
 	if (!bEnabled || !Player() || bOwnsScreen) return;
-	if (Screen != EARUIScreen::Inventory && !Cast<UARRewardSessionComponent>(Value)) return;
+	if (Screen != EARUIScreen::Inventory && !Cast<UARRewardSessionComponent>(Value) && !Cast<UARFacilityServiceComponent>(Value)) return;
 	auto* PC=Cast<APlayerController>(Player()->GetController());
 	if (!PC || !PC->IsLocalController()) { Player()->GetUIManagerComponent()->CloseCurrentScreen(); return; }
 	RestoreCapture=LastGameCapture;
@@ -109,6 +125,7 @@ void UARRunUIComponent::Opened(EARUIScreen Screen,UObject* Value)
 	Root=CreateWidget<UARRunUIWidget>(PC,RootClass.Get() ? RootClass.Get() : UARRunUIWidget::StaticClass());
 	if (!Root) { Player()->GetUIManagerComponent()->CloseCurrentScreen(); return; }
 	bOwnsScreen=true; Root->Style=Style; Root->Configure(this,Value); Root->AddToViewport(60);
+	if (Cast<UARFacilityServiceComponent>(Value) && !bWasPaused) { bOwnsPause=true; UGameplayStatics::SetGamePaused(this,true); }
 	if (IsValid(Root) && bOwnsScreen) Root->SetKeyboardFocus();
 }
 void UARRunUIComponent::Closed(EARUIScreen Screen)

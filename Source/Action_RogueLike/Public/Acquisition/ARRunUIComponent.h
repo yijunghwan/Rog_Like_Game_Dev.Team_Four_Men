@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Acquisition/ARFacilityTypes.h"
 #include "Components/ActorComponent.h"
 #include "Engine/EngineBaseTypes.h"
 #include "Foundation/UI/ARUITypes.h"
@@ -7,6 +8,7 @@
 #include "ARRunUIComponent.generated.h"
 class AARPlayerCharacter;
 class UARRunUIWidget;
+class UARFacilityServiceComponent;
 class UARRunHUDWidget;
 class UARRunUIStyle;
 class UARRewardSessionComponent;
@@ -49,6 +51,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 연결", meta=(DisplayName="기본 HUD 클래스")) TSubclassOf<UARRunHUDWidget> HUDClass;
 	UFUNCTION(BlueprintCallable, Category="런 UI", meta=(DisplayName="상자 선택 화면 열기")) bool OpenReward(UPARAM(DisplayName="상자 선택") UARRewardSessionComponent* Chest,UPARAM(DisplayName="난수 시드") int32 Seed);
 	UFUNCTION(BlueprintCallable, Category="런 UI", meta=(DisplayName="화면 강제 종료", ToolTip="보상/스킵을 지급하지 않고 화면만 닫습니다.")) void ForceClose();
+	bool OpenFacility(UARFacilityServiceComponent* Service,EARFacilityType Kind);
 	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="표시할 패시브 순서 조회")) TArray<FGuid> GetPassiveOrder();
 	UFUNCTION(BlueprintCallable, Category="런 UI", meta=(DisplayName="패시브 표시 순서 변경")) bool ReorderPassive(UPARAM(DisplayName="옮길 유물") FGuid Source,UPARAM(DisplayName="대상 위치 유물") FGuid Target);
 	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="활성 기본 화면")) UARRunUIWidget* GetRoot() const { return Root; }

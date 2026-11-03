@@ -6,6 +6,7 @@
 class UARRunUIComponent;
 class UARRunUIStyle;
 class UARRewardSessionComponent;
+class UARFacilityServiceComponent;
 class UTextBlock;
 class UPanelWidget;
 class UButton;
@@ -13,7 +14,8 @@ class UARRunUIWidget;
 class UARRunRichText;
 
 UENUM()
-enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat };
+enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat,
+	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem };
 
 /** Carries a stable item/card key rather than relying on the current widget index. */
 UCLASS()
@@ -54,6 +56,14 @@ protected:
 private:
 	UPROPERTY(Transient) TObjectPtr<UARRunUIComponent> Connection;
 	UPROPERTY(Transient) TObjectPtr<UARRewardSessionComponent> Reward;
+	UPROPERTY(Transient) TObjectPtr<UARFacilityServiceComponent> Facility;
+	UPROPERTY(Transient) TMap<FGuid,TObjectPtr<UARItemDefinition>> FacilityCandidates;
+	FGuid SelectedOffer,RemovalTarget;
+	int32 SelectedOfferRevision=0;
+	bool bRemoving=false;
+	void RefreshFacility();
+	bool DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revision);
+	bool BackFacility();
 	UPROPERTY(Transient) TArray<TObjectPtr<UARRunUIActionBinding>> Bindings;
 	UPROPERTY(Transient) TArray<TObjectPtr<UButton>> ChoiceButtons;
 	UPROPERTY(Transient) TArray<TObjectPtr<UButton>> RerollButtons;

@@ -49,6 +49,7 @@ public:
 	UFUNCTION(BlueprintCallable, CallInEditor, Category="5. 저장", meta=(DisplayName="배치 BP에 반영하고 저장")) void SaveLayout();
 	UFUNCTION(BlueprintCallable, CallInEditor, Category="5. 저장", meta=(DisplayName="방 템플릿 BP에 반영하고 저장")) void SaveTemplate();
 	UFUNCTION(BlueprintCallable, CallInEditor, Category="미리보기 선택", meta=(DisplayName="ID에 해당하는 표시점 선택")) void SelectHandle();
+	UFUNCTION(BlueprintCallable, CallInEditor, Category="미리보기 선택", meta=(DisplayName="ID에 해당하는 항목 삭제",ToolTip="선택할 ID의 소환점 또는 객체 배치를 제외합니다. 객체 배치 선택을 켜면 객체를 삭제합니다. 배치 BP에 반영하고 저장으로 확정하며, 저장 전 다시 열면 취소됩니다.")) void DeleteSelectedId();
 	UFUNCTION(BlueprintPure, Category="맵|제작 도구") AActor* GetPreviewRoom() const { return PreviewRoom; }
 	UFUNCTION(BlueprintPure, Category="맵|제작 도구") AActor* GetPreviewLayout() const { return PreviewLayout; }
 	UFUNCTION(BlueprintPure, Category="맵|제작 도구") AActor* GetSpawnHandle(FName Id) const;

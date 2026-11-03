@@ -1,4 +1,6 @@
 #include "Acquisition/ARAcquisitionLibrary.h"
+#include "Acquisition/ARRewardAssetCache.h"
+#include "Engine/World.h"
 #include "Foundation/Blueprint/ARItemCatalogBlueprintLibrary.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
@@ -130,7 +132,13 @@ TArray<UARItemDefinition*> UARAcquisitionLibrary::FindEligibleRelics(const AARPl
 	for (const auto* D : Excluded) Rejected.Add(D);
 	for (const auto& Item : Player->GetLoadoutComponent()->GetLoadoutInventory()) Rejected.Add(Item.Definition);
 	TSet<UARItemDefinition*> Visited;
-	for (const FString& Tag : ARAcquisitionMath::UniqueTags(Filter))
+	const auto* Cache=Player->GetWorld()?Player->GetWorld()->GetSubsystem<UARRewardAssetCache>():nullptr;
+	if (Cache && Cache->HasCatalog())
+	{
+		for (const auto& Entry:Cache->GetDefinitions())
+			if (auto* D=Entry.Get(); D && !Rejected.Contains(D) && MatchesItemFilter(D,Filter)) Result.Add(D);
+	}
+	else for (const FString& Tag : ARAcquisitionMath::UniqueTags(Filter))
 	{
 		for (auto* D : UARItemCatalogBlueprintLibrary::FindItemsByAdditionalTag(Tag, Filter.TypeFilter))
 		{

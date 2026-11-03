@@ -1,4 +1,7 @@
 #include "Map/MapFacilityPresentation.h"
+#include "Acquisition/ARFacilityServiceComponent.h"
+#include "Acquisition/ARDialogueComponent.h"
+#include "Acquisition/ARRunUIComponent.h"
 
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SphereComponent.h"
@@ -48,6 +51,9 @@ AMapFacilityNPC* AMapFacilityNPC::AttachPresentation(AActor* Room, uint8 RoomTyp
 
 AMapFacilityNPC::AMapFacilityNPC()
 {
+	Services=CreateDefaultSubobject<UARFacilityServiceComponent>(TEXT("FacilityServices"));
+	Dialogue=CreateDefaultSubobject<UARDialogueComponent>(TEXT("FacilityDialogue"));
+	Dialogue->DefaultLine=FText::FromString(TEXT("무엇을 도와드릴까요?"));
 	PrimaryActorTick.bCanEverTick = true;
 	BackSprite = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("FacilityBack"));
 	NPCSprite = CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("NPCIdle"));
@@ -76,6 +82,7 @@ AMapFacilityNPC::AMapFacilityNPC()
 	Prompt->SetVisibility(false);
 	ScreenClass = UMapFacilityWidget::StaticClass();
 	InteractionPrompt = FText::FromString(TEXT("대화"));
+	InteractionPriority = 5; // Match reward chests so distance decides when the two share a room.
 }
 
 void AMapFacilityNPC::BeginPlay()
@@ -120,6 +127,8 @@ bool AMapFacilityNPC::IsPromptVisible() const { return Prompt && Prompt->IsVisib
 
 bool AMapFacilityNPC::CanInteract_Implementation(AARPlayerCharacter* Interactor, FText& FailureReason) const
 {
+	if (!bFacilityActive) return false;
+	if (Interactor) if (auto* Run=Interactor->FindComponentByClass<UARRunUIComponent>(); Run && Run->bEnabled && !Services->IsReady()) return false;
 	return Super::CanInteract_Implementation(Interactor, FailureReason) && Interactor->GetUIManagerComponent()
 		&& !Interactor->GetUIManagerComponent()->IsScreenOpen() && !IsValid(ActiveUI);
 }
@@ -129,6 +138,11 @@ FARRequestStatus AMapFacilityNPC::Interact_Implementation(AARPlayerCharacter* In
 	FARRequestStatus Status;
 	FText Failure;
 	if (!CanInteract_Implementation(Interactor, Failure)) { Status.Result = EARRequestResult::Blocked; return Status; }
+	if (auto* Run=Interactor->FindComponentByClass<UARRunUIComponent>(); Run && Run->bEnabled)
+	{
+		Status.Result=Run->OpenFacility(Services,static_cast<EARFacilityType>(Kind))?EARRequestResult::Success:EARRequestResult::Rejected;
+		return Status;
+	}
 	if (Kind == EMapFacilityKind::Shrine) { Status.Result = EARRequestResult::Success; return Status; }
 	APlayerController* Controller = Cast<APlayerController>(Interactor->GetController());
 	if (!IsValid(Controller)) { Status.Result = EARRequestResult::InvalidOwner; return Status; }
@@ -239,6 +253,15 @@ void AMapFacilityNPC::HandleBack(EARUIScreen Screen) { if (ActiveUI) ActiveUI->R
 
 void AMapFacilityNPC::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (Services) Services->SetServiceActive(false);
 	ClosePresentation();
 	Super::EndPlay(Reason);
 }
+bool AMapFacilityNPC::CaptureMapActorState_Implementation(UObject* Outer,UARMapActorState*& State) { return Services && Services->Capture(Outer,State); }
+bool AMapFacilityNPC::RestoreMapActorState_Implementation(UARMapActorState* State) { return Services && Services->Restore(State); }
+void AMapFacilityNPC::SetMapActorActive_Implementation(bool V)
+{
+	bFacilityActive=V; if (Services) Services->SetServiceActive(V); SetActorHiddenInGame(!V); SetActorEnableCollision(V);
+	if (!V) { ClosePresentation(); Prompt->SetVisibility(false); }
+}
+void AMapFacilityNPC::BeginMapCleanup_Implementation(FName) { SetMapActorActive_Implementation(false); }

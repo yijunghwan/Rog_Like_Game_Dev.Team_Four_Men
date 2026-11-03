@@ -1,5 +1,6 @@
 #include "ARMapVisualWorkbench.h"
 #include "Map/ARMapDefinition.h"
+#include "Map/ARMapLayoutActor.h"
 #include "Map/ARMapRoomHostComponent.h"
 #include "Map/ARMapTemplateTiles.h"
 #include "Foundation/Characters/ARBaseEnemy.h"
@@ -81,6 +82,29 @@ void AARMapVisualWorkbench::SelectHandle()
 	if (!IsValid(Handle)) { Report(TEXT("선택할 ID의 표시점을 찾지 못했습니다.")); return; }
 	GEditor->SelectNone(false,true); GEditor->SelectActor(Handle,true,true);
 	Report(TEXT("표시점을 선택했습니다. 뷰포트 이동 도구로 위치를 조정하세요."));
+}
+
+void AARMapVisualWorkbench::DeleteSelectedId()
+{
+	if (!CheckEditor()) return;
+	auto* Layout=Cast<AARMapLayoutActor>(PreviewLayout);
+	if (!IsValid(Layout)) { Report(TEXT("맵 내부 배치 BP 기반의 방 미리보기를 먼저 여세요.")); return; }
+	auto& Handles=bSelectPlacement?PlacementHandles:SpawnHandles;
+	const auto* Found=Handles.Find(SelectId);
+	if (SelectId.IsNone() || !Found) { Report(TEXT("선택할 ID와 객체 배치 선택 여부를 확인하세요. 삭제할 항목이 없습니다.")); return; }
+	AActor* Handle=Found->Get();
+	Layout->Modify();
+	if (bSelectPlacement) Layout->ExcludedPlacementIds.AddUnique(SelectId);
+	else Layout->ExcludedSpawnPointIds.AddUnique(SelectId);
+	GEditor->SelectNone(false,true);
+	for (AActor* Visual:VisualActors)
+		if (IsValid(Visual) && IsValid(Handle) && Visual->GetAttachParentActor()==Handle) GetWorld()->EditorDestroyActor(Visual,false);
+	VisualActors.RemoveAll([](const auto& Visual) { return !IsValid(Visual.Get()); });
+	if (IsValid(Handle)) GetWorld()->EditorDestroyActor(Handle,false);
+	Handles.Remove(SelectId);
+	Layout->ApplyPlacementExclusions();
+	GEditor->SelectActor(this,true,true);
+	Report(FString::Printf(TEXT("%s '%s' 삭제를 준비했습니다. 배치 BP에 반영하고 저장으로 확정하세요. 방 DA의 소환 규칙·보상 위치 ID는 자동 변경하지 않습니다."),bSelectPlacement?TEXT("객체 배치"):TEXT("소환점"),*SelectId.ToString()));
 }
 
 void AARMapVisualWorkbench::OpenRoomBlueprint()
@@ -186,6 +210,8 @@ void AARMapVisualWorkbench::AddSpawnPoint()
 {
 	if (!CheckEditor() || !IsValid(PreviewLayout)) { Report(TEXT("먼저 방 미리보기를 여세요.")); return; }
 	if (NewMarkerId.IsNone() || SpawnHandles.Contains(NewMarkerId)) { Report(TEXT("새 소환점 ID가 비었거나 이미 존재합니다.")); return; }
+	if (auto* Layout=Cast<AARMapLayoutActor>(PreviewLayout); Layout && Layout->ExcludedSpawnPointIds.Contains(NewMarkerId))
+	{ Report(TEXT("제외한 소환점 ID입니다. 새 ID를 사용하거나 배치 BP의 제외한 소환점 ID 목록에서 복원하세요.")); return; }
 	PreviewLayout->Modify();
 	auto* Point = NewObject<UARMapSpawnPointComponent>(PreviewLayout,MakeUniqueObjectName(PreviewLayout,UARMapSpawnPointComponent::StaticClass(),TEXT("SpawnPoint")),RF_Transactional);
 	PreviewLayout->AddInstanceComponent(Point); Point->SetupAttachment(PreviewLayout->GetRootComponent()); Point->MarkerId = NewMarkerId; Point->RuleId = NewRuleId; Point->RegisterComponent();
@@ -201,6 +227,8 @@ void AARMapVisualWorkbench::AddPlacement()
 	UClass* Class = NewPlacementClass.LoadSynchronous();
 	if (NewPlacementId.IsNone() || PlacementHandles.Contains(NewPlacementId) || !Class || NewPlacementRole == EARMapActorRole::Combat)
 	{ Report(TEXT("고유 배치 ID와 객체 클래스를 설정하세요. 적은 소환점으로 배치합니다.")); return; }
+	if (auto* Layout=Cast<AARMapLayoutActor>(PreviewLayout); Layout && Layout->ExcludedPlacementIds.Contains(NewPlacementId))
+	{ Report(TEXT("제외한 객체 배치 ID입니다. 새 ID를 사용하거나 배치 BP의 제외한 객체 배치 ID 목록에서 복원하세요.")); return; }
 	PreviewLayout->Modify();
 	auto* Placement = NewObject<UARMapPlacementComponent>(PreviewLayout,MakeUniqueObjectName(PreviewLayout,UARMapPlacementComponent::StaticClass(),TEXT("Placement")),RF_Transactional);
 	PreviewLayout->AddInstanceComponent(Placement); Placement->SetupAttachment(PreviewLayout->GetRootComponent());
@@ -296,9 +324,17 @@ void AARMapVisualWorkbench::SaveLayout()
 {
 	if (!CheckEditor() || !IsValid(PreviewLayout)) { Report(TEXT("먼저 방 미리보기를 여세요.")); return; }
 	TArray<UARMapSpawnPointComponent*> Points; PreviewLayout->GetComponents(Points);
-	for (auto* Point : Points) if (const auto* Handle = SpawnHandles.Find(Point->MarkerId)) { Point->Modify(); Point->SetWorldTransform((*Handle)->GetActorTransform()); }
+	for (auto* Point : Points) if (const auto* Handle = SpawnHandles.Find(Point->MarkerId))
+	{
+		if (!IsValid(Handle->Get())) { Report(TEXT("소환점 표시점이 사라졌습니다. ID 삭제 버튼을 사용하거나 미리보기를 다시 여세요.")); return; }
+		Point->Modify(); Point->SetWorldTransform((*Handle)->GetActorTransform());
+	}
 	TArray<UARMapPlacementComponent*> Placements; PreviewLayout->GetComponents(Placements);
-	for (auto* Placement : Placements) if (const auto* Handle = PlacementHandles.Find(Placement->PlacementId)) { Placement->Modify(); Placement->SetWorldTransform((*Handle)->GetActorTransform()); }
+	for (auto* Placement : Placements) if (const auto* Handle = PlacementHandles.Find(Placement->PlacementId))
+	{
+		if (!IsValid(Handle->Get())) { Report(TEXT("객체 배치 표시점이 사라졌습니다. ID 삭제 버튼을 사용하거나 미리보기를 다시 여세요.")); return; }
+		Placement->Modify(); Placement->SetWorldTransform((*Handle)->GetActorTransform());
+	}
 	AActor* Actor = PreviewLayout;
 	if (!SaveActorBlueprint(Actor,false)) return;
 	PreviewLayout = Actor; BuildPreview();

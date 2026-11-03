@@ -201,7 +201,7 @@ def tick(dt):
 
 try:
     unreal.SystemLibrary.execute_console_command(None,'Slate.bAllowNotifications 0')
-    unreal.EditorLoadingAndSavingUtils.load_map('/Game/Game/Maps/Main/LevelTestXY')
+    unreal.EditorLoadingAndSavingUtils.load_map(os.environ.get('AR_UI_TEST_MAP','/Game/Game/Maps/Main/LevelTestXY'))
     callback=unreal.register_slate_post_tick_callback(tick)
     unreal.EditorPythonScripting.set_keep_python_script_alive(True)
     if os.environ.get('AR_UI_TEST_WIDTH'):
