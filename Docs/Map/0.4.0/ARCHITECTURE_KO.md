@@ -129,7 +129,7 @@ flowchart TD
 | [ARBaseEnemy](../../../Source/Action_RogueLike/Public/Foundation/Characters/ARBaseEnemy.h) | 최소 적 기반. 개별 AI/공격/보상은 자식 콘텐츠 책임 |
 | [ARInteractableInterface](../../../Source/Action_RogueLike/Public/Foundation/Interfaces/ARInteractableInterface.h) | 기존 CanInteract/Prompt/Priority/시야/Interact로 이동 NPC 연결 |
 | [ARUIManagerComponent](../../../Source/Action_RogueLike/Public/Foundation/Components/ARUIManagerComponent.h) | 단일 화면/CurrentContext와 CloseCurrentScreen 제공. 다중 Pause 토큰 관리 기능으로 오해하지 않음 |
-| [적 스폰 가이드](../../Guides/environment/ENEMY_SPAWN_GUIDE_KO.html) | 전용 SpawnEnemy API가 아니라 엔진 Spawn Actor 사용. Owner 설정만으로 등록/사망/정리가 해결되지 않음 |
+| [적 스폰 가이드](../../Guides/맵환경/적소환_확률_참고서.html) | 전용 SpawnEnemy API가 아니라 엔진 Spawn Actor 사용. Owner 설정만으로 등록/사망/정리가 해결되지 않음 |
 | [기존 맵 계약](../AI_MAP_HANDOFF.md) | 문/진입/보스 출구·이전 방 콜백/변환 규약 |
 
 현재 외부 생성 적이 자기 사망 이벤트에서 직접 보상을 지급한다면 맵의 중복 보상 기록만으로 지급을 가로챌 수 없다. 해당 보상 BP가 공개 지급 허가/결과 계약에 연결해야 하며 이를 이행 체크 항목으로 둔다.

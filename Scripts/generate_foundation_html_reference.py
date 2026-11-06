@@ -652,7 +652,7 @@ code{font-family:ui-monospace,Consolas,monospace;color:#e8d6a6;font-size:.93em;o
     ))
     head += """</div></header><main class="wrap"><div class="intro">
 <strong>아이템 통합 안내 (2026-09-30)</strong> 이 페이지의 아이템 Definition·획득 노드 표는 통합 전 스냅샷이다.
-현행 아이템 필드와 새 조회·획득 노드는 <a href="../Guides/ITEM_ASSET_CREATION_GUIDE_KO.html">아이템 에셋 제작 가이드</a>를 확인한다.<br>
+현행 아이템 필드와 새 조회·획득 노드는 <a href="../Guides/아이템_데이터에셋_제작가이드.html">아이템 에셋 제작 가이드</a>를 확인한다.<br>
 <strong>범위</strong> 프로젝트 C++가 추가한 Foundation 및 기존 템플릿의 Blueprint 노드와 노출 필드를 다룬다.
 언리얼 엔진 기본 노드·엔진 상속 Details 전체와 바이너리 BP 그래프 내부 커스텀 변수는 포함하지 않는다.
 Details의 “조회 전용” 필드는 값 설정이 아니라 컴포넌트 참조다. 시그니처에서 비-const 참조 인자는 출력 핀으로 분류했다.
@@ -663,7 +663,7 @@ World Context/Target 같은 핀은 에디터가 자동 연결하거나 숨길 �
     body = ['<section id="stats" data-scope="stats"><h2>스탯 / Stats</h2><p>StatsComponent의 Base Stats에서 기본값을 설정한다. 아래 기본값은 C++ 생성자 기준이며 BP가 재정의했을 수 있다. 현재 체력·스태미나·MP 등은 스탯이 아니라 실시간 자원이다.</p><div class="tablebox"><table><thead><tr><th>한국명</th><th>영어명 / EARStatType</th><th>분류</th><th>용도</th><th>C++ 기본값</th></tr></thead><tbody>']
     for name, ko, category, desc, default in stats:
         body.append('<tr class="entry" data-scope="stats"><td><strong>' + esc(ko) + '</strong></td><td><code>' + esc(name) + '</code></td><td>' + esc(category) + '</td><td>' + esc(desc) + '</td><td><code>' + esc(default) + '</code></td></tr>')
-    body.append('</tbody></table></div><p class="note">현행 그로기는 실제 체력 감소량(실드·초과 피해 제외) × 그로기 증폭 × 저항 잔여 비율로 계산합니다. GroggyDamageResistance는 기본0%, 최종0~100%, 저장 번호52입니다. 옛 BaseGroggyDamage는 무시하고 새 DOT Each Tick은 기본 true입니다. 아래 선언 표에는 역사적 스냅샷이 포함되므로 현재 핀/기본값은 <a href="../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html">전체 노드 검색</a>과 <a href="../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#groggy-formula">피해 공식</a>를 우선합니다.</p><p class="note">구르기 지속시간 RollDuration과 쿨타임 RollCooldown은 EARStatType이 아닌 플레이어 Details 설정값이다.</p></section>')
+    body.append('</tbody></table></div><p class="note">현행 그로기는 실제 체력 감소량(실드·초과 피해 제외) × 그로기 증폭 × 저항 잔여 비율로 계산합니다. GroggyDamageResistance는 기본0%, 최종0~100%, 저장 번호52입니다. 옛 BaseGroggyDamage는 무시하고 새 DOT Each Tick은 기본 true입니다. 아래 선언 표에는 역사적 스냅샷이 포함되므로 현재 핀/기본값은 <a href="../Guides/공통/전체_블루프린트_노드검색.html">전체 노드 검색</a>과 <a href="../Guides/공통/피해_회복_노드와공식.html#groggy-formula">피해 공식</a>를 우선합니다.</p><p class="note">구르기 지속시간 RollDuration과 쿨타임 RollCooldown은 EARStatType이 아닌 플레이어 Details 설정값이다.</p></section>')
     body.append('<section id="details" data-scope="details"><h2>Details / 노출 필드</h2><p>Foundation이 추가한 Actor·Component·Definition 클래스 필드를 모두 포함한다. 적 AARBaseEnemy는 자체 추가 필드가 없고 AARBaseCharacter와 공통 컴포넌트 설정을 상속한다. 환경 함정은 전용 Actor가 아닌 일반 Actor + UARCombatSourceComponent 구성이므로 각 함정의 범위·주기는 제작한 BP에서 별도로 설정한다.</p><div class="jump"><a href="#detail-AARPlayerCharacter">플레이어</a><a href="#detail-AARBaseCharacter">적·공통 캐릭터</a><a href="#detail-UARStatsComponent">기본 스탯·상한</a><a href="#detail-UARCombatSourceComponent">환경 공격원</a><a href="#detail-UARCameraFollowComponent">카메라</a></div>')
     last_group = ""
     for group, source, decl, access, category in detail_groups:

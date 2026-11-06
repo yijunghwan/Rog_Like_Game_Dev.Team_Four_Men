@@ -26,7 +26,7 @@ try:
         icons.setdefault(key,unreal.ARRunInlineIcon(image=texture,line_scale=1,label=unreal.Text(key)))
     style.set_editor_property('description_icons',icons)
     names=dict(style.get_editor_property('stat_names'));descriptions=dict(style.get_editor_property('stat_descriptions'))
-    for line in (P/'Docs/Guides/common/OBJECT_STAT_GUIDE_KO.html').read_text(encoding='utf-8-sig').splitlines():
+    for line in (P/'Docs/Guides/공통/객체별_스탯_가이드.html').read_text(encoding='utf-8-sig').splitlines():
         if not re.match(r"^\['[A-Z]",line):continue
         row=ast.literal_eval(line.rstrip().rstrip(','));camel,label,category,unit,summary,detail=row[:6]
         key=re.sub(r'(?<!^)(?=[A-Z])','_',camel).upper();stat=getattr(unreal.ARStatType,key)

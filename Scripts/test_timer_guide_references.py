@@ -13,10 +13,10 @@ def read(url):
 
 def main():
     manuals = [
-        'nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html',
-        'nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html',
-        'hhc/ENEMY_ACTION_GUIDE_KO.html',
-        'precautions/ACTION_LIFECYCLE_GUIDE_KO.html',
+        '아이템제작/아이템_런타임_기본참고서.html',
+        '아이템제작/아이템_스킬_런타임참고서.html',
+        '적제작/적_액션_공격_참고서.html',
+        '주의사항/액션핸들_생명주기_정리책임.html',
     ]
     for url in manuals:
         text = read(url)
@@ -32,7 +32,7 @@ def main():
                        '기본 false', '같은 Action Handle', 'Pause Time Group Timer']:
             assert phrase in chapter, (url, phrase)
         assert 'Legacy' not in chapter, url
-        if '/hhc/' in '/' + url:
+        if '/적제작/' in '/' + url:
             assert 'set-item-timer' not in DetailBlocks(chapter).blocks
             assert '적 Self에는 사용할 수 없습니다' in chapter
         else:
@@ -52,25 +52,25 @@ def main():
     assert 'Set Item Timer by Event' in block(lifecycle, 'owned-resources')
 
     expected = {
-        'nsh/ITEM_ASSET_CREATION_GUIDE_KO.html': 'runtime-timing',
-        'common/OBJECT_STAT_GUIDE_KO.html': 'stat-timing',
-        'common/DAMAGE_NODES_FORMULA_GUIDE_KO.html': 'damage-timing',
-        'precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html': 'timer-stat-lifetime',
-        'hhc/ENEMY_MOVEMENT_GUIDE_KO.html': 'ai-timer-lifetime',
-        'precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html': 'ai-timer-lifetime',
-        'environment/ENEMY_SPAWN_GUIDE_KO.html': 'spawner-timing',
-        'environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html': 'pickup-timing',
+        '아이템제작/아이템_데이터에셋_제작가이드.html': 'runtime-timing',
+        '공통/객체별_스탯_가이드.html': 'stat-timing',
+        '공통/피해_회복_노드와공식.html': 'damage-timing',
+        '주의사항/스탯조작_노드와생명주기.html': 'timer-stat-lifetime',
+        '적제작/적_이동_내비메시_참고서.html': 'ai-timer-lifetime',
+        '주의사항/적_이동_주의점과진단.html': 'ai-timer-lifetime',
+        '맵환경/적소환_확률_참고서.html': 'spawner-timing',
+        '맵환경/아이템_유물_픽업소환.html': 'pickup-timing',
     }
     for url, key in expected.items():
         assert key in DetailBlocks(read(url)).blocks, url
         assert ('#' + key, True) in Document(GUIDES / url).links, url
-    damage = block(read('common/DAMAGE_NODES_FORMULA_GUIDE_KO.html'), 'damage-timing')
+    damage = block(read('공통/피해_회복_노드와공식.html'), 'damage-timing')
     assert '틱마다 DOT 등록 노드를 다시 부르는 타이머를 추가하지' in damage
     assert '별도 BP 타이머가 필요 없습니다' in damage
-    catalog = read('common/BLUEPRINT_NODE_SEARCH_KO.html')
-    assert '../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#managed-timers' in catalog
-    assert '../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#managed-timers' in catalog
-    time = read('precautions/TIME_GROUP_GUIDE_KO.html')
+    catalog = read('공통/전체_블루프린트_노드검색.html')
+    assert '../주의사항/액션핸들_생명주기_정리책임.html#managed-timers' in catalog
+    assert '../아이템제작/아이템_런타임_기본참고서.html#managed-timers' in catalog
+    time = read('주의사항/시간그룹_선택과주의점.html')
     assert '모두 World로 맞추는 것을 권장' in time
     assert '플레이어 측 무기·유물 제작 시에는 의도에 따라' in time
     assert '자동 복구되지 않습니다' in time

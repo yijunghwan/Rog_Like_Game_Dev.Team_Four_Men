@@ -6,7 +6,7 @@ mapping={'/Game/MAPS/'+old:'/Game/Game/Maps/'+new for old,new in {
     'BP_RoomBase_XY':'Rooms/BP_RoomBase_XY','BP_RoomBase':'Rooms/BP_RoomBase',
     'NewPaperTileMap':'Rooms/NewPaperTileMap','Door/':'Rooms/Door/',
     'E_Direction':'System/E_Direction','E_RoomType':'System/E_RoomType'}.items()}
-files=['Scripts/MapDelivery/create_room_runtime.py','Scripts/MapDelivery/repair_layout_origins.py','Scripts/MapDelivery/test_room_runtime_pie.py','Scripts/MapDelivery/test_map_contracts_pie.py','Scripts/MapDelivery/test_map_movement_pie.py','Source/Action_RogueLikeEditor/Private/Tests/ARMapRuntimeTestLibrary.cpp','Docs/Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html','Docs/AI/AI전용.md','Docs/Map/0.4.0/README.md','Docs/Map/0.4.0/IMPLEMENTATION_STATUS_KO.md']
+files=['Scripts/MapDelivery/create_room_runtime.py','Scripts/MapDelivery/repair_layout_origins.py','Scripts/MapDelivery/test_room_runtime_pie.py','Scripts/MapDelivery/test_map_contracts_pie.py','Scripts/MapDelivery/test_map_movement_pie.py','Source/Action_RogueLikeEditor/Private/Tests/ARMapRuntimeTestLibrary.cpp','Docs/Guides/맵환경/층_방_소환_제작가이드.html','Docs/AI/AI전용.md','Docs/Map/0.4.0/README.md','Docs/Map/0.4.0/IMPLEMENTATION_STATUS_KO.md']
 for name in files:
     path=ROOT/name;text=path.read_text(encoding='utf8')
     for old,new in sorted(mapping.items(),key=lambda pair:-len(pair[0])):text=text.replace(old,new)

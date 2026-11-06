@@ -15,7 +15,7 @@ def remove_base_groggy_inputs(text):
 
 
 def update_damage():
-    path = GUIDES / 'common/DAMAGE_NODES_FORMULA_GUIDE_KO.html'
+    path = GUIDES / '공통/피해_회복_노드와공식.html'
     text = path.read_text(encoding='utf-8')
     text = text.replace('충돌 탐색, 경직·그로기, 개별 상태 이상은 별도로 연결합니다.',
                         'Apply Groggy Damage 체크(기본 켜짐)로 실제 체력 피해 기반 그로기를 자동 적용합니다. 경직과 개별 상태 이상은 별도로 연결합니다.')
@@ -69,7 +69,7 @@ def update_other_guides():
         '호환용 옛 고급 핀이며 무시됩니다. 실제 체력 감소량 × 그로기 증폭 × 저항 잔여 비율로 계산합니다. 실드 피해는 제외하며 0이어도 끄지 않습니다.': '호환용 옛 고급 핀이며 무시합니다. 그로기 적용 여부는 피해 Request의 Apply Groggy Damage 체크로 정합니다.',
         '그로기는 피해 Request → Apply Groggy Damage 체크(기본 켜짐)에서 자동 적용합니다.': '그로기는 피해 Request → Apply Groggy Damage 체크(기본 켜짐)에서 실제 체력 감소량을 기준으로 자동 적용합니다.',
     }
-    for relative in ['hhc/ENEMY_ACTION_GUIDE_KO.html', 'hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html', 'common/CC_STAGGER_GUIDE_KO.html']:
+    for relative in ['적제작/적_액션_공격_참고서.html', '적제작/적_블루프린트_제작가이드.html', '공통/군중제어_경직_참고서.html']:
         path = GUIDES / relative
         text = path.read_text(encoding='utf-8')
         for old, new in replacements.items(): text = text.replace(old, new)

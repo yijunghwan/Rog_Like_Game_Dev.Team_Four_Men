@@ -1,6 +1,6 @@
 // Offline behavior test for the map guide's actual inline script.
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
-const file=path.resolve(__dirname,'../../Docs/Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html');
+const file=path.resolve(__dirname,'../../Docs/Guides/맵환경/층_방_소환_제작가이드.html');
 const html=fs.readFileSync(file,'utf8');
 function control(){return{value:'',textContent:'',handlers:{},addEventListener(k,fn){this.handlers[k]=fn;}};}
 const sections=[...html.matchAll(/<article\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)].map(m=>({id:m[1],textContent:m[2].replace(/<[^>]+>/g,' '),hidden:false}));

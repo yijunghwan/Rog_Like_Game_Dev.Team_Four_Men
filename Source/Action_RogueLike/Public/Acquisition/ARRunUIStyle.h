@@ -7,6 +7,7 @@
 #include "ARRunUIStyle.generated.h"
 class UTexture2D;
 class UFont;
+class UUserWidget;
 
 USTRUCT(BlueprintType)
 struct FARRunInlineIcon
@@ -24,11 +25,25 @@ struct FARRunStatDescription
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="상세 설명",MultiLine="true")) FText Detail;
 };
 
+USTRUCT(BlueprintType)
+struct ACTION_ROGUELIKE_API FARRunCursorStyle
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="커서 이미지")) TObjectPtr<UTexture2D> Image;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="클릭 기준점",ToolTip="원본 이미지의 픽셀 좌표입니다. 이미지 교체 시 뾰족한 끝 또는 조준점을 지정하세요.")) FVector2D Hotspot=FVector2D::ZeroVector;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="정수 표시 배율",ClampMin="1",ClampMax="4")) int32 PixelScale=1;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="표시 너비 (화면 픽셀)",ClampMin="0",ClampMax="256",ToolTip="0이면 원본 크기×정수 표시 배율을 사용합니다. 48처럼 중간 크기를 지정할 수 있으며 이미지 비율과 클릭 기준점을 함께 맞춥니다. 월드 거리 단위가 아닙니다.")) int32 DisplayWidth=0;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="클릭 반짝임 사용")) bool bAnimateClicks=false;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="클릭 연출 시간 (초)",ClampMin="0.05",ClampMax="0.5",EditCondition="bAnimateClicks",ToolTip="게임 일시정지와 무관한 화면 시간입니다. 실제 클릭 입력이나 클릭 위치는 변경하지 않습니다.")) float ClickDuration=.18f;
+};
+
 UCLASS(BlueprintType, meta=(DisplayName="런 UI 공통 스타일"))
 class ACTION_ROGUELIKE_API UARRunUIStyle : public UDataAsset
 {
 	GENERATED_BODY()
 public:
+ UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="위젯 디자인", meta=(DisplayName="Designer 화면 사용")) bool bUseDesignerViews=false;
+ UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="위젯 디자인", meta=(DisplayName="화면과 반복 부품",ToolTip="위젯 BP의 Designer에서 위치·폰트·여백을 편집합니다. 실행 중 배치를 다시 생성하지 않습니다.")) TMap<FName,TSoftClassPtr<UUserWidget>> DesignerParts;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="도트 글꼴")) TObjectPtr<UFont> Font;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="작은 표시 글꼴")) TObjectPtr<UFont> SmallFont;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="제목 글꼴")) TObjectPtr<UFont> HeadingFont;
@@ -56,6 +71,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="스탯 표시", meta=(DisplayName="스탯 한국어 이름")) TMap<EARStatType,FText> StatNames;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="색상", meta=(DisplayName="기본 글자색")) FLinearColor TextColor=FLinearColor(0.86f,0.83f,0.72f,1);
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="색상", meta=(DisplayName="강조 글자색")) FLinearColor AccentColor=FLinearColor(0.91f,0.71f,0.37f,1);
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="커서",meta=(DisplayName="맞춤 도트 커서 사용")) bool bUsePixelCursors=false;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="커서",meta=(DisplayName="전투·이동 커서")) FARRunCursorStyle AimCursor;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="커서",meta=(DisplayName="인벤토리·NPC·보상 커서")) FARRunCursorStyle MenuCursor;
 	FSlateBrush Brush(FName Key, bool bSlice=false) const;
 	FSlateFontInfo TextFont(int32 Size=0) const;
 };

@@ -8,14 +8,14 @@ GUIDES = ROOT / 'Docs/Guides'
 
 
 def main():
-    item = (GUIDES / 'nsh/ITEM_ASSET_CREATION_GUIDE_KO.html').read_text(encoding='utf-8')
+    item = (GUIDES / '아이템제작/아이템_데이터에셋_제작가이드.html').read_text(encoding='utf-8')
     for name in ['Allow Other Skill Actions While Active', 'Cancel On Other Skill Action']:
         assert item.count(f'<code>Action Request → {name}</code>') == 1, name
     assert '위 Allow를 켰을 때만 편집 가능합니다' in item
 
-    for path in ['nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html',
-                 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html',
-                 'precautions/SKILL_PRIORITY_GUIDE_KO.html']:
+    for path in ['아이템제작/아이템_스킬_런타임참고서.html',
+                 '주의사항/액션핸들_생명주기_정리책임.html',
+                 '주의사항/스킬_우선순위_비용처리.html']:
         text = (GUIDES / path).read_text(encoding='utf-8')
         assert 'other-skill-actions' in DetailBlocks(text).blocks, path
         section = block(text, 'other-skill-actions')

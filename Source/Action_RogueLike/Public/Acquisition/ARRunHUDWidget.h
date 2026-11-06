@@ -10,6 +10,8 @@ class ACTION_ROGUELIKE_API UARRunHUDWidget : public UARResourceHUDWidget
 {
 	GENERATED_BODY()
 public:
+ UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="미니맵 디자인",meta=(DisplayName="방 사이 표시 간격")) FVector2D MapGridSpacing=FVector2D(16,16);
+ UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="미니맵 디자인",meta=(DisplayName="방 표시 크기")) FVector2D MapNodeSize=FVector2D(14,14);
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 스타일", meta=(DisplayName="공통 스타일")) TObjectPtr<UARRunUIStyle> Style;
 	static void BuildDefaultLayout(UWidgetTree* Tree,UARRunUIStyle* Style);
 	static void ApplyViewportAnchors(UWidgetTree* Tree);
@@ -19,6 +21,10 @@ protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& Geometry,float DeltaTime) override;
 private:
+ void RefreshDesignerHUD();
+ UPROPERTY(Transient) TMap<FString,TObjectPtr<UUserWidget>> DesignerCells;
+ TSet<FString> DesignerLiveCells;
+ UUserWidget* DesignerCell(const FString& Id,FName Part,FName Host);
 	bool bNarrow=false;
 	bool bLayoutDirty=true;
 	void ApplyResponsiveLayout();

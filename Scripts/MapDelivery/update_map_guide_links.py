@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'Scripts'))
 import organize_development_guides as portal
 
-guide=ROOT/'Docs/Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html'
+guide=ROOT/'Docs/Guides/맵환경/층_방_소환_제작가이드.html'
 text=guide.read_text(encoding='utf-8')
 text=text.replace('<nav aria-label="문서 도구">','<nav class="guide-nav" aria-label="문서 도구">')
 text=text.replace('액터 원래 맵 문맥','객체의 원래 맵 문맥').replace('액터 원래 방 전투','객체의 원래 방 전투 관리자')

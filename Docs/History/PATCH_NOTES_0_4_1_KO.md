@@ -56,7 +56,7 @@
 
 1. Unreal Editor에서 **콘텐츠 → Game → Maps → Main → LevelTestXY**를 열고 Play한다.
 2. 시작방에서 앞쪽 엑스칼리버에 다가가 F로 획득한다.
-3. 층·방·소환점·보상을 수정하려면 [맵 콘텐츠 제작 HTML 가이드](../Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html)를 확인한다. 검색·접이식 설명·인쇄와 전체 BP 노드 검색 연결을 제공한다.
+3. 층·방·소환점·보상을 수정하려면 [맵 콘텐츠 제작 HTML 가이드](../Guides/맵환경/층_방_소환_제작가이드.html)를 확인한다. 검색·접이식 설명·인쇄와 전체 BP 노드 검색 연결을 제공한다.
 4. [현재 폴더와 후속 검사 기록](../Map/0.4.0/GAME_MAPS_LAYOUT_KO.md), [구현 범위와 BP 연결 계약](../Map/0.4.0/IMPLEMENTATION_STATUS_KO.md)을 함께 참고한다. `Docs/Map/0.4.0`은 설계 시작 기준 버전으로 남겨 둔 문서 폴더다.
 
 ## 검증 범위

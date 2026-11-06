@@ -30,7 +30,7 @@ Content/Game/Maps/
 └─ Facilities/                     시설 BP·그림·UI
 ```
 
-방 제작 시 `Authoring/L_RoomAuthoring`의 방 제작 도구에서 방 DA를 지정해 방과 배치를 미리 볼 수 있다. 타일맵 사본을 DA에 연결하면 같은 크기와 레이어의 타일을 실제 생성에도 적용한다. 문 주변 중앙 세 칸은 지도 연결에 따라 기존 방에서 정한다. 템플릿에 새 장식을 추가하거나 배치 BP의 소환점·상시 객체를 놓은 뒤 각 저장 버튼을 사용한다. 저장은 Authoring 내부의 별도 BP·DA로 제한한다. 상세 사용법은 [방 시각 제작 가이드](../../Guides/environment/MAP_VISUAL_AUTHORING_GUIDE_KO.html)를 참고한다. 예제 DA는 기존 층에 자동 등록되지 않는다.
+방 제작 시 `Authoring/L_RoomAuthoring`의 방 제작 도구에서 방 DA를 지정해 방과 배치를 미리 볼 수 있다. 타일맵 사본을 DA에 연결하면 같은 크기와 레이어의 타일을 실제 생성에도 적용한다. 문 주변 중앙 세 칸은 지도 연결에 따라 기존 방에서 정한다. 템플릿에 새 장식을 추가하거나 배치 BP의 소환점·상시 객체를 놓은 뒤 각 저장 버튼을 사용한다. 저장은 Authoring 내부의 별도 BP·DA로 제한한다. 상세 사용법은 [방 시각 제작 가이드](../../Guides/맵환경/방을보면서_배치하는방법.html)를 참고한다. 예제 DA는 기존 층에 자동 등록되지 않는다.
 
 현재 임시 시작 무기는 `Data/Rooms/DA_Room_Start_01`의 내부 배치 BP인 `Layouts/BP_Layout_Start`에 놓는다. `StartWeaponReward` 배치의 생성할 객체는 원래 무기 폴더의 `BP_Excalibur_Pickup`이고, 위치는 (150,0,40)이다. 항상1개 생성되며 다가가서 F로 획득한다. 재입장하면 다시 생성되는 임시 테스트 배치다. 배치를 제거하거나 시작방의 내부 배치 BP를 Common으로 돌리면 해제된다.
 

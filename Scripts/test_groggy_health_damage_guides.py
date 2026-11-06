@@ -20,10 +20,10 @@ def main():
     names = [row[0] for row in stat_rows()]
     assert len(names) == 53 and len(set(names)) == 53
     assert names.index('GroggyDamageResistance') == names.index('StaggerResistance') + 1
-    stats = read('Docs/Guides/common/OBJECT_STAT_GUIDE_KO.html')
+    stats = read('Docs/Guides/공통/객체별_스탯_가이드.html')
     array = stats.split('const stats = [', 1)[1].split('];', 1)[0]
     assert re.findall(r"\['([A-Za-z]+)'", array) == names
-    damage = read('Docs/Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html')
+    damage = read('Docs/Guides/공통/피해_회복_노드와공식.html')
     formula = block(damage, 'groggy-formula')
     for phrase in ['HealthDamageSnapshot', 'GroggyDamageResistanceSnapshot', '실드 피해', '초과 피해', '경직력']:
         assert phrase in formula, phrase
@@ -49,12 +49,12 @@ def main():
     subsystem = read('Source/Action_RogueLike/Private/Foundation/Combat/ARCombatSubsystem.cpp')
     assert 'Request.bApplyGroggyDamage' in subsystem and 'ApplyGroggyFromHealthDamage(Result)' in subsystem
     assert 'A.DamageRequest.bApplyGroggyDamage == B.DamageRequest.bApplyGroggyDamage' in subsystem
-    for relative in ['hhc/ENEMY_ACTION_GUIDE_KO.html', 'hhc/ENEMY_DETAILS_GUIDE_KO.html',
-                     'common/CC_STAGGER_GUIDE_KO.html', 'common/BLUEPRINT_NODE_SEARCH_KO.html']:
+    for relative in ['적제작/적_액션_공격_참고서.html', '적제작/적_상속과_디테일설정.html',
+                     '공통/군중제어_경직_참고서.html', '공통/전체_블루프린트_노드검색.html']:
         content = (GUIDES / relative).read_text(encoding='utf-8')
         assert '체력' in content and '그로기' in content
         assert '0이면 그로기를 깎지 않습니다' not in content
-    search = read('Docs/Guides/common/BLUEPRINT_NODE_SEARCH_KO.html')
+    search = read('Docs/Guides/공통/전체_블루프린트_노드검색.html')
     for field in ['Health Damage Snapshot', 'Groggy Damage Resistance Snapshot', 'GroggyDamageResistance']:
         assert field in search, field
     health = read('Source/Action_RogueLike/Private/Foundation/Components/ARHealthComponent.cpp')

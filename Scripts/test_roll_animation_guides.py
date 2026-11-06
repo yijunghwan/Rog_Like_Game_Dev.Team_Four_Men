@@ -17,7 +17,7 @@ def main():
         'ReceiveRollEnded': ('On Roll Ended', ['ActionHandle']),
         'ReceiveRollCancelled': ('On Roll Cancelled', ['ActionHandle', 'Reason']),
     }
-    catalogue = (GUIDES / 'common/BLUEPRINT_NODE_SEARCH_KO.html').read_text(encoding='utf-8')
+    catalogue = (GUIDES / '공통/전체_블루프린트_노드검색.html').read_text(encoding='utf-8')
     for name, (label, output_names) in expected.items():
         matches = [n for n in nodes if n['owner'] == 'AARPlayerCharacter' and n['name'] == name]
         assert len(matches) == 1, name
@@ -28,11 +28,11 @@ def main():
         assert all(p['direction'] == '출력' for p in entry['outputs']), name
         rendered = render_node(entry, structs)
         assert rendered in catalogue, name
-        assert 'BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events' in rendered
+        assert '기본조작_키배치_참고서.html#roll-animation-events' in rendered
         assert 'EndPlay' in rendered and '구르기 애니메이션' in rendered
     assert 'Player 초' in describe('Duration', 'float', 'ReceiveRollStarted', 'AARPlayerCharacter')
     assert '누적 거리' in describe('Distance', 'float', 'ReceiveRollStarted', 'AARPlayerCharacter')
-    for url in ('common/BASIC_CONTROLS_GUIDE_KO.html', 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html'):
+    for url in ('공통/기본조작_키배치_참고서.html', '주의사항/액션핸들_생명주기_정리책임.html'):
         path = GUIDES / url
         text = path.read_text(encoding='utf-8')
         chapter = block(text, 'roll-animation-events')

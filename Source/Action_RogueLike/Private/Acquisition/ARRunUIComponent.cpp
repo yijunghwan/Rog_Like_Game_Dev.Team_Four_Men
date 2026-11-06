@@ -1,4 +1,5 @@
 #include "Acquisition/ARRunUIComponent.h"
+#include "Acquisition/ARRunUIStyle.h"
 #include "Acquisition/ARRunUIWidget.h"
 #include "Acquisition/ARRunHUDWidget.h"
 #include "Acquisition/ARRewardSessionComponent.h"
@@ -60,6 +61,7 @@ void UARRunUIComponent::BeginPlay()
 void UARRunUIComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
 	ForceClose();
+	ReleasePixelCursor();
 	if (auto* P=Player())
 	{
 		P->GetUIManagerComponent()->OnScreenOpenRequested.RemoveDynamic(this,&UARRunUIComponent::Opened);
@@ -85,7 +87,8 @@ void UARRunUIComponent::FindMap()
 void UARRunUIComponent::TickComponent(float Delta,ELevelTick Tick,FActorComponentTickFunction* Function)
 {
 	Super::TickComponent(Delta,Tick,Function);
-	if (!bEnabled || !Player()) return;
+	if (!bEnabled || !Player()) { ReleasePixelCursor(); return; }
+	UpdatePixelCursor();
 	if (!Map) { MapSearchDelay-=Delta; if (MapSearchDelay<=0) { MapSearchDelay=1; FindMap(); } }
 	if (!Player()->GetUIManagerComponent()->IsScreenOpen())
 		if (auto* View=GetWorld()->GetGameViewport()) LastGameCapture=View->GetMouseCaptureMode();
@@ -122,7 +125,8 @@ void UARRunUIComponent::Opened(EARUIScreen Screen,UObject* Value)
 	if (!PC || !PC->IsLocalController()) { Player()->GetUIManagerComponent()->CloseCurrentScreen(); return; }
 	RestoreCapture=LastGameCapture;
 	bWasPaused=UGameplayStatics::IsGamePaused(this); bOwnsPause=false;
-	Root=CreateWidget<UARRunUIWidget>(PC,RootClass.Get() ? RootClass.Get() : UARRunUIWidget::StaticClass());
+	const auto* DesignerRoot=Style && Style->bUseDesignerViews?Style->DesignerParts.Find(TEXT("root")):nullptr;
+	Root=CreateWidget<UARRunUIWidget>(PC,DesignerRoot?DesignerRoot->LoadSynchronous():RootClass.Get() ? RootClass.Get() : UARRunUIWidget::StaticClass());
 	if (!Root) { Player()->GetUIManagerComponent()->CloseCurrentScreen(); return; }
 	bOwnsScreen=true; Root->Style=Style; Root->Configure(this,Value); Root->AddToViewport(60);
 	if (Cast<UARFacilityServiceComponent>(Value) && !bWasPaused) { bOwnsPause=true; UGameplayStatics::SetGamePaused(this,true); }
