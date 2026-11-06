@@ -4,6 +4,7 @@
 #include "Acquisition/ARRunPlayerPreview.h"
 #include "Acquisition/ARRunTooltip.h"
 #include "Acquisition/ARRunRichText.h"
+#include "Acquisition/ARRunDesignerView.h"
 #include "Acquisition/ARRewardSessionComponent.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Acquisition/ARFacilityServiceComponent.h"
@@ -85,7 +86,9 @@ void UARRunUIWidget::Configure(UARRunUIComponent* Owner,UObject* Value)
 }
 void UARRunUIWidget::NativeConstruct()
 {
-	Super::NativeConstruct(); SetIsFocusable(true); ApplyReadabilityLayout(WidgetTree,Style);
+	Super::NativeConstruct(); SetIsFocusable(true);
+ if (UsesDesigner()) { RefreshDesigner(); return; }
+ ApplyReadabilityLayout(WidgetTree,Style);
 	for (const auto* Name:{TEXT("CloseButton"),TEXT("InventoryButton")}) if (auto* B=Cast<UButton>(GetWidgetFromName(Name)))
 	{
 		auto* T=WidgetTree->ConstructWidget<UTextBlock>(); T->SetText(FText::FromString(Name==FString(TEXT("CloseButton"))?TEXT("ESC · 이전 단계"):TEXT("I · 인벤토리")));
@@ -96,6 +99,7 @@ void UARRunUIWidget::NativeConstruct()
 }
 void UARRunUIWidget::NativeDestruct()
 {
+	CloseFacilityTooltip();
 	if (IsValid(Reward)) Reward->OnSessionChanged.RemoveDynamic(this,&UARRunUIWidget::MarkDirty);
 	if (IsValid(Facility)) { Facility->OnChanged.RemoveDynamic(this,&UARRunUIWidget::MarkDirty); Facility->Close(); }
 	Super::NativeDestruct();
@@ -121,7 +125,7 @@ UTextBlock* UARRunUIWidget::Text(UPanelWidget* Parent,const FText& Value,int32 F
 }
 UARRunRichText* UARRunUIWidget::Rich(UPanelWidget* Parent,const FText& Value,int32 FontSize)
 {
-	auto* R=WidgetTree->ConstructWidget<UARRunRichText>(); R->Configure(Style,Value,FontSize);
+	auto* R=WidgetTree->ConstructWidget<UARRunRichText>(); R->Configure(Style,Value,FontSize,Connection?Connection->Player():nullptr);
 	if (Parent) { Parent->AddChild(R); if (auto* Cell=Cast<UVerticalBoxSlot>(R->Slot)) Cell->SetPadding({0,0,0,7}); } return R;
 }
 FText UARRunUIWidget::StatInfo(EARStatType Type,bool bFull) const
@@ -131,8 +135,9 @@ FText UARRunUIWidget::StatInfo(EARStatType Type,bool bFull) const
 }
 void UARRunUIWidget::Bind(UButton* B,EARRunUIAction Action,FGuid Id,int32 Revision)
 {
-	auto* Binding=NewObject<UARRunUIActionBinding>(this); Binding->Screen=this; Binding->Action=Action; Binding->Id=Id; Binding->Revision=Revision;
+	auto* Binding=NewObject<UARRunUIActionBinding>(this); Binding->Screen=this; Binding->Button=B; Binding->Action=Action; Binding->Id=Id; Binding->Revision=Revision;
 	Bindings.Add(Binding); B->OnClicked.AddDynamic(Binding,&UARRunUIActionBinding::Invoke);
+ if (UsesDesigner()) return;
 	if (Style) { FButtonStyle S; S.SetNormal(Style->Brush(TEXT("button.normal"),true)); S.SetHovered(Style->Brush(TEXT("button.hover"),true)); S.SetPressed(Style->Brush(TEXT("button.pressed"),true)); S.SetDisabled(Style->Brush(TEXT("button.disabled"),true)); S.SetNormalPadding(FMargin(6,3)); S.SetPressedPadding(FMargin(6,4,6,2)); B->SetStyle(S); }
 }
 UButton* UARRunUIWidget::Button(UPanelWidget* Parent,const FText& Value,EARRunUIAction Action,FGuid Id,int32 Revision,bool bEnabled)
@@ -149,7 +154,14 @@ UButton* UARRunUIWidget::RewardButton(int32 Index,bool bReroll) const
 { const auto& List=bReroll?RerollButtons:ChoiceButtons; return List.IsValidIndex(Index)?List[Index].Get():nullptr; }
 void UARRunUIWidget::Refresh()
 {
+ if (UsesDesigner()) { RefreshDesigner(); return; }
 	bDirty=false; if (!Connection || !Connection->Player()) return;
+	// Results and selection changes use this same path for every NPC. Do not tear
+	// down a page just to change text, prices, selection, or availability.
+	if (Facility && !bInventory && RefreshFacilityValues()) { PrepareLayout(); return; }
+	// A rebuild replaces tooltip owners. Dismiss their popup before releasing bindings/widgets.
+	CloseFacilityTooltip();
+	ResetFacilityView();
 	if (Bindings.Num()>2) Bindings.SetNum(2); ChoiceButtons.Reset(); RerollButtons.Reset(); VitalLabels.Reset();
 	for (const auto* Name:{TEXT("LeftColumn"),TEXT("RightColumn"),TEXT("RewardCards"),TEXT("RewardRerolls"),TEXT("PageActions"),TEXT("ConfirmContent")}) if (auto* P=Cast<UPanelWidget>(GetWidgetFromName(Name))) P->ClearChildren();
 	GetWidgetFromName(TEXT("InventoryPage"))->SetVisibility(bInventory?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
@@ -158,7 +170,7 @@ void UARRunUIWidget::Refresh()
 	if (Facility && !bInventory)
 	{
 		for (const auto* Name:{TEXT("CloseButton"),TEXT("InventoryButton"),TEXT("PageTitle"),TEXT("MoneyValue"),TEXT("FooterMessage"),TEXT("ConfirmPanel")}) GetWidgetFromName(Name)->SetVisibility(ESlateVisibility::Collapsed);
-		RefreshFacility(); return;
+		RefreshFacility(); RefreshFacilityValues(); PrepareLayout(); return;
 	}
 	GetWidgetFromName(TEXT("PageTitle"))->SetVisibility(ESlateVisibility::HitTestInvisible);
 	GetWidgetFromName(TEXT("InventoryButton"))->SetVisibility(ESlateVisibility::Visible);
@@ -184,7 +196,7 @@ void UARRunUIWidget::Refresh()
 		Msg->SetText(Message); Msg->SetToolTipText(Message); Msg->SetJustification(bInventory?ETextJustify::Left:ETextJustify::Center);
 		auto* S=CastChecked<UCanvasPanelSlot>(Msg->Slot); S->SetPosition(bInventory?FVector2D(160,331):FVector2D(219,315)); S->SetSize(bInventory?FVector2D(300,16):FVector2D(201,18));
 	}
-	RefreshConfirmation();
+	RefreshConfirmation(); PrepareLayout();
 }
 void UARRunUIWidget::RefreshInventory()
 {
@@ -392,7 +404,9 @@ TSharedRef<SWidget> UARRunItemSlot::RebuildWidget()
 			}
 		}
 	}
-	return Super::RebuildWidget();
+ if (Screen.IsValid() && Screen->GetConnection()) if (auto* Image=Cast<UImage>(GetWidgetFromName(TEXT("Icon"))))
+ { FARLoadoutItemDisplayData D; if(Screen->GetConnection()->Player()->GetLoadoutComponent()->GetLoadoutItemDisplayData(Id,D)) { Image->SetBrushFromTexture(D.Icon.LoadSynchronous(),true); Image->SetVisibility(ESlateVisibility::HitTestInvisible); UARRunTooltip::Attach(this,Screen->Style,FText::FromString(D.DisplayName.ToString()+TEXT("\n")+D.ShortDescription.ToString())); } else Image->SetVisibility(ESlateVisibility::Hidden); }
+ return Super::RebuildWidget();
 }
 FReply UARRunItemSlot::NativeOnMouseButtonDown(const FGeometry& G,const FPointerEvent& E)
 {

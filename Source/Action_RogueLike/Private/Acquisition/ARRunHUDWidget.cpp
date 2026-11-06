@@ -140,18 +140,19 @@ void UARRunHUDWidget::ApplyResponsiveLayout()
 	Rect(TEXT("WeaponCounters"),{12,bNarrow?-124.f:-76.f},{Width,bNarrow?28.f:14.f}); Rect(TEXT("ResourceSkillStrip"),{bNarrow?0.f:82.f,bNarrow?14.f:0.f},{34,14});
 	Rect(TEXT("RunEffectIcons"),{12,70},{Width,72}); bLayoutDirty=true; CachedEffects.Reset(); CachedSkills.Reset(); CachedResourceSkills.Reset();
 }
-TSharedRef<SWidget> UARRunHUDWidget::RebuildWidget() { BuildDefaultLayout(WidgetTree,Style); ARLeftHUD::EnsureBackdrops(WidgetTree); return Super::RebuildWidget(); }
+TSharedRef<SWidget> UARRunHUDWidget::RebuildWidget() { BuildDefaultLayout(WidgetTree,Style); if (!GetWidgetFromName(TEXT("BottomStack"))) ARLeftHUD::EnsureBackdrops(WidgetTree); return Super::RebuildWidget(); }
 void UARRunHUDWidget::NativeConstruct()
-{ Super::NativeConstruct(); HealthValue=nullptr; ManaValue=nullptr; StaminaValue=nullptr; ApplyViewportAnchors(WidgetTree); ApplyResponsiveLayout(); }
+{ Super::NativeConstruct(); HealthValue=nullptr; ManaValue=nullptr; StaminaValue=nullptr; if (!GetWidgetFromName(TEXT("BottomStack"))) { ApplyViewportAnchors(WidgetTree); ApplyResponsiveLayout(); } }
 void UARRunHUDWidget::NativeTick(const FGeometry& G,float Delta)
 {
 	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(this,G,true,true);
 	const auto View=ARRunUILayout::CameraRect(this,G).GetSize(); const bool Narrow=View.X/FMath::Max(1.,View.Y)<1.6;
-	if (bNarrow!=Narrow) { bNarrow=Narrow; ApplyResponsiveLayout(); RefreshDelay=0; }
+	if (bNarrow!=Narrow) { bNarrow=Narrow; if (!GetWidgetFromName(TEXT("BottomStack"))) ApplyResponsiveLayout(); RefreshDelay=0; }
 	RefreshDelay-=Delta; if (RefreshDelay<=0) { RefreshDelay=.1f; RefreshRuntimeData(); }
 }
 void UARRunHUDWidget::RefreshRuntimeData()
 {
+ if (GetWidgetFromName(TEXT("BottomStack"))) { RefreshDesignerHUD(); return; }
 	using namespace ARRunPixelUI; using namespace ARLeftHUD;
 	auto* Player=Cast<AARPlayerCharacter>(GetOwningPlayerPawn()); if (!Player || !Player->GetUIManagerComponent()) return;
 	SetRenderOpacity(Player->GetUIManagerComponent()->IsScreenOpen()?0:1);

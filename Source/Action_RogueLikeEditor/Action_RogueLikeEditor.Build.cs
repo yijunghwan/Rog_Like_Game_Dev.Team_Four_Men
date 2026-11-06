@@ -18,6 +18,7 @@ public class Action_RogueLikeEditor : ModuleRules
 
 			"UMG",
 			"UMGEditor",
+            "Json",
 			"Slate",
 			"SlateCore",
 			"InputCore",

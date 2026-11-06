@@ -13,7 +13,7 @@ import os
 import generate_foundation_html_reference as reference
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'Docs/Guides/common/BLUEPRINT_NODE_SEARCH_KO.html'
+OUT = ROOT / 'Docs/Guides/공통/전체_블루프린트_노드검색.html'
 HEADERS = ROOT / 'Source/Action_RogueLike'
 ENUMS = {}
 
@@ -534,15 +534,15 @@ def extract():
     return sorted(nodes,key=lambda n:(n['label'].casefold(),n['owner'])),structs
 
 RELATED = {
-    'Combat':'DAMAGE_NODES_FORMULA_GUIDE_KO.html', 'CC':'CC_STAGGER_GUIDE_KO.html',
-    'Stats':'../precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html',
-    'Action':'../precautions/ACTION_LIFECYCLE_GUIDE_KO.html',
-    'Movement':'../hhc/ENEMY_MOVEMENT_GUIDE_KO.html',
-    'Loadout':'../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html',
-    'Item':'../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html',
-    'Health':'DAMAGE_NODES_FORMULA_GUIDE_KO.html', 'Resources':'DAMAGE_NODES_FORMULA_GUIDE_KO.html',
-    'World':'../environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html',
-    'Catalog':'../environment/ITEM_SEARCH_GUIDE_KO.html',
+    'Combat':'피해_회복_노드와공식.html', 'CC':'군중제어_경직_참고서.html',
+    'Stats':'../주의사항/스탯조작_노드와생명주기.html',
+    'Action':'../주의사항/액션핸들_생명주기_정리책임.html',
+    'Movement':'../적제작/적_이동_내비메시_참고서.html',
+    'Loadout':'../아이템제작/아이템_스킬_런타임참고서.html',
+    'Item':'../아이템제작/아이템_런타임_기본참고서.html',
+    'Health':'피해_회복_노드와공식.html', 'Resources':'피해_회복_노드와공식.html',
+    'World':'../맵환경/아이템_유물_픽업소환.html',
+    'Catalog':'../맵환경/아이템_검색_필터_추첨.html',
 }
 
 def nested(typ, structs, chain=()):
@@ -604,11 +604,11 @@ def render_node(n,structs):
         if dispatch:flow='Bind/Assign의 실행선과 콜백 이벤트의 실행선은 별개입니다.'
         body='<p class="muted">'+e(flow)+'</p><h3>입력값</h3><dl class="pins">'+(inp or '<dt>별도 데이터 입력 없음</dt><dd>위 연결 대상 설명을 확인하세요.</dd>')+'</dl><h3>출력값 · 반환값</h3><dl class="pins">'+(out or '<dt>별도 데이터 출력 없음</dt><dd>호출 노드는 다음 실행선으로 연결합니다.</dd>')+'</dl>'
     related=next((url for key,url in reversed(list(RELATED.items())) if key in n['category'] or key in n['owner']),None)
-    if n['name']=='SetGroupedActionTimerByEvent':related='../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#managed-timers'
-    if n['name']=='SetGroupedItemTimerByEvent':related='../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#managed-timers'
-    if n['name'] in ['CalculateSkillCooldown','SetItemSkillCooldown']:related='../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html#cooldown-policy'
-    if n['name'] in ['ReceiveItemFirstAcquired','HasAcquiredItemDefinition','GetRememberedItemSkillCooldown','ClearItemAcquisitionAndCooldownRecords']:related='../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#item-memory'
-    if n['name'] in ('ReceiveRollStarted','ReceiveRollEnded','ReceiveRollCancelled'):related='BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events'
+    if n['name']=='SetGroupedActionTimerByEvent':related='../주의사항/액션핸들_생명주기_정리책임.html#managed-timers'
+    if n['name']=='SetGroupedItemTimerByEvent':related='../아이템제작/아이템_런타임_기본참고서.html#managed-timers'
+    if n['name'] in ['CalculateSkillCooldown','SetItemSkillCooldown']:related='../아이템제작/아이템_스킬_런타임참고서.html#cooldown-policy'
+    if n['name'] in ['ReceiveItemFirstAcquired','HasAcquiredItemDefinition','GetRememberedItemSkillCooldown','ClearItemAcquisitionAndCooldownRecords']:related='../아이템제작/아이템_런타임_기본참고서.html#item-memory'
+    if n['name'] in ('ReceiveRollStarted','ReceiveRollEnded','ReceiveRollCancelled'):related='기본조작_키배치_참고서.html#roll-animation-events'
     if n['name'] in ('GetCalculatedRollDuration','GetActiveRollProgress','IsRolling'):related='../../Content/Player/PLAYER_LOCAL_0332_KO.md'
     links='<a href="'+e(related)+'">관련 제작 가이드</a> · ' if related else ''
     source=os.path.relpath(ROOT/n['source'],OUT.parent).replace('\\','/')
@@ -625,7 +625,7 @@ def generate():
     counts=Counter(n['kind'] for n in nodes)
     options=''.join('<option value="'+e(c)+'">'+e(c)+'</option>' for c in cats)
     cards='\n'.join(render_node(n,structs) for n in nodes)
-    html='''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>전체 노드 검색 · Action RogueLike</title><link rel="stylesheet" href="../assets/guide.css"><link rel="stylesheet" href="../assets/node-search.css"></head><body data-guide-ui="catalogue">
+    html='''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>전체 노드 검색 · Action RogueLike</title><link rel="stylesheet" href="../공통자료/guide.css"><link rel="stylesheet" href="../공통자료/node-search.css"></head><body data-guide-ui="catalogue">
 <!-- GUIDE PORTAL START -->'''+navigation(OUT,'common')+'''<!-- GUIDE PORTAL END -->
 <header><div class="wrap"><div class="eyebrow">Action RogueLike · 공통 개발 참고서</div><h1>전체 노드 검색</h1><p class="lead">이름으로 찾고, 펼쳐서 용도 → 연결 대상 → 입력값 → 출력값을 확인합니다.</p><p>현재 프로젝트의 Blueprint 노출 함수·구현 이벤트·디스패처와 구조체 필드를 현재 소스에서 추출했습니다. 언리얼 엔진/플러그인의 모든 기본 노드와 에셋별 사용자 Custom Event·Get/Set 노드까지 검색하는 엔진 전체 사전은 아닙니다.</p><p class="muted">'''+e(' · '.join(f'{k} {v}개' for k,v in counts.items()))+''' · 생성 기준 2026-10-03</p></div></header>
 <main class="wrap"><section class="catalogue-tools" aria-label="노드 검색 필터"><div class="guide-tools"><label for="node-search">노드 이름</label><input id="node-search" type="search" autocomplete="off" placeholder="Apply Stat Modifier, ApplyCombatDamage, On Shield Broken…"><button id="clear-search" type="button">초기화</button></div>
@@ -634,7 +634,7 @@ def generate():
 <p id="search-result" class="search-result" role="status" aria-live="polite"></p></section>
 <p class="guide-contract">띄어쓰기·대소문자 없이도 검색할 수 있습니다. 동일 이름은 Target 타입별로 구분합니다. 초록색 조회 / 호출 / 구현 이벤트 / Bind 디스패처를 구별하세요. 기본값 없는 핀을 0/None으로 써도 안전하다는 뜻은 아닙니다.</p>
 <noscript><p class="note">JavaScript가 꺼져 있습니다. 아래 전체 목록과 브라우저 찾기(Ctrl+F)를 사용하세요.</p></noscript><div id="node-results">'''+cards+'''</div><button id="load-more" type="button" hidden>다음 40개 보기</button>
-</main><footer><div class="wrap"><p>구조체 입력은 통째로 연결하거나 Split Struct Pin / Make로 작성할 수 있습니다. 읽기 전용 결과·핸들은 Break로 읽고 시스템이 발급한 원본을 보관하세요. 오래된 템플릿 노드는 Foundation 시스템과 자동 호환되지 않습니다.</p><p><a href="../../../Scripts/generate_node_search_guide.py">참고서 생성기</a> · <a href="../../Foundation/FOUNDATION_BLUEPRINT_NODE_CATALOG.md">기존 선언 목록</a> · <a href="../precautions/ACTION_LIFECYCLE_GUIDE_KO.html">액션·정리 책임</a></p></div></footer><script src="../assets/node-search.js"></script></body></html>'''
+</main><footer><div class="wrap"><p>구조체 입력은 통째로 연결하거나 Split Struct Pin / Make로 작성할 수 있습니다. 읽기 전용 결과·핸들은 Break로 읽고 시스템이 발급한 원본을 보관하세요. 오래된 템플릿 노드는 Foundation 시스템과 자동 호환되지 않습니다.</p><p><a href="../../../Scripts/generate_node_search_guide.py">참고서 생성기</a> · <a href="../../Foundation/FOUNDATION_BLUEPRINT_NODE_CATALOG.md">기존 선언 목록</a> · <a href="../주의사항/액션핸들_생명주기_정리책임.html">액션·정리 책임</a></p></div></footer><script src="../공통자료/node-search.js"></script></body></html>'''
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(html,encoding='utf-8',newline='\n')
     qa=ROOT/'Saved/GuideQA/node-reference.json';qa.parent.mkdir(parents=True,exist_ok=True)

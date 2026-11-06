@@ -8,7 +8,7 @@
 
 ## 제작자가 먼저 볼 문서
 
-[층·방·소환 제작 HTML 가이드](../../Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html)를 연다. 인터넷/서버 없이 검색·접이식 설명·인쇄를 사용할 수 있다. [전체 노드 검색](../../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html)에도 맵 노드를 반영했다.
+[층·방·소환 제작 HTML 가이드](../../Guides/맵환경/층_방_소환_제작가이드.html)를 연다. 인터넷/서버 없이 검색·접이식 설명·인쇄를 사용할 수 있다. [전체 노드 검색](../../Guides/공통/전체_블루프린트_노드검색.html)에도 맵 노드를 반영했다.
 
 설계 문서에는 제안 당시의 기능명·자료형명이 남아 있다. 실제 노드 이름/핀과 에셋 경로는 위 가이드와 `Source/Action_RogueLike/Public/Map/ARMap…` 선언을 기준으로 한다.
 
@@ -45,7 +45,7 @@
 | `/Game/Game/Maps/System` | `BP_Travel_Checkpoint`, `BP_Travel_NextFloor` |
 | `/Game/Map/BP_RoomManager`, `BP_RoomBase_XY` | 컴포넌트와 호환 어댑터 연결. 원래 그래프 노드/내부 연결 유지 |
 | `Scripts/MapDelivery` | 에셋 조사/제작·원점 보정·실제 PIE·통합 검증 도구 |
-| `Docs/Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html` | 실제 콘텐츠 개발용 단일 HTML |
+| `Docs/Guides/맵환경/층_방_소환_제작가이드.html` | 실제 콘텐츠 개발용 단일 HTML |
 
 신규 에셋은 16개, 기존 변경은 2개다. 재개 뒤 배치 BP3개의 부모 연결을 보완했다. 레벨 파일을 옮기거나 저장하지 않았으며 실행 대상은 기존 `/Game/LevelTestXY`다. 기본 테스트맵/게임모드/플레이어/무기/입력/ArtSource는 이번 맵 구현에서 변경하지 않았다.
 

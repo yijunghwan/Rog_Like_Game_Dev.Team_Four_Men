@@ -1,6 +1,6 @@
 # 플레이어 구르기 애니메이션 이벤트
 
-[접이식 HTML 가이드](../../Guides/common/BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events) · [액션 생명주기 HTML](../../Guides/precautions/ACTION_LIFECYCLE_GUIDE_KO.html#roll-animation-events) · [시작 이벤트 전체 노드 검색](../../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html#node-AARPlayerCharacter-ReceiveRollStarted)
+[접이식 HTML 가이드](../../Guides/공통/기본조작_키배치_참고서.html#roll-animation-events) · [액션 생명주기 HTML](../../Guides/주의사항/액션핸들_생명주기_정리책임.html#roll-animation-events) · [시작 이벤트 전체 노드 검색](../../Guides/공통/전체_블루프린트_노드검색.html#node-AARPlayerCharacter-ReceiveRollStarted)
 
 2026-10-16 사용자 요청으로 AARPlayerCharacter에 추가한 직접 Blueprint 이벤트다. 구르기 실행 요청은 기존 `Try Start Roll`을 그대로 사용한다. 아래 이벤트는 실제 실행을 관찰하는 연출용 알림이며, 별도 공격/액션/보호 판정을 만들지 않는다. 무기 모션용 BP 인터페이스는 이번에 만들지 않았다.
 

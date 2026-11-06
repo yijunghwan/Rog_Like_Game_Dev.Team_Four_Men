@@ -18,6 +18,7 @@ protected:
 	virtual void NativeTick(const FGeometry& Geometry,float DeltaTime) override;
 private:
 	bool bHUDScale=false;
+	TWeakObjectPtr<UWidget> TooltipHost;
 	UPROPERTY(Transient) TObjectPtr<UARRunUIStyle> Theme;
 	UPROPERTY(Transient) FText Description;
 	UPROPERTY(Transient) TObjectPtr<UScaleBox> PixelScale;

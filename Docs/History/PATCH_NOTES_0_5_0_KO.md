@@ -26,7 +26,7 @@
 - `Content/Game/Maps/Authoring/L_RoomAuthoring`에서 방과 배치를 보며 소환점·객체 위치를 조정한다.
 - 타일맵 사본 편집, 메시·스프라이트 장식 추가와 배치 BP 저장을 지원한다.
 - 빈 타일맵 때문에 방 미리보기가 안 나오던 경로를 보완했다.
-- [제작 HTML](../Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html)과 [시각 편집 가이드](../Guides/environment/MAP_VISUAL_AUTHORING_GUIDE_KO.html)를 제공한다.
+- [제작 HTML](../Guides/맵환경/층_방_소환_제작가이드.html)과 [시각 편집 가이드](../Guides/맵환경/방을보면서_배치하는방법.html)를 제공한다.
 
 ### 4. 적 콘텐츠
 

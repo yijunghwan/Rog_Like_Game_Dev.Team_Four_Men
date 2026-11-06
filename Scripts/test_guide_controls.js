@@ -37,7 +37,7 @@ controls['node-search'].value='';
 const windowEvents={};
 const context={document:{body:{hasAttribute:()=>true},getElementById:id=>controls[id]||details().find(el=>el.id===id),querySelectorAll:selector=>selector==='main details.chapter'?[cc,act]:details()},
   location:{hash:''},window:{addEventListener:(name,fn)=>windowEvents[name]=fn},requestAnimationFrame:fn=>fn()};
-vm.runInNewContext(fs.readFileSync(path.join(root,'Docs/Guides/assets/guide.js'),'utf8'),context);
+vm.runInNewContext(fs.readFileSync(path.join(root,'Docs/Guides/공통자료/guide.js'),'utf8'),context);
 const input=controls['node-search'];
 input.value='apply crowd';input.events.input();
 assert.equal(cc.hidden,false);assert.equal(act.hidden,true);assert.equal(cc.children[1].children[0].open,true);

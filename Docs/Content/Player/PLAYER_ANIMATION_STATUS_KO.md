@@ -108,4 +108,4 @@
 
 아이템→플레이어 모션 요청용 BP 인터페이스, 플레이어의 동작/상태 우선순위·핸들별 정리, 이동 방향/조준 방향/구르기 방향 구분, 공속/Player 시간/Pause 대응, 플립북 임포트·피벗·방향 전환·가림 순서의 실제 화면 검증이 남아 있다. 구르기 C++ 알림 완성 및 네이티브 픽셀 시안 제작과 애니메이션 게임 적용 완료는 다르다. 상세 생성/검사 결과는 Git 제외 ArtSource/Characters/Player/Animations/Completion_v18_v01에 보존하며 외부 갤러리는 파생본을 사용한다.
 
-[제작 기준](PLAYER_ANIMATION_SPEC_KO.md) · [현재 신호 확인](PLAYER_BLUEPRINT_SIGNAL_AUDIT_KO.md) · [HTML 가이드](../../Guides/common/BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events)
+[제작 기준](PLAYER_ANIMATION_SPEC_KO.md) · [현재 신호 확인](PLAYER_BLUEPRINT_SIGNAL_AUDIT_KO.md) · [HTML 가이드](../../Guides/공통/기본조작_키배치_참고서.html#roll-animation-events)

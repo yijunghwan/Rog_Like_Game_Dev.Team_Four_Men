@@ -70,7 +70,7 @@
 
 2026-10-16 남은 애니메이션 시안: 프로젝트 밖 [HTML05·06](../../../../Player_Design_Gallery/dist/index.html#completionReview)에 찌르기/경직/사망/내려찍기/차징/시전 각8방향과 피격·무적·확정회피·오라2종·실드·기절·속박·회피 잔상을 추가했다. 기존 대기 승인은 유지하고 새 동작/효과는 미승인·게임 미적용이다.03 평타3은 이제 새 찌르기 몸체를 사용하며 원본 검/검풍/이동 수식은 그대로다. 다른 무기 장면 몸체는 기존 대기, 특수 몸체는 별도 시안으로 확인한다. [최신 현황](PLAYER_ANIMATION_STATUS_KO.md)과 ArtSource/Characters/Player/Animations/Completion_v18_v01의 좌표/생성기/검사를 참고한다.
 
-2026-10-16 가이드/남은 작업 정리: [몸체 모션 제작 현황](PLAYER_ANIMATION_STATUS_KO.md)에 승인된 대기, 베기/반대 베기·달리기·구르기 시안, 미제작 찌르기/피격·경직·사망·상태 효과와 게임 연결을 구분했다. [기본 조작 HTML의 구르기 이벤트](../../Guides/common/BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events)와 [전체 노드 검색](../../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html#node-AARPlayerCharacter-ReceiveRollStarted)에서도 새 C++ 신호를 확인할 수 있다. 무기별 전신 시트를 모두 새로 제작하는 대신 공통 동작을 재사용하는 계획이다.
+2026-10-16 가이드/남은 작업 정리: [몸체 모션 제작 현황](PLAYER_ANIMATION_STATUS_KO.md)에 승인된 대기, 베기/반대 베기·달리기·구르기 시안, 미제작 찌르기/피격·경직·사망·상태 효과와 게임 연결을 구분했다. [기본 조작 HTML의 구르기 이벤트](../../Guides/공통/기본조작_키배치_참고서.html#roll-animation-events)와 [전체 노드 검색](../../Guides/공통/전체_블루프린트_노드검색.html#node-AARPlayerCharacter-ReceiveRollStarted)에서도 새 C++ 신호를 확인할 수 있다. 무기별 전신 시트를 모두 새로 제작하는 대신 공통 동작을 재사용하는 계획이다.
 
 2026-10-16 C++ 구르기 신호 보강: [On Roll Started/Ended/Cancelled 연결 안내](PLAYER_ROLL_EVENTS_KO.md)에 실제 방향·지속시간·거리·액션 핸들 핀과 종료/취소 처리 방법을 정리했다. 사용자 직접 승인으로 구르기 알림 코드만 추가하며 실제 플립북/무기 인터페이스/HTML은 변경하지 않는다. 빌드·자동검사 결과는 현재 작업 기록에 별도 기록한다.
 
@@ -112,6 +112,6 @@
 - [확정 외형·대기 HTML](../../../../Player_Design_Gallery/dist/index.html): 기본 외형과 승인 대기만 기록, 재생/정지/프레임 확인 가능. 다음 결과도 사용자 확정 후 추가한다.
 - [전체 문서 목차](../../README.md).
 - [작업·검사 기록](../../History/작업_기록_검증.md): 실제 제작·적용·검사 결과는 여기에서 관리한다.
-- [CC·경직 가이드](../../Guides/common/CC_STAGGER_GUIDE_KO.html), [피해·실드·회복 가이드](../../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html).
+- [CC·경직 가이드](../../Guides/공통/군중제어_경직_참고서.html), [피해·실드·회복 가이드](../../Guides/공통/피해_회복_노드와공식.html).
 
 이 폴더에는 계획·명세·검사 연결 안내를 둔다. 추후 편집 원본은 ArtSource의 플레이어 전용 위치에 별도 보관하고, 인게임용 에셋은 Content의 기존 아트 구조에 맞춘다. 원본 경로는 실제 제작 전에 확인하며 ArtSource를 Git에 추가하지 않는다. 유물 담당자의 루트 작업 문서는 수정하지 않는다.

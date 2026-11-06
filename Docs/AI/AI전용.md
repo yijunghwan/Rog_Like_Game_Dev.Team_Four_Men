@@ -26,26 +26,26 @@
 프로젝트 내부 링크는 다른 개발자 PC에서도 사용할 수 있도록 상대 경로다. HTML 파일은 브라우저에서 열어 개발 중 참고한다.
 
 - [가이드 메인 페이지](../Guides/가이드%20메인%20페이지.html)
-- [전체 Blueprint 노드 검색](../Guides/common/BLUEPRINT_NODE_SEARCH_KO.html): 노드 용도, Target, 입력·출력 핀, 관련 상세 가이드 검색.
+- [전체 Blueprint 노드 검색](../Guides/공통/전체_블루프린트_노드검색.html): 노드 용도, Target, 입력·출력 핀, 관련 상세 가이드 검색.
 
 | 작업 | 먼저 읽을 문서 |
 | --- | --- |
-| 공통 스탯·효과 | [객체별 스탯](../Guides/common/OBJECT_STAT_GUIDE_KO.html), [스탯 조작·생명주기](../Guides/precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html) |
-| 피해·DOT·실드·회복 | [피해 노드·공식](../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html) |
-| CC·경직 | [CC·경직](../Guides/common/CC_STAGGER_GUIDE_KO.html); 그로기는 적 가이드에서 확인 |
-| 무기·유물·소모품 DA | [아이템 데이터 에셋](../Guides/nsh/ITEM_ASSET_CREATION_GUIDE_KO.html) |
-| 아이템 런타임 | [런타임 기본](../Guides/nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html), [아이템 스킬 제작](../Guides/nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html) |
-| 액션·비용·시간 | [액션 생명주기](../Guides/precautions/ACTION_LIFECYCLE_GUIDE_KO.html), [스킬 우선순위](../Guides/precautions/SKILL_PRIORITY_GUIDE_KO.html), [시간 그룹](../Guides/precautions/TIME_GROUP_GUIDE_KO.html) |
-| 적 클래스 설정 | [적 전체](../Guides/hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html), [상속·디테일 설정](../Guides/hhc/ENEMY_DETAILS_GUIDE_KO.html) |
-| 적 이동·공격 | [적 이동](../Guides/hhc/ENEMY_MOVEMENT_GUIDE_KO.html), [적 액션](../Guides/hhc/ENEMY_ACTION_GUIDE_KO.html), [이동 점검](../Guides/precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html) |
-| 환경·상점·드롭 | [적 스폰](../Guides/environment/ENEMY_SPAWN_GUIDE_KO.html), [아이템 검색](../Guides/environment/ITEM_SEARCH_GUIDE_KO.html), [픽업 소환](../Guides/environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html) |
-| 층·방·배치 제작 | [맵 제작 가이드](../Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html); 현재 제작 루트 `/Game/Game/Maps`, 실행 레벨 `/Game/Game/Maps/Main/LevelTestXY`. 기존 맵 폴더는 보존한다. |
-| 조작키 | [기본 조작](../Guides/common/BASIC_CONTROLS_GUIDE_KO.html) |
+| 공통 스탯·효과 | [객체별 스탯](../Guides/공통/객체별_스탯_가이드.html), [스탯 조작·생명주기](../Guides/주의사항/스탯조작_노드와생명주기.html) |
+| 피해·DOT·실드·회복 | [피해 노드·공식](../Guides/공통/피해_회복_노드와공식.html) |
+| CC·경직 | [CC·경직](../Guides/공통/군중제어_경직_참고서.html); 그로기는 적 가이드에서 확인 |
+| 무기·유물·소모품 DA | [아이템 데이터 에셋](../Guides/아이템제작/아이템_데이터에셋_제작가이드.html) |
+| 아이템 런타임 | [런타임 기본](../Guides/아이템제작/아이템_런타임_기본참고서.html), [아이템 스킬 제작](../Guides/아이템제작/아이템_스킬_런타임참고서.html) |
+| 액션·비용·시간 | [액션 생명주기](../Guides/주의사항/액션핸들_생명주기_정리책임.html), [스킬 우선순위](../Guides/주의사항/스킬_우선순위_비용처리.html), [시간 그룹](../Guides/주의사항/시간그룹_선택과주의점.html) |
+| 적 클래스 설정 | [적 전체](../Guides/적제작/적_블루프린트_제작가이드.html), [상속·디테일 설정](../Guides/적제작/적_상속과_디테일설정.html) |
+| 적 이동·공격 | [적 이동](../Guides/적제작/적_이동_내비메시_참고서.html), [적 액션](../Guides/적제작/적_액션_공격_참고서.html), [이동 점검](../Guides/주의사항/적_이동_주의점과진단.html) |
+| 환경·상점·드롭 | [적 스폰](../Guides/맵환경/적소환_확률_참고서.html), [아이템 검색](../Guides/맵환경/아이템_검색_필터_추첨.html), [픽업 소환](../Guides/맵환경/아이템_유물_픽업소환.html) |
+| 층·방·배치 제작 | [맵 제작 가이드](../Guides/맵환경/층_방_소환_제작가이드.html); 현재 제작 루트 `/Game/Game/Maps`, 실행 레벨 `/Game/Game/Maps/Main/LevelTestXY`. 기존 맵 폴더는 보존한다. |
+| 조작키 | [기본 조작](../Guides/공통/기본조작_키배치_참고서.html) |
 | 플레이어 외형·상태 표시 | [플레이어 디자인](../Content/Player/README.md); 실제 캐릭터 코드·에셋 변경은 별도 승인 범위 확인 |
 
 `Docs/Foundation`은 설계·계약과 과거 기록을 포함한다. 일부 문서의 '구현 전', 테스트 수, 완성도 등은 과거 상태다. 최신 구현 여부를 그 문구만으로 판단하지 않는다. 이전 `Docs/AGENT_HANDOFF_CURRENT.md`는 `Docs/Archive/Local`로 옮긴 로컬 과거 기록이며 팀 공유본에서 제외한다. [과거 문서 보관 안내](../Archive/README_KO.md)와 현재 상태인 [작업 기록·검증](../History/작업_기록_검증.md)을 구분한다. 개별 유물은 [유물 콘텐츠](../Content/Relics/README.md), 엑스칼리버는 [전용 인계](../Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md)를 추가로 읽는다. 엑스칼리버 외부 제작 도구는 Git clone에 포함되지 않는다.
 
-NPC 서비스 제작은 [한국어 HTML](../Guides/environment/NPC_SERVICE_GUIDE_KO.html)과 [AI·개발자용 MD](../Guides/environment/NPC_SERVICE_GUIDE_KO.md)를 추가로 읽는다. 신규 서비스/대사 컴포넌트와 기존 화면 경로를 구분하고 실제 완료 여부는 구현 진행 기록을 확인한다.
+NPC 서비스 제작은 [한국어 HTML](../Guides/맵환경/상점_진화_성소_대사_제작안내.html)과 [AI·개발자용 MD](../Guides/맵환경/NPC_SERVICE_GUIDE_KO.md)를 추가로 읽는다. 신규 서비스/대사 컴포넌트와 기존 화면 경로를 구분하고 실제 완료 여부는 구현 진행 기록을 확인한다.
 
 ## 3. 역할과 폴더 구조
 

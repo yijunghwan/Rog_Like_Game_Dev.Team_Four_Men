@@ -15,36 +15,42 @@ GUIDES = ROOT / 'Docs/Guides'
 HOME_NAME = '가이드 메인 페이지.html'
 GUIDE_HOME = GUIDES / HOME_NAME
 PAGES = [
-    ('common', 'common/BASIC_CONTROLS_GUIDE_KO.html', '기본 조작', '기본 키 배치·중복 지정과 충돌 주의·키 추가/변경 문의'),
-    ('common', 'common/BLUEPRINT_NODE_SEARCH_KO.html', '전체 노드 검색', '프로젝트 노드·이벤트 이름 검색과 입력·출력·구조체 설명'),
-    ('common', 'common/OBJECT_STAT_GUIDE_KO.html', '스탯', '객체별 스탯·공식·기본값과 현재 자원'),
-    ('common', 'common/DAMAGE_NODES_FORMULA_GUIDE_KO.html', '피해·회복', '직접 피해·DOT·실드·회복·계산 공식'),
-    ('common', 'common/CC_STAGGER_GUIDE_KO.html', 'CC·경직', '기절·속박·경직·강인함·면역'),
-    ('item', 'nsh/ITEM_ASSET_CREATION_GUIDE_KO.html', '데이터 에셋', '아이템 DA 항목·타입·스킬 정의'),
-    ('item', 'nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html', '런타임 기본', '등록·해제·아이템 타이머·효과·픽업 연결'),
-    ('item', 'nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html', '아이템 스킬', '사전 조건·실행·액션 타이머·취소·종료'),
-    ('enemy', 'hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html', '적 전체 가이드', '기본 설정·대상·그로기·사망·실드 이벤트'),
-    ('enemy', 'hhc/ENEMY_DETAILS_GUIDE_KO.html', '적 디테일 설정', '상속 설정·Combat Team·AI·충돌·스탯·그로기 사용'),
-    ('enemy', 'hhc/ENEMY_MOVEMENT_GUIDE_KO.html', '적 이동', 'NavMesh 담당·문의·컨트롤러·추적·정지'),
-    ('enemy', 'hhc/ENEMY_ACTION_GUIDE_KO.html', '적 액션', '직접 액션 시작·공격 타이머·취소·종료'),
-    ('environment', 'environment/ENEMY_SPAWN_GUIDE_KO.html', '적 스폰', '적 클래스 생성·확률·가중치·실패 처리'),
-    ('environment', 'environment/MAP_CONTENT_CREATION_GUIDE_KO.html', '층·방·소환 제작', '층/방 DA·배치 BP·웨이브·추가 소환·보상·재방문 제작 순서'),
-    ('environment', 'environment/WORLD_REWARD_CHEST_GUIDE_KO.html', '월드 보상 상자', '종류 선택 BP·상자 보상·F·방 클리어·재방문 보존'),
-    ('environment', 'environment/NPC_SERVICE_GUIDE_KO.html', 'NPC 상품·서비스·대사', '상점 그룹·구매/리롤·무료 진화·성소·조건 대사·정지/인벤토리·재방문'),
-    ('environment', 'environment/ITEM_SEARCH_GUIDE_KO.html', '아이템 검색', 'DA 검색·소유 제외·중복 없이 N개 추첨'),
-    ('environment', 'environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html', '픽업 소환', 'DA 결과→픽업 생성·여러 외형 선택'),
-    ('precautions', 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html', '액션 생명주기', '핸들·자동 정리·타이머·취소 이벤트 책임'),
-    ('precautions', 'precautions/SKILL_PRIORITY_GUIDE_KO.html', '스킬 우선순위', '같은 우선순위 묶음·누적 비용·중단 규칙'),
-    ('precautions', 'precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html', '이동 주의점', '경로/직선 혼동·CC 중단·반복 요청·실패 진단'),
-    ('precautions', 'precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html', '스탯 조작·수명', '일반/아이템/액션 귀속·Permanent Flat·제거·스택'),
-    ('precautions', 'precautions/TIME_GROUP_GUIDE_KO.html', '시간 그룹', 'World·Player 선택·슬로모션·타이머 제어·기존 그래프 호환'),
+    ('common', '공통/기본조작_키배치_참고서.html', '기본 조작', '기본 키 배치·중복 지정과 충돌 주의·키 추가/변경 문의'),
+    ('common', '공통/전체_블루프린트_노드검색.html', '전체 노드 검색', '프로젝트 노드·이벤트 이름 검색과 입력·출력·구조체 설명'),
+    ('common', '공통/객체별_스탯_가이드.html', '스탯', '객체별 스탯·공식·기본값과 현재 자원'),
+    ('common', '공통/피해_회복_노드와공식.html', '피해·회복', '직접 피해·DOT·실드·회복·계산 공식'),
+    ('common', '공통/군중제어_경직_참고서.html', 'CC·경직', '기절·속박·경직·강인함·면역'),
+    ('item', '아이템제작/아이템_데이터에셋_제작가이드.html', '데이터 에셋', '아이템 DA 항목·타입·스킬 정의'),
+    ('item', '아이템제작/아이템_런타임_기본참고서.html', '런타임 기본', '등록·해제·아이템 타이머·효과·픽업 연결'),
+    ('item', '아이템제작/아이템_스킬_런타임참고서.html', '아이템 스킬', '사전 조건·실행·액션 타이머·취소·종료'),
+    ('enemy', '적제작/적_블루프린트_제작가이드.html', '적 전체 가이드', '기본 설정·대상·그로기·사망·실드 이벤트'),
+    ('enemy', '적제작/적_상속과_디테일설정.html', '적 디테일 설정', '상속 설정·Combat Team·AI·충돌·스탯·그로기 사용'),
+    ('enemy', '적제작/적_이동_내비메시_참고서.html', '적 이동', 'NavMesh 담당·문의·컨트롤러·추적·정지'),
+    ('enemy', '적제작/적_액션_공격_참고서.html', '적 액션', '직접 액션 시작·공격 타이머·취소·종료'),
+    ('environment', '맵환경/적소환_확률_참고서.html', '적 스폰', '적 클래스 생성·확률·가중치·실패 처리'),
+    ('environment', '맵환경/층_방_소환_제작가이드.html', '층·방·소환 제작', '층/방 DA·배치 BP·웨이브·추가 소환·보상·재방문 제작 순서'),
+    ('environment', '맵환경/월드_보상상자_제작안내.html', '월드 보상 상자', '종류 선택 BP·상자 보상·F·방 클리어·재방문 보존'),
+    ('environment', '맵환경/상점_진화_성소_대사_제작안내.html', 'NPC 상품·서비스·대사', '상점 그룹·구매/리롤·무료 진화·성소·조건 대사·정지/인벤토리·재방문'),
+    ('environment', '맵환경/아이템_검색_필터_추첨.html', '아이템 검색', 'DA 검색·소유 제외·중복 없이 N개 추첨'),
+    ('environment', '맵환경/아이템_유물_픽업소환.html', '픽업 소환', 'DA 결과→픽업 생성·여러 외형 선택'),
+    ('precautions', '주의사항/액션핸들_생명주기_정리책임.html', '액션 생명주기', '핸들·자동 정리·타이머·취소 이벤트 책임'),
+    ('precautions', '주의사항/스킬_우선순위_비용처리.html', '스킬 우선순위', '같은 우선순위 묶음·누적 비용·중단 규칙'),
+    ('precautions', '주의사항/적_이동_주의점과진단.html', '이동 주의점', '경로/직선 혼동·CC 중단·반복 요청·실패 진단'),
+    ('precautions', '주의사항/스탯조작_노드와생명주기.html', '스탯 조작·수명', '일반/아이템/액션 귀속·Permanent Flat·제거·스택'),
+    ('precautions', '주의사항/시간그룹_선택과주의점.html', '시간 그룹', 'World·Player 선택·슬로모션·타이머 제어·기존 그래프 호환'),
+    ('common', '공통/아이템설명_대사_문법안내.html', '설명·대사 문법', '입력 문법과 실제 인게임 표시·색상·그림·세트 개수와 활성 단계'),
+    ('common', '공통/위젯_디자이너_편집안내.html', '위젯 디자인 편집', '화면별 위젯 BP 위치·폰트·배치·여백·클릭 연출 편집'),
+    ('item', '아이템제작/구현유물_132종_상세설명.html', '구현 유물 상세', '현재 구현된 유물의 효과·세트와 제작 내용'),
+    ('enemy', '적제작/기본적_고블린_제작순서.html', '기본 적 제작 순서', '기본 적·공격 범위·고블린의 실제 노드 연결 순서'),
+    ('environment', '맵환경/방을보면서_배치하는방법.html', '방 시각 배치', '제작용 레벨에서 방 템플릿과 적·NPC·소환점을 보며 배치'),
+    ('environment', '맵환경/유물세트_설명과_도트커서.html', '세트 설명·커서', '추가 태그와 세트 문법·도트 커서 그림과 클릭 기준점'),
 ]
 CATEGORIES = [('common','공통'),('item','아이템'),('enemy','적'),('environment','환경'),('precautions','주의점')]
-MOVE_MAP = {GUIDES/'OBJECT_STAT_GUIDE_KO.html': GUIDES/'common/OBJECT_STAT_GUIDE_KO.html',
-            GUIDES/'DAMAGE_NODES_FORMULA_GUIDE_KO.html': GUIDES/'common/DAMAGE_NODES_FORMULA_GUIDE_KO.html',
+MOVE_MAP = {GUIDES/'객체별_스탯_가이드.html': GUIDES/'공통/객체별_스탯_가이드.html',
+            GUIDES/'피해_회복_노드와공식.html': GUIDES/'공통/피해_회복_노드와공식.html',
             GUIDES/'index.html': GUIDE_HOME,
-            GUIDES/'GUN_BLUEPRINT_EXAMPLE_KO.md': GUIDES/'nsh/GUN_BLUEPRINT_EXAMPLE_KO.md',
-            GUIDES/'TEST_ENEMY_BLUEPRINT_KO.md': GUIDES/'hhc/TEST_ENEMY_BLUEPRINT_KO.md'}
+            GUIDES/'GUN_BLUEPRINT_EXAMPLE_KO.md': GUIDES/'아이템제작/GUN_BLUEPRINT_EXAMPLE_KO.md',
+            GUIDES/'TEST_ENEMY_BLUEPRINT_KO.md': GUIDES/'적제작/TEST_ENEMY_BLUEPRINT_KO.md'}
 ANCHOR_MAP = {}
 
 def rel(source, target):
@@ -108,18 +114,18 @@ def page(url, category, title, lead, sections, sources=()):
     path = GUIDES/url
     toc = ''.join(link('#'+key, text) for key,text,_ in sections)
     footer = ' · '.join(link(rel(path, ROOT/source), label) for source,label in sources)
-    patch_pages = {'common/DAMAGE_NODES_FORMULA_GUIDE_KO.html', 'hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html', 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html'}
+    patch_pages = {'공통/피해_회복_노드와공식.html', '적제작/적_블루프린트_제작가이드.html', '주의사항/액션핸들_생명주기_정리책임.html'}
     patch_note = '<p class="note" id="callback-safety-patch"><strong>2026-10-09 공통 안전성 보강:</strong> 기존 피해·사망 이벤트의 결과 Hit Context에서 타격 당시 위치·회전·속도와 공격 출처를 읽을 수 있습니다. 액션 생성/보호 효과 적용 중 취소, 비용 콜백의 아이템 제거, 소모품 슬롯 재진입도 보호합니다. <a href="../../Foundation/COMMON_CALLBACK_SAFETY_PATCH.md">새 결과 필드·연결 방법·콜백 처리 계약</a>을 확인하세요.</p>' if str(url).replace('\\', '/') in patch_pages else ''
     return f'''<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · Action RogueLike</title><link rel="stylesheet" href="{rel(path,GUIDES/'assets/guide.css')}"></head>
+<title>{title} · Action RogueLike</title><link rel="stylesheet" href="{rel(path,GUIDES/'공통자료/guide.css')}"></head>
 <body data-guide-ui="shared"><!-- GUIDE PORTAL START -->{navigation(path,category)}<!-- GUIDE PORTAL END -->
 <header><div class="wrap"><div class="eyebrow">Action RogueLike · 개발자 참고서 · 2026-10-04</div><h1>{title}</h1><p class="lead">{lead}</p><p class="guide-contract">노드의 용도 → 연결 대상 → 입력·출력 → 정리 책임 순서로 확인합니다. 구조체는 설명 아래에서 펼쳐 보거나 Blueprint의 Split Struct Pin / Make 노드로 연결할 수 있습니다.</p></div></header>
 <nav class="local-toc" aria-label="이 문서 목차"><div class="wrap">{toc}</div></nav>
 <main class="wrap"><div class="guide-tools"><label for="node-search">노드·내용 찾기</label><input id="node-search" type="search" placeholder="노드 이름, 핀, 증상…" autocomplete="off"><button id="clear-search" type="button">검색 지우기</button><button id="expand-all" type="button">모두 펼치기</button><button id="collapse-all" type="button">모두 접기</button></div><p id="search-result" class="search-result" role="status" aria-live="polite"></p>
 {''.join(html for _,_,html in sections)}
 {patch_note}
-</main><footer><div class="wrap"><p>게임 코드·에셋을 자동 수정하지 않는 개발 참고서입니다. 엔진 기본 노드와 프로젝트 AR 노드를 구분하고, 실제 레벨에서 성공·실패·취소를 검증하세요.</p><p>{footer}</p></div></footer><script src="{rel(path,GUIDES/'assets/guide.js')}"></script></body></html>'''
+</main><footer><div class="wrap"><p>게임 코드·에셋을 자동 수정하지 않는 개발 참고서입니다. 엔진 기본 노드와 프로젝트 AR 노드를 구분하고, 실제 레벨에서 성공·실패·취소를 검증하세요.</p><p>{footer}</p></div></footer><script src="{rel(path,GUIDES/'공통자료/guide.js')}"></script></body></html>'''
 
 def save(url, text):
     path = GUIDES/url
@@ -159,12 +165,12 @@ def build_controls():
                     ('중복 지정 시 확인', '한 번 누를 때 기존 이동·상호작용·슬롯 사용·무기 스킬 중 어떤 동작들이 요청되는지 확인합니다. 예를 들어 F에 스킬을 추가하면 상호작용 입력과 겹칠 수 있습니다.'),
                     ('공유 입력의 스킬 우선순위', '같은 스킬 요청에 포함된 스킬들은 시스템의 우선순위·조건·비용 규칙으로 판단됩니다. 별개의 상호작용이나 슬롯 입력까지 이 우선순위가 자동으로 통합하는 것은 아닙니다.'),
                     ('동작 검증', '단독 사용과 중복 지정 상태를 모두 테스트하세요. UI를 열었을 때와 비용 부족·쿨타임·CC 중에도 의도한 입력만 실행되는지 확인합니다.')])
-            + '<p><a href="../precautions/SKILL_PRIORITY_GUIDE_KO.html#rule">공유 스킬 입력의 우선순위·비용 규칙</a></p>')),
+            + '<p><a href="../주의사항/스킬_우선순위_비용처리.html#rule">공유 스킬 입력의 우선순위·비용 규칙</a></p>')),
         ('contact', '키 추가·변경·건의', chapter('contact', '키 정책 문의',
             note('<strong>키를 추가하거나 변경하고 싶거나, 조작 키에 대한 건의가 있으면 이정환에게 문의하세요.</strong>', 'good')
             + '<p>원하는 키와 용도, 기존 키와의 중복 여부를 함께 알려주세요.</p>', opened=True)),
     ]
-    save('common/BASIC_CONTROLS_GUIDE_KO.html', page('common/BASIC_CONTROLS_GUIDE_KO.html', 'common',
+    save('공통/기본조작_키배치_참고서.html', page('공통/기본조작_키배치_참고서.html', 'common',
         '기본 조작 · 키 배치 참고서', '기본 키를 확인하고, 추가 지정과 충돌 주의사항을 확인합니다.', sections))
 
 def build_cc():
@@ -174,17 +180,17 @@ def build_cc():
         ('Stun · 기절','이동/구르기/새 스킬을 차단하고, 기존 액션에 Stun 사유의 취소를 요청합니다. 개별 액션의 취소 규칙을 따릅니다.'),
         ('Root · 속박','일반 이동/구르기를 막고 진행 중인 구르기를 취소합니다. 일반 스킬 전체를 기절처럼 취소하지는 않습니다.'),
         ('Stagger · 경직','타격의 최종 경직 수치가 저항보다 클 때 발동할 수 있습니다. 슈퍼아머·면역·대상 설정도 확인합니다.'),
-        ('Groggy · 그로기','게이지 소진 반응과 복구는 적 콘텐츠에서 설계합니다. <a href="../hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html#groggy">적 가이드의 그로기·이벤트</a>에서 설명합니다.')]),True)))
+        ('Groggy · 그로기','게이지 소진 반응과 복구는 적 콘텐츠에서 설계합니다. <a href="../적제작/적_블루프린트_제작가이드.html#groggy">적 가이드의 그로기·이벤트</a>에서 설명합니다.')]),True)))
     s.append(('apply-cc','간편 CC',chapter('apply-cc','DA 없이 기절·속박 적용',node('apply-crowd-control','Apply Crowd Control','Actor에게 기절 또는 속박을 지정한 시간 동안 적용합니다. 상태 DA를 만들 필요가 없는 간편 노드입니다.',pins([
         ('Target','상태를 받을 Actor. Status Effect Component를 가진 유효한 전투 대상이 필요합니다.'),('CC Type','Stun / Root 선택.'),('Duration','초 단위 양수, 기본 1초. 0·음수·비유한 값은 실패합니다.'),('Affected By Tenacity','기본 체크됨. 강인함에 따라 이번 요청의 지속시간을 줄입니다. 정확한 고정 시간을 의도하면 해제하지만 CC 면역까지 무시하지는 않습니다.'),('Success / Return Value','적용·갱신 성공 Bool / 상태 핸들. 성공했을 때만 핸들을 저장합니다.'),('고급 핀','Source: 출처 정보. Failure Reason: 실패 이유. Applied Duration: 이번 요청의 강인함 적용 후 시간이며 현재 남은 시간이 아닙니다.')])+note('같은 상태 태그는 중복 층 대신 더 긴 남은 시간으로 갱신하며 기존 핸들을 재사용합니다. 짧은 요청으로 기존 상태의 규칙이 바뀐다고 가정하지 마세요.')+node('cc-source','Source 구조체','상태 출처를 기록합니다. 취소될 액션의 핸들 또는 CC 종류 자체는 아닙니다.',pins([('Category','Weapon / Relic / Other 등 출처 분류.'),('Source Id','콘텐츠가 정한 효과 출처 이름.'),('Display Name','표시용 이름. 효과 식별 키가 아닙니다.')]),'구조체'), 'AR | Combat | CC'))))
     s.append(('stagger','경직 연결',chapter('stagger','직접 피해 결과 → 경직',node('result-stagger','Apply Stagger Damage From Result','Apply Combat Damage의 결과를 그대로 받아 실제 적용된 타격에 경직 피해를 추가합니다. HP 피해를 다시 주지 않으며, 회피·차단·동일 Damage Name 제한으로 무시된 결과는 처리하지 않습니다.',pins([
-        ('흰 실행선 / Damage Result','Apply Combat Damage 실행 출력 → 이 노드 실행 입력. 피해 Return Value → Damage Result.'),('Base Stagger Damage','타격의 기본 경직 수치. 0이면 경직 시도 없음.'),('Stagger Multiplier','경직 배율, 기본 1.'),('고급 Source / Effect Name','경직 요청의 출처·효과 이름. 타격별 중복 방지 키가 아닙니다.'),('Return Value','경직 요청 결과 구조체. Valid Request / Staggered / Blocked By Super Armor 등 결과 확인.')])+'<div class="flow">Apply Combat Damage → Apply Stagger Damage From Result<br>Damage Return Value ─→ Damage Result</div>'+note('같은 성공 결과로 경직은 타격당 한 번만 연결합니다. 그로기는 피해 Request → Apply Groggy Damage 체크에서 실제 체력 감소량을 기준으로 자동 적용합니다. 경직 노드에 별도 그로기 피해량 입력은 없습니다. DOT는 피해 가이드의 독립 경직 옵션을 사용하세요.')+'<p><a href="DAMAGE_NODES_FORMULA_GUIDE_KO.html#stagger-result">피해 가이드의 상세 핀·DOT 연결</a></p>'))))
+        ('흰 실행선 / Damage Result','Apply Combat Damage 실행 출력 → 이 노드 실행 입력. 피해 Return Value → Damage Result.'),('Base Stagger Damage','타격의 기본 경직 수치. 0이면 경직 시도 없음.'),('Stagger Multiplier','경직 배율, 기본 1.'),('고급 Source / Effect Name','경직 요청의 출처·효과 이름. 타격별 중복 방지 키가 아닙니다.'),('Return Value','경직 요청 결과 구조체. Valid Request / Staggered / Blocked By Super Armor 등 결과 확인.')])+'<div class="flow">Apply Combat Damage → Apply Stagger Damage From Result<br>Damage Return Value ─→ Damage Result</div>'+note('같은 성공 결과로 경직은 타격당 한 번만 연결합니다. 그로기는 피해 Request → Apply Groggy Damage 체크에서 실제 체력 감소량을 기준으로 자동 적용합니다. 경직 노드에 별도 그로기 피해량 입력은 없습니다. DOT는 피해 가이드의 독립 경직 옵션을 사용하세요.')+'<p><a href="피해_회복_노드와공식.html#stagger-result">피해 가이드의 상세 핀·DOT 연결</a></p>'))))
     s.append(('resistance','저항·면역',chapter('resistance','강인함·경직 저항·슈퍼아머·CC 면역',pins([
-        ('Tenacity · 강인함','CC 지속시간 감소에 사용합니다. 체크된 유한 스탯 효과의 지속시간에도 적용할 수 있습니다. 경직 저항과 다른 값입니다.'),('Stagger Resistance · 경직 저항','최종 경직 피해가 이 값보다 <strong>클 때</strong> 경직이 가능합니다. 같으면 발동하지 않습니다. 경직 시간 자체를 강인함으로 줄이는 구조는 아닙니다.'),('Super Armor · 슈퍼아머','경직 발동을 막는 핸들 기반 효과. 기절·속박·그로기까지 모두 막는 통합 면역이 아닙니다.'),('CC Immunity · CC 면역','새 기절·속박 등 CC 적용을 막습니다. 이미 걸린 상태를 자동 제거하지는 않습니다.')])+node('guarantee-ownership','Apply Super Armor / Apply CC Immunity','일반 Actor 대상 효과입니다. 액션 동안만 보장하려면 Apply Action 계열, 아이템 보유 동안이면 Apply Item 계열을 선택합니다.',pins([('일반 Target / Spec','실제 대상 Actor / Duration과 Source. 성공 핸들을 보관해 대응 Remove 노드로 조기 제거합니다.'),('액션 귀속','Action Component + Action Handle. 액션 종료·취소 때 회수.'),('아이템 귀속','런타임 Self. 아이템 해제 때 회수.')])+'<p><a href="../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#owned-resources">액션 귀속과 자동 정리</a></p>'))))
+        ('Tenacity · 강인함','CC 지속시간 감소에 사용합니다. 체크된 유한 스탯 효과의 지속시간에도 적용할 수 있습니다. 경직 저항과 다른 값입니다.'),('Stagger Resistance · 경직 저항','최종 경직 피해가 이 값보다 <strong>클 때</strong> 경직이 가능합니다. 같으면 발동하지 않습니다. 경직 시간 자체를 강인함으로 줄이는 구조는 아닙니다.'),('Super Armor · 슈퍼아머','경직 발동을 막는 핸들 기반 효과. 기절·속박·그로기까지 모두 막는 통합 면역이 아닙니다.'),('CC Immunity · CC 면역','새 기절·속박 등 CC 적용을 막습니다. 이미 걸린 상태를 자동 제거하지는 않습니다.')])+node('guarantee-ownership','Apply Super Armor / Apply CC Immunity','일반 Actor 대상 효과입니다. 액션 동안만 보장하려면 Apply Action 계열, 아이템 보유 동안이면 Apply Item 계열을 선택합니다.',pins([('일반 Target / Spec','실제 대상 Actor / Duration과 Source. 성공 핸들을 보관해 대응 Remove 노드로 조기 제거합니다.'),('액션 귀속','Action Component + Action Handle. 액션 종료·취소 때 회수.'),('아이템 귀속','런타임 Self. 아이템 해제 때 회수.')])+'<p><a href="../주의사항/액션핸들_생명주기_정리책임.html#owned-resources">액션 귀속과 자동 정리</a></p>'))))
     s.append(('stat-cc','스탯 효과',chapter('stat-cc','스탯으로 구현한 둔화 등 · 강인함 체크만',
-        '<p>스탯 조정으로 둔화 같은 효과를 구현한다면 <code>Apply Stat Modifier</code> 또는 해당 귀속 노드의 <strong>Spec Affected By Tenacity</strong>를 체크하여 유한 지속시간에 강인함을 적용할 수 있습니다.</p><p>세부 필드·시간 계산·수명·제거는 <a href="../precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html#tenacity">스탯 조작·생명주기의 강인함 항목</a>을 보세요. 여기서는 어떤 체크를 쓰는지만 안내합니다. 스탯 변경 자체가 Stun/Root 상태를 등록하는 것은 아닙니다.</p>')))
-    s.append(('removed','해제·취소',chapter('removed','상태 해제와 액션 취소 알림',node('remove-status','Remove Status Effect','저장한 정확한 상태 핸들로 상태를 조기 제거합니다.',pins([('Target','상태를 보유한 Actor.'),('Handle','Apply Crowd Control의 성공 Return Value.'),('Return Value','제거 성공 Bool. 이미 만료된 핸들은 실패할 수 있습니다.')]))+node('status-event','On Status Removed','실제로 상태가 사라졌을 때 후처리합니다. ARBaseCharacter 자식에서는 직접 이벤트를 놓을 수 있습니다.',pins([('Status','제거된 상태 구조체. Handle을 자신이 저장한 상태 핸들과 비교하여 자신의 효과만 처리합니다.')]))+node('cancel-event','On Item Skill Cancelled / On Action Cancelled','경직·기절이 실제 액션 취소로 이어진 경우 실행별 콘텐츠 정리를 받는 알림입니다.',cleanup('item')+'<p><a href="../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#cancel-events">캐릭터/아이템 이벤트 구분과 타이머 정리</a></p>','이벤트'))))
-    save('common/CC_STAGGER_GUIDE_KO.html',page('common/CC_STAGGER_GUIDE_KO.html','common','CC·경직 참고서','간편 기절·속박, 피해 뒤 경직 연결, 저항과 면역을 필요한 항목만 펼쳐 확인합니다. 그로기 소진·복구는 적 가이드에서 다룹니다.',s,[(COMBAT,'CC·경직 노드'),('Source/Action_RogueLike/Private/Foundation/Components/ARStaggerComponent.cpp','경직 계산'),('Source/Action_RogueLike/Private/Foundation/Components/ARStatusEffectComponent.cpp','상태·강인함')]))
+        '<p>스탯 조정으로 둔화 같은 효과를 구현한다면 <code>Apply Stat Modifier</code> 또는 해당 귀속 노드의 <strong>Spec Affected By Tenacity</strong>를 체크하여 유한 지속시간에 강인함을 적용할 수 있습니다.</p><p>세부 필드·시간 계산·수명·제거는 <a href="../주의사항/스탯조작_노드와생명주기.html#tenacity">스탯 조작·생명주기의 강인함 항목</a>을 보세요. 여기서는 어떤 체크를 쓰는지만 안내합니다. 스탯 변경 자체가 Stun/Root 상태를 등록하는 것은 아닙니다.</p>')))
+    s.append(('removed','해제·취소',chapter('removed','상태 해제와 액션 취소 알림',node('remove-status','Remove Status Effect','저장한 정확한 상태 핸들로 상태를 조기 제거합니다.',pins([('Target','상태를 보유한 Actor.'),('Handle','Apply Crowd Control의 성공 Return Value.'),('Return Value','제거 성공 Bool. 이미 만료된 핸들은 실패할 수 있습니다.')]))+node('status-event','On Status Removed','실제로 상태가 사라졌을 때 후처리합니다. ARBaseCharacter 자식에서는 직접 이벤트를 놓을 수 있습니다.',pins([('Status','제거된 상태 구조체. Handle을 자신이 저장한 상태 핸들과 비교하여 자신의 효과만 처리합니다.')]))+node('cancel-event','On Item Skill Cancelled / On Action Cancelled','경직·기절이 실제 액션 취소로 이어진 경우 실행별 콘텐츠 정리를 받는 알림입니다.',cleanup('item')+'<p><a href="../주의사항/액션핸들_생명주기_정리책임.html#cancel-events">캐릭터/아이템 이벤트 구분과 타이머 정리</a></p>','이벤트'))))
+    save('공통/군중제어_경직_참고서.html',page('공통/군중제어_경직_참고서.html','common','CC·경직 참고서','간편 기절·속박, 피해 뒤 경직 연결, 저항과 면역을 필요한 항목만 펼쳐 확인합니다. 그로기 소진·복구는 적 가이드에서 다룹니다.',s,[(COMBAT,'CC·경직 노드'),('Source/Action_RogueLike/Private/Foundation/Components/ARStaggerComponent.cpp','경직 계산'),('Source/Action_RogueLike/Private/Foundation/Components/ARStatusEffectComponent.cpp','상태·강인함')]))
 
 def build_priority():
     s=[]
@@ -194,13 +200,13 @@ def build_priority():
     s.append(('cost','누적 비용',chapter('cost','묶음 비용 합산 · 앞선 비용까지 포함',
         '<div class="flow">후보 정렬 → 같은 우선순위 조건 검사 → 묶음 비용 합산<br>현재 자원 ≥ 앞선 예약 비용 + 묶음 비용 ?<br>예: 묶음 추가 → 다음 우선순위 / 아니오: 중단 → 앞서 통과한 묶음만 실행</div>'+note('모든 우선순위의 비용을 처음부터 한꺼번에 합산해서 전부 거절하는 구조도, 같은 묶음에서 가능한 스킬만 실행하는 구조도 아닙니다.')+
         '<div class="scroll"><table><thead><tr><th>보유 마나 100</th><th>묶음 비용</th><th>판정</th></tr></thead><tbody><tr><td>우선순위 0 · A20 + B20</td><td>40</td><td>통과, 40 예약</td></tr><tr><td>우선순위 1 · C35 + D35</td><td>70</td><td>누적110이므로 묶음 전체 거절</td></tr><tr><td>우선순위 2 · E5</td><td>5</td><td>1에서 중단했으므로 검사하지 않음</td></tr></tbody></table></div><p>최종 A와 B만 시작하며 마나40 소비. 마나와 스태미나는 별개로 검사하며 한 자원이라도 부족하면 묶음이 실패합니다.</p>')))
-    s.append(('preflight','사전 조건',chapter('preflight','Can Execute Item Skill · 사용자 정의 조건',node('can-execute','Can Execute Item Skill','DA 자원 비용 외의 조건을 실행 전에 판단하는 BP 함수 오버라이드입니다. 탄약·대상·자체 변수 등을 조회하고 Bool을 반환합니다.',pins([('Skill Id','검사 중인 아이템 내부 스킬 이름. 스킬별 조건을 분기합니다.'),('Return Value','True면 이 조건 통과. 이후 공통 검사까지 모두 통과해야 실제 실행됩니다.'),('Failure Tag','선택적인 실패 이유. 자동 HUD 출력 기능은 아닙니다.')])+note('읽기 전용으로 작성합니다. 여기서 비용 차감·스택 소비·효과 적용·타이머 시작을 하지 마세요. DA 비용 외 탄약 소비는 실행 시 별도로 성공 여부를 확인해야 합니다.')+'<p><a href="../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html#can-execute">오버라이드 만드는 단계와 핀 연결</a></p>','함수 오버라이드'))))
+    s.append(('preflight','사전 조건',chapter('preflight','Can Execute Item Skill · 사용자 정의 조건',node('can-execute','Can Execute Item Skill','DA 자원 비용 외의 조건을 실행 전에 판단하는 BP 함수 오버라이드입니다. 탄약·대상·자체 변수 등을 조회하고 Bool을 반환합니다.',pins([('Skill Id','검사 중인 아이템 내부 스킬 이름. 스킬별 조건을 분기합니다.'),('Return Value','True면 이 조건 통과. 이후 공통 검사까지 모두 통과해야 실제 실행됩니다.'),('Failure Tag','선택적인 실패 이유. 자동 HUD 출력 기능은 아닙니다.')])+note('읽기 전용으로 작성합니다. 여기서 비용 차감·스택 소비·효과 적용·타이머 시작을 하지 마세요. DA 비용 외 탄약 소비는 실행 시 별도로 성공 여부를 확인해야 합니다.')+'<p><a href="../아이템제작/아이템_스킬_런타임참고서.html#can-execute">오버라이드 만드는 단계와 핀 연결</a></p>','함수 오버라이드'))))
     s.append(('commit','실행·환불',chapter('commit','통과 뒤 거래와 실행 · 실패 시 구분',
         '<p>통과한 후보의 총 비용을 지불하고 액션들을 시작한 뒤 쿨타임을 기록하여 <code>Execute Item Skill</code>을 호출합니다. 같은 우선순위는 원자적으로 승인하는 단위이지 BP 효과를 문자 그대로 동시에 실행하는 스레드라는 뜻이 아닙니다.</p>'+pins([
-        ('액션 시작 거래 실패','최종 액션 시작 중 실패하면 이미 시작한 핸들을 취소하고 거래 비용을 돌려주는 방어 경로가 있습니다. 이 경우 앞서 통과한 묶음도 실행 확정된 것이 아닙니다.'),('Execute Item Skill 이후 콘텐츠 실패','이미 지불한 비용과 기록한 쿨타임은 자동 환불되지 않습니다. 효과가 실패했어도 받은 액션의 정상 종료/취소 책임은 남습니다.'),('실행 중 취소','경직·기절 등으로 취소되어도 자동 비용/쿨타임 환불을 뜻하지 않습니다.'),('활성 스킬 그룹','현재 시스템은 활성 그룹이 남아 있으면 새 스킬 요청을 차단합니다. End Action 누락을 확인하세요.')])+'<p><a href="ACTION_LIFECYCLE_GUIDE_KO.html">실행·종료·취소 생명주기</a></p>')))
+        ('액션 시작 거래 실패','최종 액션 시작 중 실패하면 이미 시작한 핸들을 취소하고 거래 비용을 돌려주는 방어 경로가 있습니다. 이 경우 앞서 통과한 묶음도 실행 확정된 것이 아닙니다.'),('Execute Item Skill 이후 콘텐츠 실패','이미 지불한 비용과 기록한 쿨타임은 자동 환불되지 않습니다. 효과가 실패했어도 받은 액션의 정상 종료/취소 책임은 남습니다.'),('실행 중 취소','경직·기절 등으로 취소되어도 자동 비용/쿨타임 환불을 뜻하지 않습니다.'),('활성 스킬 그룹','현재 시스템은 활성 그룹이 남아 있으면 새 스킬 요청을 차단합니다. End Action 누락을 확인하세요.')])+'<p><a href="액션핸들_생명주기_정리책임.html">실행·종료·취소 생명주기</a></p>')))
     s.append(('check','점검표',chapter('check','제작자 점검표',
         '<ul><li>함께 성공하거나 함께 실패해야 하는 스킬에 같은 우선순위를 사용했는가?</li><li>앞쪽 스킬이 쿨타임이면 뒤쪽도 막히는 것이 의도인가?</li><li>같은 묶음에서 비용을 한 번만 처리하는가? DA 비용을 BP에서 다시 소비하지 않는가?</li><li>Can Execute Item Skill이 검사만 하고 부작용을 만들지 않는가?</li><li>정상 완료와 실패 출구 모두 받은 핸들을 끝내는가?</li></ul>')))
-    save('precautions/SKILL_PRIORITY_GUIDE_KO.html',page('precautions/SKILL_PRIORITY_GUIDE_KO.html','precautions','스킬 우선순위·비용 거래','한 입력 요청의 후보를 우선순위 묶음으로 판정하는 실제 시스템 규칙입니다. 키·Input Action·입력 태그의 설정 방법은 다루지 않습니다.',s,[('Source/Action_RogueLike/Private/Foundation/Components/ARLoadoutComponent.cpp','ExecuteSkillCandidates 실제 처리'),('Source/Action_RogueLike/Private/Foundation/Tests/ARFoundationComponentTests.cpp','우선순위 거래 검증')]))
+    save('주의사항/스킬_우선순위_비용처리.html',page('주의사항/스킬_우선순위_비용처리.html','precautions','스킬 우선순위·비용 거래','한 입력 요청의 후보를 우선순위 묶음으로 판정하는 실제 시스템 규칙입니다. 키·Input Action·입력 태그의 설정 방법은 다루지 않습니다.',s,[('Source/Action_RogueLike/Private/Foundation/Components/ARLoadoutComponent.cpp','ExecuteSkillCandidates 실제 처리'),('Source/Action_RogueLike/Private/Foundation/Tests/ARFoundationComponentTests.cpp','우선순위 거래 검증')]))
 
 def build_lifecycle():
     s=[]
@@ -215,8 +221,8 @@ def build_lifecycle():
     s.append(('timer-cleanup','일반 Timer 예외',chapter('timer-cleanup','일반 엔진 Timer가 필요한 예외·조기 제거',node('clear-timer','Clear and Invalidate Timer by Handle','기존 일반 Timer의 수동 정리, 귀속 Timer를 수명보다 먼저 끝내려는 경우에 사용합니다. 새 스킬·아이템은 위의 전용 Timer를 우선 사용하세요.',pins([('Handle','각 Set Timer 노드의 Return Value를 저장한 Timer Handle 변수. Action Handle을 넣는 곳이 아닙니다.')])+'<div class="flow">상시 AI/스포너: BeginPlay → 일반 Set Timer by Event → Timer Handle 저장<br>Actor EndPlay → Clear and Invalidate Timer by Handle<br>기존 일반 공격 Timer: 실제 취소 이벤트 → 실행 핸들 비교 → Clear → 자체 상태 초기화</div>'+note('Pause / Unpause는 남은 시간을 보존·재개할 때 사용합니다. Clear한 Timer는 Unpause로 되살릴 수 없습니다. 전용 Timer는 액션 종료/아이템 해제로 자동 제거되므로 그 목적으로 수동 Clear를 중복 작성할 필요는 없습니다. 변수·연출 정리는 별개입니다.')+'<p>AI 전체 판단·웨이브 루프를 한 공격의 액션 핸들에 묶으면 공격이 끝날 때 판단도 멈춥니다. 공격용 예약만 액션 Timer로 분리하세요.</p>','언리얼 기본'))))
     s.append(('delay','순차 대기 옵션',chapter('delay','Action Delay · 순차 실행 분기가 필요할 때',node('action-delay','Action Delay','한 번 기다린 뒤 실행선을 이어가고 Completed/Cancelled로 분기하려면 사용할 수 있는 액션 귀속 대기입니다. 반복 콜백은 Set Action Timer by Event를 사용하세요.',pins([('Action Component / Action Handle','이번 실행의 같은 관리자와 활성 핸들.'),('Duration','초 단위 대기 시간.'),('Completed','시간을 채운 후 효과/판정/다음 단계. 여기서 정상 End Action까지 이어갑니다.'),('Cancelled','대기 중 End/Cancel 또는 무효 요청. 공격하지 않고 자체 정리만 수행합니다.')])+note('상단 즉시 실행 출력은 대기를 마친 출력이 아닙니다. Action Delay의 Cancelled는 정상 End에서도 올 수 있으므로 취소 사유가 필요하면 실제 취소 이벤트를 사용하세요.')))))
     s.append(('rules','취소 규칙',chapter('rules','Cancel Rules · 종료와 강제 취소 구분',pins([
-        ('Cancel On Stagger / Cancel On Stun','기본 true. 해당 사유의 취소 요청을 받았을 때 현재 액션을 취소하도록 합니다. 꺼져 있다면 경직/기절이 생겨도 해당 이유로 이 액션이 자동 취소되지는 않을 수 있습니다.'),('Cancel On Roll / Cancel On Basic Movement Input','기본 false. 액션별 중단 정책을 설정합니다.'),('Cancel Action','특정 핸들을 직접 취소. 자동 사유 규칙과 별개의 명시적 요청입니다.'),('End Action','정상 종료 알림. 취소 이벤트를 대신 발생시키는 노드가 아닙니다.'),('시간만 끝내고 종료하지 않은 경우','일반 타이머 완료나 Action Delay.Completed만으로 액션이 끝나지 않습니다. End Action을 연결해야 합니다.')])+'<p><a href="../hhc/ENEMY_ACTION_GUIDE_KO.html#action-request">적의 Action Request 입력</a> · <a href="../nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html#cancel">아이템 액션 설정</a></p>')))
-    save('precautions/ACTION_LIFECYCLE_GUIDE_KO.html',page('precautions/ACTION_LIFECYCLE_GUIDE_KO.html','precautions','액션 핸들·생명주기·정리 책임','아이템과 적이 공유하는 종료 계약입니다. 취소 이벤트의 용도 바로 아래에서 자체 타이머 정리까지 확인할 수 있습니다.',s,[(ACTION,'액션 API'),(ITEM,'아이템 취소 이벤트'),('Source/Action_RogueLike/Private/Foundation/Actions/ARAsyncActionDelay.cpp','액션 대기')]))
+        ('Cancel On Stagger / Cancel On Stun','기본 true. 해당 사유의 취소 요청을 받았을 때 현재 액션을 취소하도록 합니다. 꺼져 있다면 경직/기절이 생겨도 해당 이유로 이 액션이 자동 취소되지는 않을 수 있습니다.'),('Cancel On Roll / Cancel On Basic Movement Input','기본 false. 액션별 중단 정책을 설정합니다.'),('Cancel Action','특정 핸들을 직접 취소. 자동 사유 규칙과 별개의 명시적 요청입니다.'),('End Action','정상 종료 알림. 취소 이벤트를 대신 발생시키는 노드가 아닙니다.'),('시간만 끝내고 종료하지 않은 경우','일반 타이머 완료나 Action Delay.Completed만으로 액션이 끝나지 않습니다. End Action을 연결해야 합니다.')])+'<p><a href="../적제작/적_액션_공격_참고서.html#action-request">적의 Action Request 입력</a> · <a href="../아이템제작/아이템_스킬_런타임참고서.html#cancel">아이템 액션 설정</a></p>')))
+    save('주의사항/액션핸들_생명주기_정리책임.html',page('주의사항/액션핸들_생명주기_정리책임.html','precautions','액션 핸들·생명주기·정리 책임','아이템과 적이 공유하는 종료 계약입니다. 취소 이벤트의 용도 바로 아래에서 자체 타이머 정리까지 확인할 수 있습니다.',s,[(ACTION,'액션 API'),(ITEM,'아이템 취소 이벤트'),('Source/Action_RogueLike/Private/Foundation/Actions/ARAsyncActionDelay.cpp','액션 대기')]))
 
 def build_stat_lifecycle():
     s=[]
@@ -231,11 +237,11 @@ def build_stat_lifecycle():
     spec += node('stack-fields','Stack Only / Stack Group Handle','스탯 변화 없이 개수를 기록하거나 여러 보정을 한 스택으로 묶습니다.',pins([('Stack Only','체크하면 숫자 스탯을 바꾸지 않고 1개 적용 그룹을 기록합니다. 탄약 같은 카운트용. Permanent Flat과 함께 사용 불가.'),('Stack Group Handle','첫 보정의 성공 핸들을 후속 보정에 전달하면 같은 스택 그룹에 묶습니다. 같은 출처여도 그룹당 여러 스탯/수명이 있을 수 있습니다.'),('스택 개수','수정치 레코드 개수가 아니라 해당 출처의 서로 다른 적용 그룹 수입니다. 한 그룹 제거 시 그 그룹의 여러 보정이 함께 제거될 수 있습니다.')]),'구조체 필드')
     spec += node('hud','HUD Display / HUD Name / HUD Icon','표시할 버프 정보를 지정합니다. 표시를 숨겨도 실제 효과와 정리 수명은 그대로입니다.',pins([('HUD Display','Hidden / Buff / Debuff. Hidden이면 HUD Name/Icon 사용 안 함.'),('HUD Name / HUD Icon','표시용 이름 / 아이콘 에셋. 일부 값은 Details에서 조건부 비활성화됩니다.'),('Guarantee Invulnerability','허용되는 Overall Damage Reduction 보정의 확정 무적 옵션. 일반 스탯 숫자 변경과 별도 의미.'),('Guarantee Evasion','허용되는 Evasion 보정의 확정 회피 옵션. Stack Only/Permanent Flat과 조합 불가.')]),'구조체 필드')
     s.append(('spec','구조체 필드',chapter('spec','Spec 펼치기 · 실제 필드별 설명','<p>Blueprint에서 Spec 핀 우클릭 → <code>Split Struct Pin</code>으로 항목을 펼치거나, <code>Make ARStatModifierSpec</code>을 통째로 연결합니다. 에디터의 조건부 숨김과 기존 분할 핀 표시는 다를 수 있으므로 쓰지 않는 필드는 의미를 확인하세요.</p>'+spec)))
-    s.append(('tenacity','강인함',chapter('tenacity','Affected By Tenacity · 유한 효과 시간 감소',node('affected-by-tenacity','Spec Affected By Tenacity','스탯 변화로 구현한 둔화 등도 강인함의 지속시간 감소를 받도록 선택할 수 있습니다.',pins([('설정','Apply Stat Modifier / Apply Item Stat Modifier / Apply Action Stat Modifier의 Spec에서 Affected By Tenacity 체크. 기본 false.'),('Duration','양수인 유한 시간 효과에만 적용. Duration=-1의 무기한 효과나 Permanent Flat에는 적용 안 됨.'),('계산','적용 시점 대상의 최종 Tenacity를 사용: Duration × (1 − Clamp(Tenacity,0,100)/100). 값의 크기를 줄이는 것이 아니라 시간을 줄입니다.'),('예시','Duration=5, Tenacity=40이면 3초. 대상의 이후 강인함 변화로 기존 타이머를 계속 다시 계산하지 않습니다.'),('성공 확인','최종 지속시간이 0이면 적용이 실패할 수 있습니다. Success를 검사하며 무조건 핸들을 저장하지 않습니다.')])+note('스탯 보정은 이동 속도 등의 수치를 바꿀 뿐 기절·속박 상태 등록이 아닙니다. 실제 Stun/Root는 <a href="../common/CC_STAGGER_GUIDE_KO.html#apply-crowd-control">Apply Crowd Control</a>을 사용합니다.')))))
+    s.append(('tenacity','강인함',chapter('tenacity','Affected By Tenacity · 유한 효과 시간 감소',node('affected-by-tenacity','Spec Affected By Tenacity','스탯 변화로 구현한 둔화 등도 강인함의 지속시간 감소를 받도록 선택할 수 있습니다.',pins([('설정','Apply Stat Modifier / Apply Item Stat Modifier / Apply Action Stat Modifier의 Spec에서 Affected By Tenacity 체크. 기본 false.'),('Duration','양수인 유한 시간 효과에만 적용. Duration=-1의 무기한 효과나 Permanent Flat에는 적용 안 됨.'),('계산','적용 시점 대상의 최종 Tenacity를 사용: Duration × (1 − Clamp(Tenacity,0,100)/100). 값의 크기를 줄이는 것이 아니라 시간을 줄입니다.'),('예시','Duration=5, Tenacity=40이면 3초. 대상의 이후 강인함 변화로 기존 타이머를 계속 다시 계산하지 않습니다.'),('성공 확인','최종 지속시간이 0이면 적용이 실패할 수 있습니다. Success를 검사하며 무조건 핸들을 저장하지 않습니다.')])+note('스탯 보정은 이동 속도 등의 수치를 바꿀 뿐 기절·속박 상태 등록이 아닙니다. 실제 Stun/Root는 <a href="../공통/군중제어_경직_참고서.html#apply-crowd-control">Apply Crowd Control</a>을 사용합니다.')))))
     s.append(('permanent-flat','영구 기본값',chapter('permanent-flat','Permanent Flat · 돈·기본 성장',node('permanent','Apply Stat Modifier · Operation=Permanent Flat','버프 레코드를 추가하지 않고 기본값에 Value를 직접 더합니다. 양수 증가 / 음수 감소.',pins([('Target / Stat Type','기본값을 변경할 Actor / 원하는 스탯. Money는 ARPlayerCharacter 및 자식만 지원, 기본0, float 소수 유지.'),('Operation / Value','Permanent Flat / 기본값 증감량. 변경된 기본값에 기존 임시 Flat·퍼센트·곱연산과 최종 안전 범위를 재적용합니다.'),('Success / Return Value','Success로 판단. 성공이어도 Return Value는 빈 보정 핸들입니다. Is Valid 핸들 검사로 성공 여부를 판단하지 않습니다.'),('무시되는 필드','Duration / Source / HUD / Affected By Tenacity / Stack Group. Stack Only와 무적·회피 Guarantee는 해제해야 합니다.'),('제거·수명','시간 만료·출처 제거·아이템 해제·액션 종료로 되돌리지 않습니다. 대상 객체 수명 안에서 유지되며 자동 세이브/새 캐릭터 이전은 아닙니다.'),('돈 차감','기본 잔액 + 음수 Value가 0보다 작으면 아무 변경 없이 실패. 임시 Money 버프는 기본 잔액 부족을 메우지 않습니다.'),('지원 제한','Apply Item / Apply Action / 컴포넌트 Add Stat Modifier / DA Default Stat Modifiers에서는 이 모드를 거절. 아이템 BP에서도 일반 Apply 노드의 Target=Get Item Owner면 사용 가능.')])+note('Flat + Duration=-1은 제거할 수 있는 무기한 버프입니다. Permanent Flat은 기본값 자체를 변경하므로 다른 동작입니다. 중복 획득·이벤트 재진입에 의한 중복 지급은 제작자가 방지합니다.')))))
     s.append(('remove','제거·차감',chapter('remove','핸들·출처·수량에 따른 제거',node('remove-handle','Remove Stat Modifier / Remove Own Item Modifier','한 효과를 조기 제거하려면 적용 때 받은 정확한 보정 핸들을 사용합니다.',pins([('Remove Stat Modifier','일반 라이브러리 버전: Target=효과를 가진 Actor, Handle=성공 보정 핸들 → Bool.'),('Remove Own Item Modifier','Target=런타임 Self, Handle=이 아이템이 소유한 보정 → Bool. 다른 아이템/액션 소유 핸들은 대상이 아닙니다.'),('이미 만료','실패 Bool일 수 있습니다. 핸들이 남아 있는 것과 효과가 활성인 것은 다릅니다.')]))+node('remove-source','Remove Stat Modifiers by Source','효과 Category와 Source Id로 해당 출처의 보정을 한 번에 제거합니다.',pins([('Target','효과를 보유한 Actor. 아이템 Self가 아닙니다.'),('Category / Source Id','두 키를 실제 적용 값과 일치시킵니다. Category=All / Source Id=None은 전체를 포함하는 와일드카드이므로 실수로 쓰지 않습니다.'),('Return Value','제거된 수정치 레코드 건수. 스택 그룹 개수와 같다고 가정하지 마세요.')])+note('공유 출처라면 다른 아이템이 준 같은 키의 효과도 포함할 수 있습니다. 한 아이템만 조기 정리하려면 자신의 핸들이나 Own Item 노드를 사용합니다.'))+node('remove-stacks','Remove Stat Modifier Stacks','원하는 개수의 적용 그룹을 소비합니다. 1개 소비도 Count=1로 처리하므로 이전 단일 제거 노드를 따로 사용할 필요가 없습니다.',pins([('Target / Category / Source Id','효과 보유 Actor / 적용 때의 두 출처 키.'),('Count','제거할 스택 그룹 수. 양의 정수, 기본1.'),('Require Full Count','기본 true. 부족하면 하나도 제거하지 않고 실패. false면 있는 만큼 제거.'),('Policy','기본 Oldest: 오래된 그룹부터 / Newest: 최근 그룹부터. 같은 출처라도 구성 효과와 만료 시간이 다를 수 있습니다.'),('Return Value / Removed Count','성공 Bool / 실제 제거된 스택 그룹 수. 소비 성공 후 후속 효과를 실행합니다.')])))))
-    s.append(('query','조회·주의점',chapter('query','값·스택·남은 시간 조회',node('query-source','Get Stat Modifiers by Source','Category와 Source Id로 현재 적용 그룹 정보를 조회합니다. 스탯 수치를 바꾸거나 스택을 소비하지 않습니다.',pins([('Target / Category / Source Id','효과 보유 Actor / 두 출처 키.'),('Exists / Stack Count','현재 효과 존재 / 그룹 개수.'),('Has Permanent','Duration이 음수인 <strong>무기한 버프</strong>가 있는지. Permanent Flat 이력을 찾는 필드가 아닙니다.'),('Longest Remaining Time','해당 출처의 가장 긴 남은 시간. 무기한 버프가 있으면 -1.')]))+node('query-stat','Get Final Stat / Get Stat Breakdown','실제 계산 수치나 Base·Flat·Percent·Multiplier 내역을 조회합니다. 기본값만은 Stats Component의 Get Base Stat으로 확인합니다.','<p><a href="../common/OBJECT_STAT_GUIDE_KO.html">객체별 스탯과 공식</a></p>')+note('일반 Apply를 아이템에서 호출하면 해제 후에도 남을 수 있습니다. 액션 귀속을 너무 일찍 End하면 5초 효과도 즉시 회수될 수 있습니다. 영구 성장을 위한 Permanent Flat을 버프로 제거하려 하지 마세요.'))))
-    save('precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html',page('precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html','precautions','스탯 조작 노드·생명주기','효과를 얼마나 유지할지 먼저 고르고, 적용·조회·제거 핀을 찾아보는 상세 참고서입니다.',s,[(STATS,'일반 스탯 노드'),('Source/Action_RogueLike/Public/Foundation/Components/ARStatsComponent.h','Spec 전체 필드'),(ITEM,'아이템 소유 효과'),(ACTION,'액션 소유 효과')]))
+    s.append(('query','조회·주의점',chapter('query','값·스택·남은 시간 조회',node('query-source','Get Stat Modifiers by Source','Category와 Source Id로 현재 적용 그룹 정보를 조회합니다. 스탯 수치를 바꾸거나 스택을 소비하지 않습니다.',pins([('Target / Category / Source Id','효과 보유 Actor / 두 출처 키.'),('Exists / Stack Count','현재 효과 존재 / 그룹 개수.'),('Has Permanent','Duration이 음수인 <strong>무기한 버프</strong>가 있는지. Permanent Flat 이력을 찾는 필드가 아닙니다.'),('Longest Remaining Time','해당 출처의 가장 긴 남은 시간. 무기한 버프가 있으면 -1.')]))+node('query-stat','Get Final Stat / Get Stat Breakdown','실제 계산 수치나 Base·Flat·Percent·Multiplier 내역을 조회합니다. 기본값만은 Stats Component의 Get Base Stat으로 확인합니다.','<p><a href="../공통/객체별_스탯_가이드.html">객체별 스탯과 공식</a></p>')+note('일반 Apply를 아이템에서 호출하면 해제 후에도 남을 수 있습니다. 액션 귀속을 너무 일찍 End하면 5초 효과도 즉시 회수될 수 있습니다. 영구 성장을 위한 Permanent Flat을 버프로 제거하려 하지 마세요.'))))
+    save('주의사항/스탯조작_노드와생명주기.html',page('주의사항/스탯조작_노드와생명주기.html','precautions','스탯 조작 노드·생명주기','효과를 얼마나 유지할지 먼저 고르고, 적용·조회·제거 핀을 찾아보는 상세 참고서입니다.',s,[(STATS,'일반 스탯 노드'),('Source/Action_RogueLike/Public/Foundation/Components/ARStatsComponent.h','Spec 전체 필드'),(ITEM,'아이템 소유 효과'),(ACTION,'액션 소유 효과')]))
 
 def build_environment():
     spawn=[]
@@ -246,8 +252,8 @@ def build_environment():
     spawn.append(('weights','가중치',chapter('weights','여러 적 중 가중치로 한 종류 선택',
         '<p>콘텐츠 구조체 배열에 <code>Enemy Class</code>와 <code>Weight</code>를 저장합니다. 이 페이지는 기존 노드 조합법이며 별도의 프로젝트 가중치 추첨 노드가 구현됐다는 뜻은 아닙니다.</p><ol><li>유효 클래스이고 Weight&gt;0인 후보만 모읍니다.</li><li>가중치 합 TotalWeight를 계산합니다. 후보 없음/합0이면 생성하지 않습니다.</li><li>Random Float in Range(0,TotalWeight)를 한 번 평가하고 변수에 저장합니다.</li><li>For Each Loop with Break에서 누적 Weight를 더합니다.</li><li>RandomValue &lt; 누적값인 첫 후보를 선택하고 Break합니다. 난수의 상단 경계값에는 마지막 유효 후보를 선택하도록 처리합니다.</li><li>선택한 Class로 Spawn Actor from Class를 호출합니다.</li></ol>'+note('각 후보에 따로 확률 Branch를 걸면 한 번에 여러 종류가 생성될 수 있습니다. 한 종류만 고르는 가중치 추첨과 다릅니다. 반복 사용할 무작위 값은 변수에 저장하여 순수 노드가 연결마다 다시 평가되지 않게 합니다.')+'<p>가중치1·3은 상대 비율25%·75%입니다. 전역 생성 여부25%와 종류별 가중치를 함께 쓸 때는 두 단계로 분리합니다.</p>')))
     spawn.append(('lifecycle','생성 후 관리',chapter('lifecycle','AI 소유·사망·삭제·최대 수',
-        '<p>ARBaseEnemy 기본은 ARAIController 및 배치/스폰 자동 빙의입니다. 자식 BP의 덮어쓰기 때문에 실제 Controller가 없는지 확인하고, 필요한 경우 엔진 <code>Spawn Default Controller</code>를 사용합니다. NavMesh 없이 클래스를 생성했다고 경로 이동까지 보장되지는 않습니다. NavMesh 준비는 맵 제작자가 담당하므로 없으면 맵 제작자에게 문의하세요.</p>'+pins([('On Character Death','적 자체 사망 처리는 직접 이벤트를 사용합니다. 외부 스포너가 추적하려면 생성한 적의 사망 디스패처에 자기 이벤트를 Bind할 수 있습니다.'),('삭제 수 집계','사망 뒤 연출 동안 Actor가 남을 수 있습니다. 살아 있는 수와 월드 Actor 수를 구분하고, 사망·Destroy 양쪽으로 중복 차감하지 않습니다.'),('소유한 Timer','스포너 EndPlay에서 자체 반복 타이머를 Clear. 스포너 제거 시 생성된 적까지 제거할지는 콘텐츠 정책입니다.')])+'<p><a href="../hhc/ENEMY_MOVEMENT_GUIDE_KO.html#navmesh-build">NavMesh 담당·문의</a> · <a href="../hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html#character-death">사망 이벤트</a></p>')))
-    save('environment/ENEMY_SPAWN_GUIDE_KO.html',page('environment/ENEMY_SPAWN_GUIDE_KO.html','environment','적 스폰·확률 참고서','스포너에서 클래스를 선택하고, 생성 성공과 생존 수를 관리하는 노드 조합입니다.',spawn,[('Source/Action_RogueLike/Private/Foundation/Characters/ARBaseEnemy.cpp','적 기본 컨트롤러'),('Source/Action_RogueLike/Public/Foundation/Characters/ARBaseCharacter.h','사망 이벤트')]))
+        '<p>ARBaseEnemy 기본은 ARAIController 및 배치/스폰 자동 빙의입니다. 자식 BP의 덮어쓰기 때문에 실제 Controller가 없는지 확인하고, 필요한 경우 엔진 <code>Spawn Default Controller</code>를 사용합니다. NavMesh 없이 클래스를 생성했다고 경로 이동까지 보장되지는 않습니다. NavMesh 준비는 맵 제작자가 담당하므로 없으면 맵 제작자에게 문의하세요.</p>'+pins([('On Character Death','적 자체 사망 처리는 직접 이벤트를 사용합니다. 외부 스포너가 추적하려면 생성한 적의 사망 디스패처에 자기 이벤트를 Bind할 수 있습니다.'),('삭제 수 집계','사망 뒤 연출 동안 Actor가 남을 수 있습니다. 살아 있는 수와 월드 Actor 수를 구분하고, 사망·Destroy 양쪽으로 중복 차감하지 않습니다.'),('소유한 Timer','스포너 EndPlay에서 자체 반복 타이머를 Clear. 스포너 제거 시 생성된 적까지 제거할지는 콘텐츠 정책입니다.')])+'<p><a href="../적제작/적_이동_내비메시_참고서.html#navmesh-build">NavMesh 담당·문의</a> · <a href="../적제작/적_블루프린트_제작가이드.html#character-death">사망 이벤트</a></p>')))
+    save('맵환경/적소환_확률_참고서.html',page('맵환경/적소환_확률_참고서.html','environment','적 스폰·확률 참고서','스포너에서 클래스를 선택하고, 생성 성공과 생존 수를 관리하는 노드 조합입니다.',spawn,[('Source/Action_RogueLike/Private/Foundation/Characters/ARBaseEnemy.cpp','적 기본 컨트롤러'),('Source/Action_RogueLike/Public/Foundation/Characters/ARBaseCharacter.h','사망 이벤트')]))
 
     search=[]
     search.append(('catalog','검색 범위',chapter('catalog','아이템 DA 카탈로그를 검색한다',
@@ -255,9 +261,9 @@ def build_environment():
     search.append(('find','검색 노드',chapter('find','단일 키 또는 추가 태그 검색',node('find-key','Find Item by Key','타입과 ID가 일치하는 DA 한 개를 찾습니다.',pins([('Item Type Tag','정확한 아이템 타입 Gameplay Tag.'),('Item Id','양의 정수. ID는 타입과 함께 식별 키를 이룹니다.'),('Return Value','DA 참조. 결과가 없거나 키가 중복되면 비어 있으며 임의 하나를 고르지 않습니다.')]))+node('find-additional','Find Items by Additional Tag','추가 태그가 일치하는 DA 여러 개를 배열로 찾습니다.',pins([('Additional Tag','검색할 문자열 라벨. 빈 문자열로 전체 검색하지 않습니다.'),('Type Filter','정확한 타입만 포함. 비우면 타입 제한 없음.'),('Return Value','ARItemDefinition 참조 배열. 길이0도 정상 결과이며 순서가 고정된 보상 순위라고 가정하지 않습니다.')])+note('현재 이 노드는 추가 태그가 필수입니다. Type Filter만 넣고 Additional Tag를 비워 모든 유물을 조회하는 API가 아닙니다. 전체 유물 후보가 필요하면 공통 추가 라벨을 DA에 준비하거나 별도 목록을 사용하세요.'))+node('validate-catalog','Validate Item Catalog','누락 필드·런타임 종류·타입+ID 중복 등을 개발 중 확인합니다.',pins([('Return Value / Errors','검사 성공 Bool / 오류 문자열 배열. 에셋을 자동 수정하지 않습니다.')])))))
     search.append(('exclude-owned','보유 제외',chapter('exclude-owned','플레이어 소유 유물을 후보에서 제외',node('owned-inventory','Get Loadout Inventory','플레이어의 Loadout Component에서 현재 보유 스냅샷 배열을 얻습니다. 스냅샷의 Definition을 카탈로그 결과와 비교합니다.',pins([('Target','플레이어 Get Loadout Component 반환 참조.'),('Return Value','ARLoadoutItemSnapshot 배열. Break / Split으로 Definition 참조를 꺼냅니다.')])+'<ol><li>검색 결과를 CandidateDefinitions 배열 변수에 저장합니다.</li><li>Get Loadout Inventory → For Each Loop.</li><li>Array Element의 Definition을 꺼내 CandidateDefinitions의 <code>Remove Item</code>에 연결합니다.</li><li>Loop Completed에서 남은 후보로 추첨합니다.</li></ol>'+note('배열을 순회하며 같은 배열의 원소를 지우는 방식 대신 <strong>보유 배열을 순회하고 후보 배열을 수정</strong>합니다. DA 참조 비교는 같은 정의의 모든 보유 복사본을 후보에서 제외하는 정책입니다. 소모품은 별도 Consumable Slots를 조회해야 합니다.')))))
     search.append(('random-n','N개 추첨',chapter('random-n','중복 없이 N개 선택',
-        '<ol><li>후보 배열의 중복 DA를 먼저 제거합니다. 조합한 목록이라면 빈 Selected 배열에 <code>Add Unique</code>로 모은 뒤 후보로 사용합니다.</li><li>배열 <code>Shuffle</code>을 호출합니다.</li><li>Count = Clamp(N, 0, Length(CandidateDefinitions))를 계산합니다.</li><li>Count&gt;0일 때만 For Loop(First Index=0, Last Index=Count−1)로 앞쪽 Count개를 Get하여 결과 배열에 Add합니다.</li><li>빈 후보면 선택 결과도 빈 배열이며 별도 대체 보상을 결정합니다.</li></ol>'+note('랜덤 인덱스를 N번 단순 반복하면 같은 DA가 여러 번 나올 수 있습니다. Shuffle 후 앞부분을 선택하면 중복 없는 후보 배열에서 재추첨 중복이 없습니다.')+'<p>화면 선택지로 보여줄지, 바로 픽업으로 생성할지는 다음 단계의 콘텐츠 정책입니다. <a href="ITEM_PICKUP_SPAWN_GUIDE_KO.html">선택 DA로 픽업 소환</a></p>')))
+        '<ol><li>후보 배열의 중복 DA를 먼저 제거합니다. 조합한 목록이라면 빈 Selected 배열에 <code>Add Unique</code>로 모은 뒤 후보로 사용합니다.</li><li>배열 <code>Shuffle</code>을 호출합니다.</li><li>Count = Clamp(N, 0, Length(CandidateDefinitions))를 계산합니다.</li><li>Count&gt;0일 때만 For Loop(First Index=0, Last Index=Count−1)로 앞쪽 Count개를 Get하여 결과 배열에 Add합니다.</li><li>빈 후보면 선택 결과도 빈 배열이며 별도 대체 보상을 결정합니다.</li></ol>'+note('랜덤 인덱스를 N번 단순 반복하면 같은 DA가 여러 번 나올 수 있습니다. Shuffle 후 앞부분을 선택하면 중복 없는 후보 배열에서 재추첨 중복이 없습니다.')+'<p>화면 선택지로 보여줄지, 바로 픽업으로 생성할지는 다음 단계의 콘텐츠 정책입니다. <a href="아이템_유물_픽업소환.html">선택 DA로 픽업 소환</a></p>')))
     search.append(('count','개수 조회',chapter('count','개수만 필요한 경우',node('count-owned','Count Owned Items by Additional Tag','추가 라벨과 타입이 일치하는 소유 아이템 개수를 셉니다. 어떤 DA를 보유했는지 나열하는 반환 배열은 아닙니다.',pins([('Player','검사할 플레이어 Actor.'),('Additional Tag / Type Filter','추가 문자열 라벨 / 선택적인 정확한 타입 필터.'),('Return Value','보유 복사본의 개수. 같은 정의의 두 개는2로 셀 수 있습니다. 소모품 슬롯은 점유된 슬롯 기준으로 포함합니다.')])))))
-    save('environment/ITEM_SEARCH_GUIDE_KO.html',page('environment/ITEM_SEARCH_GUIDE_KO.html','environment','아이템 DA 검색·필터·추첨','검색 → 보유 유물 제외 → 중복 없이 N개 선택까지, 현재 노드로 연결할 수 있는 흐름을 정리합니다.',search,[('Source/Action_RogueLike/Public/Foundation/Blueprint/ARItemCatalogBlueprintLibrary.h','검색 노드'),('Source/Action_RogueLike/Private/Foundation/Blueprint/ARItemCatalogBlueprintLibrary.cpp','검색 정책'),('Config/DefaultGame.ini','카탈로그 스캔 경로')]))
+    save('맵환경/아이템_검색_필터_추첨.html',page('맵환경/아이템_검색_필터_추첨.html','environment','아이템 DA 검색·필터·추첨','검색 → 보유 유물 제외 → 중복 없이 N개 선택까지, 현재 노드로 연결할 수 있는 흐름을 정리합니다.',search,[('Source/Action_RogueLike/Public/Foundation/Blueprint/ARItemCatalogBlueprintLibrary.h','검색 노드'),('Source/Action_RogueLike/Private/Foundation/Blueprint/ARItemCatalogBlueprintLibrary.cpp','검색 정책'),('Config/DefaultGame.ini','카탈로그 스캔 경로')]))
 
     pickup=[]
     pickup.append(('flow','연결 흐름',chapter('flow','검색 DA → 픽업 Actor',
@@ -267,7 +273,7 @@ def build_environment():
     pickup.append(('appearance','외형 선택',chapter('appearance','같은 DA에 픽업 외형이 여러 개일 때',
         '<p>DA와 Pickup Class는 별도 입력이므로 <strong>같은 Definition을 다른 픽업 BP로 생성할 수 있습니다.</strong> DA 검색 결과만으로 어떤 픽업 클래스를 쓸지 자동 결정하지는 않습니다.</p><ol><li>상자형/빛나는 구체형 등 ARLoadoutItemPickup 자식 BP들을 준비합니다.</li><li>콘텐츠 배열·맵·설정에서 원하는 Pickup Class를 선택합니다.</li><li>같은 Definition + 선택 Class를 Try Spawn Loadout Pickup에 전달합니다.</li></ol>'+node('definition-assigned','On Pickup Definition Assigned','픽업에 DA가 지정될 때 실행되는 자식 BP 이벤트입니다. Item Definition을 읽어 표시·외형을 설정할 수 있습니다.',pins([('배치 위치','ARLoadoutItemPickup 자식 BP의 직접 이벤트.'),('입력','별도 Definition 출력 핀 없음. 자기 Item Definition 속성을 읽습니다.'),('호출 시점','Try Spawn Loadout Pickup은 생성 완료/BeginPlay 전에 정의를 지정합니다. BeginPlay에서 캐시한 값이 이미 준비됐다고 가정하지 않습니다.')]),'픽업 직접 이벤트')+note('기존 클래스 디폴트의 DA와 검색으로 선택한 DA를 혼동하지 마세요. 생성 관리자는 선택 Definition으로 덮어 지정합니다. ARItemPickup과 ARLoadoutItemPickup은 이름이 비슷하지만 이 소환 노드의 Class 계열은 후자입니다.'))))
     pickup.append(('other-types','획득·소모품',chapter('other-types','획득과 소모품 경로 구분',node('spawn-consumable','Try Spawn Consumable Pickup','소모품 DA를 월드 픽업으로 생성할 때 사용합니다. 소모품 슬롯 획득 경로는 Loadout 유물과 달라 별도 노드가 필요합니다.',pins([('Target / Definition / Desired Location','같은 월드 관리자 / 소모품 DA / 월드 위치.'),('Pickup Class','ARConsumablePickup 자식 클래스.'),('Drop Owner / Return Value / Spawned Pickup','엔진 소유자 / 생성 성공 Bool / 생성 Actor 참조.')]))+node('direct-acquire','Try Acquire Item','픽업을 만들지 않고 지정 플레이어에게 DA 획득을 요청하려는 별도 상황에 사용합니다. 월드에 보이는 픽업 생성 노드를 대체하는 목적은 아닙니다.',pins([('Player / Definition','받을 플레이어 / 아이템 DA.'),('Return Value','Request Status 구조체. Success 확인 후 보상 지급 완료로 처리합니다. 슬롯·교체 선택 등의 이유로 실패할 수 있습니다.')]))+'<p>기본 픽업 획득은 플레이어 Interaction Component의 요청을 통해 처리합니다. 성공해야 픽업이 사라지며, 사용자 정의 추가 스탯 지급은 획득 성공과 중복 방지를 함께 설계합니다.</p>')))
-    save('environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html',page('environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html','environment','아이템·유물 픽업 소환','선택된 DA로 월드 픽업을 만들고 외형 클래스를 지정하는 연결 참고서입니다.',pickup,[('Source/Action_RogueLike/Public/Foundation/Interaction/ARWorldItemDropSubsystem.h','픽업 소환 핀'),('Source/Action_RogueLike/Private/Foundation/Interaction/ARWorldItemDropSubsystem.cpp','생성·충돌 정책'),('Source/Action_RogueLike/Public/Foundation/Interaction/ARItemPickupActors.h','픽업 클래스·이벤트')]))
+    save('맵환경/아이템_유물_픽업소환.html',page('맵환경/아이템_유물_픽업소환.html','environment','아이템·유물 픽업 소환','선택된 DA로 월드 픽업을 만들고 외형 클래스를 지정하는 연결 참고서입니다.',pickup,[('Source/Action_RogueLike/Public/Foundation/Interaction/ARWorldItemDropSubsystem.h','픽업 소환 핀'),('Source/Action_RogueLike/Private/Foundation/Interaction/ARWorldItemDropSubsystem.cpp','생성·충돌 정책'),('Source/Action_RogueLike/Public/Foundation/Interaction/ARItemPickupActors.h','픽업 클래스·이벤트')]))
 
 # Preserve the existing anchor so bookmarks and cross-guide links keep working.
 NAV_REQUIREMENT = node('navmesh-build','NavMesh · 맵 제작자 담당','NavMesh는 AI가 이동 가능한 영역과 경로를 찾는 데 필요한 맵 데이터입니다. 생성·관리는 맵 제작자가 담당합니다.',
@@ -283,13 +289,13 @@ def build_movement_checklist():
     s.append(('blocked','CC·재개',chapter('blocked','노드 내부가 검사하는 것과 제작자 책임',
         '<p>AR 경로/일반 이동 요청은 공통 Can Basic Move를 검사하여 사망·기절·경직·이동 잠금 중인 요청을 거절합니다. ARAIController는 이동 잠금 발생 시 진행 중 경로도 정지시킵니다.</p>'+note('CC가 풀려도 정지시킨 경로가 자동 재개된다고 가정하지 않습니다. AI 판단 루프가 이동 가능·목표 유효성을 다시 확인하고 필요하면 새 요청을 발행해야 합니다.')+pins([('공격 조건','이동 노드가 적의 사거리·쿨타임·타깃 선정까지 판단하지 않습니다.'),('도착 판정','Request Successful은 요청 수락이지 이동 완료가 아닙니다. 공격 전 현재 거리/높이를 다시 확인합니다.'),('정지','AI 경로를 취소하려면 Controller의 Stop Movement. 순간 속도 정지와 경로 요청 정지는 역할이 다릅니다.'),('잠금 해제','자신이 발급받은 이동 잠금만 해제합니다. 다른 상태·액션의 잠금을 전체 Clear하지 않습니다.')]))))
     s.append(('diagnose','안 움직임',chapter('diagnose','안 움직일 때 순서대로 확인',
-        '<ol><li>실행선이 실제로 노드까지 오는가? 시작 Tick/Timer/이벤트가 동작하는가?</li><li>적 Get Controller가 유효하고 ARAIController Cast가 성공하는가?</li><li>Goal이 유효한 실제 Pawn/Actor인가? 플레이어 생성 전에 캐시한 빈 참조는 아닌가?</li><li>MoveSpeed&gt;0이고 현재 Can Basic Move가 true인가?</li><li>맵 제작자가 NavMesh를 준비했는가? NavMesh가 없거나 시작/목표까지 경로가 연결되지 않으면 맵 제작자에게 문의하세요.</li><li>Capsule·바닥 충돌·이동 평면 제한·물리 시뮬레이션이 충돌하지 않는가?</li><li>경로 반환 Failed / Already At Goal / Request Successful 중 무엇인가?</li><li>공격 종료의 End Action 또는 자체 이동 잠금 해제가 누락됐는가?</li></ol><p><a href="../hhc/ENEMY_MOVEMENT_GUIDE_KO.html#navmesh-build">NavMesh 담당·문의</a> · <a href="ACTION_LIFECYCLE_GUIDE_KO.html">액션 수명 점검</a></p>')))
+        '<ol><li>실행선이 실제로 노드까지 오는가? 시작 Tick/Timer/이벤트가 동작하는가?</li><li>적 Get Controller가 유효하고 ARAIController Cast가 성공하는가?</li><li>Goal이 유효한 실제 Pawn/Actor인가? 플레이어 생성 전에 캐시한 빈 참조는 아닌가?</li><li>MoveSpeed&gt;0이고 현재 Can Basic Move가 true인가?</li><li>맵 제작자가 NavMesh를 준비했는가? NavMesh가 없거나 시작/목표까지 경로가 연결되지 않으면 맵 제작자에게 문의하세요.</li><li>Capsule·바닥 충돌·이동 평면 제한·물리 시뮬레이션이 충돌하지 않는가?</li><li>경로 반환 Failed / Already At Goal / Request Successful 중 무엇인가?</li><li>공격 종료의 End Action 또는 자체 이동 잠금 해제가 누락됐는가?</li></ol><p><a href="../적제작/적_이동_내비메시_참고서.html#navmesh-build">NavMesh 담당·문의</a> · <a href="액션핸들_생명주기_정리책임.html">액션 수명 점검</a></p>')))
     s.append(('warnings','개발용 경고',chapter('warnings','출력 로그에서 이동 경고 확인',
         '<p>개발용 실행에서 AR AI Move To Actor / Location 요청이 실패하면 <strong>출력 로그(Output Log)</strong>의 <code>LogARFoundation</code>에 <code>[AR 이동:원인]</code>, 객체 이름, Controller 이름, 확인할 설정을 표시합니다. 팝업이나 화면 경고가 아니며 이동 결과와 경로를 바꾸지 않습니다.</p>'+pins([
         ('NoPawn / NoMovementControl','제어 중인 Pawn 또는 Movement Control Component가 없습니다. 빙의·Auto Possess AI·클래스와 컴포넌트를 확인합니다.'),('InvalidGoal / InvalidDestination','Goal Actor가 없거나 제거됨 / 좌표에 유효하지 않은 수치가 있음.'),('NoNavMesh','해당 Agent가 사용할 Navigation Data가 없습니다. NavMesh 생성·관리는 맵 제작자가 담당하므로 맵 제작자에게 문의하세요.'),('StartOffNavMesh / GoalOffNavMesh','현재 위치 또는 목표 위치를 NavMesh에 투영하지 못함. 배치 위치를 확인하고 맵의 경로 영역은 맵 제작자에게 문의하세요. 특정 메시가 원인이라고 확정하는 경고는 아닙니다.'),('MoveFailed','정확한 원인을 확정하지 못한 일반 실패. 경로 연결·필터·이동 컴포넌트 상태 확인.')])+note('같은 Controller의 같은 원인은 최대 5초마다 한 번 안내합니다. 추가 NavMesh 진단도 5초 간격으로 제한합니다. CC·사망·액션 이동 잠금에 의한 정상 거절은 경고하지 않으며 Already At Goal·Request Successful도 경고하지 않습니다. Shipping 빌드에서는 이 진단을 실행하지 않습니다.')+'<p>이 경고는 C++ 이동 요청까지 도달한 경우만 검사합니다. 실행선 미연결, 실패한 Cast, 빈 Target 때문에 노드가 호출되지 않은 상황이나 이동 수락 후의 장기 정체까지 자동 발견하는 기능은 아닙니다.</p>')))
     s.append(('repeat','반복 요청',chapter('repeat','반복 요청·난수·성능 주의',
         '<p>매 Tick마다 새로운 AI 경로를 강제로 재발행하면 불필요한 경로 계산·중단·재시작이 생길 수 있습니다. 타깃 변경·일정 주기·기존 이동 완료/중단 등 재요청 기준을 정하세요. 단, Request Basic Move는 방향 입력 방식이므로 지속 이동에는 반복 입력이 필요합니다.</p>'+note('두 이동 방식을 동시에 계속 호출하거나 공격 중 추적 루프가 경로를 재시작하지 않게 합니다. 공격 거리와 Acceptance Radius는 Capsule 크기 때문에 같지 않을 수 있습니다.'))))
-    save('precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html',page('precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html','precautions','적 이동 주의점·진단','이동 상세 문서와 별도로, 제작 중 자주 생기는 연결·CC·경로 오류를 빠르게 점검합니다.',s,[('Source/Action_RogueLike/Private/Foundation/AI/ARAIController.cpp','경로 요청·CC 정지'),('Source/Action_RogueLike/Private/Foundation/Components/ARMovementControlComponent.cpp','일반/액션 이동 검사')]))
+    save('주의사항/적_이동_주의점과진단.html',page('주의사항/적_이동_주의점과진단.html','precautions','적 이동 주의점·진단','이동 상세 문서와 별도로, 제작 중 자주 생기는 연결·CC·경로 오류를 빠르게 점검합니다.',s,[('Source/Action_RogueLike/Private/Foundation/AI/ARAIController.cpp','경로 요청·CC 정지'),('Source/Action_RogueLike/Private/Foundation/Components/ARMovementControlComponent.cpp','일반/액션 이동 검사')]))
 
 class DetailBlocks(HTMLParser):
     """Locate complete nested details blocks without regex-matching nested closes."""
@@ -336,9 +342,9 @@ def rewrite_links(text, old_path, new_path):
     return re.sub(r'href=([\"\x27])([^\"\x27]*)\1',repl,text)
 
 def extract_enemy():
-    enemy=GUIDES/'hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html'
-    movement=GUIDES/'hhc/ENEMY_MOVEMENT_GUIDE_KO.html'
-    action=GUIDES/'hhc/ENEMY_ACTION_GUIDE_KO.html'
+    enemy=GUIDES/'적제작/적_블루프린트_제작가이드.html'
+    movement=GUIDES/'적제작/적_이동_내비메시_참고서.html'
+    action=GUIDES/'적제작/적_액션_공격_참고서.html'
     original=enemy.read_text(encoding='utf-8')
     # Existing extracted pages supply the original detailed blocks on later runs.
     movement_origin=movement if movement.exists() else enemy
@@ -352,7 +358,7 @@ def extract_enemy():
                 ANCHOR_MAP[(enemy.resolve(),item_id)]=target
     # Removed DA-specific self-stun reference anchors continue at the simple CC guide.
     for key in ['self-stun','stun-definition']:
-        ANCHOR_MAP[(enemy.resolve(),key)]=GUIDES/'common/CC_STAGGER_GUIDE_KO.html'
+        ANCHOR_MAP[(enemy.resolve(),key)]=GUIDES/'공통/군중제어_경직_참고서.html'
     # Detailed movement page with engine navigation setup and exact controller chain.
     msections=[('navmesh','NavMesh 담당·문의',chapter('navmesh','NavMesh · 맵 제작자에게 문의',NAV_REQUIREMENT,True)),
                ('controller','컨트롤러 연결',chapter('controller','정확한 노드 연결·검색 위치',
@@ -364,8 +370,8 @@ def extract_enemy():
         raw=rewrite_links(raw,movement_origin,movement)
         msections.append((key,title,raw))
     msections.append(('recovery','CC 이후 재요청',chapter('recovery','CC가 끝난 뒤 추적 재요청',
-        '<p>ARAIController는 공통 이동 잠금이 생기면 진행 중 경로를 Stop합니다. 상태가 제거됐다고 중단한 경로가 자동 재개되지는 않습니다. AI 판단 루프에서 대상 유효성·Can Basic Move·공격 여부를 확인하고 다시 요청하세요.</p><p><a href="../precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html">이동 실패 점검표</a> · <a href="ENEMY_ACTION_GUIDE_KO.html">공격 중 이동 잠금</a></p>')))
-    save('hhc/ENEMY_MOVEMENT_GUIDE_KO.html',page('hhc/ENEMY_MOVEMENT_GUIDE_KO.html','enemy','적 이동·NavMesh 참고서','장애물 우회 경로 추적과 일반 방향 입력을 구분하고, 컨트롤러·목표·정지·CC 이후 재요청을 연결합니다.',msections,[('Source/Action_RogueLike/Public/Foundation/AI/ARAIController.h','정확한 경로 노드명'),('Source/Action_RogueLike/Private/Foundation/AI/ARAIController.cpp','CC 이동 정지'),('Source/Action_RogueLike/Public/Foundation/Components/ARMovementControlComponent.h','일반/액션 이동')]))
+        '<p>ARAIController는 공통 이동 잠금이 생기면 진행 중 경로를 Stop합니다. 상태가 제거됐다고 중단한 경로가 자동 재개되지는 않습니다. AI 판단 루프에서 대상 유효성·Can Basic Move·공격 여부를 확인하고 다시 요청하세요.</p><p><a href="../주의사항/적_이동_주의점과진단.html">이동 실패 점검표</a> · <a href="적_액션_공격_참고서.html">공격 중 이동 잠금</a></p>')))
+    save('적제작/적_이동_내비메시_참고서.html',page('적제작/적_이동_내비메시_참고서.html','enemy','적 이동·NavMesh 참고서','장애물 우회 경로 추적과 일반 방향 입력을 구분하고, 컨트롤러·목표·정지·CC 이후 재요청을 연결합니다.',msections,[('Source/Action_RogueLike/Public/Foundation/AI/ARAIController.h','정확한 경로 노드명'),('Source/Action_RogueLike/Private/Foundation/AI/ARAIController.cpp','CC 이동 정지'),('Source/Action_RogueLike/Public/Foundation/Components/ARMovementControlComponent.h','일반/액션 이동')]))
     asections=[('managed-timers','권장 액션 타이머',managed_timers('enemy'))]
     for key,title in [('action','시작·종료'),('delay','선딜·후딜'),('damage','공격·판정'),('cancel','취소·효과')]:
         raw=block(action_source,key)
@@ -375,65 +381,65 @@ def extract_enemy():
             raw=replace_block(raw,'action-events',event[:first_end]+cleanup('enemy')+event[first_end:])
         # From Result is the recommended direct-damage path; no old request node duplication.
         asections.append((key,title,refresh_cleanup(rewrite_links(raw,action_origin,action),'enemy')))
-    save('hhc/ENEMY_ACTION_GUIDE_KO.html',page('hhc/ENEMY_ACTION_GUIDE_KO.html','enemy','적 액션·공격 참고서','적이 직접 시작하는 행동의 선딜·공격·취소·종료입니다. 아이템 Execute Item Skill 경로와 비용·쿨타임 책임이 다릅니다.',asections,[(ACTION,'액션 API'),('Source/Action_RogueLike/Public/Foundation/Actions/ARActionTypes.h','Request·취소 규칙'),(COMBAT,'피해·경직')]))
+    save('적제작/적_액션_공격_참고서.html',page('적제작/적_액션_공격_참고서.html','enemy','적 액션·공격 참고서','적이 직접 시작하는 행동의 선딜·공격·취소·종료입니다. 아이템 Execute Item Skill 경로와 비용·쿨타임 책임이 다릅니다.',asections,[(ACTION,'액션 API'),('Source/Action_RogueLike/Public/Foundation/Actions/ARActionTypes.h','Request·취소 규칙'),(COMBAT,'피해·경직')]))
     # Overview keeps the complete workflow and event/groggy/death content, not duplicate pin manuals.
     replacements={
-        'movement':('일반 이동 · 상세 문서','ENEMY_MOVEMENT_GUIDE_KO.html#movement','직선 방향 입력, 순간 정지, 이동 잠금·조회. 장애물 우회와는 다른 목적입니다.'),
-        'navigation':('경로 이동 · NavMesh','ENEMY_MOVEMENT_GUIDE_KO.html#navmesh-build','NavMesh는 맵 제작자가 준비합니다. 없거나 경로가 연결되지 않아 적이 움직이지 않으면 맵 제작자에게 문의하세요. Get Controller 연결, AR AI Move To Actor/Location의 핀과 재요청은 이동 참고서에서 확인합니다.'),
-        'action':('액션 시작·종료','ENEMY_ACTION_GUIDE_KO.html#action','직접 Try Start Action에서 성공 핸들을 저장하고 모든 완료 경로를 End Action으로 끝냅니다.'),
-        'delay':('공격 타이머·선딜·후딜','ENEMY_ACTION_GUIDE_KO.html#managed-timers','선딜·후딜·반복 공격은 Set Action Timer by Event를 우선 사용합니다. Event 콜백에서 판정하고 마지막에 End Action. 순차 대기 분기가 필요하면 Action Delay도 사용할 수 있습니다.'),
-        'damage':('피해·원 판정·히트박스','ENEMY_ACTION_GUIDE_KO.html#damage','공격력 비례 피해, 결과→경직/그로기, 단일/다중 대상 판정과 액션 귀속 Actor.'),
-        'cancel':('경직·기절 취소·자체 정리','ENEMY_ACTION_GUIDE_KO.html#action-events','액션 타이머는 실제 취소 때 자동 Clear됩니다. 취소 이벤트에서 자기 핸들을 확인하여 기존 일반 Timer·변수·연출을 정리합니다.'),
-        'spawn':('스폰·확률','../environment/ENEMY_SPAWN_GUIDE_KO.html','배치·Spawn Actor·생성 실패, 확률/가중치 선택과 스포너 역할.')}
+        'movement':('일반 이동 · 상세 문서','적_이동_내비메시_참고서.html#movement','직선 방향 입력, 순간 정지, 이동 잠금·조회. 장애물 우회와는 다른 목적입니다.'),
+        'navigation':('경로 이동 · NavMesh','적_이동_내비메시_참고서.html#navmesh-build','NavMesh는 맵 제작자가 준비합니다. 없거나 경로가 연결되지 않아 적이 움직이지 않으면 맵 제작자에게 문의하세요. Get Controller 연결, AR AI Move To Actor/Location의 핀과 재요청은 이동 참고서에서 확인합니다.'),
+        'action':('액션 시작·종료','적_액션_공격_참고서.html#action','직접 Try Start Action에서 성공 핸들을 저장하고 모든 완료 경로를 End Action으로 끝냅니다.'),
+        'delay':('공격 타이머·선딜·후딜','적_액션_공격_참고서.html#managed-timers','선딜·후딜·반복 공격은 Set Action Timer by Event를 우선 사용합니다. Event 콜백에서 판정하고 마지막에 End Action. 순차 대기 분기가 필요하면 Action Delay도 사용할 수 있습니다.'),
+        'damage':('피해·원 판정·히트박스','적_액션_공격_참고서.html#damage','공격력 비례 피해, 결과→경직/그로기, 단일/다중 대상 판정과 액션 귀속 Actor.'),
+        'cancel':('경직·기절 취소·자체 정리','적_액션_공격_참고서.html#action-events','액션 타이머는 실제 취소 때 자동 Clear됩니다. 취소 이벤트에서 자기 핸들을 확인하여 기존 일반 Timer·변수·연출을 정리합니다.'),
+        'spawn':('스폰·확률','../맵환경/적소환_확률_참고서.html','배치·Spawn Actor·생성 실패, 확률/가중치 선택과 스포너 역할.')}
     for key,(title,href,description) in replacements.items():
         original=replace_block(original,key,chapter(key,title,f'<p>{description}</p><p>{link(href,"상세 노드·연결 방법 보기 →")}</p>'))
     if 'self-stun' in DetailBlocks(original).blocks:
         original=replace_block(original,'self-stun','')
     original=replace_block(original,'apply-crowd-control',node('apply-crowd-control','Apply Crowd Control · 그로기 소진 반응','소진 이벤트 자체는 기절을 만들지 않습니다. 간편 CC 노드로 자기 기절을 적용하고 성공 핸들을 저장합니다.',
-        '<div class="flow">Event On Groggy Gauge Depleted → Apply Crowd Control<br>Target=Self / CC Type=Stun / Duration=원하는 초<br>Success → Return Value를 GroggyStunHandle에 저장</div>'+note('정확한 고정 3초를 의도하면 Affected By Tenacity를 해제합니다. CC 면역 등에 의해 실패할 수 있으므로 실패 시 게이지 복구/행동 정책도 정하세요.')+'<p>CC 전체 핀과 상태 갱신은 <a href="../common/CC_STAGGER_GUIDE_KO.html#apply-crowd-control">간편 CC 참고서</a>, 실제 종료 뒤 게이지 복구는 <a href="#stun-recovery">On Status Removed</a>를 보세요. 게이지를 즉시 최대값으로 복구할지, 기절 종료 때 복구할지는 콘텐츠 정책입니다.</p>'))
+        '<div class="flow">Event On Groggy Gauge Depleted → Apply Crowd Control<br>Target=Self / CC Type=Stun / Duration=원하는 초<br>Success → Return Value를 GroggyStunHandle에 저장</div>'+note('정확한 고정 3초를 의도하면 Affected By Tenacity를 해제합니다. CC 면역 등에 의해 실패할 수 있으므로 실패 시 게이지 복구/행동 정책도 정하세요.')+'<p>CC 전체 핀과 상태 갱신은 <a href="../공통/군중제어_경직_참고서.html#apply-crowd-control">간편 CC 참고서</a>, 실제 종료 뒤 게이지 복구는 <a href="#stun-recovery">On Status Removed</a>를 보세요. 게이지를 즉시 최대값으로 복구할지, 기절 종료 때 복구할지는 콘텐츠 정책입니다.</p>'))
     # Place cleanup advice immediately beneath the overview event purpose too.
     if '취소 후 직접 정리할 것:' not in original:
         overview=block(original,'direct-events')
         pos=overview.index('</p>')+len('</p>')
         original=replace_block(original,'direct-events',overview[:pos]+cleanup('enemy')+overview[pos:])
     original=original.replace('2026-10-02 코드 기준','2026-10-03 코드 기준')
-    save('hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html',refresh_cleanup(rewrite_links(original,enemy,enemy),'enemy'))
+    save('적제작/적_블루프린트_제작가이드.html',refresh_cleanup(rewrite_links(original,enemy,enemy),'enemy'))
     # Aliases for removed DA-specific anchors resolve to the simple CC node, without a second tutorial.
-    cc=GUIDES/'common/CC_STAGGER_GUIDE_KO.html'
+    cc=GUIDES/'공통/군중제어_경직_참고서.html'
     text=cc.read_text(encoding='utf-8')
     text=text.replace('<details class="node" id="apply-crowd-control">','<span id="self-stun"></span><span id="stun-definition"></span><details class="node" id="apply-crowd-control">')
-    save('common/CC_STAGGER_GUIDE_KO.html',text)
+    save('공통/군중제어_경직_참고서.html',text)
 
 def enhance_item():
-    url='nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html'
+    url='아이템제작/아이템_스킬_런타임참고서.html'
     text=(GUIDES/url).read_text(encoding='utf-8')
     if '취소 후 직접 정리할 것:' not in block(text,'item-skill-cancelled'):
         event=block(text,'item-skill-cancelled')
         pos=event.index('</p>')+len('</p>')
         text=replace_block(text,'item-skill-cancelled',event[:pos]+cleanup('item')+event[pos:])
     text=text.replace('2026-10-02 코드 기준','2026-10-03 코드 기준')
-    if 'SKILL_PRIORITY_GUIDE_KO.html#rule' not in text:
-        text=text.replace('<h3>우선도와 거래 규칙</h3>','<h3>우선도와 거래 규칙</h3><p><a href="../precautions/SKILL_PRIORITY_GUIDE_KO.html#rule">같은 우선순위 묶음·누적 비용·중단 규칙 상세</a></p>')
+    if '스킬_우선순위_비용처리.html#rule' not in text:
+        text=text.replace('<h3>우선도와 거래 규칙</h3>','<h3>우선도와 거래 규칙</h3><p><a href="../주의사항/스킬_우선순위_비용처리.html#rule">같은 우선순위 묶음·누적 비용·중단 규칙 상세</a></p>')
     # Prefer the item-specific direct cancellation event; keep a short pointer for other purposes.
     common_block=re.search(r'<details class="node"><summary><span class="tag event">공용 알림</span> On Action Ended / On Action Cancelled</summary>',text)
     if common_block:
         pos=common_block.start()
         # Anonymous details has no indexed id; exact existing end is after three paragraphs.
         end=text.index('</div></details>',pos)+len('</div></details>')
-        text=text[:pos]+node('shared-action-notification','직접 시작한 액션·정상 종료 알림이 필요한 경우','아이템 스킬 취소는 위 On Item Skill Cancelled가 가장 간편합니다. 직접 액션/정상 종료의 외부 알림은 별도 책임으로 확인합니다.','<p><a href="../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#cancel-events">액션 알림과 정리 책임 보기</a></p>','추가 참고')+text[end:]
+        text=text[:pos]+node('shared-action-notification','직접 시작한 액션·정상 종료 알림이 필요한 경우','아이템 스킬 취소는 위 On Item Skill Cancelled가 가장 간편합니다. 직접 액션/정상 종료의 외부 알림은 별도 책임으로 확인합니다.','<p><a href="../주의사항/액션핸들_생명주기_정리책임.html#cancel-events">액션 알림과 정리 책임 보기</a></p>','추가 참고')+text[end:]
     save(url,add_managed_timers(refresh_cleanup(text,'item')))
-    runtime='nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html'
+    runtime='아이템제작/아이템_런타임_기본참고서.html'
     text=(GUIDES/runtime).read_text(encoding='utf-8')
     text=text.replace('<h1>유물 런타임 블루프린트 노드 가이드</h1>','<h1>아이템 런타임 기본 참고서</h1>')
     text=text.replace('<title>유물 런타임 블루프린트 노드 가이드 · Action RogueLike</title>','<title>아이템 런타임 기본 참고서 · Action RogueLike</title>')
     if 'id="pickup-interaction"' not in text:
         addition=chapter('pickup-interaction','픽업 객체·상호작용 연결',
             node('pickup-class','픽업 BP의 기본 설정','월드에 놓는 픽업 Actor와 획득 뒤 실행되는 런타임 UObject는 별개입니다. ARLoadoutItemPickup 자식 BP에 외형을 추가하고 Item Definition에 아이템 DA를 지정합니다.',pins([('Item Definition','획득할 데이터 에셋. 런타임 클래스는 DA의 Runtime Behavior Class에서 지정합니다.'),('Interaction Volume','탐지용 상속 볼륨. 외형 Mesh를 대신 표시하지 않습니다.'),('외형 Mesh','Static Mesh와 Materials를 설정합니다. Actor/컴포넌트/레벨 인스턴스 스케일 덮어쓰기를 구분합니다. 물리 필요 없으면 Simulate Physics를 끕니다.')]))+
-            node('try-interact','Try Interact','플레이어의 현재 상호작용 후보에게 획득을 요청합니다. 픽업 액터의 입력을 각각 활성화하는 방식이 아닙니다.',pins([('Target','플레이어 Get Interaction Component 반환 참조.'),('입력 연결','플레이어 측 상호작용 입력 이벤트 → Try Interact. 시스템의 기존 입력 연결이 있으면 BP에서 같은 요청을 중복 호출하지 않습니다.'),('Return Value','Request Status. Result=Success 여부 확인. 슬롯/교체 등으로 실패할 수 있습니다.'),('Get Current Candidate / Get Current Prompt','같은 Interaction Component의 현재 후보/표시 문구 조회. 후보 조회는 실제 획득 성공과 다릅니다.')])+ '<p><a href="../environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html">DA 검색 결과로 픽업 소환</a></p>'))
+            node('try-interact','Try Interact','플레이어의 현재 상호작용 후보에게 획득을 요청합니다. 픽업 액터의 입력을 각각 활성화하는 방식이 아닙니다.',pins([('Target','플레이어 Get Interaction Component 반환 참조.'),('입력 연결','플레이어 측 상호작용 입력 이벤트 → Try Interact. 시스템의 기존 입력 연결이 있으면 BP에서 같은 요청을 중복 호출하지 않습니다.'),('Return Value','Request Status. Result=Success 여부 확인. 슬롯/교체 등으로 실패할 수 있습니다.'),('Get Current Candidate / Get Current Prompt','같은 Interaction Component의 현재 후보/표시 문구 조회. 후보 조회는 실제 획득 성공과 다릅니다.')])+ '<p><a href="../맵환경/아이템_유물_픽업소환.html">DA 검색 결과로 픽업 소환</a></p>'))
         text=text.replace('</main>',addition+'\n</main>')
         text=text.replace('<a href="#check">','<a href="#pickup-interaction">픽업·상호작용</a><a href="#check">',1)
-    if 'STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html#spec' not in text:
-        text=text.replace('<h3>먼저 블루프린트에서 펼치는 방법</h3>','<p><a href="../precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html#spec">일반·아이템·액션 노드의 전체 필드와 수명 비교</a></p><h3>먼저 블루프린트에서 펼치는 방법</h3>')
+    if '스탯조작_노드와생명주기.html#spec' not in text:
+        text=text.replace('<h3>먼저 블루프린트에서 펼치는 방법</h3>','<p><a href="../주의사항/스탯조작_노드와생명주기.html#spec">일반·아이템·액션 노드의 전체 필드와 수명 비교</a></p><h3>먼저 블루프린트에서 펼치는 방법</h3>')
     save(runtime,add_managed_timers(text))
 
 def portal_index():
@@ -444,13 +450,13 @@ def portal_index():
         cards=''.join(f'<a class="guide-card" href="{url}"><strong>{title}</strong><span>{desc}</span></a>' for cat,url,title,desc in PAGES if cat==key)
         bodies.append(f'<section class="category-section" id="{key}" aria-labelledby="heading-{key}"><h2 id="heading-{key}">{name} 가이드</h2><p class="muted">{intros[key]}</p><div class="guide-cards">{cards}</div></section>')
     return f'''<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가이드 메인 페이지 · Action RogueLike</title><link rel="stylesheet" href="assets/guide.css"></head><body>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가이드 메인 페이지 · Action RogueLike</title><link rel="stylesheet" href="공통자료/guide.css"></head><body>
 {navigation(path,'')}
 <header><div class="wrap"><div class="eyebrow">Action RogueLike · Blueprint 제작 참고서</div><h1>가이드 메인 페이지</h1><p class="lead">구현할 분야를 선택하고, 필요한 노드와 핀만 펼쳐보세요.</p><p class="muted">{len(PAGES)}개 참고서 · 로컬 HTML · 인터넷/서버 없이 탐색 가능 · 2026-10-04</p></div></header>
 <main class="wrap"><p class="guide-portal-hint">모든 문서 상단에서 다른 분야와 같은 분야의 문서로 바로 이동할 수 있습니다. 노드 설명은 접이식이며 문서 안 검색·전체 펼치기·인쇄를 지원합니다.</p>
-<p class="note"><a href="common/BASIC_CONTROLS_GUIDE_KO.html#keys">기본 조작표 열기</a> · 같은 키의 중복 지정은 가능하지만 충돌에 주의하세요. 키 추가·변경·건의는 이정환에게 문의하세요.</p>
+<p class="note"><a href="공통/기본조작_키배치_참고서.html#keys">기본 조작표 열기</a> · 같은 키의 중복 지정은 가능하지만 충돌에 주의하세요. 키 추가·변경·건의는 이정환에게 문의하세요.</p>
 {roll_portal_note()}
-<div class="note good">처음 제작한다면 <a href="nsh/ITEM_ASSET_CREATION_GUIDE_KO.html">아이템 데이터 에셋</a> 또는 <a href="hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html">적 전체 가이드</a>에서 시작하세요. 진행 중 막히면 <a href="#precautions">주의점 참고서</a>로 이동하세요.</div>
+<div class="note good">처음 제작한다면 <a href="아이템제작/아이템_데이터에셋_제작가이드.html">아이템 데이터 에셋</a> 또는 <a href="적제작/적_블루프린트_제작가이드.html">적 전체 가이드</a>에서 시작하세요. 진행 중 막히면 <a href="#precautions">주의점 참고서</a>로 이동하세요.</div>
 {''.join(bodies)}
 </main><footer><div class="wrap">가이드는 공통 시스템을 사용하는 콘텐츠 개발자용입니다. 중복 API의 상세 설명은 간편한 경로를 우선 안내하며, 실제 게임 노드·C++ API를 삭제한 것은 아닙니다.</div></footer></body></html>'''
 
@@ -458,7 +464,7 @@ def inject_portal(url, category):
     path=GUIDES/url
     text=path.read_text(encoding='utf-8')
     text=re.sub(r'\s*<!-- GUIDE PORTAL START -->.*?<!-- GUIDE PORTAL END -->\s*','\n',text,flags=re.S)
-    css=rel(path,GUIDES/'assets/guide.css')
+    css=rel(path,GUIDES/'공통자료/guide.css')
     if f'href="{css}"' not in text:
         text=text.replace('</head>',f'<link rel="stylesheet" href="{css}">\n</head>',1)
     # Marker makes mechanical navigation updates idempotent.
@@ -466,35 +472,35 @@ def inject_portal(url, category):
     text=re.sub(r'(<body\b[^>]*>)',lambda m:m.group(1)+'\n'+insertion,text,count=1)
     # These older pages only had expand/collapse or custom search. Share one
     # search implementation while retaining dynamic stat filtering and damage pin UI.
-    if url in ('nsh/ITEM_ASSET_CREATION_GUIDE_KO.html','nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html','hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html'):
+    if url in ('아이템제작/아이템_데이터에셋_제작가이드.html','아이템제작/아이템_런타임_기본참고서.html','적제작/적_블루프린트_제작가이드.html'):
         text=re.sub(r'<body\b[^>]*>','<body data-guide-ui="shared">',text,count=1)
         if 'id="node-search"' not in text:
             tools='<div class="guide-tools"><label for="node-search">노드·내용 찾기</label><input id="node-search" type="search" placeholder="노드 이름, 필드, 수명…" autocomplete="off"><button id="clear-search" type="button">검색 지우기</button></div><p id="search-result" class="search-result" role="status" aria-live="polite"></p>'
             text=re.sub(r'(<main\b[^>]*>)',lambda m:m.group(1)+tools,text,count=1)
         text=re.sub(r'<script\b[^>]*>.*?</script>','',text,flags=re.S)
-        text=text.replace('</body>',f'<script src="{rel(path,GUIDES/"assets/guide.js")}"></script></body>')
+        text=text.replace('</body>',f'<script src="{rel(path,GUIDES/"공통자료/guide.js")}"></script></body>')
     # Compact overview numbering after chapters have been split.
     index=iter(range(100))
     text=re.sub(r'(<span class="chapter-number">)\d+(</span>)',lambda m:m.group(1)+f'{next(index):02d}'+m.group(2),text)
     save(url,text)
 
 def simplify_damage():
-    path=GUIDES/'common/DAMAGE_NODES_FORMULA_GUIDE_KO.html'
+    path=GUIDES/'공통/피해_회복_노드와공식.html'
     text=path.read_text(encoding='utf-8')
     text=text.replace('<span id="stagger-formula"></span>','')
     if 'apply-stagger-context' in DetailBlocks(text).blocks:
         replacement='<span id="apply-stagger-context"></span><span id="stagger-result"></span>'+node('stagger-template','Stagger Template · DOT 경직 수치','DOT의 Apply Stagger Each Tick(새 구조체 기본 true)을 켠 뒤 지정할 경직 수치 구조체입니다. 그로기는 Damage Request의 Apply Groggy Damage 체크로 자동 처리합니다. 직접 경직은 From Result 노드의 개별 핀을 사용합니다.',pins([
             ('Base Stagger Damage','틱의 기본 경직력. 0이면 경직 시도 없음.'),('Stagger Multiplier','경직 피해 배율, 기본1. 그로기 피해 배율이 아닙니다.'),('Source / Effect Name','출처 구조체와 효과 이름. 피해 이름 제한을 대신하지 않습니다.')])+note('DOT 등록 핸들을 Damage Result에 연결하지 않습니다. 실제 적용된 틱의 경직 요청은 시스템이 처리하므로 같은 틱을 별도 콜백에서도 다시 처리하지 마세요. 그로기는 Damage Request → Apply Groggy Damage 체크로 독립 선택합니다. 저수준 Hit Context 요청 조립 노드는 새 콘텐츠의 일반 경로에서 안내하지 않습니다.'),'DOT 구조체')
         text=replace_block(text,'apply-stagger-context',replacement)
-        save('common/DAMAGE_NODES_FORMULA_GUIDE_KO.html',text)
+        save('공통/피해_회복_노드와공식.html',text)
     elif 'id="stagger-result"' not in text:
         text=text.replace('<span id="apply-stagger-context"></span>','<span id="apply-stagger-context"></span><span id="stagger-result"></span>')
-        save('common/DAMAGE_NODES_FORMULA_GUIDE_KO.html',text)
+        save('공통/피해_회복_노드와공식.html',text)
     else:
-        save('common/DAMAGE_NODES_FORMULA_GUIDE_KO.html',text)
+        save('공통/피해_회복_노드와공식.html',text)
     text=text.replace('<span id="stagger-result"></span>','')
     text=text.replace('<details class="node" id="apply-stagger">','<span id="stagger-result"></span><details class="node" id="apply-stagger">')
-    save('common/DAMAGE_NODES_FORMULA_GUIDE_KO.html',text)
+    save('공통/피해_회복_노드와공식.html',text)
 
 def update_timer_references():
     """Keep retained manuals and generated pages consistent with lifetime timers."""
@@ -540,16 +546,16 @@ def update_timer_references():
             '<tr><td>Set Action Timer by Event</td><td>해당 액션 End/Cancel/Owner EndPlay 때 자동 Clear</td></tr><tr><td>Set Item Timer by Event</td><td>아이템 해제 때 자동 Clear. 스킬 취소만으로는 유지</td></tr><tr><td>일반 Set Timer by Event</td><td>자동 액션/아이템 귀속 없음. 제작자가 Clear</td></tr>',
     }
     for category,url,_,_ in PAGES:
-        if url.endswith(('BLUEPRINT_NODE_SEARCH_KO.html','TIME_GROUP_GUIDE_KO.html')): continue
+        if url.endswith(('전체_블루프린트_노드검색.html','시간그룹_선택과주의점.html')): continue
         text=(GUIDES/url).read_text(encoding='utf-8')
         text=text.replace('2026-10-03 코드 기준','2026-10-04 코드 기준')
         for old,new in replacements.items(): text=text.replace(old,new)
         # Keep alternative Action Delay examples, but mark them as alternatives.
-        if url=='hhc/ENEMY_ACTION_GUIDE_KO.html':
+        if url=='적제작/적_액션_공격_참고서.html':
             text=text.replace('01 선딜 · 후딜 · 액션에 묶인 대기','01 Action Delay · 순차 대기 옵션')
             text=text.replace('<div class="flow">Try Start Action Success → Set AttackHandle → Action Delay',
                 '<div class="flow">순차 대기 옵션: Try Start Action Success → Set AttackHandle → Action Delay')
-        if url in ('nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html','nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html','hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html'):
+        if url in ('아이템제작/아이템_런타임_기본참고서.html','아이템제작/아이템_스킬_런타임참고서.html','적제작/적_블루프린트_제작가이드.html'):
             choice=('적 공격 예약은 Set Action Timer by Event로, 상시 AI 판단 루프는 별도로 구성했는가?' if category=='enemy' else
                     '스킬에는 Set Action Timer by Event, 보유 중 효과에는 Set Item Timer by Event를 골랐는가?')
             text=upsert_reference(text,'timer-checklist','타이머 제작 점검',
@@ -558,22 +564,22 @@ def update_timer_references():
 
     # Short cross-links where the timer is not the subject of the page.
     references={
-        'nsh/ITEM_ASSET_CREATION_GUIDE_KO.html': ('runtime-timing','Runtime에서 시간 작업을 만들 때',
-            '<p>DA의 쿨타임·기본 효과 Duration과 BP 예약은 서로 다릅니다. 보유 주기 효과는 런타임의 <code>On Item Registered → Set Item Timer by Event</code>, 스킬 선딜·반복 효과는 <code>Execute Item Skill → Set Action Timer by Event</code>로 연결하세요. DA에 시간을 적는 것만으로 BP 콜백이 생성되지는 않습니다.</p><p><a href="RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#managed-timers">보유 타이머 핀·등록/해제</a> · <a href="SKILL_RUNTIME_ACTION_GUIDE_KO.html#managed-timers">스킬 타이머 핀·완료/취소</a></p>'),
-        'common/OBJECT_STAT_GUIDE_KO.html': ('stat-timing','시간 만료와 반복 스탯 적용 구분',
-            '<p>스탯 보정의 양수 Duration 만료는 시스템이 처리하므로 제거용 BP 타이머를 따로 만들 필요가 없습니다. 일정 주기로 새 효과를 적용할 때만 예약이 필요합니다. 보유 효과는 <code>Set Item Timer by Event</code>, 한 행동의 효과는 <code>Set Action Timer by Event</code>를 사용하세요. 예약이 정리된다고 일반 보정이나 Permanent Flat 변경까지 되돌아가지는 않습니다.</p><p><a href="../precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html#timer-stat-lifetime">보정과 예약의 수명 차이</a></p>'),
-        'common/DAMAGE_NODES_FORMULA_GUIDE_KO.html': ('damage-timing','예약 공격·주기 회복·DOT 구분',
-            '<p>스킬/적의 선딜·반복 직접 피해·반복 회복은 <code>Set Action Timer by Event</code>, 무기/유물 보유 중 주기 회복은 <code>Set Item Timer by Event</code>를 사용하세요. 실제 피해/회복은 Event 콜백에서 적용하며 마지막 스킬 단계 뒤 End Action을 호출합니다.</p><p>등록한 DOT는 이미 자체 기간·틱 간격을 처리합니다. 틱마다 DOT 등록 노드를 다시 부르는 타이머를 추가하지 마세요. 동일 Damage Name 제한도 피해 요청의 설정이며 별도 BP 타이머가 필요 없습니다. 타이머 제거는 이미 등록한 독립 DOT·실드·보정을 제거하지 않습니다.</p><p><a href="../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#managed-timers">타이머 핀·수명·콜백 연결</a> · <a href="../precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html">효과 수명과 제거</a></p>'),
-        'precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html': ('timer-stat-lifetime','보정의 수명과 적용 타이머의 수명은 별개',
-            '<p>유한 Duration의 스탯 보정은 시스템이 만료시킵니다. BP 타이머는 앞으로 적용할 효과를 예약할 때만 필요합니다. 보유 중 주기 효과는 Set Item Timer by Event, 스킬 중 효과는 Set Action Timer by Event를 사용하세요.</p><p>예를 들어 아이템 타이머의 콜백에서 일반 Apply Stat Modifier를 호출하면, 버릴 때 다음 호출은 멈추지만 이미 생긴 일반 보정은 남을 수 있습니다. 함께 회수할 효과는 Apply Item Stat Modifier를 사용합니다. 액션도 같은 원칙으로 Apply Action Stat Modifier를 사용합니다. Permanent Flat은 타이머 정리나 아이템 해제로 되돌아가지 않습니다.</p><p><a href="ACTION_LIFECYCLE_GUIDE_KO.html#managed-timers">예약 노드·입력 핀·중복 방지</a></p>'),
-        'hhc/ENEMY_MOVEMENT_GUIDE_KO.html': ('ai-timer-lifetime','상시 AI 판단과 공격 예약을 분리',
-            '<p>상시 추적 판단은 Tick 또는 일반 엔진 Timer로 구성하고, 반복 Timer Handle은 Event EndPlay에서 Clear하세요. 한 공격의 Action Handle에 전체 판단 루프를 묶으면 공격 완료/취소 때 추적 판단까지 멈춥니다.</p><p>선딜·후딜·반복 공격 예약만 <code>Set Action Timer by Event</code>로 구성하세요. CC 후에는 중단된 경로를 판단 루프가 다시 요청해야 합니다. 타이머 실행 여부와 이동 허용 여부는 다르므로 공통 이동 검사와 공격 상태를 유지합니다.</p><p><a href="ENEMY_ACTION_GUIDE_KO.html#managed-timers">적 공격용 타이머 연결</a> · <a href="../precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html#ai-timer-lifetime">판단 루프 주의점</a></p>'),
-        'precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html': ('ai-timer-lifetime','AI 루프와 공격 타이머 점검',
-            '<ul><li>공격 선딜/후딜은 Set Action Timer by Event에 성공한 이번 Action Handle을 연결했는가?</li><li>공격 정상 완료에서 End Action을 호출하고 취소 이벤트에서 자체 Bool·연출을 정리하는가?</li><li>상시 판단 루프를 공격 액션에 묶어 공격 취소 후 판단까지 멈추지 않았는가?</li><li>상시 일반 Timer는 EndPlay에서 Clear하고, CC 해제 후 유효 목표로 경로를 재요청하는가?</li><li>매 Tick에 새 Timer를 만들거나 불필요한 경로 재계산을 반복하지 않는가?</li></ul><p><a href="../hhc/ENEMY_ACTION_GUIDE_KO.html#managed-timers">권장 공격 타이머</a> · <a href="ACTION_LIFECYCLE_GUIDE_KO.html#timer-cleanup">일반 Timer 예외</a></p>'),
-        'environment/ENEMY_SPAWN_GUIDE_KO.html': ('spawner-timing','스포너·웨이브 예약의 수명',
-            '<p>맵의 독립 스포너 Actor는 일반 Set Timer by Event로 시도 주기를 만들고 Return Value를 저장해 EndPlay에서 Clear합니다. 스포너 Self는 아이템 런타임이 아니므로 Set Item Timer by Event를 사용할 수 없습니다. 전체 웨이브를 한 적의 공격 액션에 묶지도 않습니다.</p><p>실제로 한 액션의 일부인 소환 스킬만 Set Action Timer by Event를 사용합니다. 예약 취소는 이미 생성한 적을 자동 삭제하지 않으며, 생성 Actor의 사망/삭제 정책은 별도입니다.</p><p><a href="../precautions/ACTION_LIFECYCLE_GUIDE_KO.html#timer-cleanup">일반 Timer의 정리 예외</a></p>'),
-        'environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html': ('pickup-timing','픽업 Actor와 아이템 타이머 구분',
-            '<p>Set Item Timer by Event는 획득 뒤 등록되는 무기/유물 런타임의 노드입니다. 월드 픽업 Actor Self에서는 사용할 수 없습니다. 픽업의 독립 연출·수명 예약은 엔진 Timer와 EndPlay 정리로 구현합니다. 스킬 중 드롭 예약은 실제 활성 Action Handle이 있을 때 Set Action Timer by Event를 사용합니다. 타이머 Clear만으로 이미 생성한 픽업이 삭제되지는 않습니다.</p><p><a href="../nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html#managed-timers">획득 후 런타임의 권장 타이머</a></p>'),
+        '아이템제작/아이템_데이터에셋_제작가이드.html': ('runtime-timing','Runtime에서 시간 작업을 만들 때',
+            '<p>DA의 쿨타임·기본 효과 Duration과 BP 예약은 서로 다릅니다. 보유 주기 효과는 런타임의 <code>On Item Registered → Set Item Timer by Event</code>, 스킬 선딜·반복 효과는 <code>Execute Item Skill → Set Action Timer by Event</code>로 연결하세요. DA에 시간을 적는 것만으로 BP 콜백이 생성되지는 않습니다.</p><p><a href="아이템_런타임_기본참고서.html#managed-timers">보유 타이머 핀·등록/해제</a> · <a href="아이템_스킬_런타임참고서.html#managed-timers">스킬 타이머 핀·완료/취소</a></p>'),
+        '공통/객체별_스탯_가이드.html': ('stat-timing','시간 만료와 반복 스탯 적용 구분',
+            '<p>스탯 보정의 양수 Duration 만료는 시스템이 처리하므로 제거용 BP 타이머를 따로 만들 필요가 없습니다. 일정 주기로 새 효과를 적용할 때만 예약이 필요합니다. 보유 효과는 <code>Set Item Timer by Event</code>, 한 행동의 효과는 <code>Set Action Timer by Event</code>를 사용하세요. 예약이 정리된다고 일반 보정이나 Permanent Flat 변경까지 되돌아가지는 않습니다.</p><p><a href="../주의사항/스탯조작_노드와생명주기.html#timer-stat-lifetime">보정과 예약의 수명 차이</a></p>'),
+        '공통/피해_회복_노드와공식.html': ('damage-timing','예약 공격·주기 회복·DOT 구분',
+            '<p>스킬/적의 선딜·반복 직접 피해·반복 회복은 <code>Set Action Timer by Event</code>, 무기/유물 보유 중 주기 회복은 <code>Set Item Timer by Event</code>를 사용하세요. 실제 피해/회복은 Event 콜백에서 적용하며 마지막 스킬 단계 뒤 End Action을 호출합니다.</p><p>등록한 DOT는 이미 자체 기간·틱 간격을 처리합니다. 틱마다 DOT 등록 노드를 다시 부르는 타이머를 추가하지 마세요. 동일 Damage Name 제한도 피해 요청의 설정이며 별도 BP 타이머가 필요 없습니다. 타이머 제거는 이미 등록한 독립 DOT·실드·보정을 제거하지 않습니다.</p><p><a href="../주의사항/액션핸들_생명주기_정리책임.html#managed-timers">타이머 핀·수명·콜백 연결</a> · <a href="../주의사항/스탯조작_노드와생명주기.html">효과 수명과 제거</a></p>'),
+        '주의사항/스탯조작_노드와생명주기.html': ('timer-stat-lifetime','보정의 수명과 적용 타이머의 수명은 별개',
+            '<p>유한 Duration의 스탯 보정은 시스템이 만료시킵니다. BP 타이머는 앞으로 적용할 효과를 예약할 때만 필요합니다. 보유 중 주기 효과는 Set Item Timer by Event, 스킬 중 효과는 Set Action Timer by Event를 사용하세요.</p><p>예를 들어 아이템 타이머의 콜백에서 일반 Apply Stat Modifier를 호출하면, 버릴 때 다음 호출은 멈추지만 이미 생긴 일반 보정은 남을 수 있습니다. 함께 회수할 효과는 Apply Item Stat Modifier를 사용합니다. 액션도 같은 원칙으로 Apply Action Stat Modifier를 사용합니다. Permanent Flat은 타이머 정리나 아이템 해제로 되돌아가지 않습니다.</p><p><a href="액션핸들_생명주기_정리책임.html#managed-timers">예약 노드·입력 핀·중복 방지</a></p>'),
+        '적제작/적_이동_내비메시_참고서.html': ('ai-timer-lifetime','상시 AI 판단과 공격 예약을 분리',
+            '<p>상시 추적 판단은 Tick 또는 일반 엔진 Timer로 구성하고, 반복 Timer Handle은 Event EndPlay에서 Clear하세요. 한 공격의 Action Handle에 전체 판단 루프를 묶으면 공격 완료/취소 때 추적 판단까지 멈춥니다.</p><p>선딜·후딜·반복 공격 예약만 <code>Set Action Timer by Event</code>로 구성하세요. CC 후에는 중단된 경로를 판단 루프가 다시 요청해야 합니다. 타이머 실행 여부와 이동 허용 여부는 다르므로 공통 이동 검사와 공격 상태를 유지합니다.</p><p><a href="적_액션_공격_참고서.html#managed-timers">적 공격용 타이머 연결</a> · <a href="../주의사항/적_이동_주의점과진단.html#ai-timer-lifetime">판단 루프 주의점</a></p>'),
+        '주의사항/적_이동_주의점과진단.html': ('ai-timer-lifetime','AI 루프와 공격 타이머 점검',
+            '<ul><li>공격 선딜/후딜은 Set Action Timer by Event에 성공한 이번 Action Handle을 연결했는가?</li><li>공격 정상 완료에서 End Action을 호출하고 취소 이벤트에서 자체 Bool·연출을 정리하는가?</li><li>상시 판단 루프를 공격 액션에 묶어 공격 취소 후 판단까지 멈추지 않았는가?</li><li>상시 일반 Timer는 EndPlay에서 Clear하고, CC 해제 후 유효 목표로 경로를 재요청하는가?</li><li>매 Tick에 새 Timer를 만들거나 불필요한 경로 재계산을 반복하지 않는가?</li></ul><p><a href="../적제작/적_액션_공격_참고서.html#managed-timers">권장 공격 타이머</a> · <a href="액션핸들_생명주기_정리책임.html#timer-cleanup">일반 Timer 예외</a></p>'),
+        '맵환경/적소환_확률_참고서.html': ('spawner-timing','스포너·웨이브 예약의 수명',
+            '<p>맵의 독립 스포너 Actor는 일반 Set Timer by Event로 시도 주기를 만들고 Return Value를 저장해 EndPlay에서 Clear합니다. 스포너 Self는 아이템 런타임이 아니므로 Set Item Timer by Event를 사용할 수 없습니다. 전체 웨이브를 한 적의 공격 액션에 묶지도 않습니다.</p><p>실제로 한 액션의 일부인 소환 스킬만 Set Action Timer by Event를 사용합니다. 예약 취소는 이미 생성한 적을 자동 삭제하지 않으며, 생성 Actor의 사망/삭제 정책은 별도입니다.</p><p><a href="../주의사항/액션핸들_생명주기_정리책임.html#timer-cleanup">일반 Timer의 정리 예외</a></p>'),
+        '맵환경/아이템_유물_픽업소환.html': ('pickup-timing','픽업 Actor와 아이템 타이머 구분',
+            '<p>Set Item Timer by Event는 획득 뒤 등록되는 무기/유물 런타임의 노드입니다. 월드 픽업 Actor Self에서는 사용할 수 없습니다. 픽업의 독립 연출·수명 예약은 엔진 Timer와 EndPlay 정리로 구현합니다. 스킬 중 드롭 예약은 실제 활성 Action Handle이 있을 때 Set Action Timer by Event를 사용합니다. 타이머 Clear만으로 이미 생성한 픽업이 삭제되지는 않습니다.</p><p><a href="../아이템제작/아이템_런타임_기본참고서.html#managed-timers">획득 후 런타임의 권장 타이머</a></p>'),
     }
     for url,(key,title,body) in references.items():
         text=(GUIDES/url).read_text(encoding='utf-8')
@@ -594,7 +600,7 @@ def upsert_reference(text,key,title,body):
 
 def update_input_critical_cc_references():
     """Preserve existing manuals while documenting the shared Excalibur prerequisites."""
-    url='nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html'
+    url='아이템제작/아이템_스킬_런타임참고서.html'
     text=(GUIDES/url).read_text(encoding='utf-8')
     text=upsert_reference(text,'skill-input-phases','차징 입력 · 해제와 입력 취소',
         node('skill-input-released','On Item Skill Input Released','승인된 스킬 실행의 입력이 Completed가 되었을 때 받는 이벤트입니다. 차징을 끝내고 공격을 이어가는 등 키 해제 동작을 작성합니다.',pins([
@@ -604,7 +610,7 @@ def update_input_critical_cc_references():
             ('Skill Id / Action Handle','취소 입력을 받은 원래 스킬·실행 식별자. 다른 실행의 상태를 정리하지 않도록 확인합니다.')])+note('콜백 뒤 액션이 아직 활성이라면 시스템이 Manual 취소합니다. 실제 액션 취소 정리는 On Item Skill Cancelled에서 수행하세요. Set Action Timer by Event는 액션 취소 시 자동 Clear됩니다. 일반 Timer·자체 변수·연출은 직접 정리하고, 독립 투사체·아이템 타이머까지 모두 중단하지는 마세요. 두 이벤트에서 정리한다면 중복 호출에도 안전해야 합니다.'),'이벤트')+
         '<p>플레이어 공통 바인딩이 Started → 승인 그룹 저장 → Completed/Canceled를 연결합니다. 런타임에서 물리 키를 직접 조회할 필요는 없습니다. IA의 단발 Pressed/복잡한 Trigger는 Completed 시점을 바꿀 수 있으므로 차징용 IA는 Boolean 입력의 눌림·해제 흐름을 확인하세요.</p>')
     save(url,text)
-    url='common/DAMAGE_NODES_FORMULA_GUIDE_KO.html'
+    url='공통/피해_회복_노드와공식.html'
     text=(GUIDES/url).read_text(encoding='utf-8')
     if '<h4>Guaranteed Critical = False</h4>' not in text:
         pin='<div class="pin-entry"><h4>Guaranteed Critical = False</h4><p><span class="pin-label">용도</span> Can Crit=True이면 이번 요청을 확정 치명타로 처리합니다. 기본 False는 기존 확률 판정입니다.</p><p><span class="pin-label">주의</span> Can Crit=False가 우선합니다. 공격자 치명타 스탯을 바꾸지 않으며 회피·무적·피해 이름 제한을 우회하지 않습니다. DOT는 각 성공 틱에 적용합니다.</p></div>\n'
@@ -614,7 +620,7 @@ def update_input_critical_cc_references():
     text=text.replace('<code>Can Crit=True</code>일 때 매 피해 처리에서 확률을 뽑습니다.',
         '<code>Can Crit=True</code>이고 <code>Guaranteed Critical=False</code>일 때 매 피해 처리에서 치명타 확률을 뽑습니다. Guaranteed Critical=True이면 치명타 확률 추첨 없이 기존 치명타 배수를 한 번 적용합니다.')
     save(url,text)
-    url='common/CC_STAGGER_GUIDE_KO.html'
+    url='공통/군중제어_경직_참고서.html'
     text=(GUIDES/url).read_text(encoding='utf-8')
     text=upsert_reference(text,'external-forces','CC 이동 차단과 외부 힘은 별개',
         '<p>기절·경직은 기본 이동과 액션의 <strong>자발적 이동 요청</strong>을 차단하지만 Character Movement를 물리 정지하지 않습니다. CC 중에도 중력과 캐릭터 이동 컴포넌트의 <code>Add Force / Add Impulse</code>로 넉백·끌어당김을 적용할 수 있습니다. CC 진입 시 기존 속도를 한 번 정리하는 동작은 유지됩니다.</p>'+
@@ -623,7 +629,7 @@ def update_input_critical_cc_references():
 
 def update_delivery_reduction_references():
     """Keep modifier authoring guidance in sync with delivery-specific reductions."""
-    url='precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html'
+    url='주의사항/스탯조작_노드와생명주기.html'
     text=(GUIDES/url).read_text(encoding='utf-8')
     text=upsert_reference(text,'delivery-reduction','직접 피해 · DOT 피해 감소 스탯',
         '<p>기존 <code>Apply Stat Modifier</code> 또는 아이템 전용 스탯 노드에서 Stat Type을 '
@@ -634,12 +640,12 @@ def update_delivery_reduction_references():
               ('Duration / Source / Handle','일반 보정의 만료·출처 제거·핸들 제거와 아이템 전용 보정의 소유 생명주기는 기존 규칙 그대로입니다. Permanent Flat은 일반 노드에서 기본값을 영구 수정합니다.'),
               ('Delivery','Direct와 DOT 중 해당 전달 방식 하나만 적용됩니다. 주기적으로 호출한 직접 피해도 Delivery=Direct이면 직접 감소 대상입니다. 실제 DOT는 매 틱 현재 대상 감소 스탯을 읽습니다.')])+
         note('공허(Void)는 기존과 같이 모든 피해 감소를 우회합니다. 일반 피해는 전체 × 전달 방식 × 속성의 잔여 배율을 적용한 뒤 실드·체력으로 배분합니다. 예: 전체20%와 직접50% → 직접 피해는 40%, DOT는 80%가 남습니다.')+
-        '<p>'+link('../common/OBJECT_STAT_GUIDE_KO.html','전체 스탯 참고서')+' · '+link('../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#reduction','피해 감소 공식')+'</p>')
+        '<p>'+link('../공통/객체별_스탯_가이드.html','전체 스탯 참고서')+' · '+link('../공통/피해_회복_노드와공식.html#reduction','피해 감소 공식')+'</p>')
     save(url,text)
 
 def update_delivery_taken_references():
     """Keep incoming vulnerability authoring and lifecycle references reproducible."""
-    url='precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html'
+    url='주의사항/스탯조작_노드와생명주기.html'
     text=(GUIDES/url).read_text(encoding='utf-8')
     text=upsert_reference(text,'delivery-taken','직접 피해 · DOT 받는 피해 증가 스탯',
         '<p>기존 스탯 조작 노드의 Stat Type에서 <code>Direct Damage Taken Increase</code> 또는 '
@@ -649,13 +655,13 @@ def update_delivery_taken_references():
               ('Duration / Source / Handle','일반 노드는 대상 버프 수명, 아이템/액션 전용 노드는 해당 소유 수명을 유지합니다. Permanent Flat은 일반 Apply Stat Modifier에서 기본값을 영구 수정하며 핸들 제거·자동 회수 대상이 아닙니다.'),
               ('Delivery','Direct와 DOT 중 하나만 적용합니다. 빠르게 반복되는 Direct 피해에도 Direct 증가만 적용하며 실제 DOT는 매 틱 대상의 현재 값을 읽습니다.')])+
         note('공허(Void)는 모든 받는 피해 증가를 우회합니다. Apply Amplification=false일 때도 증가를 생략하지만 피해 감소는 유지합니다. 방어 뒤·피해 감소와 실드 배분 전에 계산합니다.')+
-        '<p>'+link('../common/OBJECT_STAT_GUIDE_KO.html','전체 스탯 참고서')+' · '+link('../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#incoming','받는 피해 증가 공식')+'</p>')
+        '<p>'+link('../공통/객체별_스탯_가이드.html','전체 스탯 참고서')+' · '+link('../공통/피해_회복_노드와공식.html#incoming','받는 피해 증가 공식')+'</p>')
     save(url,text)
 
 
 def update_cooldown_reduction_references():
     """Document shared calculation, independent DA policies and local runtime replacement."""
-    url='nsh/ITEM_ASSET_CREATION_GUIDE_KO.html'
+    url='아이템제작/아이템_데이터에셋_제작가이드.html'
     text=(GUIDES/url).read_text(encoding='utf-8')
     text=text.replace('0 이상. 캐릭터 쿨다운 감소율을 반영합니다.',
         '0 이상. Apply Cooldown Reduction이 켜져 있으면 캐릭터 쿨다운 감소율을 반영합니다.')
@@ -673,7 +679,7 @@ def update_cooldown_reduction_references():
     ]:
         text=text.replace(previous,'최종 쿨다운의 하한입니다. 기본초 → 공속 비례(체크 시) → 쿨감 스탯(체크 시) 순서로 계산한 후, 마지막에 <code>Max(Minimum Cooldown, 계산된 초)</code>를 적용합니다.')
     save(url,text)
-    url='nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html'
+    url='아이템제작/아이템_스킬_런타임참고서.html'
     text=(GUIDES/url).read_text(encoding='utf-8')
     text=upsert_reference(text,'cooldown-policy','쿨타임 · 공속 비례 계산과 런타임 재설정',
         '<p>아이템 DA → Skill Definitions → 해당 스킬에서 <code>Apply Cooldown Reduction</code>(기본 켜짐)과 <code>Scale With Attack Speed</code>(기본 꺼짐)를 독립적으로 선택합니다. 기존 스킬은 공속을 적용하지 않는 기존 쿨감 계산을 유지합니다.</p>'+
@@ -696,12 +702,12 @@ def update_cooldown_reduction_references():
         '<p>연결: <code>Get Item Owner → Calculate Skill Cooldown → Success 검사 → Set Item Skill Cooldown(Self, 해당 Skill Id, 계산된 초)</code>. 시간·계산 정책은 콘텐츠에서 선택합니다.</p>'+
         pins([('Modify / Reset Skill Cooldown','기존 등록 핸들 노드도 유지합니다. Modify는 현재 남은 시간 증감, Reset은 즉시 초기화, Set Item Skill Cooldown은 현재 시간을 정확히 교체합니다. 모두 다음 사용의 기본 쿨타임을 영구 변경하는 기능이 아닙니다.'),
               ('Cooldown Time Group','World/Player 시간 그룹은 계산 정책과 별개입니다. 계산은 초를 반환하고 진행 속도는 그룹을 따릅니다. 액션·아이템 타이머·선딜·애니메이션은 DA 체크만으로 자동 공속 보정하지 않습니다.')])+
-        '<p>'+link('ITEM_ASSET_CREATION_GUIDE_KO.html#skills','DA 스킬 설정')+' · '+link('../common/OBJECT_STAT_GUIDE_KO.html','쿨감 스탯·상한 참고')+'</p>')
+        '<p>'+link('아이템_데이터에셋_제작가이드.html#skills','DA 스킬 설정')+' · '+link('../공통/객체별_스탯_가이드.html','쿨감 스탯·상한 참고')+'</p>')
     save(url,text)
 
 def update_other_skill_action_references():
     """Shared item-skill concurrency policy; preserve native/roll and old assets."""
-    url='nsh/ITEM_ASSET_CREATION_GUIDE_KO.html'
+    url='아이템제작/아이템_데이터에셋_제작가이드.html'
     text=(GUIDES/url).read_text(encoding='utf-8')
     if '<code>Action Request → Allow Other Skill Actions While Active</code>' not in text:
         rows=(
@@ -723,7 +729,7 @@ def update_other_skill_action_references():
             pins([('Target','플레이어의 Action Component.'),('Return Value','차단 액션이 하나라도 있으면 True. False가 CC·코스트·쿨타임까지 통과했다는 뜻은 아닙니다.')]),'조회')+
         note('새 스킬이 쿨타임·조건·코스트 부족 또는 액션 시작 거래 실패로 거절되면 이전 액션을 취소하지 않습니다. 새 요청이 커밋된 뒤의 취소 콜백이 소유자/아이템/새 액션을 제거하면 새 콘텐츠 실행이 생략될 수 있으며, 이 경우 이미 소비된 비용·쿨타임은 자동 환불되지 않습니다.')+
         '<p><code>On Item Skill Cancelled(Skill Id, Action Handle, Reason=OtherSkill)</code>에서 그 실행의 자체 변수·연출·외부 구독을 정리합니다. 액션 타이머·귀속 효과는 먼저 자동 회수됩니다. 독립 회전 검·발사된 투사체·아이템 타이머를 무조건 지우지 마세요. 살아남은 다른 액션과 각 그룹의 입력 해제 신호는 그대로 유지됩니다.</p>')
-    for url in ['nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html','precautions/ACTION_LIFECYCLE_GUIDE_KO.html','precautions/SKILL_PRIORITY_GUIDE_KO.html']:
+    for url in ['아이템제작/아이템_스킬_런타임참고서.html','주의사항/액션핸들_생명주기_정리책임.html','주의사항/스킬_우선순위_비용처리.html']:
         text=(GUIDES/url).read_text(encoding='utf-8')
         text=text.replace('현재 시스템은 활성 그룹이 남아 있으면 새 스킬 요청을 차단합니다. End Action 누락을 확인하세요.',
             '기본값은 활성 아이템 스킬 액션이 새 스킬을 차단합니다. Allow Other Skill Actions While Active로 허용하며 활성 액션 중 하나라도 차단하면 요청은 실패합니다. End Action 누락과 실행 중 옵션을 함께 확인하세요.')
@@ -746,7 +752,7 @@ def update_item_memory_references():
              note('다른 플레이어·인벤토리·현재 버프/스택·BP 변수·현재 등록 스킬 쿨타임·진행 액션은 변경하지 않습니다. 최초 이벤트를 즉시 재실행하지 않고 다음 획득 때 다시 최초로 판정합니다. 현재 쿨타임을 이후 명시적으로 변경/사용하면 새 보존 기록이 생깁니다. 변경 없이 버리는 것만으로 지운 기록을 다시 저장하지 않습니다. 이전 층 픽업을 다시 못 먹는 시점 등 외부 흐름에서 명시적으로 호출하세요. 등장 제외 배열은 지우지 않습니다.'),'초기화')+
         '<p>쿨타임은 남은 시간을 멈춰 저장하지 않고 시작 당시 World/Player 종료 시각을 보관합니다. 버린 동안에도 그 시계가 흐르고 Pause는 기존대로 멈춥니다. 재획득은 남은 시간만 복원하며 공속/쿨감으로 재계산하거나 다시 시작하지 않습니다. Set/Modify/Reset Skill Cooldown도 같은 DA의 복사본과 보존 기록에 반영됩니다. 만료 기록은 조회·등록·변경·해제 때 정리하며 기록마다 Tick/타이머를 만들지 않습니다. 만료돼도 최초 획득 이력은 유지합니다.</p>'+
         '<p>관리자/플레이어 종료에서 기록이 해제됩니다. 플레이어 재생성·레벨 전환 보존은 제공하지 않습니다. Blueprint 변수·탄약·충전의 자체 카운터는 자동 보존하지 않으며 필요하면 기존 플레이어 귀속 상태를 조회하세요. 아이템 전용 타이머는 버릴 때 여전히 회수됩니다.</p>')
-    for url in ['nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html','nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html','precautions/ACTION_LIFECYCLE_GUIDE_KO.html']:
+    for url in ['아이템제작/아이템_런타임_기본참고서.html','아이템제작/아이템_스킬_런타임참고서.html','주의사항/액션핸들_생명주기_정리책임.html']:
         text=(GUIDES/url).read_text(encoding='utf-8')
         text=text.replace('같은 이름의 다른 아이템 스킬과 다른 자체 스킬은 바꾸지 않습니다.',
                           '다른 DA의 동명 스킬과 다른 Skill Id는 바꾸지 않습니다. 같은 플레이어의 같은 DA 복사본은 쿨타임을 공유합니다.')
@@ -755,7 +761,7 @@ def update_item_memory_references():
         save(url,upsert_reference(text,'item-memory','최초 획득 · 버리기와 재획득 쿨타임 · 기록 초기화',body))
 
 def roll_portal_note():
-    return '<p class="note good" id="roll-animation-update"><strong>2026-10-16 플레이어 구르기:</strong> <a href="common/BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events">On Roll Started / Ended / Cancelled와 방향·시간·거리·핸들 연결</a> · <a href="common/BLUEPRINT_NODE_SEARCH_KO.html#node-AARPlayerCharacter-ReceiveRollStarted">시작 이벤트 노드 설명</a></p>'
+    return '<p class="note good" id="roll-animation-update"><strong>2026-10-16 플레이어 구르기:</strong> <a href="공통/기본조작_키배치_참고서.html#roll-animation-events">On Roll Started / Ended / Cancelled와 방향·시간·거리·핸들 연결</a> · <a href="공통/전체_블루프린트_노드검색.html#node-AARPlayerCharacter-ReceiveRollStarted">시작 이벤트 노드 설명</a></p>'
 
 
 def update_roll_animation_references():
@@ -776,7 +782,7 @@ def update_roll_animation_references():
         note('시작 방향을 저장하고 구르는 동안 마우스 변화로 다시 선택하지 않습니다. 시각 재생도 같은 Player 시간 기준을 사용하세요. 기본 플립북 자동 재생만으로 시간 배율·Pause 동기화가 완성됐다고 가정하지 않습니다. 이벤트에서 Try Start Roll을 다시 호출하거나 확정 회피/무적을 추가하지 마세요.') +
         note('시작을 알린 실행은 정상 종료 또는 취소 중 하나만 한 번 알립니다. Started 콜백 안에서 즉시 취소하면 같은 호출 안에서 Started → Cancelled가 발생할 수 있고, 이미 수락된 Try Start Roll 결과는 true입니다. EndPlay/파괴 중에는 새 시각 BP 이벤트를 호출하지 않으므로 외부 효과·구독은 자체 EndPlay에서 정리합니다.') +
         '<p><a href="../../Content/Player/PLAYER_ROLL_EVENTS_KO.md">구르기 이벤트 상세 안내·검사 범위</a> · <a href="../../Content/Player/PLAYER_ANIMATION_STATUS_KO.md">몸체 모션 제작 현황·남은 작업</a></p>')
-    for url in ('common/BASIC_CONTROLS_GUIDE_KO.html', 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html'):
+    for url in ('공통/기본조작_키배치_참고서.html', '주의사항/액션핸들_생명주기_정리책임.html'):
         path = GUIDES / url
         save(url, upsert_reference(path.read_text(encoding='utf-8'), 'roll-animation-events', '플레이어 구르기 · 애니메이션 이벤트', body))
     if GUIDE_HOME.is_file():
@@ -817,7 +823,7 @@ def main():
     # Rewrite moved common references and split enemy anchors across every canonical page.
     for category,url,_,_ in PAGES:
         # This independently authored guide includes its own responsive navigation and search.
-        if url in ('environment/MAP_CONTENT_CREATION_GUIDE_KO.html', 'environment/WORLD_REWARD_CHEST_GUIDE_KO.html', 'environment/NPC_SERVICE_GUIDE_KO.html'):
+        if url in ('맵환경/층_방_소환_제작가이드.html', '맵환경/월드_보상상자_제작안내.html', '맵환경/상점_진화_성소_대사_제작안내.html'):
             continue
         path=GUIDES/url
         text=rewrite_links(path.read_text(encoding='utf-8'),path,path)

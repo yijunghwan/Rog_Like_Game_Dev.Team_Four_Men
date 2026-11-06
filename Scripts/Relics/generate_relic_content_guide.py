@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-DEST = ROOT / 'Docs/Guides/nsh/RELIC_CONTENT_REFERENCE_KO.html'
+DEST = ROOT / 'Docs/Guides/아이템제작/구현유물_132종_상세설명.html'
 SNAPSHOT = HERE / 'relic_guide_snapshot.json'
 DATE = '2026-10-16'
 
@@ -31,6 +31,19 @@ def asset_file(path):
     return ROOT / ('Content/' + path.split('.')[0].removeprefix('/Game/') + '.uasset')
 
 
+def set_display_description(row):
+    """Approved UI-only suffix; effect text remains the gameplay manifest text."""
+    if not str(row.get('set','')).startswith('S'):
+        return row['effect']
+    sets = read('relic_set_manifest.json')
+    sid = row['set']
+    definition = next(s for s in sets['set_definitions'] if s[0] == sid)
+    lines = [f'<강조>{definition[1]} 세트 · <세트개수 태그="Set.{sid}"/>/{definition[2]}</>']
+    lines += [f'<세트 태그="Set.{sid}" 필요="{s[1]}">{s[1]}개 효과: {s[2]}</>'
+              for s in sets['stages'] if s[0] == sid]
+    return row['effect'] + '\n\n' + '\n'.join(lines)
+
+
 def snapshot():
     import unreal
     rows = read('relic_manifest.json')['relics']
@@ -45,7 +58,7 @@ def snapshot():
         get = item.get_editor_property
         assert get('item_id') == row['item_id'], row['id']
         assert str(get('short_description')) == row['short_description'], row['id']
-        assert str(get('detailed_description')) == row['effect'], row['id']
+        assert str(get('detailed_description')) in (row['effect'], set_display_description(row)), row['id']
         entry = {'runtime_class': get('runtime_behavior_class').get_path_name(), 'skills': []}
         for skill in get('skill_definitions'):
             cost = skill.get_editor_property('resource_cost')
@@ -512,12 +525,12 @@ def generate():
 <p>효과·DA·BP 연결을 바꿨다면 --snapshot을 Unreal Python commandlet로 실행한 후 일반 Python으로 generate_relic_content_guide.py를 실행한다. --check는 생성 결과·132/27/12/24 포함 여부·258 연결·115 사용 연출·저장 파일 SHA를 검사한다. snapshot은 에셋을 저장·컴파일·재생성하지 않는다.</p>
 <p>한 사이클 색·형태/프레임 구성은 제작 명세다. 사람 화면에서 실제 크기·가독성을 전부 검수했다고 뜻하지 않는다. 소스와 문서가 다르면 저장 DA·BP와 재현 결과를 함께 확인한다.</p>
 <p>일반 피해/CC/시간 정책은 아래 공통 가이드를 따른다. 이 문서는 개별 유물 콘텐츠의 참고서다.</p>''' + '<p>' + ' · '.join(link(url, label) for url, label in [
-        ('ITEM_ASSET_CREATION_GUIDE_KO.html', '아이템 DA'), ('RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html', '런타임'),
-        ('SKILL_RUNTIME_ACTION_GUIDE_KO.html', '아이템 스킬'), ('../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html', '피해·회복 공식'),
-        ('../common/CC_STAGGER_GUIDE_KO.html', 'CC·경직'), ('../precautions/TIME_GROUP_GUIDE_KO.html', '시간 그룹'),
+        ('아이템_데이터에셋_제작가이드.html', '아이템 DA'), ('아이템_런타임_기본참고서.html', '런타임'),
+        ('아이템_스킬_런타임참고서.html', '아이템 스킬'), ('../공통/피해_회복_노드와공식.html', '피해·회복 공식'),
+        ('../공통/군중제어_경직_참고서.html', 'CC·경직'), ('../주의사항/시간그룹_선택과주의점.html', '시간 그룹'),
         ('../../../Scripts/Relics/README.md', '구현 기록'), ('../../../Scripts/Relics/유물_작업검증_상세기록.md', '확정 규칙 상세 기록')]) + '</p>')
     html = '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-    html += '<title>구현 유물 132종 상세 설명 · Action RogueLike</title><link rel="stylesheet" href="../assets/guide.css"><style>' + CSS + '</style></head><body>\n'
+    html += '<title>구현 유물 132종 상세 설명 · Action RogueLike</title><link rel="stylesheet" href="../공통자료/guide.css"><style>' + CSS + '</style></head><body>\n'
     html += navigation(DEST, 'item')
     html += '<header><div class="wrap"><div class="eyebrow">Action RogueLike · 구현 콘텐츠 참고서 · 0.2.0</div><h1>구현 유물 132종 상세 설명</h1><p class="lead">효과·조건·비용·세트·연출·배치·직접 시험을 한곳에서 확인한다.</p><p class="muted">팀 0.3.2 기준 / 2026-10-16 갱신 / 인터넷 없이 열 수 있는 로컬 HTML</p></div></header>'
     html += '<nav class="local-toc" aria-label="문서 목차"><div class="wrap">' + ' '.join(link('#' + uid, title) for uid, title in [('overview', '구현 범위'), ('terms', '수치·규칙'), ('placement', '배치'), ('catalogue', '132종'), ('sets', '12세트'), ('playtest', '대표 검수'), ('known-issues', '미해결')]) + '</div></nav>'
