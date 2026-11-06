@@ -10,7 +10,7 @@ GUIDES = ROOT / 'Docs/Guides'
 
 
 def main():
-    path = GUIDES / 'hhc/ENEMY_DETAILS_GUIDE_KO.html'
+    path = GUIDES / '적제작/적_상속과_디테일설정.html'
     text = path.read_text(encoding='utf-8')
     for key in ['where', 'team-settings', 'ai-settings', 'stat-settings', 'health-settings',
                 'groggy-settings', 'stagger-settings', 'movement-settings',
@@ -40,23 +40,23 @@ def main():
     assert 'Base Stats와 보정으로 결정' in block(text, 'stat-caps')
     assert 'AI Controller Class' in text and 'Damage System Enabled' in text
     assert 'Stun 면역' in block(text, 'immune-status-tags')
-    overview = (GUIDES / 'hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html').read_text(encoding='utf-8')
-    assert 'ENEMY_DETAILS_GUIDE_KO.html#where' in block(overview, 'setup')
-    assert 'ENEMY_DETAILS_GUIDE_KO.html#groggy-settings' in block(overview, 'groggy')
-    assert 'hhc/ENEMY_DETAILS_GUIDE_KO.html' in (GUIDES / HOME_NAME).read_text(encoding='utf-8')
+    overview = (GUIDES / '적제작/적_블루프린트_제작가이드.html').read_text(encoding='utf-8')
+    assert '적_상속과_디테일설정.html#where' in block(overview, 'setup')
+    assert '적_상속과_디테일설정.html#groggy-settings' in block(overview, 'groggy')
+    assert '적제작/적_상속과_디테일설정.html' in (GUIDES / HOME_NAME).read_text(encoding='utf-8')
 
     # Enemy authors consume map navigation; do not reintroduce map-building steps.
-    movement = (GUIDES / 'hhc/ENEMY_MOVEMENT_GUIDE_KO.html').read_text(encoding='utf-8')
+    movement = (GUIDES / '적제작/적_이동_내비메시_참고서.html').read_text(encoding='utf-8')
     navmesh = block(movement, 'navmesh')
     for phrase in ['맵 제작자가 담당', '맵 제작자에게 문의', 'NavMesh가 없으면',
                    'Request Basic Move', '직선 이동']:
         assert phrase in navmesh, phrase
     assert '<ol>' not in navmesh
-    for guide in ['hhc/ENEMY_MOVEMENT_GUIDE_KO.html',
-                  'hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html',
-                  'hhc/ENEMY_DETAILS_GUIDE_KO.html',
-                  'precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html',
-                  'environment/ENEMY_SPAWN_GUIDE_KO.html', HOME_NAME]:
+    for guide in ['적제작/적_이동_내비메시_참고서.html',
+                  '적제작/적_블루프린트_제작가이드.html',
+                  '적제작/적_상속과_디테일설정.html',
+                  '주의사항/적_이동_주의점과진단.html',
+                  '맵환경/적소환_확률_참고서.html', HOME_NAME]:
         guide_text = (GUIDES / guide).read_text(encoding='utf-8')
         for obsolete in ['NavMesh 만들기', 'NavMesh 만드는 법', 'NavMesh 생성 단계',
                          'Place Actors', 'Navigation 빌드/자동 갱신']:

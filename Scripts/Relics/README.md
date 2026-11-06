@@ -1,6 +1,6 @@
 # 유물 콘텐츠 구현·검증
 
-상세 참고서: [구현 유물 132종 HTML](../../Docs/Guides/nsh/RELIC_CONTENT_REFERENCE_KO.html). 132종 효과·예외·비용·쿨다운·연결 연출·에셋 경로·직접 시험과12세트24단계를 설명한다. 기존 가이드 메인 페이지의 아이템 목록에서도 연다. 번호/이름/내용 검색·티어/타입/세트 필터·전체 펼치기·인쇄를 지원한다.
+상세 참고서: [구현 유물 132종 HTML](../../Docs/Guides/아이템제작/구현유물_132종_상세설명.html). 132종 효과·예외·비용·쿨다운·연결 연출·에셋 경로·직접 시험과12세트24단계를 설명한다. 기존 가이드 메인 페이지의 아이템 목록에서도 연다. 번호/이름/내용 검색·티어/타입/세트 필터·전체 펼치기·인쇄를 지원한다.
 
 문서 생성은 `generate_relic_content_guide.py`, 저장 DA/BP에서 읽은 문서용 데이터는 `relic_guide_snapshot.json`이다. 변경 뒤 Unreal Python commandlet로 생성기의 `--snapshot`을 실행하고 일반 Python으로 HTML을 생성한다. `--check`는 포함 수·구조·현행 파일 SHA·생성 결과를 검증한다. snapshot은 에셋을 저장/컴파일하지 않는다. ArtSource 원본 이미지/프레임은 문서에 넣지 않는다.
 
@@ -47,7 +47,7 @@ Content/Game/Art/Items/Relics/
 - Item Type Tag는 티어와 별개다. 패시브는 `Item.Type.PassiveRelic`, 액티브는 `Item.Type.ActiveRelic`을 사용한다.
 - 카탈로그의 고유 키는 Item Type Tag + Item Id다. 이름·티어 문자열로 고유 식별하지 않는다.
 
-근거: [아이템 제작 가이드](../../Docs/Guides/nsh/ITEM_ASSET_CREATION_GUIDE_KO.html), [아이템 검색 가이드](../../Docs/Guides/environment/ITEM_SEARCH_GUIDE_KO.html).
+근거: [아이템 제작 가이드](../../Docs/Guides/아이템제작/아이템_데이터에셋_제작가이드.html), [아이템 검색 가이드](../../Docs/Guides/맵환경/아이템_검색_필터_추첨.html).
 
 ## 생성한 콘텐츠
 

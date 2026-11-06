@@ -2,7 +2,7 @@
 
 ## 현재 0.4.1 — 구현과 제작 안내
 
-층·방 DA, 웨이브/추가 소환, 보상·재방문·문 잠금과 계층 이동을 구현했다. [0.4.1 패치노트](../History/PATCH_NOTES_0_4_1_KO.md), [콘텐츠 제작 HTML](../Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html), [현재 폴더·이동 수정 기록](0.4.0/GAME_MAPS_LAYOUT_KO.md)을 먼저 확인한다. 실행 레벨은 **`/Game/Game/Maps/Main/LevelTestXY`**다.
+층·방 DA, 웨이브/추가 소환, 보상·재방문·문 잠금과 계층 이동을 구현했다. [0.4.1 패치노트](../History/PATCH_NOTES_0_4_1_KO.md), [콘텐츠 제작 HTML](../Guides/맵환경/층_방_소환_제작가이드.html), [현재 폴더·이동 수정 기록](0.4.0/GAME_MAPS_LAYOUT_KO.md)을 먼저 확인한다. 실행 레벨은 **`/Game/Game/Maps/Main/LevelTestXY`**다.
 
 `0.4.0` 하위 폴더명은 설계를 시작한 기준 버전이다. 아래의 구현 전·예전 버전/경로 설명은 단계별 이력이며 현재 상태를 뜻하지 않는다.
 
@@ -73,7 +73,7 @@
 8. 실제 StageController가 OnStageExitRequested를 수신하고 StartStage 결과를 처리한다.
 9. DebugStageExitRequested 바인딩, J/U/O/K 임시 키, DebugEnemy 스폰 경로는 본편 연결에서 제외한다.
 
-적 연결 참고: [팀 적 스폰 가이드](../Guides/environment/ENEMY_SPAWN_GUIDE_KO.html), [팀 적 제작 가이드](../Guides/hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html).
+적 연결 참고: [팀 적 스폰 가이드](../Guides/맵환경/적소환_확률_참고서.html), [팀 적 제작 가이드](../Guides/적제작/적_블루프린트_제작가이드.html).
 
 자동 스폰·기존 팀 사망 이벤트 자동 바인딩·플레이어 자동 교체는 하지 않았다. 해당 콘텐츠 담당자가 연결해야 한다.
 

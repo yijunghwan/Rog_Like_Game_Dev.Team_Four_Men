@@ -129,6 +129,6 @@
 
 검사 시 1배/확대 도트, 밝고 어두운 바닥, 무기 없는 상태/큰 무기와 함께, 실드+기절+속박 등 중첩, 회피/실드 피해/실제 HP 피해 구분, 만료·사망 정리, 빠른 연속 반응을 확인한다. 문서 작성·이미지 생성·BP 저장·실제 플레이 검수를 각각 기록하며 아직 어떤 게임 적용도 완료하지 않았다.
 
-공통 동작과 노드는 [CC·경직](../../Guides/common/CC_STAGGER_GUIDE_KO.html), [피해·회복](../../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html), [효과 수명](../../Guides/precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html)을 참고한다. 구현 변경은 별도 요청 범위로 진행한다.
+공통 동작과 노드는 [CC·경직](../../Guides/공통/군중제어_경직_참고서.html), [피해·회복](../../Guides/공통/피해_회복_노드와공식.html), [효과 수명](../../Guides/주의사항/스탯조작_노드와생명주기.html)을 참고한다. 구현 변경은 별도 요청 범위로 진행한다.
 
 저체력 표시의 기존 조회·변경 이벤트 근거는 [ARHealthComponent.h](../../../Source/Action_RogueLike/Public/Foundation/Components/ARHealthComponent.h)다. 노드 존재 확인과 실제 디자인/BP 연결 완료를 구분한다.

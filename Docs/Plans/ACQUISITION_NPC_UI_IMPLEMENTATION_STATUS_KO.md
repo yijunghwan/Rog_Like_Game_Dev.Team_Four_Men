@@ -29,7 +29,7 @@
 - 실제 검사: DesignerPIE05 144, DesignerNPCServicesFixed 242, DesignerNarrowFinal 193, DesignerCursor 59, DesignerReloadVerified 30, DesignerClickFrames 230항목 모두 성공. 저장 WBP30개 재컴파일/재로드, 실제 거래·재방문·사망/입력·보상/커서와 화면 비율을 확인했다. 항목 수는 중복 합산하지 않는다. Shipping/패키징은 미실시다.
 - 최종 Editor13.79초/Game Development27.75초 빌드 성공. `Saved/Logs/BuildEditor.log`, `Saved/UIDesignerMigration_20261107/BuildGame.log`. Source/Content/Config 기존6475파일 대조에서 비UI 변경/누락0, 신규 파일도 UI 전용. Git diff검사 통과.
 - 초기 제작 스크립트는 기본적으로 기존 WBP를 덮지 않는다. 실행 검사는 기본적으로 저장 에셋을 변경하지 않으며, 명시적 Designer 편집 증명 옵션은 원본 바이트 백업 후 엔진 종료 시 복구한다. 일반 편집은 WBP Designer→Compile→Save로 진행한다.
-- [편집 가이드 HTML](../Guides/common/UI_DESIGNER_EDITING_KO.html) · [AI/개발자용 MD](../Guides/common/UI_DESIGNER_EDITING_KO.md) · [완료 체크리스트](../Plans/UI_DESIGNER_MIGRATION_KO.md). 사전 백업 `Saved/UIDesignerMigration_20261107/Before`, 최종 근거 `verification.json`. 브랜치 `codex/acquisition-npc-ui`/VERSION0.6.0 유지, 이번 작업 커밋·푸시 없음.
+- [편집 가이드 HTML](../Guides/공통/위젯_디자이너_편집안내.html) · [AI/개발자용 MD](../Guides/공통/UI_DESIGNER_EDITING_KO.md) · [완료 체크리스트](../Plans/UI_DESIGNER_MIGRATION_KO.md). 사전 백업 `Saved/UIDesignerMigration_20261107/Before`, 최종 근거 `verification.json`. 브랜치 `codex/acquisition-npc-ui`/VERSION0.6.0 유지, 이번 작업 커밋·푸시 없음.
 
 
 ## 커서 확대·직선형 인게임 적용 (2026-11-06)
@@ -44,7 +44,7 @@
 
 ## 로컬 후속 — 세트 조건 설명·전투/메뉴 커서 (2026-11-04)
 
-사용자는 기존 아이템 DA의 설명 문법과 월드 나침반v02·메뉴 왕실 보석형v05 적용을 승인했다. VERSION0.6.0을 유지하며 이번 후속은 아직 커밋·푸시하지 않았다. 편집 방법은 [HTML](../Guides/environment/SET_DESCRIPTION_CURSOR_GUIDE_KO.html)과 [AI·개발자용 MD](../Guides/environment/SET_DESCRIPTION_CURSOR_GUIDE_KO.md)를 따른다.
+사용자는 기존 아이템 DA의 설명 문법과 월드 나침반v02·메뉴 왕실 보석형v05 적용을 승인했다. VERSION0.6.0을 유지하며 이번 후속은 아직 커밋·푸시하지 않았다. 편집 방법은 [HTML](../Guides/맵환경/유물세트_설명과_도트커서.html)과 [AI·개발자용 MD](../Guides/맵환경/SET_DESCRIPTION_CURSOR_GUIDE_KO.md)를 따른다.
 
 - 기존 추가 태그를 기준으로 `세트개수`와 `세트 태그/필요` 문법을 평가한다. 실제 등록된 서로 다른 패시브/액티브 유물 DA만 집계한다. 장착·제거 후 상세/툴팁을 갱신하며 실제 효과 BP를 다시 적용하지 않는다.
 - 12세트·42구성품·24단계를 기존 구성품/단계와 대조하여 상세 설명에 연결했다. 설명 외의 DA 필드·실제 세트 BP·Foundation·기존 맵·시작 스탯은 유지했다. 기존 유물 가이드의 읽기 전용 설명 검증도 정확히 같은 승인 문법을 인식하도록 보완했다.
@@ -105,7 +105,7 @@ VERSION0.6.0과 작업 브랜치를 유지하며 커밋/푸시는 하지 않았�
 - **NPCServicesCore** AR 자동115개 성공(그중 의도한 스탯 거절 경고1개), 실패/미실행0·exit0. 기능 검사 후 골드 표시의 테두리 여백을 추가 보정했고 최종 Editor22.40초, Game Development25.40초·모두 exit0. 마지막 배치 변경은 예제 UI 후속에서 확인했다. 로그는 Saved/Logs/BuildNPCServicesEditorFinal.log, BuildNPCServicesGameFinal.log, 실제 보고서는 Saved/AcquisitionUI_20261102/NPCServices*.
 - **새 예제4개**: /Game/Game/Maps/Facilities/Services의 BP_ServiceShop_Example·BP_ServiceEvolution_Example·BP_ServiceShrine_Example·DA_NPCDialogue_Example. 별도 프로세스에서3종 BP 재컴파일·고유 컴포넌트·저장된 상점7그룹/진열6개·공유 대사8개·초상화를 확인했다. 원본 NPC/방을 자동 교체하지 않았다. 기존 상점의 빈 그룹은 빈 진열이며 예제 BP 또는 직접 그룹 설정으로 사용한다. 가격/강화량 등 예제는 출시 밸런스가 아니다.
 - 원래 Content/Game/Maps189개 uasset/umap SHA256 동일·신규 예제4개만 추가. Foundation/캐릭터/전투·기존 무기/유물 수치와 사용자 방/배치/상자 설정을 변경하지 않았다. 백업 _Backups/NPCServices_20261103_205807, VERSION0.6.0 유지·미커밋/미푸시.
-- [NPC 한국어 가이드 HTML](../Guides/environment/NPC_SERVICE_GUIDE_KO.html) · [AI/개발자 MD](../Guides/environment/NPC_SERVICE_GUIDE_KO.md). 신규 가이드의 마크업/탐색/16개 링크와 Python6개 구문은 통과했다. NPCSavedExampleUIFinal 실제 렌더54조건·엔진 exit0: 저장된 예제7그룹/6칸·공유 DA, 실제 봉인된 칼리번 조건 대사·현재/다음 무기, 화면비1:1 실측·카메라 내부 배치·인벤토리/정지 왕복을 확인했다. NPCSaved01~04 캡처를 직접 검토했다. 선행45조건의 카메라 변경은 정지 중 반영 여부를 확인하지 못해 도구를 수정한 뒤 실제 비율을 재검사했다. 패키징/디스크 이어하기·모든 본편 시드/적 조합·추가 성공 연출까지 완료한 것은 아니다.
+- [NPC 한국어 가이드 HTML](../Guides/맵환경/상점_진화_성소_대사_제작안내.html) · [AI/개발자 MD](../Guides/맵환경/NPC_SERVICE_GUIDE_KO.md). 신규 가이드의 마크업/탐색/16개 링크와 Python6개 구문은 통과했다. NPCSavedExampleUIFinal 실제 렌더54조건·엔진 exit0: 저장된 예제7그룹/6칸·공유 DA, 실제 봉인된 칼리번 조건 대사·현재/다음 무기, 화면비1:1 실측·카메라 내부 배치·인벤토리/정지 왕복을 확인했다. NPCSaved01~04 캡처를 직접 검토했다. 선행45조건의 카메라 변경은 정지 중 반영 여부를 확인하지 못해 도구를 수정한 뒤 실제 비율을 재검사했다. 패키징/디스크 이어하기·모든 본편 시드/적 조합·추가 성공 연출까지 완료한 것은 아니다.
 - 초기 게임 빌드의 const 미리보기 타입/기본 SetActive 이름 숨김, 회복 문구 형식 검사를 수정했다. 최초3실행의 자료 준비 대기는 진단/검사 대기를 보완했고 R4에서 실제 준비 완료를 확인했다. R4의 재방문 F 충돌은 NPC/상자 우선순위로 수정했다. 실패 로그도 남기며 모든 환경의 로딩/응답불능 문제 해결로 확대하지 않는다.
 
 ## 이전 로컬 단계 — 상자 개봉 순서·첫 열기 지연 수정 (2026-11-03)
@@ -128,7 +128,7 @@ VERSION0.6.0과 작업 브랜치를 유지하며 커밋/푸시는 하지 않았�
 - 실제 에디터22조건 성공: 추가 직후 삭제, 저장 전 취소, 상속 삭제, 동일 ID 분류 구분, 다른 위치 유지, 없는 ID, 저장/재생성, 부모 BP 파일 해시, 제외 해제 복원 및 재삭제.
 - `MapMarkerDeleteFinalPIE` 별도 프로세스의 실제 맵 실행11조건 성공·엔진 exit0: 재로드된 제외 목록, 실제 소환점 등록/상시 객체 생성 제외, 남은 항목과 위치, 원점, 플레이어 시작. NullRHI 실행으로 외형 캡처 검사와 구분한다.
 - Editor 빌드 exit0(7.04초), Game Development 빌드 exit0(57.45초). 최초 Editor 빌드의 TObjectPtr 순회 타입 오류와 최초 PIE 검사 도구의 RootComponent Python 조회명 오류를 고친 후 재검사했다. 로그/보고서는 `Saved/MapMarkerDelete_20261103`, `Saved/AcquisitionUI_20261102/MapMarkerDeleteFinalPIE*`, `Saved/Logs/BuildMapDeleteGame.log`에 있다.
-- 사용자 원본4파일 SHA256 동일. 사용자의 기존 맵/DA/BP 편집은 보존했다. 실제 사용자 콘텐츠 삭제는 실행하지 않았고 격리된 시험 에셋만 사용했다. [한국어 조작 가이드](../Guides/environment/MAP_VISUAL_AUTHORING_GUIDE_KO.html)를 갱신했다. 백업 `_Backups/MapMarkerDelete_20261103`, VERSION0.6.0 유지, 미커밋/미푸시다.
+- 사용자 원본4파일 SHA256 동일. 사용자의 기존 맵/DA/BP 편집은 보존했다. 실제 사용자 콘텐츠 삭제는 실행하지 않았고 격리된 시험 에셋만 사용했다. [한국어 조작 가이드](../Guides/맵환경/방을보면서_배치하는방법.html)를 갱신했다. 백업 `_Backups/MapMarkerDelete_20261103`, VERSION0.6.0 유지, 미커밋/미푸시다.
 - 임시6에셋은 시험이 끝난 뒤 소유 목록/절대 경로/원본 해시와 에디터 종료를 확인하고 개별 파일만 정리했다(`cleanup-result.json` 성공). 시험용 에셋 폴더를 Unreal 일괄 삭제 API로 정리하는 첫 시도에서는 엔진 Access Violation이 발생하여 중단했고, 일반 Python의 검사된 파일별 정리로 대체했다. 이 일괄 에셋 삭제 경로는 제작 도구의 컴포넌트 제외 버튼과 다른 경로다. 한국어 가이드 HTML 구조·Python 구문·Git 공백 검사도 통과했다.
 
 ## 이전 로컬 단계 — 월드 상자·방 클리어 보상 연결 (2026-11-03)
@@ -142,8 +142,8 @@ VERSION0.6.0과 작업 브랜치를 유지하며 커밋/푸시는 하지 않았�
 - `WorldChestsFinalR2`: 실제 렌더 PIE79조건·엔진 exit0. 저장된3종 BP 디폴트·32×32/1m·F 안내/키·UI 버튼·시간 진행/이동 차단·리롤/인벤토리·강제 닫기·공개 피해로 실제 적 처치/클리어·종류 및 카드 재방문 복원·배치/클리어 상자 소비 보존·연속 지급 거절·실제 플레이어 사망 무지급을 확인했다. 새 PIE는 초기3상자를 다시 생성한다. 연속 런 재시작 API를 추가한 것은 아니다.
 - `WorldChestCore`: AR 자동115개 성공(114개 일반 성공+의도한 잘못된 스탯 연산 경고1개), 실패/미실행0·엔진 exit0. 경고는 `StatFailureAndHealing`의 거절 검사다. 최종 PIE의 Script/Blueprint 런타임 오류0. 엔진 초기 UnifiedErrorTest의3개 시험 오류 로그와 구분했다.
 - 첫 생성 도구의 태그 입력/허용 경로/월드 미리 로드 오류는 도구에서 수정했다. 최초 FinalPIE에서는 파괴 중 자식 포인터를 조회하는 API를 발견해 유효 상자만 반환하도록 보완한 뒤79조건을 다시 통과했다. 실패/성공 로그는 `Saved/AcquisitionUI_20261102`에 보존한다. 상자3종/클리어 상자/선택 UI 실제 캡처를 직접 확인했다.
-- [HTML 제작 가이드](../Guides/environment/WORLD_REWARD_CHEST_GUIDE_KO.html) · [AI/개발자용 MD](../Guides/environment/WORLD_REWARD_CHEST_GUIDE_KO.md). 백업은 프로젝트 밖 `_Backups/WorldRewardChest_20261103`이다. VERSION0.6.0 유지, 이번 후속은 미커밋/미푸시다.
-- 새 HTML의 구조·목차/15개 로컬 링크,5개 변경/신규 Python 구문, 차이 공백 검사는 통과했다. 전체 가이드 검사에는 기존 미수정 적 문서의 탐색1곳/끊긴 링크2곳이 남는다(`ENEMY_BASE_BUILD_STEPS_KO.html`, `ENEMY_BP_MAP_KO.md`, `ENEMY_WORK_SUMMARY_KO.md`). 이 세 파일의 Git 차이 없음도 확인했다. 새 상자 가이드 오류는0이며 다른 담당자의 적 문서를 이번 범위에서 수정하지 않았다.
+- [HTML 제작 가이드](../Guides/맵환경/월드_보상상자_제작안내.html) · [AI/개발자용 MD](../Guides/맵환경/WORLD_REWARD_CHEST_GUIDE_KO.md). 백업은 프로젝트 밖 `_Backups/WorldRewardChest_20261103`이다. VERSION0.6.0 유지, 이번 후속은 미커밋/미푸시다.
+- 새 HTML의 구조·목차/15개 로컬 링크,5개 변경/신규 Python 구문, 차이 공백 검사는 통과했다. 전체 가이드 검사에는 기존 미수정 적 문서의 탐색1곳/끊긴 링크2곳이 남는다(`기본적_고블린_제작순서.html`, `ENEMY_BP_MAP_KO.md`, `ENEMY_WORK_SUMMARY_KO.md`). 이 세 파일의 Git 차이 없음도 확인했다. 새 상자 가이드 오류는0이며 다른 담당자의 적 문서를 이번 범위에서 수정하지 않았다.
 - 예제 확률/강화/골드/티어 태그는 밸런스 확정값이 아니다. NPC 서비스·상점에서 구매한 상자의 동적 방 등록·고급 성공 연출·디스크 이어하기·Shipping/패키징은 이번 완료 범위가 아니다.
 
 ## 로컬 최신 — 상태/버프 분리·HUD 점 장식 제거 (2026-11-03)
@@ -239,7 +239,7 @@ PIE1738조건과 AR115개를 구분한다. AR 경고1건은 잘못된 스탯 연
 
 직접 본 실제 화면: `Saved/UIReadability_20261102/After169`는 일반 화면, `After`는 최종 정사각 카메라다. `actual_before_after.png`는 기존/수정 후 실제 인벤토리 캡처를 옆에 둔 비교판이다. 보상·유물 수/방향은 임시 검사 조건이며 게임 기본 수치를 바꾸지 않았다. Windows DPI 값 자체를 바꿔가며 전수 검사하거나 패키징/Shipping을 검사한 것은 아니다.
 
-이번 이행의 최초 백업은 프로젝트 밖 `_Backups/UI_Readability_Start_20261102`와 로컬 `Saved/UIReadability_20261102/BeforeApply`다. ArtSource/로그/백업은 공유하지 않는다. [편집 안내](../Guides/environment/RUN_UI_AUTHORING_GUIDE_KO.md)에 새 설정·태그 문법·무기 자세 자료를 기록했다.
+이번 이행의 최초 백업은 프로젝트 밖 `_Backups/UI_Readability_Start_20261102`와 로컬 `Saved/UIReadability_20261102/BeforeApply`다. ArtSource/로그/백업은 공유하지 않는다. [편집 안내](../Guides/맵환경/RUN_UI_AUTHORING_GUIDE_KO.md)에 새 설정·태그 문법·무기 자세 자료를 기록했다.
 
 구현은 로컬 `762dcdc`에 보존했다. 커밋 후 소스 묶음 구성이 바뀐 상태에서도 Editor와 게임 Development 빌드를 다시 통과했다. 원본 로그는 `Saved/Logs/BuildEditor.log`, `BuildReadabilityGamePostCommit.log`다. ArtSource 추적0과 구현 커밋 후 작업 파일 차이0을 확인했다. 버전·공유 브랜치 반영은 별도다.
 
@@ -319,7 +319,7 @@ PIE1738조건과 AR115개를 구분한다. AR 경고1건은 잘못된 스탯 연
 
 위 내용은 재구성 전2단계 기록이다. 이후 미리보기·미니맵 구현은 아래2단계 시안 재구성 기록을 따른다. 실제 월드 상자의 F·열림/소비 애니메이션·방 보존 계약, NPC 서비스·세트는 여전히 후속 범위다. 전체74개 완료 체크리스트는 자동115개/PIE112개와 별개이며 일괄 체크하지 않는다.
 
-수정 지점과 에셋 경로는 [런 UI 기본 제작·연결 안내](../Guides/environment/RUN_UI_AUTHORING_GUIDE_KO.md)를 따른다. 결과/스크린샷은 `Saved/AcquisitionUI_20261102`의 로컬 검사 산출물이다.
+수정 지점과 에셋 경로는 [런 UI 기본 제작·연결 안내](../Guides/맵환경/RUN_UI_AUTHORING_GUIDE_KO.md)를 따른다. 결과/스크린샷은 `Saved/AcquisitionUI_20261102`의 로컬 검사 산출물이다.
 
 ## 2단계 시안 재구성: HUD·인벤토리·보상
 

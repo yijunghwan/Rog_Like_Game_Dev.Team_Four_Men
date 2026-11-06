@@ -8,7 +8,7 @@ from validate_development_guides import Document
 
 def main():
     guides = Path(__file__).resolve().parents[1] / 'Docs/Guides'
-    path = guides / 'common/BASIC_CONTROLS_GUIDE_KO.html'
+    path = guides / '공통/기본조작_키배치_참고서.html'
     text = path.read_text(encoding='utf-8')
     keys = block(text, 'keys')
     for name, key in [('이동', 'W / A / S / D'), ('구르기 · 회피', 'Space'),
@@ -31,7 +31,7 @@ def main():
         assert ('#' + key, True) in doc.links
         assert list(DetailBlocks(text).blocks).count(key) == 1
     home = (guides / HOME_NAME).read_text(encoding='utf-8')
-    assert 'common/BASIC_CONTROLS_GUIDE_KO.html#keys' in home
+    assert '공통/기본조작_키배치_참고서.html#keys' in home
     assert '이정환에게 문의' in home
     print('PASS: basic controls, slot mappings, duplicate-key warning, free keys, contact and portal link.')
 

@@ -1077,7 +1077,7 @@ BP Event Dispatcher로도 가능하며 엑스칼리버 전용 C++ 층 분기는 
 - [스탯 계산·감소 합성: ARStatsComponent.cpp](../../../Source/Action_RogueLike/Private/Foundation/Components/ARStatsComponent.cpp)
 - [액션 효과·타이머: ARActionComponent.h](../../../Source/Action_RogueLike/Public/Foundation/Components/ARActionComponent.h)
 - [시간 제어: ARTimeBlueprintLibrary.h](../../../Source/Action_RogueLike/Public/Foundation/Blueprint/ARTimeBlueprintLibrary.h)
-- [개발 가이드 메인](../../Guides/가이드%20메인%20페이지.html) · [아이템 스킬 참고](../../Guides/nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html) · [피해 참고](../../Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html) · [시간 참고](../../Guides/precautions/TIME_GROUP_GUIDE_KO.html)
+- [개발 가이드 메인](../../Guides/가이드%20메인%20페이지.html) · [아이템 스킬 참고](../../Guides/아이템제작/아이템_스킬_런타임참고서.html) · [피해 참고](../../Guides/공통/피해_회복_노드와공식.html) · [시간 참고](../../Guides/주의사항/시간그룹_선택과주의점.html)
 
 아래 검증은 이전 공통 코드 패치 시점의 기록이며 이번 문서 갱신의 신규 실행 결과가 아니다. 이 문서 작성으로 엑스칼리버 BP/DA·GUN·입력 에셋을 수정하지 않는다. 커밋·푸시는 별도 요청 후 진행한다.
 

@@ -3,7 +3,7 @@ from organize_development_guides import (
     GUIDES, block, chapter, node, note, page, pins, replace_block, save,
 )
 
-URL = 'hhc/ENEMY_DETAILS_GUIDE_KO.html'
+URL = '적제작/적_상속과_디테일설정.html'
 
 
 def setting(key, title, location, meaning, rows):
@@ -61,7 +61,7 @@ def generate():
                 '어떤 사람의 Player Controller가 이 Pawn을 자동 조종할지 정합니다. 일반 적은 Disabled로 둡니다.', [
                     ('충돌 주의', '플레이어 자동 빙의를 켜면 Auto Possess AI가 무시될 수 있습니다. Combat Team만 Enemy여도 실제 조종자는 플레이어가 될 수 있습니다.'),
                     ('설정만으로 추적하지 않음', 'AI Controller가 생기는 것과 플레이어 추적 패턴이 실행되는 것은 다릅니다. 추적 판단 그래프와 맵의 NavMesh가 따로 필요합니다.'),
-                ]) + '<p><a href="ENEMY_MOVEMENT_GUIDE_KO.html#navmesh">NavMesh 담당·문의</a> · <a href="ENEMY_MOVEMENT_GUIDE_KO.html#controller">컨트롤러·목표 연결</a></p>'
+                ]) + '<p><a href="적_이동_내비메시_참고서.html#navmesh">NavMesh 담당·문의</a> · <a href="적_이동_내비메시_참고서.html#controller">컨트롤러·목표 연결</a></p>'
             + '<p>NavMesh 생성·관리는 맵 제작자가 담당합니다. NavMesh가 없으면 경로 이동을 할 수 없으므로 맵 제작자에게 문의하세요. AI 설정만 바꾸어 맵의 경로가 생기는 것은 아닙니다.</p>')),
         ('stat-settings', '기본 스탯', chapter('stat-settings', 'Stats Component · Base Stats와 상한',
             setting('base-stats', 'Base Stats', '왼쪽 Stats Component 선택 → AR → Stats → Base',
@@ -78,7 +78,7 @@ def generate():
                 'Stats Component → AR → Stats → Caps', '최종 확률·비율 스탯의 허용 상한입니다. 그 스탯의 기본값을 지급하는 설정은 아닙니다.', [
                     ('공통 원형 기본', 'Max Evasion=50, Max Critical Chance=100, Max Tenacity=100, Max Cooldown Reduction=40.'),
                     ('기본값과 구분', 'Max Tenacity=100이어도 이 적의 Tenacity가 자동 100이 되는 것은 아닙니다. 실제 Tenacity는 Base Stats와 보정으로 결정됩니다.'),
-                ]) + '<p><a href="../common/OBJECT_STAT_GUIDE_KO.html">전체 스탯 의미·공식</a> · <a href="../precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html">런타임 스탯 조작·수명</a></p>')),
+                ]) + '<p><a href="../공통/객체별_스탯_가이드.html">전체 스탯 의미·공식</a> · <a href="../주의사항/스탯조작_노드와생명주기.html">런타임 스탯 조작·수명</a></p>')),
         ('health-settings', '체력·피해 허용', chapter('health-settings', 'Health Component · 초기 체력과 피해 시스템',
             setting('start-full-health', 'Start At Full Health', 'Health Component → AR → Health',
                 'BeginPlay에서 현재 체력을 최대 체력으로 채울지 정합니다. 공통 기본 true입니다.', [
@@ -90,7 +90,7 @@ def generate():
                 '공통 체력 피해 적용을 허용할지 정합니다. 공통 기본 true입니다.', [
                     ('켜기 / 끄기', 'true이면 살아 있는 유효 대상의 공통 피해를 허용합니다. false이면 공통 피해 요청이 거절됩니다.'),
                     ('전부 무효화하는 설정 아님', '팀·충돌·이동·추적 설정이 아니며 별도 CC/그로기 요청까지 모두 면역으로 바꾸는 기능도 아닙니다.'),
-                ]) + '<p><a href="ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html#death">사망 처리·자동 삭제 여부</a> · <a href="../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#healing">회복</a></p>')),
+                ]) + '<p><a href="적_블루프린트_제작가이드.html#death">사망 처리·자동 삭제 여부</a> · <a href="../공통/피해_회복_노드와공식.html#healing">회복</a></p>')),
         ('groggy-settings', '그로기 사용·회복', chapter('groggy-settings', '그로기 사용 · 체크와 수치를 함께 설정',
             setting('use-groggy-gauge', 'Use Groggy Gauge', 'Stagger Component → AR → Groggy',
                 '이 적이 그로기 게이지를 사용할지 정합니다. 공통 기본 false입니다.', [
@@ -110,7 +110,7 @@ def generate():
             + note('<strong>게이지가 0이 된다고 자동으로 기절하지 않습니다.</strong> 실제 양수→0 전이에서 On Groggy Gauge Depleted를 한 번 알리고 소진 잠금이 걸립니다. 이 상태에서는 자연 회복과 추가 그로기 차감을 멈추며, 콘텐츠가 Reset Groggy Gauge로 복구해야 합니다.', 'bad')
             + '<ol><li>Stagger Component에서 Use Groggy Gauge를 켭니다.</li><li>Stats Component의 Base Stats에 양수 Max Groggy와 원하는 자연 회복 값을 넣습니다.</li><li>공격 측 피해 Request의 Apply Groggy Damage가 체크되어 있는지 확인합니다(기본 켜짐). 직접 피해와 DOT 모두 실제 체력 피해에서 증폭·저항을 반영해 자동 처리하며 실드만 맞으면 감소하지 않습니다. 경직 노드 연결과 DOT Apply Stagger Each Tick은 경직만 제어합니다. 경직 노드의 별도 그로기 피해량 입력은 제거되었습니다.</li><li>On Groggy Gauge Depleted에서 자기 기절·연출 등 원하는 반응을 만듭니다.</li><li>복구 시점을 정하고 Reset Groggy Gauge를 호출합니다. New Current Value=-1은 최대치 복구입니다.</li></ol>'
             + '<p>즉시 복구할지, 해당 기절 종료 때 복구할지는 콘텐츠 정책입니다. 기절 적용이 CC 면역 등으로 실패했을 때의 복구도 처리하세요. 아래 링크에 실제 연결과 이벤트가 있습니다.</p>'
-            + '<p><a href="ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html#groggy">소진 이벤트·자기 기절·게이지 복구</a> · <a href="ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html#stun-recovery">해당 기절 종료를 구분하는 방법</a> · <a href="../common/DAMAGE_NODES_FORMULA_GUIDE_KO.html#stagger-result">공격 측 그로기 피해 연결</a></p>', True)),
+            + '<p><a href="적_블루프린트_제작가이드.html#groggy">소진 이벤트·자기 기절·게이지 복구</a> · <a href="적_블루프린트_제작가이드.html#stun-recovery">해당 기절 종료를 구분하는 방법</a> · <a href="../공통/피해_회복_노드와공식.html#stagger-result">공격 측 그로기 피해 연결</a></p>', True)),
         ('stagger-settings', '경직·상태 면역', chapter('stagger-settings', 'Stagger / Status Effect · 경직과 CC를 구분',
             setting('can-be-staggered', 'Can Be Staggered', 'Stagger Component → AR → Stagger',
                 '타격 경직에 반응할지 정합니다. 공통 기본 true입니다.', [
@@ -127,7 +127,7 @@ def generate():
                     ('예시', 'Status.Stun은 기절, Status.Root는 속박 상태를 구분하는 태그입니다. 상태 정의가 bCanBeImmune을 허용해야 목록 검사로 막습니다. 간편 Apply Crowd Control은 면역을 허용합니다.'),
                     ('경계', '이미 적용된 상태를 제거하는 설정이 아닙니다. 일반 경직과 그로기 게이지 피해를 이 목록으로 막는 것도 아닙니다.'),
                     ('그로기 자기 기절', 'Stun 면역을 설정하면 그로기 소진 뒤 자신에게 적용하려는 기절도 실패할 수 있습니다. 성공/실패 정책을 함께 확인하세요.'),
-                ]) + '<p><a href="../common/CC_STAGGER_GUIDE_KO.html">CC·경직·강인함·슈퍼아머 차이</a></p>')),
+                ]) + '<p><a href="../공통/군중제어_경직_참고서.html">CC·경직·강인함·슈퍼아머 차이</a></p>')),
         ('movement-settings', '이동·평면 제한', chapter('movement-settings', 'Character Movement · 보행 속도와 평면 제한',
             setting('walk-speed', 'Max Walk Speed / Default Land Movement Mode',
                 'Character Movement → Walking / Movement Mode', '언리얼 보행 설정입니다. 공통 AR 스탯과 함께 동작합니다.', [
@@ -142,7 +142,7 @@ def generate():
                     ('Plane Constraint Origin', '고정 평면이 지나는 위치. 평면의 Z가 바닥 높이와 같은 것인지, 캡슐 중심이 있어야 할 높이인지 구분하세요.'),
                     ('Snap to Plane at Start', '평면 제한이 켜진 경우 시작 위치를 해당 평면으로 맞춥니다. 캡슐 중심을 Z=0 같은 바닥면으로 이동시키면 적이 묻혀 보이거나 보행이 막힐 수 있습니다.'),
                     ('바닥 보행 적의 확인', '일반적인 바닥 보행에서는 불필요한 평면 고정·시작 스냅을 끄고 캡슐이 바닥 위에 놓이도록 배치하는 방식을 먼저 확인하세요. 고정 평면 게임이면 의도한 Origin을 별도로 맞춥니다.'),
-                ]) + '<p><a href="ENEMY_MOVEMENT_GUIDE_KO.html">이동 방식·NavMesh 참고서</a> · <a href="../precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html">움직이지 않을 때 점검</a></p>')),
+                ]) + '<p><a href="적_이동_내비메시_참고서.html">이동 방식·NavMesh 참고서</a> · <a href="../주의사항/적_이동_주의점과진단.html">움직이지 않을 때 점검</a></p>')),
         ('collision-settings', '충돌·외형', chapter('collision-settings', 'Capsule / Sprite·Mesh · 외형과 이동 충돌',
             setting('capsule-settings', 'Capsule Half Height / Capsule Radius / Collision Presets',
                 '상속 Capsule Component 선택 → Shape / Collision', '캐릭터 보행과 바닥·벽 충돌의 중심 설정입니다. 보이는 적 외형과 실제 충돌 크기를 구분합니다.', [
@@ -182,7 +182,7 @@ def generate():
             ('그로기가 소진 후 계속 0임', '자연 회복은 소진 잠금 중 멈춥니다. <a href="#groggy-settings">Reset Groggy Gauge 복구 정책</a>과 기절 적용 실패 분기를 확인.'),
             ('경직을 껐는데 기절/그로기는 작동함', '<a href="#can-be-staggered">Can Be Staggered</a>는 일반 경직만 제어합니다. CC·그로기·슈퍼아머는 각각 범위가 다릅니다.'),
             ('클래스 디폴트를 바꿨는데 맵의 한 적만 그대로임', '<a href="#where">인스턴스 덮어쓰기</a>, 선택 컴포넌트, Construction Script·BeginPlay에서 다시 설정하는 경로를 확인.'),
-        ]) + '<p>이 문서는 디테일 설정만 안내합니다. 공격·추적·기절·사망 그래프는 <a href="ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html">적 전체 가이드</a>에서 이어서 제작하세요.</p>')),
+        ]) + '<p>이 문서는 디테일 설정만 안내합니다. 공격·추적·기절·사망 그래프는 <a href="적_블루프린트_제작가이드.html">적 전체 가이드</a>에서 이어서 제작하세요.</p>')),
     ]
     sources = [
         ('Source/Action_RogueLike/Public/Foundation/Characters/ARBaseCharacter.h', 'Combat Team·상속 컴포넌트'),
@@ -203,17 +203,17 @@ def generate():
     text = text.replace('노드·내용 찾기', '설정·내용 찾기').replace('노드 이름, 핀, 증상…', 'Combat Team, Use Groggy Gauge, 바닥…')
     save(URL, text)
 
-    overview_url = 'hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html'
+    overview_url = '적제작/적_블루프린트_제작가이드.html'
     overview = (GUIDES / overview_url).read_text(encoding='utf-8')
     setup = block(overview, 'setup')
-    if 'ENEMY_DETAILS_GUIDE_KO.html#where' not in setup:
+    if '적_상속과_디테일설정.html#where' not in setup:
         setup = setup.replace('<div class="chapter-body">', '<div class="chapter-body">'
-                              + note('<a href="ENEMY_DETAILS_GUIDE_KO.html#where">적 디테일·상속 설정 참고서</a>에서 클래스 디폴트와 컴포넌트 설정을 먼저 확인하세요. Combat Team·AI·스탯·체력·경직·그로기 사용·충돌을 항목별로 설명합니다.', 'good'), 1)
+                              + note('<a href="적_상속과_디테일설정.html#where">적 디테일·상속 설정 참고서</a>에서 클래스 디폴트와 컴포넌트 설정을 먼저 확인하세요. Combat Team·AI·스탯·체력·경직·그로기 사용·충돌을 항목별로 설명합니다.', 'good'), 1)
         overview = replace_block(overview, 'setup', setup)
     groggy = block(overview, 'groggy')
-    if 'ENEMY_DETAILS_GUIDE_KO.html#groggy-settings' not in groggy:
+    if '적_상속과_디테일설정.html#groggy-settings' not in groggy:
         groggy = groggy.replace('<div class="chapter-body">', '<div class="chapter-body">'
-                                + '<p><a href="ENEMY_DETAILS_GUIDE_KO.html#groggy-settings">그로기 사용 체크·최대 게이지·회복값 설정 먼저 보기</a></p>', 1)
+                                + '<p><a href="적_상속과_디테일설정.html#groggy-settings">그로기 사용 체크·최대 게이지·회복값 설정 먼저 보기</a></p>', 1)
         overview = replace_block(overview, 'groggy', groggy)
     save(overview_url, overview)
 

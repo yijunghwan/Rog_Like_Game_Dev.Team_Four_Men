@@ -418,6 +418,6 @@ ArtSource/UI/                로컬 원본·검토본, Git 공유 제외
 
 기존 기능 근거는 현재 소스의 [Loadout](../../Source/Action_RogueLike/Public/Foundation/Components/ARLoadoutComponent.h), [실제 제거/획득 구현](../../Source/Action_RogueLike/Private/Foundation/Components/ARLoadoutComponent.cpp), [Stats](../../Source/Action_RogueLike/Public/Foundation/Components/ARStatsComponent.h), [아이템 정의](../../Source/Action_RogueLike/Public/Foundation/Items/ARItemDefinition.h), [UIManager](../../Source/Action_RogueLike/Public/Foundation/Components/ARUIManagerComponent.h), [시설 표시 기반](../../Source/Action_RogueLike/Public/Map/MapFacilityPresentation.h), [맵 런타임](../../Source/Action_RogueLike/Public/Map/ARMapRuntimeComponent.h)을 확인했다.
 
-제작 참고: [아이템 검색](../Guides/environment/ITEM_SEARCH_GUIDE_KO.html), [아이템 DA](../Guides/nsh/ITEM_ASSET_CREATION_GUIDE_KO.html), [스탯 수명](../Guides/precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html), [맵 콘텐츠 제작](../Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html).
+제작 참고: [아이템 검색](../Guides/맵환경/아이템_검색_필터_추첨.html), [아이템 DA](../Guides/아이템제작/아이템_데이터에셋_제작가이드.html), [스탯 수명](../Guides/주의사항/스탯조작_노드와생명주기.html), [맵 콘텐츠 제작](../Guides/맵환경/층_방_소환_제작가이드.html).
 
 이번 산출물은 최종 검토용 MD와 HTML이다. 이번 턴에서 Source·Content·Config·버전·실제 위젯을 수정하거나 커밋/푸시하지 않는다. 검토 결과를 반영한 뒤 실제 구현 범위와 공통 변경을 확인하고 단계0부터 진행한다.

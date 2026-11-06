@@ -5,7 +5,7 @@ from organize_development_guides import (
 
 
 def update():
-    url = 'precautions/TIME_GROUP_GUIDE_KO.html'
+    url = '주의사항/시간그룹_선택과주의점.html'
     sections = [
         ('choice', '선택 기준', chapter('choice', 'World / Player · 선택과 권장 기준',
             '<p><strong>적의 이동·공격·선후딜·쿨타임·타이머는 모두 World로 맞추는 것을 권장합니다.</strong> 플레이어 측 무기·유물 제작 시에는 의도에 따라 World 또는 Player를 선택하세요. 모든 선택형 필드·새 타이머 노드의 기본값은 World입니다.</p>'
@@ -36,7 +36,7 @@ def update():
                     ('Clear Time Group Timer', '예약을 제거합니다. 저장 변수 자체는 무효화하지 않으므로 Does Time Group Timer Exist로 확인합니다.'),
                     ('Get Time Group Timer Remaining', '그룹 초 기준 남은 시간. 존재하지 않으면 -1.'), ('Does Time Group Timer Exist / Is Time Group Timer Paused', '예약 존재 / 일시정지 상태를 확인합니다.')])
             + note('언리얼 기본 Pause Timer by Handle / Clear and Invalidate Timer by Handle 등은 World Timer Manager만 조회하므로 Player 예약을 제어하지 못합니다. 그룹용 노드는 일반 World 엔진 예약에도 사용할 수 있습니다.')
-            + '<p><a href="ACTION_LIFECYCLE_GUIDE_KO.html#managed-timers">전용 타이머의 모든 입력·콜백·정리 설명</a></p>')),
+            + '<p><a href="액션핸들_생명주기_정리책임.html#managed-timers">전용 타이머의 모든 입력·콜백·정리 설명</a></p>')),
         ('compatibility', '적용 범위·한계', chapter('compatibility', '제공 노드와 적용 범위', pins([
             ('아이템·액션 전용 타이머', '시간 그룹을 지원하는 Set Item Timer by Event / Set Action Timer by Event만 제공합니다. 첫 지연은 Time + Initial Start Delay ± Variance입니다. Time=1, Initial Start Delay=0, Variance=0이면 첫 호출도 1초 뒤입니다.'),
             ('기존 일반 엔진 타이머·Delay', '자동 그룹 전환·수명 귀속이 없습니다. 계속 World 기준입니다.'),
@@ -50,7 +50,7 @@ def update():
                    '흐르는 속도와 정리 수명을 구분하고, 슬로모션 중 무엇을 느리게 할지 결정합니다.', sections))
 
     for category, target, _, _ in PAGES:
-        if target in (url, 'common/BLUEPRINT_NODE_SEARCH_KO.html', 'common/BASIC_CONTROLS_GUIDE_KO.html', 'hhc/ENEMY_DETAILS_GUIDE_KO.html'):
+        if target in (url, '공통/전체_블루프린트_노드검색.html', '공통/기본조작_키배치_참고서.html', '적제작/적_상속과_디테일설정.html'):
             continue
         path = GUIDES / target
         details_link = rel(path, GUIDES / url)

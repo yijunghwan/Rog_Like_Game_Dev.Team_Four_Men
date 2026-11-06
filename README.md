@@ -2,7 +2,9 @@
 
 현재 작업 버전: **0.6.1** · [버전 파일](VERSION) · [0.6.1 패치노트](Docs/History/PATCH_NOTES_0_6_1_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
-0.6.0 이후 UI를 UMG 위젯 BP30개로 전환해 Designer에서 직접 편집할 수 있게 했습니다. 세트 효과의 장착 개수·활성 단계 표시, 전투/메뉴 도트 커서와 클릭 연출을 추가하고 NPC 화면 갱신 시 순간 글자 이동·본문 누락 및 툴팁을 수정했습니다. 현재 브랜치는 `codex/acquisition-npc-ui`입니다. [Designer 편집 HTML](Docs/Guides/common/UI_DESIGNER_EDITING_KO.html) · [AI/개발자용 MD](Docs/Guides/common/UI_DESIGNER_EDITING_KO.md) · [현재 구현/검증](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
+0.6.0 이후 UI를 UMG 위젯 BP30개로 전환해 Designer에서 직접 편집할 수 있게 했습니다. 세트 효과의 장착 개수·활성 단계 표시, 전투/메뉴 도트 커서와 클릭 연출을 추가하고 NPC 화면 갱신 시 순간 글자 이동·본문 누락 및 툴팁을 수정했습니다. 현재 브랜치는 `codex/acquisition-npc-ui`입니다. [Designer 편집 HTML](Docs/Guides/공통/위젯_디자이너_편집안내.html) · [AI/개발자용 MD](Docs/Guides/공통/UI_DESIGNER_EDITING_KO.md) · [현재 구현/검증](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
+
+가이드 폴더·HTML 이름을 한글화했습니다. [가이드 메인](Docs/Guides/가이드%20메인%20페이지.html)에서 탐색하고, [문법 안내](Docs/Guides/공통/아이템설명_대사_문법안내.html)에서 입력 원문과 실제 인게임 표시를 함께 확인할 수 있습니다.
 
 새 C++가 포함되어 있으므로 받은 뒤 에디터를 종료하고 정식 Editor 빌드 후 실행합니다. 기본 테스트 맵은 `Test_Level2`, 새 맵은 `/Game/Game/Maps/Main/LevelTestXY`입니다. 카메라 경계와 새 적중 이펙트는 이번 패치에 포함되지 않습니다. 아래 이전 버전 설명은 당시 이력이며 현재 상태는0.6.1 패치노트를 우선합니다.
 
@@ -10,9 +12,9 @@
 
 [0.5.0 통합 패치노트](Docs/History/PATCH_NOTES_0_5_0_KO.md) · [0.4.1 패치노트](Docs/History/PATCH_NOTES_0_4_1_KO.md) · [0.5.0.1 로컬 제작 기록](Docs/History/PATCH_NOTES_LOCAL_0_5_0_1_KO.md)
 
-이번 0.5.0 통합본은 0.4.1 맵·플레이어 후속에 hhc의 적 콘텐츠를 함께 포함한다. 2층 주술사의 불·물·바람·번개 공격, 공용 장판·토네이도·독 게이지와 3층 골렘 계열을 추가한다. 적 수치는 제작 중이며 최종 밸런스·패키징은 별도 검증한다. [적 수정 지도](Docs/Guides/hhc/ENEMY_BP_MAP_KO.md)를 참고한다.
+이번 0.5.0 통합본은 0.4.1 맵·플레이어 후속에 hhc의 적 콘텐츠를 함께 포함한다. 2층 주술사의 불·물·바람·번개 공격, 공용 장판·토네이도·독 게이지와 3층 골렘 계열을 추가한다. 적 수치는 제작 중이며 최종 밸런스·패키징은 별도 검증한다. [적 수정 지도](Docs/Guides/적제작/ENEMY_BP_MAP_KO.md)를 참고한다.
 
-통합본에 포함한 0.4.1은 0.4.0 이후의 **층·방 DA 기반 맵 생성과 전투 진행 시스템**을 포함한다. 필수 방·거리·막다른 길·상대 가중치, 방 내부 배치, 웨이브·추가 소환, 보상·재방문 기록과 중간 점검방/다음 계층 이동을 설정할 수 있다. 제작 방법은 [맵 콘텐츠 제작 가이드](Docs/Guides/environment/MAP_CONTENT_CREATION_GUIDE_KO.html)를 따른다.
+통합본에 포함한 0.4.1은 0.4.0 이후의 **층·방 DA 기반 맵 생성과 전투 진행 시스템**을 포함한다. 필수 방·거리·막다른 길·상대 가중치, 방 내부 배치, 웨이브·추가 소환, 보상·재방문 기록과 중간 점검방/다음 계층 이동을 설정할 수 있다. 제작 방법은 [맵 콘텐츠 제작 가이드](Docs/Guides/맵환경/층_방_소환_제작가이드.html)를 따른다.
 
 기본 시작 맵은 `Test_Level2`를 유지한다. 새 맵 시스템은 콘텐츠 브라우저의 **콘텐츠 → Game → Maps → Main → LevelTestXY**(`/Game/Game/Maps/Main/LevelTestXY`)에서 실행한다. 새 맵은 `BP_MapGameMode`로 `BP_Player_Pixel`을 생성하며 바닥에서 움직이지 못하던 문제를 수정했다. 시작방 앞쪽에는 F로 획득하는 임시 엑스칼리버 픽업이 있고, 시작방에 다시 들어오면 재생성된다. [현재 폴더 구성과 연결 범위](Docs/Map/0.4.0/GAME_MAPS_LAYOUT_KO.md)를 확인한다.
 
@@ -101,20 +103,20 @@ Unreal Engine 5.8 기반 싱글플레이 액션 로그라이크의 공통 개발
 
 - **AI와 함께 작업한다면:** [AI전용.md](Docs/AI/AI전용.md)를 먼저 읽도록 전달하세요. 제작 순서, 공통 API 사용 규칙, 정리 책임, 검증 방법이 있습니다.
 - **개발 참고서:** [가이드 메인 페이지](Docs/Guides/가이드%20메인%20페이지.html)를 내려받은 프로젝트에서 브라우저로 여세요. 노드 설명과 구조체 핀을 펼쳐 보며 참고할 수 있습니다.
-- **노드 찾기:** [전체 Blueprint 노드 검색](Docs/Guides/common/BLUEPRINT_NODE_SEARCH_KO.html)에서 용도와 입력·출력을 검색하세요.
+- **노드 찾기:** [전체 Blueprint 노드 검색](Docs/Guides/공통/전체_블루프린트_노드검색.html)에서 용도와 입력·출력을 검색하세요.
 
 GitHub의 HTML 파일 보기는 실행되는 가이드 페이지가 아닙니다. 저장소를 받은 뒤 로컬에서 HTML을 여세요. AI에게도 `Docs/AI/AI전용.md`만 따로 전달하기보다 관련 `Docs/Guides`와 코드를 함께 제공하는 것이 좋습니다.
 
 | 제작 분야 | 참고 문서 |
 | --- | --- |
-| 스탯·성장·버프 | [객체별 스탯](Docs/Guides/common/OBJECT_STAT_GUIDE_KO.html), [스탯 조작·수명](Docs/Guides/precautions/STAT_MODIFIER_LIFECYCLE_GUIDE_KO.html) |
-| 피해·DOT·회복·실드 | [피해 노드와 공식](Docs/Guides/common/DAMAGE_NODES_FORMULA_GUIDE_KO.html) |
-| CC·경직 | [CC·경직](Docs/Guides/common/CC_STAGGER_GUIDE_KO.html) |
-| 아이템 | [DA 제작](Docs/Guides/nsh/ITEM_ASSET_CREATION_GUIDE_KO.html), [런타임 기본](Docs/Guides/nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html), [스킬 제작](Docs/Guides/nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html) |
-| 적 | [전체 제작](Docs/Guides/hhc/ENEMY_BLUEPRINT_CREATION_GUIDE_KO.html), [디테일 설정](Docs/Guides/hhc/ENEMY_DETAILS_GUIDE_KO.html), [이동](Docs/Guides/hhc/ENEMY_MOVEMENT_GUIDE_KO.html), [액션](Docs/Guides/hhc/ENEMY_ACTION_GUIDE_KO.html) |
-| 환경·드롭·상점 후보 | [적 스폰](Docs/Guides/environment/ENEMY_SPAWN_GUIDE_KO.html), [아이템 검색](Docs/Guides/environment/ITEM_SEARCH_GUIDE_KO.html), [픽업 소환](Docs/Guides/environment/ITEM_PICKUP_SPAWN_GUIDE_KO.html) |
-| 제작 시 주의점 | [액션 생명주기](Docs/Guides/precautions/ACTION_LIFECYCLE_GUIDE_KO.html), [스킬 우선순위](Docs/Guides/precautions/SKILL_PRIORITY_GUIDE_KO.html), [시간 그룹](Docs/Guides/precautions/TIME_GROUP_GUIDE_KO.html), [적 이동 점검](Docs/Guides/precautions/ENEMY_MOVEMENT_CHECKLIST_KO.html) |
-| 입력 정책 | [기본 조작](Docs/Guides/common/BASIC_CONTROLS_GUIDE_KO.html) |
+| 스탯·성장·버프 | [객체별 스탯](Docs/Guides/공통/객체별_스탯_가이드.html), [스탯 조작·수명](Docs/Guides/주의사항/스탯조작_노드와생명주기.html) |
+| 피해·DOT·회복·실드 | [피해 노드와 공식](Docs/Guides/공통/피해_회복_노드와공식.html) |
+| CC·경직 | [CC·경직](Docs/Guides/공통/군중제어_경직_참고서.html) |
+| 아이템 | [DA 제작](Docs/Guides/아이템제작/아이템_데이터에셋_제작가이드.html), [런타임 기본](Docs/Guides/아이템제작/아이템_런타임_기본참고서.html), [스킬 제작](Docs/Guides/아이템제작/아이템_스킬_런타임참고서.html) |
+| 적 | [전체 제작](Docs/Guides/적제작/적_블루프린트_제작가이드.html), [디테일 설정](Docs/Guides/적제작/적_상속과_디테일설정.html), [이동](Docs/Guides/적제작/적_이동_내비메시_참고서.html), [액션](Docs/Guides/적제작/적_액션_공격_참고서.html) |
+| 환경·드롭·상점 후보 | [적 스폰](Docs/Guides/맵환경/적소환_확률_참고서.html), [아이템 검색](Docs/Guides/맵환경/아이템_검색_필터_추첨.html), [픽업 소환](Docs/Guides/맵환경/아이템_유물_픽업소환.html) |
+| 제작 시 주의점 | [액션 생명주기](Docs/Guides/주의사항/액션핸들_생명주기_정리책임.html), [스킬 우선순위](Docs/Guides/주의사항/스킬_우선순위_비용처리.html), [시간 그룹](Docs/Guides/주의사항/시간그룹_선택과주의점.html), [적 이동 점검](Docs/Guides/주의사항/적_이동_주의점과진단.html) |
+| 입력 정책 | [기본 조작](Docs/Guides/공통/기본조작_키배치_참고서.html) |
 
 ## 공통 시스템
 

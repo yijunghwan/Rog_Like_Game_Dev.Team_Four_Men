@@ -8,9 +8,9 @@ GUIDES = ROOT / 'Docs/Guides'
 
 
 def main():
-    for path in ['nsh/RELIC_RUNTIME_BLUEPRINT_NODE_GUIDE_KO.html',
-                 'nsh/SKILL_RUNTIME_ACTION_GUIDE_KO.html',
-                 'precautions/ACTION_LIFECYCLE_GUIDE_KO.html']:
+    for path in ['아이템제작/아이템_런타임_기본참고서.html',
+                 '아이템제작/아이템_스킬_런타임참고서.html',
+                 '주의사항/액션핸들_생명주기_정리책임.html']:
         text = (GUIDES / path).read_text(encoding='utf-8')
         assert 'item-memory' in DetailBlocks(text).blocks, path
         section = block(text, 'item-memory')
@@ -25,7 +25,7 @@ def main():
         once = upsert_reference(text, 'item-memory', '검사', '<p>regeneration check</p>')
         assert upsert_reference(once, 'item-memory', '검사', '<p>regeneration check</p>') == once
 
-    search = (GUIDES / 'common/BLUEPRINT_NODE_SEARCH_KO.html').read_text(encoding='utf-8')
+    search = (GUIDES / '공통/전체_블루프린트_노드검색.html').read_text(encoding='utf-8')
     for name in ['ReceiveItemFirstAcquired', 'HasAcquiredItemDefinition',
                  'GetRememberedItemSkillCooldown', 'ClearItemAcquisitionAndCooldownRecords']:
         assert name in search, name

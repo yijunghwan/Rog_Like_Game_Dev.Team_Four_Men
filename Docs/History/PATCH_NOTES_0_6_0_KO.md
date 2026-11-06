@@ -4,7 +4,7 @@
 
 0.5.0 이후 무기·시작 밸런스·방 제작 후속과 획득·인벤토리·HUD·월드 상자·상점/진화/성소 NPC를 통합한 버전이다. 사용자 요청으로 버전은0.6.0을 유지하고,11월3일의 초기 공유 커밋 `c5b20e5`와 이력은 보존한 채 완료 후속을 새 커밋으로 추가한다. main/update 반영이나 새 태그 생성은 이번 작업에 포함하지 않는다.
 
-[남은 작업](../Plans/POST_0_6_0_WORK_KO.md) · [실제 구현/검증](../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [UI 제작](../Guides/environment/RUN_UI_AUTHORING_GUIDE_KO.md) · [획득 기반](../Guides/environment/ACQUISITION_CORE_GUIDE_KO.md).
+[남은 작업](../Plans/POST_0_6_0_WORK_KO.md) · [실제 구현/검증](../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [UI 제작](../Guides/맵환경/RUN_UI_AUTHORING_GUIDE_KO.md) · [획득 기반](../Guides/맵환경/ACQUISITION_CORE_GUIDE_KO.md).
 
 ## 1. 봉인된 칼리번·칼리번과 엑스칼리버
 
@@ -27,7 +27,7 @@
 - 사용자 일반방 DA·공통 배치 BP·작업용 방 레벨과 시작방/적 소환 설정 후속을 포함한다.
 - 이번 푸시에는 사용자 승인으로 `/Game/Game/Maps/Data/Floors/DA_Floor_Example_01`의 현재 로컬 설정도 포함한다. UI 코드 수정과 사용자 층 설정 변경을 구분한다.
 
-세부 수치/검사: [시작 밸런스](../Content/Player/PLAYER_START_BALANCE_20261101_KO.md), [방 시각 제작 가이드](../Guides/environment/MAP_VISUAL_AUTHORING_GUIDE_KO.html).
+세부 수치/검사: [시작 밸런스](../Content/Player/PLAYER_START_BALANCE_20261101_KO.md), [방 시각 제작 가이드](../Guides/맵환경/방을보면서_배치하는방법.html).
 
 ## 3. 획득·보상·월드 상자
 
@@ -39,7 +39,7 @@
 - F 상호작용→약0.5초 개봉→보상 화면→선택/넘기기 지급→소비/정리를 연결했다. 첫 열기의 전체 유물 동기 로드 지연은 비동기 준비·월드 캐시로 보완했다.
 - 같은 런의 재방문에서는 상자 종류·카드·남은 리롤·소비 여부를 보존한다. 개봉 중 사망/거리 이탈/다른 화면/방 이동은 취소하고, 보상 선택 중 강제 종료는 무지급으로 정리한다. 정상 선택/넘기기에는 한 번만 지급한다.
 
-편집법: [상자 HTML](../Guides/environment/WORLD_REWARD_CHEST_GUIDE_KO.html) · [AI용 MD](../Guides/environment/WORLD_REWARD_CHEST_GUIDE_KO.md). 기본 경로는 `/Game/Game/Maps/Rewards`, 별도 확인 맵은 `/Game/Game/Maps/Rewards/Examples/L_RewardChestPreview`다. 상자·상점 예제의 가격/확률은 최종 밸런스가 아니다.
+편집법: [상자 HTML](../Guides/맵환경/월드_보상상자_제작안내.html) · [AI용 MD](../Guides/맵환경/WORLD_REWARD_CHEST_GUIDE_KO.md). 기본 경로는 `/Game/Game/Maps/Rewards`, 별도 확인 맵은 `/Game/Game/Maps/Rewards/Examples/L_RewardChestPreview`다. 상자·상점 예제의 가격/확률은 최종 밸런스가 아니다.
 
 ## 4. 인벤토리·상태창과 설명
 
@@ -70,7 +70,7 @@
 - 대사는 공유 데이터 에셋/개별 규칙에서 이벤트·무기/보유/스탯/자원/층/이용/거래 결과 조건, AND/OR·우선순위·1회 출력·문구를 편집한다. 추가 BP 조건 인터페이스도 제공한다. 사람이 편집하는 설정·노드/핀은 한국어로 표시한다.
 - 방 BP와 별개인 NPC의 서비스/기록을 맵의 등록 문맥에 연결했다. 실제 던전 배치 NPC가 Actor Owner가 없어서 거래를 거절하던 오류, 실패 메시지가 인사 뒤에 가려지던 문제, 가려진 나가기 버튼을 수정했다.
 
-편집법: [NPC HTML](../Guides/environment/NPC_SERVICE_GUIDE_KO.html) · [AI용 MD](../Guides/environment/NPC_SERVICE_GUIDE_KO.md). 기존3종은 `/Game/Game/Maps/Facilities/BP_FoxFacility`, `BP_LakeFacility`, `BP_StagFacility`다. 설정 예제와 공유 대사 DA는 `/Game/Game/Maps/Facilities/Services`에 있다. 기존 NPC에도 빈 상품/초상화/대사를 연결했으며, 원래 외형과 방 배치를 교체하지 않았다.
+편집법: [NPC HTML](../Guides/맵환경/상점_진화_성소_대사_제작안내.html) · [AI용 MD](../Guides/맵환경/NPC_SERVICE_GUIDE_KO.md). 기존3종은 `/Game/Game/Maps/Facilities/BP_FoxFacility`, `BP_LakeFacility`, `BP_StagFacility`다. 설정 예제와 공유 대사 DA는 `/Game/Game/Maps/Facilities/Services`에 있다. 기존 NPC에도 빈 상품/초상화/대사를 연결했으며, 원래 외형과 방 배치를 교체하지 않았다.
 
 ## 7. 제작 가이드·검증·공유
 

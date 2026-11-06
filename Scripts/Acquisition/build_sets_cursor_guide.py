@@ -3,7 +3,7 @@ from pathlib import Path
 import html,re
 P=Path(__file__).resolve().parents[2]
 (P/'Docs/History/작업_기록_검증.md').read_text(encoding='utf-8-sig').splitlines()[:7]
-md=P/'Docs/Guides/environment/SET_DESCRIPTION_CURSOR_GUIDE_KO.md'
+md=P/'Docs/Guides/맵환경/SET_DESCRIPTION_CURSOR_GUIDE_KO.md'
 out=[];in_code=False;code=[];in_list=False;in_table=False
 def inline(s):
     saved=[]
@@ -38,6 +38,11 @@ for line in md.read_text(encoding='utf-8').splitlines():
     close();out.append('<p>'+inline(line)+'</p>')
 close();assert not in_code
 css='body{max-width:1000px;margin:35px auto;padding:25px;background:#f5f5ef;color:#22343d;font:16px/1.9 "Malgun Gothic",sans-serif}h1,h2{color:#735b32}h2{margin-top:38px;border-bottom:1px solid #b6a683}code{font:14px/1.7 Consolas,monospace;background:#e8ede8;padding:2px 5px;overflow-wrap:anywhere}pre{background:#e8ede8;padding:18px;overflow:auto}pre code{white-space:pre}table{border-collapse:collapse;width:100%}th,td{border:1px solid #c1cbc5;padding:12px;text-align:left}th{background:#e5eae2}.scroll{overflow:auto}a{color:#226253}'
-target=md.with_suffix('.html')
-target.write_text('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>유물 세트 설명과 도트 커서 제작</title><style>'+css+'</style><body>'+''.join(out)+'</body></html>',encoding='utf-8')
+target=md.with_name('유물세트_설명과_도트커서.html')
+target.write_text('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>유물 세트 설명과 도트 커서 제작</title><style>'+css+'</style></head><body>'+''.join(out)+'</body></html>',encoding='utf-8')
 print(target.relative_to(P))
+
+import sys
+sys.path.insert(0,str(P/"Scripts"))
+from organize_development_guides import inject_portal
+inject_portal("맵환경/유물세트_설명과_도트커서.html","environment")

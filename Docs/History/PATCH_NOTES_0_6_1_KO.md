@@ -23,14 +23,22 @@
    - 사용자가 저장한 엑스칼리버 계열 무기 BP/DA와 UI 설정을 포함한다. 연계 인정시간 `ComboGrace`의 현재 저장값0.5초도 유지한다. 이번 공유 단계에서 새 밸런스나 전투 규칙을 임의로 정하지 않는다.
    - 한국어 Designer 편집 가이드와 AI/개발자용 MD, 커서·세트 문법 가이드 및 검사 도구를 추가했다.
 
+
+6. **가이드 한글 경로·문법 인게임 예시 추가 공유**
+   - `Docs/Guides`의 분야별6폴더와 중첩된 블루프린트 구조 폴더, 영문 HTML29개 이름을 내용에 맞춰 한글화했다. 기존 한글 메인 포함HTML30개이며 원래 MD파일명은 유지한다.
+   - 문서 간 링크와 생성기 출력 경로를 갱신했다. BP 구조 문서18개도 보존하고 목차를 연결했다.
+   - 아이템 설명/NPC 대사 문법 안내에 입력 원문, 실제 인게임 캡처3장, 세트 개수별 색상 예시를 넣었다. 색상·아이콘·세트 조건과 NPC 출력 조건의 설정 방법을 구분해 설명한다.
+   - 기존0.6.1 커밋을 재작성하지 않고 후속 커밋으로 추가 공유한다. 게임 Source/Content/Config·밸런스·VERSION은 바꾸지 않는다.
+
 ## 편집 위치와 실행
 
 - 기본 HUD: `/Game/Game/UI/Widgets/WBP_RunHUD`
 - NPC·인벤토리·보상·커서 및 반복 부품: `/Game/Game/UI/Designer`
 - 공통 스타일: `/Game/Game/UI/Styles/DA_RunUIStyle`
 - 현재 던전: `/Game/Game/Maps/Main/LevelTestXY`
-- [Designer 편집 HTML](../Guides/common/UI_DESIGNER_EDITING_KO.html) · [AI/개발자용 MD](../Guides/common/UI_DESIGNER_EDITING_KO.md)
-- [세트 문법·커서 설정](../Guides/environment/SET_DESCRIPTION_CURSOR_GUIDE_KO.html) · [NPC 제작](../Guides/environment/NPC_SERVICE_GUIDE_KO.html)
+- [가이드 메인](../Guides/가이드%20메인%20페이지.html) · [문법과 실제 인게임 예시](../Guides/공통/아이템설명_대사_문법안내.html)
+- [Designer 편집 HTML](../Guides/공통/위젯_디자이너_편집안내.html) · [AI/개발자용 MD](../Guides/공통/UI_DESIGNER_EDITING_KO.md)
+- [세트 문법·커서 설정](../Guides/맵환경/유물세트_설명과_도트커서.html) · [NPC 제작](../Guides/맵환경/상점_진화_성소_대사_제작안내.html)
 
 **새 C++와 위젯 BP가 함께 포함되어 있으므로 받은 뒤 에디터를 종료한 상태에서 정식 Editor 빌드를 수행하고 실행한다.** 이후 Designer의 배치/폰트 수정은 WBP Compile/Save로 처리한다. 필수 위젯 이름·종류는 유지한다. 초기 에셋 제작 스크립트로 편집한 화면을 일괄 덮어쓰지 않는다.
 
@@ -39,6 +47,9 @@
 전환 완료 시 Editor·Game Development 빌드와 저장 WBP30개 재로드/컴파일이 통과했다. 실제 PIE에서 기본 화면144·NPC 서비스242·4:3 화면193·커서59·반복 클릭230조건을 확인했다. 각 검사에는 중복 항목이 있으며 합산한 기능 수가 아니다. 공유 전79에셋/270조건·LFS79개 대조/업로드와 커밋 후 Editor/Game Development 빌드·AR117개 검사가 통과했다. Unity 빌드 보조 함수 충돌도 수정했다. 실제 결과와 한계는 [작업 기록](작업_기록_검증.md)을 따른다.
 
 Shipping·패키징·다른 PC의 모든 DPI/장시간 플레이를 완료했다는 의미는 아니다. HotReload 충돌 생성물 복구와 백업은 로컬에 보존하며 빌드 결과물/ArtSource는 업로드하지 않는다.
+
+
+추가 문서 공유 검증: 한국어 경로·기존 MD 이름 보존·실제PNG 참조, HTML30개/로컬 링크·자료2367개/앵커·마크업 및 순수JavaScript 모형의 탭/개수0~4 전환 검사를 통과했다. 문법 출력 실제PIE26조건과3장 촬영을 확인했다. 브라우저 직접 미리보기는 도구의 file URL 제한으로 미실시다. 기존 문서 내용검사3종의 낡은 스탯/구르기 기대값 불일치는 이번 경로 변경과 구분해 작업 기록에 남겼다.
 
 ## 다음 작업
 

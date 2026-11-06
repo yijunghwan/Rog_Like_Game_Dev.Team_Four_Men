@@ -31,7 +31,7 @@ CC 면역과 슈퍼아머는 별도 조회와 이벤트라 두 오라를 동시�
 ## 구르기의 현재 공개 정보와 한계
 
 - ARPlayerCharacter가 Blueprint에 제공하는 실행 요청은 Try Start Roll(bool 결과), 조회는 Get Roll Cooldown Remaining 등이다. Roll Duration 설정도 읽기 가능하다.
-- 내부 RollDirection/ActiveRollHandle/루트모션 식별자는 private이며 직접 getter는 없다. 대신 2026-10-16 추가한 On Roll Started가 실제 방향/지속시간/거리/Action Handle을 출력하고 On Roll Ended/Cancelled가 해당 실행 종료를 알린다. [HTML 핀 안내](../../Guides/common/BASIC_CONTROLS_GUIDE_KO.html#roll-animation-events)를 참고한다.
+- 내부 RollDirection/ActiveRollHandle/루트모션 식별자는 private이며 직접 getter는 없다. 대신 2026-10-16 추가한 On Roll Started가 실제 방향/지속시간/거리/Action Handle을 출력하고 On Roll Ended/Cancelled가 해당 실행 종료를 알린다. [HTML 핀 안내](../../Guides/공통/기본조작_키배치_참고서.html#roll-animation-events)를 참고한다.
 - 시작에서 받은 구르기 핸들로 종료/취소를 식별할 수 있다. Action Component의 일반 알림을 쓸 경우에도 다른 액션과 구분해야 한다. 별도 진행률 getter는 추가하지 않았다.
 - 기존 네이티브 입력과 BP의 Try Start Roll 모두 같은 실제 실행 경로에서 새 신호를 받는다. 실패 시 시작을 알리지 않고 EndPlay/파괴 중 새 시각 콜백은 생략한다. 실제 플립북 재생·Player 시간 동기화·긴 구르기 연결은 별도 작업이다.
 - 확정 회피 유지시간은 구르기 동작 시간과 다를 수 있다. Has Guaranteed Evasion을 Is Rolling 대신 사용하지 않는다.

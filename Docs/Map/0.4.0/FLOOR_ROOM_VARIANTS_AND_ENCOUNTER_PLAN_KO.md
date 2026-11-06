@@ -632,7 +632,7 @@ N층 보스방 클리어·출구 이용 가능
 | [전달 검토](../MAP_DELIVERY_REVIEW.md) | 원래 전달본의 검사 범위·한계 |
 | [원본 매니페스트](../ASSET_MANIFEST.json) | 2026-10-10 전달본 출처·파일/참조 기록 |
 
-현재 동작은 main0.4.0 저장 BP5개/101그래프 조사와 최신 후속 문서를 기준으로 했다. 과거 본문의 7종/32cm 타일/50회 시도/옛 Pawn Cast는 현재 구현으로 옮기지 않았다. 추가로 [적 스폰 가이드](../../Guides/environment/ENEMY_SPAWN_GUIDE_KO.html)와 `ARBaseCharacter.h`의 사망 디스패처를 확인했다.
+현재 동작은 main0.4.0 저장 BP5개/101그래프 조사와 최신 후속 문서를 기준으로 했다. 과거 본문의 7종/32cm 타일/50회 시도/옛 Pawn Cast는 현재 구현으로 옮기지 않았다. 추가로 [적 스폰 가이드](../../Guides/맵환경/적소환_확률_참고서.html)와 `ARBaseCharacter.h`의 사망 디스패처를 확인했다.
 
 로컬 조사 근거는 `Saved/MapSpawnReview_20261025/graphs.json`, `readonly.json`이다. 이는 공유 런타임 의존성이 아니다. 이번 작성 검증은 문서 링크·Git 차이·기존 Content/Source/Config 불변 확인으로 한정한다.
 

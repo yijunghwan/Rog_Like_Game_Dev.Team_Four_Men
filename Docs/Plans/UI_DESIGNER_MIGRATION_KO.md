@@ -53,4 +53,4 @@
 
 6475개 기존 Source/Content/Config 파일 대조에서 비UI 변경·누락 0개. 신규 파일도 UI 런타임/에디터 소스와 UI WBP만 추가됐다. 이전부터 존재하던 사용자 변경은 기준 해시에 포함해 보존했다. 근거는 `Saved/UIDesignerMigration_20261107/verification.json` 및 작업 기록을 따른다.
 
-[Designer 편집 안내](../Guides/common/UI_DESIGNER_EDITING_KO.md). 현재 브랜치와 VERSION0.6.0 유지, 커밋·푸시 없음.
+[Designer 편집 안내](../Guides/공통/UI_DESIGNER_EDITING_KO.md). 현재 브랜치와 VERSION0.6.0 유지, 커밋·푸시 없음.

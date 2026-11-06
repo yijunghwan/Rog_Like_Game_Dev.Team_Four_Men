@@ -4,7 +4,7 @@
 
 **2026-11-03 구현과 실제 게임 검증을 완료했다.** 아래 원인 표는 수정 전 기준이다. 구현 결과는 [현재 진행 기록](ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)의 UI8개 보완 항목을 따른다. 기존 카메라 연동과 거래 기능을 유지하며 그 뒤 월드 상자와 NPC 연결을 진행한다.
 
-[전체 구현 진행](ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [기존 실행 설계](ACQUISITION_NPC_UI_IMPLEMENTATION_PLAN_KO.md) · [현재 UI 편집 안내](../Guides/environment/RUN_UI_AUTHORING_GUIDE_KO.md)
+[전체 구현 진행](ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [기존 실행 설계](ACQUISITION_NPC_UI_IMPLEMENTATION_PLAN_KO.md) · [현재 UI 편집 안내](../Guides/맵환경/RUN_UI_AUTHORING_GUIDE_KO.md)
 
 ## 1. 조사한 것과 근거
 

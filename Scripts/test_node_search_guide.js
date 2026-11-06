@@ -3,7 +3,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
 const root=path.resolve(__dirname,'..');
 const context={};vm.createContext(context);
-vm.runInContext(fs.readFileSync(path.join(root,'Docs/Guides/assets/node-search.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(root,'Docs/Guides/공통자료/node-search.js'),'utf8'),context);
 const {matches,rank,normal}=context.NodeReferenceSearch;
 const base={query:'',scope:'name',kind:'',category:'',legacy:false};
 const node={name:'Apply Stat Modifier ApplyStatModifier',label:'Apply Stat Modifier',text:'Apply Stat Modifier 영구 성장 Permanent Flat 수치 조정',kind:'호출',category:'AR|Stats',legacy:false};
@@ -94,7 +94,7 @@ for(let i=0;i<51;i++){
 controls['node-results'].children=[...cards];
 const win={events:{},addEventListener(name,fn){this.events[name]=fn;}};
 const domContext={document:{getElementById:id=>controls[id]},window:win,location:{hash:''}};
-vm.createContext(domContext);vm.runInContext(fs.readFileSync(path.join(root,'Docs/Guides/assets/node-search.js'),'utf8'),domContext);
+vm.createContext(domContext);vm.runInContext(fs.readFileSync(path.join(root,'Docs/Guides/공통자료/node-search.js'),'utf8'),domContext);
 const visible=()=>cards.filter(x=>!x.hidden).length;
 assert.equal(visible(),40);assert.equal(controls['load-more'].hidden,false);
 controls['load-more'].events.click();assert.equal(visible(),50);assert.equal(cards[50].hidden,true);
