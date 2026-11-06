@@ -7,11 +7,18 @@
 #include "ARRunUIPrimitives.h"
 #include "Components/Button.h"
 #include "Components/VerticalBox.h"
+#include "Components/Image.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Map/MapFacilityPresentation.h"
+
+void UARRunUIWidget::CloseFacilityTooltip() const
+{
+    if (Facility && FSlateApplication::IsInitialized()) FSlateApplication::Get().CloseToolTip();
+}
 
 void UARRunUIWidget::RefreshFacility()
 {
@@ -20,7 +27,11 @@ void UARRunUIWidget::RefreshFacility()
     auto* P=Connection->Player(); const auto S=Facility->GetRecord(); const auto Kind=Facility->GetKind();
     auto* Page=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("FacilityPage")));
     if (!Page) { Page=Canvas(WidgetTree,TEXT("FacilityPage")); Place(CastChecked<UCanvasPanel>(GetWidgetFromName(TEXT("ScreenCanvas"))),Page,{0,0},{640,360}); }
+    CloseFacilityTooltip();
+    ResetFacilityView();
     Page->ClearChildren(); Page->SetVisibility(ESlateVisibility::Visible); FacilityCandidates.Reset();
+    FacilityViewKey=FacilityStructureKey();
+    auto Keep=[&](FName Key,auto* Widget) { FacilityValues.Add(Key,Widget); return Widget; };
     const int32 Small=Style?Style->SmallSize:9,NameSize=Style?Style->NameSize:11,TitleSize=Style?Style->TitleSize:14;
     const bool Shop=Kind==EARFacilityType::Shop, Evolution=Kind==EARFacilityType::Evolution;
     const FName FrameKey=Shop?TEXT("npc.frame.shop"):Evolution?TEXT("npc.frame.evolution"):TEXT("npc.frame.shrine");
@@ -31,12 +42,13 @@ void UARRunUIWidget::RefreshFacility()
     FText Title=Facility->Title;
     if (Title.IsEmpty()) Title=FText::FromString(Shop?TEXT("여우의 잡화점"):Evolution?TEXT("호수의 진화"):TEXT("고요한 성소"));
     Label(WidgetTree,Style,Page,Shop?FVector2D(62,23):Evolution?FVector2D(194,19):FVector2D(195,28),Shop?FVector2D(203,23):FVector2D(250,23),Title,TitleSize,ETextJustify::Center,NAME_None,true);
-    Label(WidgetTree,Style,Page,Shop?FVector2D(426,35):FVector2D(442,51),{132,18},FText::FromString(FString::Printf(TEXT("보유 골드 %s"),*FText::AsNumber(FMath::FloorToInt64(P->GetAcquisitionComponent()->GetMoney())).ToString())),Small,ETextJustify::Right,TEXT("FacilityMoney"),true);
+    Keep(TEXT("Money"),Label(WidgetTree,Style,Page,Shop?FVector2D(426,35):FVector2D(442,51),{132,18},FText::FromString(FString::Printf(TEXT("보유 골드 %s"),*FText::AsNumber(FMath::FloorToInt64(P->GetAcquisitionComponent()->GetMoney())).ToString())),Small,ETextJustify::Right,TEXT("FacilityMoney"),true));
     if (!Shop) ActionAt(Page,{63,49},{108,18},FText::FromString(TEXT("I · 인벤토리")),EARRunUIAction::Inventory,{},0,true,false);
     auto Detail=[&](UCanvasPanel* C,FVector2D At,FVector2D Size,const FText& Copy)
     {
         auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(); ScrollStyle(Scroll,Style); Place(C,Scroll,At,Size);
         auto* R=Rich(Scroll,Copy); R->SetWrapTextAt(Size.X-12);
+        return R;
     };
     auto Tile=[&](UCanvasPanel* C,FVector2D At,FVector2D Size,const FText& Copy,EARRunUIAction Action,FGuid Id,int32 Revision,bool Selected=false)
     {
@@ -50,7 +62,7 @@ void UARRunUIWidget::RefreshFacility()
         {
             auto* B=Tile(C,At,{32,32},Item->Definition->DisplayName,EARRunUIAction::FacilityOwnedItem,Item->InstanceId,0);
             auto* IconCanvas=Canvas(WidgetTree); B->SetContent(IconCanvas);
-            Picture(WidgetTree,IconCanvas,{4,4},{24,24},Item->Definition->Icon.LoadSynchronous());
+            Picture(WidgetTree,IconCanvas,{0.5,0},{24,24},Item->Definition->Icon.LoadSynchronous());
             UARRunTooltip::Attach(B,Style,FText::FromString(Item->Definition->DisplayName.ToString()+TEXT("\n")+Item->Definition->ShortDescription.ToString()+TEXT("\n좌클릭 · 상세 보기")));
         }
         else Frame(WidgetTree,Style,C,At,{32,32},TEXT("slot.normal"),Name);
@@ -65,7 +77,7 @@ void UARRunUIWidget::RefreshFacility()
     const auto LastResult=Facility->GetLastResult();
     const bool ShowFailure=!Message.IsEmpty() && (!LastResult.IsSuccess() || !LastResult.Message.EqualTo(Message));
     const FText Copy=ShowFailure?Message:Facility->GetLine().IsEmpty()?Message:Facility->GetLine();
-    Detail(Page,Shop?FVector2D(104,302):Evolution?FVector2D(157,316):FVector2D(140,316),Shop?FVector2D(327,20):Evolution?FVector2D(331,17):FVector2D(348,17),Copy);
+    Keep(TEXT("Dialogue"),Detail(Page,Shop?FVector2D(104,302):Evolution?FVector2D(157,316):FVector2D(140,316),Shop?FVector2D(327,20):Evolution?FVector2D(331,17):FVector2D(348,17),Copy));
     ActionAt(Page,Shop?FVector2D(458,308):FVector2D(501,313),Shop?FVector2D(148,20):FVector2D(73,20),FText::FromString(TEXT("나가기 · Esc")),EARRunUIAction::Close);
     const auto Items=P->GetLoadoutComponent()->GetLoadoutInventory();
     if (bRemoving)
@@ -81,19 +93,16 @@ void UARRunUIWidget::RefreshFacility()
             for (int32 J=0;J<3 && I+J<Passives.Num();++J)
             {
                 const auto& Item=Passives[I+J]; const auto Selected=RemovalTarget==Item.InstanceId;
-                auto* B=Tile(Row,{J*157.f,0},{150,46},Item.Definition->DisplayName,EARRunUIAction::FacilitySelectPassive,Item.InstanceId,0,Selected);
+                auto* B=Keep(FName(*(TEXT("PassiveButton_")+Item.InstanceId.ToString())),Tile(Row,{J*157.f,0},{150,46},Item.Definition->DisplayName,EARRunUIAction::FacilitySelectPassive,Item.InstanceId,0,Selected));
                 auto* Cell=Canvas(WidgetTree); B->SetContent(Cell); Cell->SetClipping(EWidgetClipping::ClipToBoundsAlways);
                 Picture(WidgetTree,Cell,{5,8},{28,28},Item.Definition->Icon.LoadSynchronous());
                 auto* L=Label(WidgetTree,Style,Cell,{39,9},{103,31},Item.Definition->DisplayName,Small); L->SetAutoWrapText(true);
                 UARRunTooltip::Attach(B,Style,Item.Definition->DetailedDescription);
             }
         }
-        if (const auto* D=Items.FindByPredicate([&](const auto& I){return I.InstanceId==RemovalTarget && I.Kind==EARLoadoutItemKind::PassiveRelic;}))
-        {
-            Label(WidgetTree,Style,Page,{80,230},{480,18},FText::FromString(D->Definition->DisplayName.ToString()+TEXT(" · 파괴 후 되돌릴 수 없습니다")),Small,ETextJustify::Center);
-            ActionAt(Page,{201,253},{238,23},FText::FromString(TEXT("이 유물 제거 · 결제 확정")),EARRunUIAction::FacilityConfirmPassive,RemovalTarget);
-        }
-        else Label(WidgetTree,Style,Page,{80,240},{480,30},FText::FromString(TEXT("최종 확정 전에는 비용과 이용 횟수가 소모되지 않습니다")),Small,ETextJustify::Center);
+        Keep(TEXT("RemovalCopy"),Label(WidgetTree,Style,Page,{80,230},{480,18},FText::GetEmpty(),Small,ETextJustify::Center));
+        Keep(TEXT("RemovalConfirm"),ActionAt(Page,{201,253},{238,23},FText::FromString(TEXT("이 유물 제거 · 결제 확정")),EARRunUIAction::FacilityConfirmPassive));
+        Keep(TEXT("RemovalHint"),Label(WidgetTree,Style,Page,{80,240},{480,30},FText::FromString(TEXT("최종 확정 전에는 비용과 이용 횟수가 소모되지 않습니다")),Small,ETextJustify::Center));
         return;
     }
     if (Shop)
@@ -114,10 +123,11 @@ void UARRunUIWidget::RefreshFacility()
                 const auto& O=S.Offers[I+J]; const auto* G=Facility->Settings.Groups.FindByPredicate([&](const auto& V){return V.Id==O.GroupId;}); if (!G) continue;
                 const FText Name=O.Reward.Relic?O.Reward.Relic->DisplayName:G->Name;
                 auto* B=Tile(Row,{J*116.f,0},{110,51},Name,EARRunUIAction::FacilitySelect,O.Id,O.Revision,O.Id==SelectedOffer);
-                auto* Content=Canvas(WidgetTree); B->SetContent(Content); Content->SetClipping(EWidgetClipping::ClipToBoundsAlways);
-                Picture(WidgetTree,Content,{4,9},{28,28},O.Reward.Relic?O.Reward.Relic->Icon.LoadSynchronous():G->Icon.LoadSynchronous());
-                auto* L=Label(WidgetTree,Style,Content,{36,3},{68,27},O.bEmpty?FText::FromString(TEXT("빈 칸")):Name,Small,ETextJustify::Center); L->SetAutoWrapText(true);
-                Label(WidgetTree,Style,Content,{36,33},{68,14},FText::FromString(O.bSold?TEXT("품절"):O.bEmpty?TEXT("후보 없음"):FString::Printf(TEXT("%d 골드"),O.Price)),Small,ETextJustify::Center,NAME_None,true);
+                Keep(FName(*(TEXT("OfferButton_")+O.Id.ToString())),B);
+                auto* Content=Keep(FName(*(TEXT("OfferContent_")+O.Id.ToString())),Canvas(WidgetTree)); B->SetContent(Content); Content->SetClipping(EWidgetClipping::ClipToBoundsAlways);
+                Keep(FName(*(TEXT("OfferIcon_")+O.Id.ToString())),Picture(WidgetTree,Content,{4,9},{28,28},O.Reward.Relic?O.Reward.Relic->Icon.LoadSynchronous():G->Icon.LoadSynchronous()));
+                auto* L=Keep(FName(*(TEXT("OfferName_")+O.Id.ToString())),Label(WidgetTree,Style,Content,{36,3},{68,27},O.bEmpty?FText::FromString(TEXT("빈 칸")):Name,Small,ETextJustify::Center)); L->SetAutoWrapText(true);
+                Keep(FName(*(TEXT("OfferPrice_")+O.Id.ToString())),Label(WidgetTree,Style,Content,{36,33},{68,14},FText::FromString(O.bSold?TEXT("품절"):O.bEmpty?TEXT("후보 없음"):FString::Printf(TEXT("%d 골드"),O.Price)),Small,ETextJustify::Center,NAME_None,true));
                 if (O.bSold || O.bEmpty) Content->SetRenderOpacity(.45f);
                 UARRunTooltip::Attach(B,Style,Name);
             }
@@ -131,7 +141,7 @@ void UARRunUIWidget::RefreshFacility()
         const auto Active=Items.FilterByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::ActiveRelic;});
         for (int32 I=0;I<2;++I) OwnedSlot(Owned,{17.f+I*48,65},Active.IsValidIndex(I)?&Active[I]:nullptr);
         const FString Capacity=P->GetMaxPassiveRelicCount()<0?TEXT("∞"):FString::FromInt(P->GetMaxPassiveRelicCount());
-        Label(WidgetTree,Style,Owned,{2,103},{120,16},FText::FromString(FString::Printf(TEXT("패시브 %d/%s"),P->GetLoadoutComponent()->GetPassiveRelicCount(),*Capacity)),NameSize);
+        Keep(TEXT("Capacity"),Label(WidgetTree,Style,Owned,{2,103},{120,16},FText::FromString(FString::Printf(TEXT("패시브 %d/%s"),P->GetLoadoutComponent()->GetPassiveRelicCount(),*Capacity)),NameSize));
         auto* PassiveScroll=WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(),TEXT("FacilityOwnedPassives")); ScrollStyle(PassiveScroll,Style); Place(Owned,PassiveScroll,{2,121},{122,35});
         auto* PassiveList=WidgetTree->ConstructWidget<UVerticalBox>(); PassiveScroll->AddChild(PassiveList);
         const auto PassiveOrder=Connection->GetPassiveOrder();
@@ -142,20 +152,16 @@ void UARRunUIWidget::RefreshFacility()
         }
         // Keep a full slot visible; allow later floors and larger capacities to scroll.
         ActionAt(Owned,{0,157},{128,15},FText::FromString(TEXT("I · 인벤토리 · 휠 이동")),EARRunUIAction::Inventory,{},0,true,false);
-        if (const auto* O=S.Offers.FindByPredicate([&](const auto& V){return V.Id==SelectedOffer;}))
-        {
-            const auto* G=Facility->Settings.Groups.FindByPredicate([&](const auto& V){return V.Id==O->GroupId;});
-            if (G)
-            {
-                Picture(WidgetTree,Page,{515,94},{32,32},O->Reward.Relic?O->Reward.Relic->Icon.LoadSynchronous():G->Icon.LoadSynchronous());
-                auto* Name=Label(WidgetTree,Style,Page,{465,133},{134,28},O->Reward.Relic?O->Reward.Relic->DisplayName:G->Name,NameSize,ETextJustify::Center,NAME_None,true); Name->SetAutoWrapText(true);
-                if (O->Reward.Relic) Label(WidgetTree,Style,Page,{465,162},{134,14},FText::FromString(TEXT("유물 · ")+O->GroupId.ToString()),Small,ETextJustify::Center);
-                Detail(Page,{465,180},{134,52},O->Reward.Relic?O->Reward.Relic->DetailedDescription:G->Description);
-                FText Reason; const bool Can=Facility->CanBuy(O->Id,Reason);
-                ActionAt(Page,{465,241},{134,22},Can?FText::FromString(FString::Printf(TEXT("구매 %d 골드"),O->Price)):Reason,EARRunUIAction::FacilityBuy,O->Id,O->Revision,Can);
-            }
-        }
-        ActionAt(Page,{458,281},{148,22},FText::FromString(FString::Printf(TEXT("상품 리롤 %d 골드"),Facility->RerollPrice())),EARRunUIAction::FacilityReroll,{},S.Rerolls,!S.Offers.IsEmpty());
+        Keep(TEXT("OfferIcon"),Picture(WidgetTree,Page,{515,94},{32,32},nullptr,TEXT("FacilityOfferIcon")));
+        auto* OfferTitle=Keep(TEXT("OfferTitle"),Label(WidgetTree,Style,Page,{465,133},{134,28},FText::GetEmpty(),NameSize,ETextJustify::Center,TEXT("FacilityOfferName"),true));
+        OfferTitle->SetAutoWrapText(true);
+        Keep(TEXT("OfferType"),Label(WidgetTree,Style,Page,{465,162},{134,14},FText::GetEmpty(),Small,ETextJustify::Center,TEXT("FacilityOfferKind")));
+        auto* DescriptionScroll=WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(),TEXT("FacilityOfferDescription"));
+        ScrollStyle(DescriptionScroll,Style); Place(Page,DescriptionScroll,{465,180},{134,52}); Keep(TEXT("OfferScroll"),DescriptionScroll);
+        auto* Description=WidgetTree->ConstructWidget<UARRunRichText>(UARRunRichText::StaticClass(),TEXT("FacilityOfferCopy"));
+        Description->Configure(Style,FText::GetEmpty(),0,P); Description->SetWrapTextAt(122); DescriptionScroll->AddChild(Description); Keep(TEXT("OfferCopy"),Description);
+        Keep(TEXT("Buy"),ActionAt(Page,{465,241},{134,22},FText::GetEmpty(),EARRunUIAction::FacilityBuy,{},0,false));
+        Keep(TEXT("Reroll"),ActionAt(Page,{458,281},{148,22},FText::FromString(FString::Printf(TEXT("상품 리롤 %d 골드"),Facility->RerollPrice())),EARRunUIAction::FacilityReroll,{},S.Rerolls,!S.Offers.IsEmpty()));
     }
     else if (Evolution)
     {
@@ -180,12 +186,12 @@ void UARRunUIWidget::RefreshFacility()
             auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(); ScrollStyle(Scroll,Style); Place(Page,Scroll,{225,257},{230,31});
             auto* List=WidgetTree->ConstructWidget<UVerticalBox>(); Scroll->AddChild(List);
             for (int32 I=0;I<Preview.Candidates.Num();++I) if (auto* D=Preview.Candidates[I].LoadSynchronous())
-            { const auto Id=FGuid::NewGuid(); FacilityCandidates.Add(Id,D); Button(List,D->DisplayName,EARRunUIAction::FacilityEvolve,Id,0,!S.bUsed); }
+            { const auto Id=FGuid::NewGuid(); FacilityCandidates.Add(Id,D); Keep(FName(*(TEXT("Evolve_")+Id.ToString())),Button(List,D->DisplayName,EARRunUIAction::FacilityEvolve,Id,0,!S.bUsed)); }
         }
         else
         {
             const auto Id=FGuid::NewGuid(); if (Next) FacilityCandidates.Add(Id,Next);
-            ActionAt(Page,{225,260},{190,23},FText::FromString(S.bUsed?TEXT("진화 이용 완료"):Next?TEXT("무료로 진화"):TEXT("진화할 무기가 없습니다")),EARRunUIAction::FacilityEvolve,Id,0,!S.bUsed && Next);
+            Keep(TEXT("Evolve"),ActionAt(Page,{225,260},{190,23},FText::FromString(S.bUsed?TEXT("진화 이용 완료"):Next?TEXT("무료로 진화"):TEXT("진화할 무기가 없습니다")),EARRunUIAction::FacilityEvolve,Id,0,!S.bUsed && Next));
         }
     }
     else
@@ -194,7 +200,7 @@ void UARRunUIWidget::RefreshFacility()
         Frame(WidgetTree,Style,Page,{64,74},{512,33});
         const FText Values[]={FText::FromString(FString::Printf(TEXT("체력 %.0f/%.0f"),HUD.Health.Current,HUD.Health.Maximum)),FText::FromString(FString::Printf(TEXT("마나 %.0f/%.0f"),HUD.Mana.Current,HUD.Mana.Maximum)),FText::FromString(FString::Printf(TEXT("ST %.0f/%.0f"),HUD.Stamina.Current,HUD.Stamina.Maximum))};
         const FColor Colors[]={FColor(216,184,165),FColor(164,203,208),FColor(215,195,145)};
-        for (int32 I=0;I<3;++I) Label(WidgetTree,Style,Page,{76.f+I*166,82},{152,18},Values[I],NameSize,ETextJustify::Center)->SetColorAndOpacity(FLinearColor(Colors[I]));
+        for (int32 I=0;I<3;++I) Keep(FName(*FString::Printf(TEXT("Resource%d"),I)),Label(WidgetTree,Style,Page,{76.f+I*166,82},{152,18},Values[I],NameSize,ETextJustify::Center))->SetColorAndOpacity(FLinearColor(Colors[I]));
         Frame(WidgetTree,Style,Page,{65,118},{242,147}); Frame(WidgetTree,Style,Page,{333,118},{242,147});
         Label(WidgetTree,Style,Page,{75,129},{222,22},FText::FromString(TEXT("생명의 축복")),TitleSize,ETextJustify::Center,NAME_None,true);
         Label(WidgetTree,Style,Page,{343,129},{222,22},FText::FromString(TEXT("유물 내려놓기")),TitleSize,ETextJustify::Center,NAME_None,true);
@@ -205,23 +211,27 @@ void UARRunUIWidget::RefreshFacility()
         }
         const float Healed=C.HealMode==EARHealthRestoreMode::Fixed?C.HealAmount:C.HealMode==EARHealthRestoreMode::MaximumPercent?HUD.Health.Maximum*C.HealAmount/100.f:(HUD.Health.Maximum-HUD.Health.Current)*C.HealAmount/100.f;
         const FString Formula=C.HealMode==EARHealthRestoreMode::Fixed?TEXT("고정 체력 회복"):C.HealMode==EARHealthRestoreMode::MaximumPercent?FString::Printf(TEXT("최대 체력의 %.0f%%"),C.HealAmount):FString::Printf(TEXT("잃은 체력의 %.0f%%"),C.HealAmount);
-        Detail(Page,{121,158},{172,58},FText::FromString(FString::Printf(TEXT("체력 %.0f 회복\n%s\n마나·스태미나 완충"),FMath::Max(0.f,FMath::Min(Healed,HUD.Health.Maximum-HUD.Health.Current)),*Formula)));
+        Keep(TEXT("HealCopy"),Detail(Page,{121,158},{172,58},FText::FromString(FString::Printf(TEXT("체력 %.0f 회복\n%s\n마나·스태미나 완충"),FMath::Max(0.f,FMath::Min(Healed,HUD.Health.Maximum-HUD.Health.Current)),*Formula))));
         Detail(Page,{388,158},{174,58},FText::FromString(TEXT("패시브 유물1개 제거\n대상을 직접 선택\n빈 슬롯을 확보합니다")));
         const FText HealLabel=FText::FromString(S.bUsed?TEXT("성소 이용 완료"):!Facility->NeedsHealing()?TEXT("회복이 필요하지 않습니다"):FString::Printf(TEXT("회복 · %d 골드"),C.HealPrice));
-        ActionAt(Page,{78,230},{216,23},HealLabel,EARRunUIAction::FacilityHeal,{},0,!S.bUsed && Facility->NeedsHealing());
+        Keep(TEXT("Heal"),ActionAt(Page,{78,230},{216,23},HealLabel,EARRunUIAction::FacilityHeal,{},0,!S.bUsed && Facility->NeedsHealing()));
         const FText RemoveLabel=FText::FromString(S.bUsed?TEXT("성소 이용 완료"):P->GetLoadoutComponent()->GetPassiveRelicCount()==0?TEXT("제거할 유물이 없습니다"):FString::Printf(TEXT("대상 선택 · %d 골드"),C.RemovalPrice));
-        ActionAt(Page,{346,230},{216,23},RemoveLabel,EARRunUIAction::FacilityRemove,{},0,!S.bUsed && P->GetLoadoutComponent()->GetPassiveRelicCount()>0);
-        if (Facility->CanGift()) ActionAt(Page,{197,270},{245,22},FText::FromString(FString::Printf(TEXT("축복의 선물 · %d 골드 받기"),C.GiftGold)),EARRunUIAction::FacilityGift);
-        else Label(WidgetTree,Style,Page,{64,275},{512,18},FText::FromString(S.bUsed?TEXT("이번 성소의 축복을 이미 받았습니다"):TEXT("회복 또는 제거 중 하나만 이용할 수 있습니다")),Small,ETextJustify::Center);
+        Keep(TEXT("Remove"),ActionAt(Page,{346,230},{216,23},RemoveLabel,EARRunUIAction::FacilityRemove,{},0,!S.bUsed && P->GetLoadoutComponent()->GetPassiveRelicCount()>0));
+        Keep(TEXT("Gift"),ActionAt(Page,{197,270},{245,22},FText::FromString(FString::Printf(TEXT("축복의 선물 · %d 골드 받기"),C.GiftGold)),EARRunUIAction::FacilityGift));
+        Keep(TEXT("ShrineHint"),Label(WidgetTree,Style,Page,{64,275},{512,18},FText::FromString(S.bUsed?TEXT("이번 성소의 축복을 이미 받았습니다"):TEXT("회복 또는 제거 중 하나만 이용할 수 있습니다")),Small,ETextJustify::Center));
     }
 }
 bool UARRunUIWidget::DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revision)
 {
 	if (!Facility) return false;
+	CloseFacilityTooltip();
 	switch(Action)
 	{
 	case EARRunUIAction::FacilityOwnedItem: ToggleInventory(); SelectedItem=Id; return true;
-	case EARRunUIAction::FacilitySelect: SelectedOffer=Id; SelectedOfferRevision=Revision; Message=FText::GetEmpty(); bDirty=true; return true;
+	case EARRunUIAction::FacilitySelect:
+		SelectedOffer=Id; SelectedOfferRevision=Revision; Message=FText::GetEmpty();
+		bDirty=true;
+		return true;
 	case EARRunUIAction::FacilityBuy:
 	{
 		const auto Record=Facility->GetRecord(); const auto* O=Record.Offers.FindByPredicate([&](const auto& V){return V.Id==Id;});
@@ -252,6 +262,7 @@ bool UARRunUIWidget::DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revis
 }
 bool UARRunUIWidget::BackFacility()
 {
+	CloseFacilityTooltip();
 	if (bInventory) { bInventory=false; bDirty=true; return true; }
 	if (RemovalTarget.IsValid()) { RemovalTarget.Invalidate(); bDirty=true; return true; }
 	if (bRemoving) { bRemoving=false; bDirty=true; return true; }

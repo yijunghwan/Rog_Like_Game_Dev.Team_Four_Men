@@ -1,10 +1,10 @@
 # Action_RogueLike — Team Four Men
 
-현재 작업 버전: **0.6.0** · [버전 파일](VERSION) · [0.6.0 패치노트](Docs/History/PATCH_NOTES_0_6_0_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 작업 버전: **0.6.1** · [버전 파일](VERSION) · [0.6.1 패치노트](Docs/History/PATCH_NOTES_0_6_1_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
-0.5.0 이후 칼리번2종·엑스칼리버/방향 표시·시작 밸런스·방 제작 후속, 획득/거래·월드 상자/클리어 보상, 인벤토리·HUD·미니맵과 상점/진화/성소 NPC·조건 대사를 포함한다. 현재 브랜치는 `codex/acquisition-npc-ui`이며 기존0.6.0 이력을 보존한 추가 공유본이다. 세트 효과 표시·도트 커서·추가 성공 연출·실사용 밸런스는 후속이다. [현재 구현/검증](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [UI 제작](Docs/Guides/environment/RUN_UI_AUTHORING_GUIDE_KO.md) · [상자 제작](Docs/Guides/environment/WORLD_REWARD_CHEST_GUIDE_KO.html) · [NPC 제작](Docs/Guides/environment/NPC_SERVICE_GUIDE_KO.html).
+0.6.0 이후 UI를 UMG 위젯 BP30개로 전환해 Designer에서 직접 편집할 수 있게 했습니다. 세트 효과의 장착 개수·활성 단계 표시, 전투/메뉴 도트 커서와 클릭 연출을 추가하고 NPC 화면 갱신 시 순간 글자 이동·본문 누락 및 툴팁을 수정했습니다. 현재 브랜치는 `codex/acquisition-npc-ui`입니다. [Designer 편집 HTML](Docs/Guides/common/UI_DESIGNER_EDITING_KO.html) · [AI/개발자용 MD](Docs/Guides/common/UI_DESIGNER_EDITING_KO.md) · [현재 구현/검증](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
 
-새 C++가 포함되어 있으므로 받은 뒤 Editor 빌드 후 실행한다. 기본 테스트 맵은 `Test_Level2`, 새 맵은 `/Game/Game/Maps/Main/LevelTestXY`다. 아래0.5.0/이전 버전 설명은 당시 이력이며 현재 상태는0.6.0 패치노트를 우선한다.
+새 C++가 포함되어 있으므로 받은 뒤 에디터를 종료하고 정식 Editor 빌드 후 실행합니다. 기본 테스트 맵은 `Test_Level2`, 새 맵은 `/Game/Game/Maps/Main/LevelTestXY`입니다. 카메라 경계와 새 적중 이펙트는 이번 패치에 포함되지 않습니다. 아래 이전 버전 설명은 당시 이력이며 현재 상태는0.6.1 패치노트를 우선합니다.
 
 ## 이전 통합·제작 이력
 

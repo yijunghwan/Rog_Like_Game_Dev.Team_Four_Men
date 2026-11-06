@@ -43,8 +43,7 @@ def click(widget,right=False):
     ck(H.click_widget(widget,'RightMouseButton' if right else 'LeftMouseButton'),'실제 마우스 '+widget.get_name());yield .3
 def descendants(widget):
     yield widget
-    if isinstance(widget,unreal.PanelWidget):
-        for child in widget.get_all_children():yield from descendants(child)
+    for child in H.visual_children(widget):yield from descendants(child)
 def slots(root):return [w for w in descendants(named(root,'RightColumn')) if isinstance(w,unreal.ARRunItemSlot)]
 
 def give(p,index,active=False):

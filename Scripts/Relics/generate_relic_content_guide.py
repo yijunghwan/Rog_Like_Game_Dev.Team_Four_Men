@@ -31,6 +31,19 @@ def asset_file(path):
     return ROOT / ('Content/' + path.split('.')[0].removeprefix('/Game/') + '.uasset')
 
 
+def set_display_description(row):
+    """Approved UI-only suffix; effect text remains the gameplay manifest text."""
+    if not str(row.get('set','')).startswith('S'):
+        return row['effect']
+    sets = read('relic_set_manifest.json')
+    sid = row['set']
+    definition = next(s for s in sets['set_definitions'] if s[0] == sid)
+    lines = [f'<강조>{definition[1]} 세트 · <세트개수 태그="Set.{sid}"/>/{definition[2]}</>']
+    lines += [f'<세트 태그="Set.{sid}" 필요="{s[1]}">{s[1]}개 효과: {s[2]}</>'
+              for s in sets['stages'] if s[0] == sid]
+    return row['effect'] + '\n\n' + '\n'.join(lines)
+
+
 def snapshot():
     import unreal
     rows = read('relic_manifest.json')['relics']
@@ -45,7 +58,7 @@ def snapshot():
         get = item.get_editor_property
         assert get('item_id') == row['item_id'], row['id']
         assert str(get('short_description')) == row['short_description'], row['id']
-        assert str(get('detailed_description')) == row['effect'], row['id']
+        assert str(get('detailed_description')) in (row['effect'], set_display_description(row)), row['id']
         entry = {'runtime_class': get('runtime_behavior_class').get_path_name(), 'skills': []}
         for skill in get('skill_definitions'):
             cost = skill.get_editor_property('resource_cost')

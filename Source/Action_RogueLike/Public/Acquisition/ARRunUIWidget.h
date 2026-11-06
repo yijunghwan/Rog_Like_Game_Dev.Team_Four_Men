@@ -10,6 +10,8 @@ class UARFacilityServiceComponent;
 class UTextBlock;
 class UPanelWidget;
 class UButton;
+class UImage;
+class UScrollBox;
 class UARRunUIWidget;
 class UARRunRichText;
 
@@ -27,6 +29,7 @@ public:
 	EARRunUIAction Action=EARRunUIAction::Close;
 	FGuid Id;
 	int32 Revision=0;
+	TWeakObjectPtr<UButton> Button;
 	UFUNCTION() void Invoke();
 };
 
@@ -55,6 +58,15 @@ protected:
 	virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry,const FKeyEvent& Event) override;
 private:
 	UPROPERTY(Transient) TObjectPtr<UARRunUIComponent> Connection;
+ UPROPERTY(Transient) TObjectPtr<UUserWidget> DesignerPage;
+ FName DesignerPageKey;
+ bool UsesDesigner() const;
+ void RefreshDesigner();
+ void RefreshDesignerFacility();
+ void RefreshDesignerInventory();
+ void RefreshDesignerReward();
+ UUserWidget* DesignerPart(FName Key,UPanelWidget* Host);
+ void DesignerBind(UUserWidget* View,FName Name,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true);
 	UPROPERTY(Transient) TObjectPtr<UARRewardSessionComponent> Reward;
 	UPROPERTY(Transient) TObjectPtr<UARFacilityServiceComponent> Facility;
 	UPROPERTY(Transient) TMap<FGuid,TObjectPtr<UARItemDefinition>> FacilityCandidates;
@@ -62,6 +74,18 @@ private:
 	int32 SelectedOfferRevision=0;
 	bool bRemoving=false;
 	void RefreshFacility();
+	FString FacilityStructureKey() const;
+	bool RefreshFacilityValues();
+	void SetFacilityText(FName Key,const FText& Value);
+	void SetFacilityAction(FName Key,const FText& Label,bool bEnabled,FGuid Id=FGuid(),int32 Revision=0);
+	void SetFacilityImage(FName Key,UTexture2D* Texture);
+	void ResetFacilityView();
+	void PrepareLayout();
+	void CloseFacilityTooltip() const;
+	// Shared value targets for all NPCs. The key changes only when the widget structure changes.
+	FString FacilityViewKey;
+	TMap<FName,TWeakObjectPtr<UWidget>> FacilityValues;
+	TMap<FName,FText> FacilityTexts;
 	bool DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revision);
 	bool BackFacility();
 	UPROPERTY(Transient) TArray<TObjectPtr<UARRunUIActionBinding>> Bindings;

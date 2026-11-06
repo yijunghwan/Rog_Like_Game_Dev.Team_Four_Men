@@ -1,7 +1,9 @@
 #include "ARRunUIAuthoringLibrary.h"
+#include "Acquisition/ARRunDesignerView.h"
 #include "Acquisition/ARRunUIWidget.h"
 #include "Acquisition/ARRunHUDWidget.h"
 #include "Acquisition/ARRunUIStyle.h"
+#include "Acquisition/ARRunUIComponent.h"
 #include "Blueprint/WidgetTree.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "Kismet2/BlueprintEditorUtils.h"
@@ -9,6 +11,7 @@
 #include "UObject/SavePackage.h"
 #include "WidgetBlueprint.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Framework/Application/SlateUser.h"
 #include "Input/Events.h"
 #include "InputCoreTypes.h"
 #include "Components/CanvasPanel.h"
@@ -172,6 +175,31 @@ bool UARRunUIAuthoringLibrary::MovePointer(UWidget* W,FVector2D LocalPosition)
 	const auto P=W->GetCachedGeometry().LocalToAbsolute(LocalPosition); auto& Slate=FSlateApplication::Get(); Slate.SetCursorPos(P);
 	return Slate.ProcessMouseMoveEvent(FPointerEvent(0,P,P,TSet<FKey>(),EKeys::Invalid,0,FModifierKeysState()));
 }
+bool UARRunUIAuthoringLibrary::PrepareCursorCapture()
+{
+	if (!FSlateApplication::IsInitialized()) return false;
+	auto User=FSlateApplication::Get().GetCursorUser(); if (!User) return false;
+	// Unattended/offscreen fixtures otherwise hide the cursor. This is editor-only;
+	// runtime code never changes global cursor visibility or player input policy.
+	User->SetCursorVisibility(true); FSlateApplication::Get().QueryCursor(); return true;
+}
+FVector2D UARRunUIAuthoringLibrary::GetPointerScreenPosition()
+{
+	return FSlateApplication::IsInitialized()?FVector2D(FSlateApplication::Get().GetCursorPos()):FVector2D::ZeroVector;
+}
+FVector4 UARRunUIAuthoringLibrary::GetPixelCursorPaintRect(AARPlayerCharacter* Player)
+{
+	const auto* UI=IsValid(Player)?Player->FindComponentByClass<UARRunUIComponent>():nullptr;
+	auto* View=IsValid(Player) && Player->GetWorld()?Player->GetWorld()->GetGameViewport():nullptr;
+	const auto Cursor=View?View->GetSoftwareCursorWidget(EMouseCursor::Default):nullptr;
+	if (!UI || !Cursor || !UI->IsPixelCursorInstalled()) return FVector4(0,0,0,0);
+	bool bMenu=false; const auto Style=UI->GetPixelCursorStyle(bMenu); if (!Style.Image) return FVector4(0,0,0,0);
+	const auto& G=Cursor->GetCachedGeometry(); const auto Size=G.GetLocalSize();
+	if (Size.X<=0 || Size.Y<=0) return FVector4(0,0,0,0);
+	const FVector2D Native(Style.Image->GetSizeX(),Style.Image->GetSizeY());
+	const FVector2D A=G.LocalToAbsolute(Size*.5-Style.Hotspot*Size/Native),B=G.LocalToAbsolute(Size*1.5-Style.Hotspot*Size/Native);
+	return FVector4(A.X,A.Y,B.X-A.X,B.Y-A.Y);
+}
 bool UARRunUIAuthoringLibrary::ApplyApprovedLayouts()
 {
 	auto* Theme=LoadObject<UARRunUIStyle>(nullptr,TEXT("/Game/Game/UI/Styles/DA_RunUIStyle.DA_RunUIStyle")); if (!Theme) return false;
@@ -208,7 +236,7 @@ UARLoadoutItemInstance* UARRunUIAuthoringLibrary::GiveProbeRelic(AARPlayerCharac
 	FARRequestStatus Status; return P->GetLoadoutComponent()->CommitLoadoutAcquisition(Request.Token,Status);
 }
 
-UWidget* UARRunUIAuthoringLibrary::FindNamedWidget(UUserWidget* Screen,FName Name) { return IsValid(Screen)?Screen->GetWidgetFromName(Name):nullptr; }
+UWidget* UARRunUIAuthoringLibrary::FindNamedWidget(UUserWidget* Screen,FName Name) { return ARRunDesigner::Find(Screen,Name); }
 bool UARRunUIAuthoringLibrary::ClickWidget(UWidget* Widget,FName ButtonName)
 {
 	if (!IsValid(Widget) || !FSlateApplication::IsInitialized()) return false;

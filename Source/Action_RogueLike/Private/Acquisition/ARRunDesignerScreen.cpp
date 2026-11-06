@@ -1,0 +1,163 @@
+#include "Acquisition/ARRunUIWidget.h"
+#include "Acquisition/ARRunDesignerView.h"
+#include "Acquisition/ARRunUIStyle.h"
+#include "Acquisition/ARRunUIComponent.h"
+#include "Acquisition/ARFacilityServiceComponent.h"
+#include "Acquisition/ARAcquisitionComponent.h"
+#include "Acquisition/ARRewardSessionComponent.h"
+#include "Acquisition/ARRunRichText.h"
+#include "Acquisition/ARRunTooltip.h"
+#include "Acquisition/ARRunPlayerPreview.h"
+#include "Components/PanelWidget.h"
+#include "Components/WrapBox.h"
+#include "Components/Button.h"
+#include "Components/Image.h"
+#include "Components/TextBlock.h"
+#include "Components/ScrollBox.h"
+#include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Components/ARLoadoutComponent.h"
+#include "Foundation/Components/ARUIManagerComponent.h"
+#include "Foundation/Items/ARItemDefinition.h"
+
+namespace
+{
+FText Txt(const FString& S) {return FText::FromString(S);}
+FName Key(const TCHAR* Prefix,FGuid Id){return FName(*(FString(Prefix)+Id.ToString()));}
+void Copy(UUserWidget* View,FName Name,UARRunUIStyle* Style,const FText& Value,AActor* Player)
+{if(auto* R=Cast<UARRunRichText>(ARRunDesigner::Find(View,Name)))R->Configure(Style,Value,0,Player);else ARRunDesigner::Text(View,Name,Value);}
+}
+bool UARRunUIWidget::UsesDesigner()const{return Style && Style->bUseDesignerViews;}
+UUserWidget* UARRunUIWidget::DesignerPart(FName K,UPanelWidget* Host)
+{auto* V=ARRunDesigner::Create(this,Style,K);ARRunDesigner::Fill(Host,V);return V;}
+void UARRunUIWidget::DesignerBind(UUserWidget* V,FName N,EARRunUIAction A,FGuid Id,int32 Revision,bool Enabled)
+{if(auto* B=Cast<UButton>(ARRunDesigner::Find(V,N))){B->SetIsEnabled(Enabled);Bind(B,A,Id,Revision);}}
+void UARRunUIWidget::RefreshDesigner()
+{
+ using namespace ARRunDesigner;
+ bDirty=false;if(!Connection||!Connection->Player())return;
+ if(Facility&&!bInventory&&RefreshFacilityValues()){PrepareLayout();return;}
+ CloseFacilityTooltip();ResetFacilityView();Bindings.Reset();ChoiceButtons.Reset();RerollButtons.Reset();VitalLabels.Reset();
+ const FName Page=bInventory?FName(TEXT("inventory")):Facility?FName(TEXT("facility")):FName(TEXT("reward"));
+ auto* Host=Cast<UPanelWidget>(GetWidgetFromName(TEXT("DesignerPageHost")));if(!Host)return;Host->ClearChildren();
+ DesignerPageKey=Page;
+ if(Page==TEXT("facility")){RefreshDesignerFacility();RefreshFacilityValues();}
+ else{DesignerPage=DesignerPart(Page,Host);if(!DesignerPage)return;DesignerBind(DesignerPage,TEXT("CloseButton"),EARRunUIAction::Close);DesignerBind(DesignerPage,TEXT("InventoryButton"),EARRunUIAction::Inventory);
+ ARRunDesigner::Text(DesignerPage,TEXT("MoneyValue"),Txt(FString::Printf(TEXT("%d층 · 골드 %s"),Connection->GetFloorNumber(),*FText::AsNumber(FMath::RoundToInt64(Connection->Player()->GetAcquisitionComponent()->GetMoney())).ToString())));
+ if(bInventory)RefreshDesignerInventory();else RefreshDesignerReward();
+ ARRunDesigner::Text(DesignerPage,TEXT("FooterMessage"),Message);
+ Show(DesignerPage,TEXT("ConfirmPanel"),DiscardItem.IsValid());
+ if(DiscardItem.IsValid()){FARLoadoutItemDisplayData D;if(Connection->Player()->GetLoadoutComponent()->GetLoadoutItemDisplayData(DiscardItem,D)&&D.Kind==EARLoadoutItemKind::ActiveRelic){ARRunDesigner::Text(DesignerPage,TEXT("DiscardName"),D.DisplayName);DesignerBind(DesignerPage,TEXT("DiscardCancel"),EARRunUIAction::Cancel);DesignerBind(DesignerPage,TEXT("DiscardConfirm"),EARRunUIAction::ConfirmDiscard,DiscardItem,1);}else {DiscardItem.Invalidate();Show(DesignerPage,TEXT("ConfirmPanel"),false);}}}
+ if(auto* V=Cast<UARRunDesignerView>(DesignerPage))V->PresentationUpdated();PrepareLayout();
+}
+void UARRunUIWidget::RefreshDesignerFacility()
+{
+ using namespace ARRunDesigner;
+ auto* P=Connection->Player();auto* L=P->GetLoadoutComponent();const auto Items=L->GetLoadoutInventory();const auto S=Facility->GetRecord();
+ const bool Shop=Facility->GetKind()==EARFacilityType::Shop,Evolution=Facility->GetKind()==EARFacilityType::Evolution;
+ const FName Part=Shop?TEXT("shop"):Evolution?TEXT("evolution"):TEXT("shrine");
+ DesignerPage=DesignerPart(Part,Cast<UPanelWidget>(GetWidgetFromName(TEXT("DesignerPageHost"))));if(!DesignerPage)return;
+ FacilityViewKey=FacilityStructureKey();FacilityCandidates.Reset();
+ auto Keep=[&](FName K,UWidget* W){FacilityValues.Add(K,W);return W;};
+ auto KeepNamed=[&](FName K,FName N){return Keep(K,Find(DesignerPage,N));};
+ for(const TCHAR* N:{TEXT("Money"),TEXT("Dialogue"),TEXT("Capacity"),TEXT("OfferIcon"),TEXT("OfferTitle"),TEXT("OfferType"),TEXT("OfferScroll"),TEXT("OfferCopy"),TEXT("Buy"),TEXT("Reroll"),TEXT("Resource0"),TEXT("Resource1"),TEXT("Resource2"),TEXT("HealCopy"),TEXT("Heal"),TEXT("Remove"),TEXT("Gift"),TEXT("ShrineHint")})KeepNamed(N,N);
+ if(!Facility->Title.IsEmpty())ARRunDesigner::Text(DesignerPage,TEXT("FacilityTitle"),Facility->Title);
+ if(!Facility->Speaker.IsEmpty())ARRunDesigner::Text(DesignerPage,TEXT("FacilitySpeaker"),Facility->Speaker);
+ UTexture2D* Portrait=Facility->Portrait.LoadSynchronous();if(!Portrait)if(auto* Fallback=Style->Images.Find(Shop?TEXT("npc.portrait.shop"):Evolution?TEXT("npc.portrait.evolution"):TEXT("npc.portrait.shrine")))Portrait=*Fallback;
+ Image(DesignerPage,TEXT("FacilityPortrait"),Portrait);
+ DesignerBind(DesignerPage,TEXT("FacilityClose"),EARRunUIAction::Close);DesignerBind(DesignerPage,TEXT("FacilityInventory"),EARRunUIAction::Inventory);
+ if(bRemoving)
+ {
+  Show(DesignerPage,TEXT("ServiceContent"),false);
+  auto* Removal=DesignerPart(TEXT("removal"),Cast<UPanelWidget>(Find(DesignerPage,TEXT("RemovalHost"))));
+  for(const TCHAR* N:{TEXT("RemovalCopy"),TEXT("RemovalConfirm"),TEXT("RemovalHint")})Keep(N,Find(Removal,N));
+  DesignerBind(Removal,TEXT("RemovalConfirm"),EARRunUIAction::FacilityConfirmPassive);
+  auto* List=Cast<UPanelWidget>(Find(Removal,TEXT("PassiveList")));
+  for(const auto& I:Items)if(I.Kind==EARLoadoutItemKind::PassiveRelic&&I.Definition)
+  {auto* Cell=DesignerPart(TEXT("removal.item"),List);Image(Cell,TEXT("Icon"),I.Definition->Icon.LoadSynchronous());ARRunDesigner::Text(Cell,TEXT("Name"),I.Definition->DisplayName);DesignerBind(Cell,TEXT("Action"),EARRunUIAction::FacilitySelectPassive,I.InstanceId);Keep(Key(TEXT("PassiveButton_"),I.InstanceId),Find(Cell,TEXT("Action")));UARRunTooltip::Attach(Find(Cell,TEXT("Action")),Style,I.Definition->DetailedDescription);}
+  return;
+ }
+ if(Shop)
+ {
+  auto* List=Cast<UPanelWidget>(Find(DesignerPage,TEXT("OfferList")));
+  for(const auto& O:S.Offers)
+  {
+   auto* Cell=DesignerPart(TEXT("shop.offer"),List);DesignerBind(Cell,TEXT("Action"),EARRunUIAction::FacilitySelect,O.Id,O.Revision);
+   Keep(Key(TEXT("OfferButton_"),O.Id),Find(Cell,TEXT("Action")));Keep(Key(TEXT("OfferContent_"),O.Id),Find(Cell,TEXT("Content")));
+   for(const TCHAR* N:{TEXT("Icon"),TEXT("Name"),TEXT("Price")})Keep(Key(*(FString(TEXT("Offer"))+N+TEXT("_")),O.Id),Find(Cell,N));
+  }
+  DesignerBind(DesignerPage,TEXT("Buy"),EARRunUIAction::FacilityBuy);DesignerBind(DesignerPage,TEXT("Reroll"),EARRunUIAction::FacilityReroll);
+  auto Owned=[&](const FARLoadoutItemSnapshot* I,UPanelWidget* Host){auto* V=DesignerPart(TEXT("owned.slot"),Host);if(!I||!I->Definition)return;Image(V,TEXT("Icon"),I->Definition->Icon.LoadSynchronous());DesignerBind(V,TEXT("Action"),EARRunUIAction::FacilityOwnedItem,I->InstanceId);UARRunTooltip::Attach(Find(V,TEXT("Action")),Style,Txt(I->Definition->DisplayName.ToString()+TEXT("\n")+I->Definition->ShortDescription.ToString()));};
+  const auto* W=Items.FindByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::Weapon;});Owned(W,Cast<UPanelWidget>(Find(DesignerPage,TEXT("OwnedWeaponHost"))));ARRunDesigner::Text(DesignerPage,TEXT("OwnedWeaponName"),W&&W->Definition?W->Definition->DisplayName:Txt(TEXT("무기 없음")));
+  int32 Active=0;for(const auto& I:Items)if(I.Kind==EARLoadoutItemKind::ActiveRelic&&Active<2)Owned(&I,Cast<UPanelWidget>(Find(DesignerPage,FName(*FString::Printf(TEXT("OwnedActive%d"),Active++)))));
+  while(Active<2)Owned(nullptr,Cast<UPanelWidget>(Find(DesignerPage,FName(*FString::Printf(TEXT("OwnedActive%d"),Active++)))));
+  auto* Passives=Cast<UPanelWidget>(Find(DesignerPage,TEXT("OwnedPassiveList")));for(auto Id:Connection->GetPassiveOrder())Owned(Items.FindByPredicate([&](const auto& I){return I.InstanceId==Id;}),Passives);
+ }
+ else if(Evolution)
+ {
+  const auto Preview=L->GetWeaponEvolutionPreview();const auto* W=Items.FindByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::Weapon;});UARItemDefinition* Next=Preview.Candidates.IsEmpty()?nullptr:Preview.Candidates[0].LoadSynchronous();
+  auto Card=[&](const TCHAR* Prefix,const UARItemDefinition* D){const FString K(Prefix);ARRunDesigner::Text(DesignerPage,FName(*(K+TEXT("Name"))),D?D->DisplayName:Txt(TEXT("없음")));Image(DesignerPage,FName(*(K+TEXT("Icon"))),D?D->Icon.LoadSynchronous():nullptr);Copy(DesignerPage,FName(*(K+TEXT("Copy"))),Style,D?(D->DetailedDescription.IsEmpty()?D->ShortDescription:D->DetailedDescription):FText::GetEmpty(),P);};Card(TEXT("Current"),W?W->Definition.Get():nullptr);Card(TEXT("Next"),Next);
+  Show(DesignerPage,TEXT("EvolutionChoicesScroll"),Preview.Candidates.Num()>1);
+  if(Preview.Candidates.Num()>1){Show(DesignerPage,TEXT("Evolve"),false);auto* List=Cast<UPanelWidget>(Find(DesignerPage,TEXT("EvolutionChoices")));for(const auto& C:Preview.Candidates)if(auto* D=C.LoadSynchronous()){auto Id=FGuid::NewGuid();FacilityCandidates.Add(Id,D);auto* Cell=DesignerPart(TEXT("action.row"),List);ARRunDesigner::Text(Cell,TEXT("Label"),D->DisplayName);DesignerBind(Cell,TEXT("Action"),EARRunUIAction::FacilityEvolve,Id,0,!S.bUsed);Keep(Key(TEXT("Evolve_"),Id),Find(Cell,TEXT("Action")));}}
+  else{auto Id=FGuid::NewGuid();if(Next)FacilityCandidates.Add(Id,Next);KeepNamed(TEXT("Evolve"),TEXT("Evolve"));DesignerBind(DesignerPage,TEXT("Evolve"),EARRunUIAction::FacilityEvolve,Id,0,!S.bUsed&&Next);if(!Next)ARRunDesigner::Text(DesignerPage,TEXT("EvolveLabel"),Txt(TEXT("진화할 무기가 없습니다")));}
+ }
+ else{DesignerBind(DesignerPage,TEXT("Heal"),EARRunUIAction::FacilityHeal);DesignerBind(DesignerPage,TEXT("Remove"),EARRunUIAction::FacilityRemove);DesignerBind(DesignerPage,TEXT("Gift"),EARRunUIAction::FacilityGift);}
+}
+
+void UARRunUIWidget::RefreshDesignerInventory()
+{
+ using namespace ARRunDesigner;auto* P=Connection->Player();auto* L=P->GetLoadoutComponent();
+ auto* Left=Cast<UPanelWidget>(Find(DesignerPage,TEXT("LeftColumn")));auto* Right=Cast<UPanelWidget>(Find(DesignerPage,TEXT("RightColumn")));
+ FARLoadoutItemDisplayData Detail;
+ if(SelectedStat.IsSet())
+ {
+  auto* V=DesignerPart(TEXT("inventory.stat.detail"),Left);const auto Type=SelectedStat.GetValue();const auto Views=P->GetStatsComponent()->GetAllFinalStatViews();
+  if(const auto* S=Views.FindByPredicate([&](const auto& X){return X.StatType==Type;}))
+  {const auto* Name=Style->StatNames.Find(Type);ARRunDesigner::Text(V,TEXT("Title"),Name?*Name:S->DisplayName);Copy(V,TEXT("Copy"),Style,Txt(StatInfo(Type,true).ToString()+FString::Printf(TEXT("\n\n<강조>현재 수치 %.2f</>\n기본 %.2f\n고정 증가 %.2f\n합산 증가 %.2f%%\n최종 배율 %.3f"),S->Breakdown.FinalValue,S->Breakdown.BaseValue,S->Breakdown.FlatTotal,S->Breakdown.AdditivePercentTotal,S->Breakdown.MultiplicativeProduct)),P);}
+  DesignerBind(V,TEXT("Back"),EARRunUIAction::Character);
+ }
+ else if(SelectedItem.IsValid()&&L->GetLoadoutItemDisplayData(SelectedItem,Detail))
+ {
+  auto* V=DesignerPart(TEXT("inventory.item.detail"),Left);ARRunDesigner::Text(V,TEXT("Name"),Detail.DisplayName);Image(V,TEXT("Icon"),Detail.Icon.LoadSynchronous());ARRunDesigner::Text(V,TEXT("Kind"),Txt(Detail.Kind==EARLoadoutItemKind::Weapon?TEXT("장착 무기"):Detail.Kind==EARLoadoutItemKind::ActiveRelic?TEXT("액티브 유물"):TEXT("패시브 유물")));
+  FString Description=(Detail.DetailedDescription.IsEmpty()?Detail.ShortDescription:Detail.DetailedDescription).ToString();
+  if(Detail.ProvidedStats.Num())Description+=TEXT("\n\n<강조>제공 스탯</>");
+  for(const auto& S:Detail.ProvidedStats){FString Line=S.DisplayText.ToString();if(const auto* Name=Style->StatNames.Find(S.StatType))Line=Line.Replace(*S.StatName.ToString(),*Name->ToString());Description+=TEXT("\n")+Line;}
+  for(const auto& S:Detail.Skills)Description+=TEXT("\n\n<강조>")+S.SkillDisplayName.ToString()+TEXT("</>\n")+S.SkillDescription.ToString();
+  Copy(V,TEXT("Copy"),Style,Txt(Description),P);Show(V,TEXT("Discard"),Detail.Kind==EARLoadoutItemKind::ActiveRelic);DesignerBind(V,TEXT("Discard"),EARRunUIAction::ConfirmDiscard,SelectedItem);
+ }
+ else
+ {
+  SelectedItem.Invalidate();auto* V=DesignerPart(TEXT("inventory.character"),Left);if(auto* Preview=Cast<UARRunPlayerPreview>(Find(V,TEXT("PlayerPreview"))))Preview->Configure(Connection,Style);
+  auto* List=Cast<UPanelWidget>(Find(V,TEXT("StatList")));const auto Views=P->GetStatsComponent()->GetAllFinalStatViews();const auto HUD=P->GetUIManagerComponent()->GetHUDSnapshot();
+  TArray<EARStatType> Order={EARStatType::MaxHealth,EARStatType::MaxMana,EARStatType::MaxStamina,EARStatType::AttackPower,EARStatType::SpellPower,EARStatType::AttackSpeed,EARStatType::MoveSpeed,EARStatType::CriticalChance,EARStatType::CriticalDamage};for(const auto& S:Views)Order.AddUnique(S.StatType);
+  int32 Index=0;for(auto Type:Order)if(const auto* S=Views.FindByPredicate([&](const auto& X){return X.StatType==Type;}))
+  {
+   auto* Row=DesignerPart(TEXT("inventory.stat.row"),List);const auto* N=Style->StatNames.Find(Type);FText Name=N?*N:S->DisplayName;FString Value=FMath::IsNearlyEqual(S->Breakdown.FinalValue,FMath::RoundToFloat(S->Breakdown.FinalValue))?FString::Printf(TEXT("%.0f"),S->Breakdown.FinalValue):FString::Printf(TEXT("%.1f"),S->Breakdown.FinalValue);
+   if(Type==EARStatType::MaxHealth||Type==EARStatType::MaxMana||Type==EARStatType::MaxStamina){const auto& R=Type==EARStatType::MaxHealth?HUD.Health:Type==EARStatType::MaxMana?HUD.Mana:HUD.Stamina;Value=FString::Printf(TEXT("%.0f / %.0f"),R.Current,R.Maximum);VitalLabels.Add(Type,Cast<UTextBlock>(Find(Row,TEXT("Value"))));}
+   if(Type==EARStatType::CriticalChance||Type==EARStatType::CriticalDamage||Type==EARStatType::Evasion||Type==EARStatType::CooldownReduction)Value+=TEXT("%");
+   ARRunDesigner::Text(Row,TEXT("Name"),Name);ARRunDesigner::Text(Row,TEXT("Value"),Txt(Value));Show(Row,TEXT("Stripe"),Index++%2==0);DesignerBind(Row,TEXT("Action"),EARRunUIAction::SelectStat,{},static_cast<int32>(Type));
+   UARRunTooltip::Attach(Find(Row,TEXT("Action")),Style,Txt(Name.ToString()+TEXT("\n")+StatInfo(Type,false).ToString()+FString::Printf(TEXT("\n\n기본 %.2f · 고정 증가 %.2f\n합산 증가 %.2f%% · 최종 배율 %.3f\n최종 %.2f\n좌클릭 · 자세한 설명"),S->Breakdown.BaseValue,S->Breakdown.FlatTotal,S->Breakdown.AdditivePercentTotal,S->Breakdown.MultiplicativeProduct,S->Breakdown.FinalValue)));
+  }
+ }
+ auto* Equipment=DesignerPart(TEXT("inventory.equipment"),Right);const auto Items=L->GetLoadoutInventory();
+ auto AddSlot=[&](UPanelWidget* Host,FGuid Id,bool Passive){auto* W=Cast<UARRunItemSlot>(Create(this,Style,TEXT("inventory.slot")));if(W){W->Configure(this,Id,Passive);Fill(Host,W);}};
+ const auto* Weapon=Items.FindByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::Weapon;});AddSlot(Cast<UPanelWidget>(Find(Equipment,TEXT("WeaponHost"))),Weapon?Weapon->InstanceId:FGuid(),false);ARRunDesigner::Text(Equipment,TEXT("WeaponName"),Weapon&&Weapon->Definition?Weapon->Definition->DisplayName:Txt(TEXT("장착 무기 없음")));
+ int32 Active=0;for(const auto& I:Items)if(I.Kind==EARLoadoutItemKind::ActiveRelic&&Active<2)AddSlot(Cast<UPanelWidget>(Find(Equipment,FName(*FString::Printf(TEXT("Active%d"),Active++)))),I.InstanceId,false);
+ while(Active<2)AddSlot(Cast<UPanelWidget>(Find(Equipment,FName(*FString::Printf(TEXT("Active%d"),Active++)))),{},false);
+ const auto Order=Connection->GetPassiveOrder();const int32 Capacity=P->GetMaxPassiveRelicCount(),Count=FMath::Max(Order.Num(),Capacity<0?Order.Num()+1:Capacity);ARRunDesigner::Text(Equipment,TEXT("Capacity"),Txt(FString::Printf(TEXT("%d/%s"),L->GetPassiveRelicCount(),Capacity<0?TEXT("∞"):*FString::FromInt(Capacity))));
+ auto* PassiveList=Cast<UPanelWidget>(Find(Equipment,TEXT("PassiveList")));for(int32 I=0;I<Count;++I)AddSlot(PassiveList,Order.IsValidIndex(I)?Order[I]:FGuid(),true);
+}
+void UARRunUIWidget::RefreshDesignerReward()
+{
+ using namespace ARRunDesigner;if(!Reward)return;const auto Session=Reward->GetSession();auto* P=Connection->Player();
+ ARRunDesigner::Text(DesignerPage,TEXT("RewardCapacity"),Txt(FString::Printf(TEXT("패시브 유물 %d/%s"),P->GetLoadoutComponent()->GetPassiveRelicCount(),P->GetMaxPassiveRelicCount()<0?TEXT("∞"):*FString::FromInt(P->GetMaxPassiveRelicCount()))));
+ auto* Cards=Cast<UPanelWidget>(Find(DesignerPage,TEXT("RewardCards")));auto* Rerolls=Cast<UPanelWidget>(Find(DesignerPage,TEXT("RewardRerolls")));
+ for(const auto& Card:Session.Cards)
+ {
+  auto* V=DesignerPart(TEXT("reward.card"),Cards);FText Name=Txt(TEXT("골드")),Description=Txt(TEXT("이 골드를 획득합니다")),Kind=Name;UTexture2D* Icon=Style->Images.Contains(TEXT("service.money"))?Style->Images[TEXT("service.money")].Get():nullptr;
+  if(Card.Relic){Name=Card.Relic->DisplayName;Description=Card.Relic->ShortDescription;Icon=Card.Relic->Icon.LoadSynchronous();Kind=Txt(TEXT("유물"));}else if(Card.Kind==EARRewardKind::Stat){Name=Card.Stat.Name;Description=Card.Stat.Description;Icon=Card.Stat.Icon.LoadSynchronous();Kind=Txt(TEXT("스탯 강화"));}
+  ARRunDesigner::Text(V,TEXT("Name"),Name);ARRunDesigner::Text(V,TEXT("Kind"),Kind);Image(V,TEXT("Icon"),Icon);Copy(V,TEXT("Copy"),Style,Description,P);UARRunTooltip::Attach(V,Style,Txt(Name.ToString()+TEXT("\n")+Description.ToString()));
+  FText Reason;bool Can=Reward->CanChoose(Card.CardId,Reason);ARRunDesigner::Text(V,TEXT("ChooseLabel"),Can?Txt(FString::Printf(TEXT("+%d 골드"),Card.Gold)):Reason);DesignerBind(V,TEXT("Choose"),EARRunUIAction::ChooseReward,Card.CardId,Card.Revision,Can);ChoiceButtons.Add(Cast<UButton>(Find(V,TEXT("Choose"))));
+  auto* R=DesignerPart(TEXT("reward.reroll"),Rerolls);DesignerBind(R,TEXT("Action"),EARRunUIAction::RerollReward,Card.CardId,Card.Revision,Session.RerollsRemaining>0&&!Session.bCompleted&&!Session.bOutcomeUncertain);RerollButtons.Add(Cast<UButton>(Find(R,TEXT("Action"))));
+ }
+ ARRunDesigner::Text(DesignerPage,TEXT("SkipLabel"),Txt(FString::Printf(TEXT("넘기기 +%d 골드"),Session.SkipGold)));DesignerBind(DesignerPage,TEXT("Skip"),EARRunUIAction::SkipReward,{},0,!Session.bCompleted&&!Session.bOutcomeUncertain);Message=Txt(FString::Printf(TEXT("리롤%d회 / 행운%.0f"),Session.RerollsRemaining,Session.Luck));
+}
