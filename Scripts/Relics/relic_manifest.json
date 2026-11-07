@@ -16,7 +16,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N001/Runtime/BP_Relic_N001",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N001/BP_Pickup_N001",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N001",
-      "short_description": "직접 적중 시 3초간 매초 위력의 12% 화염 피해. 발동 간격 4초."
+      "short_description": "직접 적중 시 3초간 매초 위력의 12% 화염 피해. 발동 간격 4초.",
+      "ability_name": "잔불",
+      "detailed_description": "<강조>잔불</>\n직접 적중한 적에게 3초 동안 매초 위력의 12% 화염 피해를 준다. 발동 간격 4초."
     },
     {
       "id": "N002",
@@ -33,7 +35,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N002/Runtime/BP_Relic_N002",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N002/BP_Pickup_N002",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N002",
-      "short_description": "직접 처치 시 반경 150cm에 위력의 50% 화염 폭발. 발동 간격 4초."
+      "short_description": "직접 처치 시 반경 150cm에 위력의 50% 화염 폭발. 발동 간격 4초.",
+      "ability_name": "불씨의 폭발",
+      "detailed_description": "<강조>불씨의 폭발</>\n직접 피해로 적을 처치하면 그 자리에서 불꽃이 터져 반경 150cm의 다른 적에게 위력의 50% 화염 피해를 준다. 발동 간격 4초."
     },
     {
       "id": "N003",
@@ -50,7 +54,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N003/Runtime/BP_Relic_N003",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N003/BP_Pickup_N003",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N003",
-      "short_description": "직접 적중 시 이동 속도 10% 감소(2초). 발동 간격 5초."
+      "short_description": "직접 적중 시 이동 속도 10% 감소(2초). 발동 간격 5초.",
+      "ability_name": "서리의 발목",
+      "detailed_description": "<강조>서리의 발목</>\n직접 적중한 적의 이동 속도를 2초 동안 10% 낮춘다. 발동 간격 5초."
     },
     {
       "id": "N004",
@@ -67,7 +73,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N004/Runtime/BP_Relic_N004",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N004/BP_Pickup_N004",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N004",
-      "short_description": "전방 450cm에 위력의 90% 마법 피해·속박 1초."
+      "short_description": "전방 450cm에 위력의 90% 마법 피해·속박 1초.",
+      "ability_name": "얼어붙는 숨결",
+      "detailed_description": "<강조>얼어붙는 숨결</>\n전방 450cm에 얼음 파동을 보내 위력의 90% 마법 피해를 주고 맞은 적을 1초 동안 속박한다."
     },
     {
       "id": "N005",
@@ -84,7 +92,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N005/Runtime/BP_Relic_N005",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N005/BP_Pickup_N005",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N005",
-      "short_description": "직접 처치 시 스태미나 6 회복. 발동 간격 2초."
+      "short_description": "직접 처치 시 스태미나 6 회복. 발동 간격 2초.",
+      "ability_name": "승전의 한 끼",
+      "detailed_description": "<강조>승전의 한 끼</>\n직접 피해로 적을 처치하면 스태미나를 6 회복한다. 발동 간격 2초."
     },
     {
       "id": "N006",
@@ -101,7 +111,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N006/Runtime/BP_Relic_N006",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N006/BP_Pickup_N006",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N006",
-      "short_description": "주변 600cm에 적이 있으면 8초마다 마나·스태미나 6 회복."
+      "short_description": "주변 600cm에 적이 있으면 8초마다 마나·스태미나 6 회복.",
+      "ability_name": "전장의 온기",
+      "detailed_description": "<강조>전장의 온기</>\n주변 600cm 안에 적이 있을 때 8초마다 마나 6과 스태미나 6을 회복한다."
     },
     {
       "id": "N007",
@@ -119,7 +131,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N007/BP_Pickup_N007",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N007",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N007/Runtime/BP_Relic_N007_Set",
-      "short_description": "직접 적중 시 그로기 피해 +10%(2초). 발동 간격 3초."
+      "short_description": "직접 적중 시 그로기 피해 +10%(2초). 발동 간격 3초.",
+      "ability_name": "집중 충격",
+      "detailed_description": "<강조>집중 충격</>\n직접 적중 시 2초 동안 그로기 피해가 10% 증가한다. 발동 간격 3초. 발동한 적중에는 소급 적용하지 않으며 같은 효과는 중첩하지 않는다."
     },
     {
       "id": "N008",
@@ -137,7 +151,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N008/BP_Pickup_N008",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N008",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N007/Runtime/BP_Relic_N007_Set",
-      "short_description": "직접 적중 시 대상 주변 250cm의 가장 가까운 적에게 위력의 45% 마법 피해. 간격 5초."
+      "short_description": "직접 적중 시 대상 주변 250cm의 가장 가까운 적에게 위력의 45% 마법 피해. 간격 5초.",
+      "ability_name": "전하 도약",
+      "detailed_description": "<강조>전하 도약</>\n직접 적중 시 다른 적 한 명에게 위력의 45% 마법 피해를 전한다. 적중 대상에서 250cm 안의 가장 가까운 적에게만 전해진다. 발동 간격 5초."
     },
     {
       "id": "N009",
@@ -155,7 +171,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N009",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N009/Runtime/BP_Relic_N009",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N007/Runtime/BP_Relic_N007_Set",
-      "short_description": "전방 650cm에 관통 벼락: 위력의 150% 마법 피해. 벽에 막힘."
+      "short_description": "전방 650cm에 관통 벼락: 위력의 150% 마법 피해. 벽에 막힘.",
+      "ability_name": "벼락 관통",
+      "detailed_description": "<강조>벼락 관통</>\n조준 방향 650cm에 폭 60cm의 벼락을 즉시 쏘아 경로의 적에게 위력의 150% 마법 피해를 준다. 벽에 막힌다."
     },
     {
       "id": "N010",
@@ -173,7 +191,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N010/BP_Pickup_N010",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N010",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N010/Runtime/BP_Relic_N010_Set",
-      "short_description": "획득 시 최대 체력의 10% 보호막. 소모될 때까지 유지."
+      "short_description": "획득 시 최대 체력의 10% 보호막. 소모될 때까지 유지.",
+      "ability_name": "든든한 버팀목",
+      "detailed_description": "<강조>든든한 버팀목</>\n획득 즉시 최대 체력의 10% 보호막을 얻는다. 이 보호막은 소모될 때까지 유지된다."
     },
     {
       "id": "N011",
@@ -191,7 +211,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N011/BP_Pickup_N011",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N011",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N010/Runtime/BP_Relic_N010_Set",
-      "short_description": "피해로 보호막이 전부 깨지면 위력의 80% 마법 반격. 발동 간격 8초."
+      "short_description": "피해로 보호막이 전부 깨지면 위력의 80% 마법 반격. 발동 간격 8초.",
+      "ability_name": "깨진 거울의 반격",
+      "detailed_description": "<강조>깨진 거울의 반격</>\n자신의 보호막이 피해로 전부 깨지면 공격한 적에게 위력의 80% 마법 피해를 돌려준다. 발동 간격 8초."
     },
     {
       "id": "N012",
@@ -209,7 +231,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N012/BP_Pickup_N012",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N012",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N010/Runtime/BP_Relic_N010_Set",
-      "short_description": "주변 600cm에 적이 있으면 12초마다 최대 체력의 15% 보호막(8초)."
+      "short_description": "주변 600cm에 적이 있으면 12초마다 최대 체력의 15% 보호막(8초).",
+      "ability_name": "수호의 주기",
+      "detailed_description": "<강조>수호의 주기</>\n주변 600cm 안에 적이 있을 때 12초마다 최대 체력의 15% 보호막을 8초 동안 얻는다. 같은 유물의 이전 보호막을 교체한다."
     },
     {
       "id": "N013",
@@ -227,7 +251,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N013/BP_Pickup_N013",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N013",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013_Set",
-      "short_description": "직접 적중 시 4초간 매초 위력의 10% 물리 지속 피해. 발동 간격 5초."
+      "short_description": "직접 적중 시 4초간 매초 위력의 10% 물리 지속 피해. 발동 간격 5초.",
+      "ability_name": "스며드는 독",
+      "detailed_description": "<강조>스며드는 독</>\n직접 적중한 적에게 4초 동안 매초 위력의 10% 물리 지속 피해를 준다. 발동 간격 5초."
     },
     {
       "id": "N014",
@@ -245,7 +271,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N014/BP_Pickup_N014",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N014",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013_Set",
-      "short_description": "직접 적중 시 속박 0.6초. 발동 간격 8초."
+      "short_description": "직접 적중 시 속박 0.6초. 발동 간격 8초.",
+      "ability_name": "뿌리 결박",
+      "detailed_description": "<강조>뿌리 결박</>\n직접 적중한 적을 0.6초 동안 속박한다. 발동 간격 8초."
     },
     {
       "id": "N015",
@@ -263,7 +291,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N015",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N015/Runtime/BP_Relic_N015",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013_Set",
-      "short_description": "반경 200cm 독안개(4초): 매초 위력의 40% 물리 피해·안에 있는 적 이동 속도 -15%."
+      "short_description": "반경 200cm 독안개(4초): 매초 위력의 40% 물리 피해·안에 있는 적 이동 속도 -15%.",
+      "ability_name": "독안개 살포",
+      "detailed_description": "<강조>독안개 살포</>\n조준 위치 450cm 안에 4초간 반경 200cm의 독안개를 만든다. 1~4초에 매초 위력의 40% 물리 지속 피해를 준다. 안에 있는 적은 이동 속도가 15% 감소하며 나가거나 장판이 끝나면 해제된다. 이동·공격 가능, 벽에 막히면 벽 충돌점에 생성된다."
     },
     {
       "id": "N016",
@@ -286,7 +316,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/S_Relic_N016",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N016/Runtime/BP_Relic_N016",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N016/Runtime/BP_Relic_N016_Set",
-      "short_description": "경직력 +3."
+      "short_description": "경직력 +3.",
+      "ability_name": "강한 충격",
+      "detailed_description": "<강조>강한 충격</>\n경직력을 3 높인다."
     },
     {
       "id": "N017",
@@ -304,7 +336,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N017/BP_Pickup_N017",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N017",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N016/Runtime/BP_Relic_N016_Set",
-      "short_description": "직접 적중 시 그로기 피해 +15%(2초). 발동 간격 4초."
+      "short_description": "직접 적중 시 그로기 피해 +15%(2초). 발동 간격 4초.",
+      "ability_name": "무거운 압박",
+      "detailed_description": "<강조>무거운 압박</>\n직접 적중 시 2초 동안 그로기 피해가 15% 증가한다. 발동 간격 4초. 발동한 적중에는 소급 적용하지 않으며 같은 효과는 중첩하지 않는다."
     },
     {
       "id": "N018",
@@ -322,7 +356,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N018/BP_Pickup_N018",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N018",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N016/Runtime/BP_Relic_N016_Set",
-      "short_description": "치명타 적중 시 그로기 피해 +30%(2초). 발동 간격 4초."
+      "short_description": "치명타 적중 시 그로기 피해 +30%(2초). 발동 간격 4초.",
+      "ability_name": "균형을 깨는 울림",
+      "detailed_description": "<강조>균형을 깨는 울림</>\n치명타 적중 시 2초 동안 그로기 피해가 30% 증가한다. 발동 간격 4초. 발동한 적중에는 소급 적용하지 않으며 같은 효과는 중첩하지 않는다."
     },
     {
       "id": "N019",
@@ -340,7 +376,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N019",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N019/Runtime/BP_Relic_N019",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N016/Runtime/BP_Relic_N016_Set",
-      "short_description": "직접 적중 4회마다 반경 220cm에 위력의 75% 물리 충격파. 발동 간격 6초."
+      "short_description": "직접 적중 4회마다 반경 220cm에 위력의 75% 물리 충격파. 발동 간격 6초.",
+      "ability_name": "네 번째 진동",
+      "detailed_description": "<강조>네 번째 진동</>\n직접 적중 4회마다 그 적을 중심으로 반경 220cm의 충격파를 만들어 위력의 75% 물리 피해를 준다. 발동 간격 6초. 간격 중에는 횟수를 쌓지 않고 종료 후 새로 4회가 필요하다."
     },
     {
       "id": "N020",
@@ -358,7 +396,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N020",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
-      "short_description": "150cm 안에 적이 있으면 이동 속도 +10%."
+      "short_description": "150cm 안에 적이 있으면 이동 속도 +10%.",
+      "ability_name": "사냥꾼의 발걸음",
+      "detailed_description": "<강조>사냥꾼의 발걸음</>\n적이 150cm 안에 있을 때 이동 속도가 10% 증가한다."
     },
     {
       "id": "N021",
@@ -376,7 +416,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N021",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N021/Runtime/BP_Relic_N021",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
-      "short_description": "대상별 첫 직접 적중에 위력의 25% 물리 추가 피해."
+      "short_description": "대상별 첫 직접 적중에 위력의 25% 물리 추가 피해.",
+      "ability_name": "첫 사냥의 신호",
+      "detailed_description": "<강조>첫 사냥의 신호</>\n처음 직접 적중한 적에게 위력의 25% 물리 피해를 추가로 준다. 적 한 명당 1회."
     },
     {
       "id": "N022",
@@ -394,7 +436,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N022",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N022/Runtime/BP_Relic_N022",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
-      "short_description": "3초간 직접 피해를 받지 않으면 직접 피해 +15%. 직접 피격 시 해제."
+      "short_description": "3초간 직접 피해를 받지 않으면 직접 피해 +15%. 직접 피격 시 해제.",
+      "ability_name": "흐트러짐 없는 조준",
+      "detailed_description": "<강조>흐트러짐 없는 조준</>\n직접 피해를 3초간 받지 않으면 직접 피해가 15% 증가한다. 직접 피해를 받으면 해제되고 다시 3초간 피해를 받지 않아야 적용된다."
     },
     {
       "id": "N023",
@@ -412,7 +456,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N023",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N023/Runtime/BP_Relic_N023",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
-      "short_description": "전방 650cm에 포획 화살: 위력의 200% 물리 피해·속박 2초."
+      "short_description": "전방 650cm에 포획 화살: 위력의 200% 물리 피해·속박 2초.",
+      "ability_name": "포획 사격",
+      "detailed_description": "<강조>포획 사격</>\n전방 650cm에 관통하지 않는 포획 화살을 발사한다. 처음 맞은 적에게 위력의 200% 물리 피해를 주고 2초 동안 속박한다."
     },
     {
       "id": "N024",
@@ -430,7 +476,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N024/BP_Pickup_N024",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N024",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N024/Runtime/BP_Relic_N024_Set",
-      "short_description": "마나 25% 이하: 스태미나 회복 속도 +20%."
+      "short_description": "마나 25% 이하: 스태미나 회복 속도 +20%.",
+      "ability_name": "마른 잔의 숨",
+      "detailed_description": "<강조>마른 잔의 숨</>\n마나가 25% 이하일 때 스태미나 회복 속도가 20% 증가한다."
     },
     {
       "id": "N025",
@@ -448,7 +496,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N025/BP_Pickup_N025",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N025",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N024/Runtime/BP_Relic_N024_Set",
-      "short_description": "스태미나 25% 이하: 마나 회복 속도 +20%."
+      "short_description": "스태미나 25% 이하: 마나 회복 속도 +20%.",
+      "ability_name": "남은 물의 마력",
+      "detailed_description": "<강조>남은 물의 마력</>\n스태미나가 25% 이하일 때 마나 회복 속도가 20% 증가한다."
     },
     {
       "id": "N026",
@@ -466,7 +516,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N026/BP_Pickup_N026",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N026",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N024/Runtime/BP_Relic_N024_Set",
-      "short_description": "마나 소비 시 스태미나 5, 스태미나 소비 시 마나 5 회복. 공통 간격 4초."
+      "short_description": "마나 소비 시 스태미나 5, 스태미나 소비 시 마나 5 회복. 공통 간격 4초.",
+      "ability_name": "맞물리는 순환",
+      "detailed_description": "<강조>맞물리는 순환</>\n마나 또는 스태미나를 실제로 소비하면 반대 자원을 5 회복한다. 두 효과가 하나의 4초 발동 간격을 공유한다."
     },
     {
       "id": "N027",
@@ -484,7 +536,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N027",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N027/Runtime/BP_Relic_N027",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N024/Runtime/BP_Relic_N024_Set",
-      "short_description": "마나·스태미나가 모두 80% 이상이면 10초마다 최대 체력의 12% 보호막(6초)."
+      "short_description": "마나·스태미나가 모두 80% 이상이면 10초마다 최대 체력의 12% 보호막(6초).",
+      "ability_name": "충만한 수호",
+      "detailed_description": "<강조>충만한 수호</>\n마나와 스태미나가 모두 80% 이상이면 10초마다 최대 체력의 12% 보호막을 6초 동안 얻는다."
     },
     {
       "id": "N028",
@@ -502,7 +556,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N028",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N028/Runtime/BP_Relic_N028",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N028/Runtime/BP_Relic_N028_Set",
-      "short_description": "주변 600cm에 적이 있으면 10초마다 최근접 적에게 위력의 35% 마법 피해."
+      "short_description": "주변 600cm에 적이 있으면 10초마다 최근접 적에게 위력의 35% 마법 피해.",
+      "ability_name": "망자의 손짓",
+      "detailed_description": "<강조>망자의 손짓</>\n주변 600cm 안에 적이 있을 때 10초마다 가장 가까운 적에게 위력의 35% 마법 피해를 준다."
     },
     {
       "id": "N029",
@@ -520,7 +576,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N029/BP_Pickup_N029",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N029",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N028/Runtime/BP_Relic_N028_Set",
-      "short_description": "직접 피격 시 이동 속도 +15%(3초). 발동 간격 6초."
+      "short_description": "직접 피격 시 이동 속도 +15%(3초). 발동 간격 6초.",
+      "ability_name": "풀려난 발걸음",
+      "detailed_description": "<강조>풀려난 발걸음</>\n직접 피해를 받은 뒤 3초 동안 이동 속도가 15% 증가한다. 발동 간격 6초."
     },
     {
       "id": "N030",
@@ -538,7 +596,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N030",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N030/Runtime/BP_Relic_N030",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N028/Runtime/BP_Relic_N028_Set",
-      "short_description": "직접 처치 시 주변 350cm의 최근접 적에게 유령탄: 위력의 65% 마법 피해. 간격 4초."
+      "short_description": "직접 처치 시 주변 350cm의 최근접 적에게 유령탄: 위력의 65% 마법 피해. 간격 4초.",
+      "ability_name": "떠도는 추격자",
+      "detailed_description": "<강조>떠도는 추격자</>\n직접 피해로 적을 처치하면 유령탄 한 발이 주변 350cm 안의 가장 가까운 다른 적에게 날아가 위력의 65% 마법 피해를 준다. 발동 간격 4초."
     },
     {
       "id": "N031",
@@ -556,7 +616,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N031/BP_Pickup_N031",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N031",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N028/Runtime/BP_Relic_N028_Set",
-      "short_description": "회피 확률 +5%p. 확률 회피 시 마나 8 회복(간격 5초)."
+      "short_description": "회피 확률 +5%p. 확률 회피 시 마나 8 회복(간격 5초).",
+      "ability_name": "은빛 회피",
+      "detailed_description": "<강조>은빛 회피</>\n회피 확률이 5%p 증가한다. 확률 회피에 성공하면 마나 8을 회복한다. 발동 간격 5초."
     },
     {
       "id": "N032",
@@ -574,7 +636,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N032",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N032/Runtime/BP_Relic_N032",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N028/Runtime/BP_Relic_N028_Set",
-      "short_description": "주변 600cm에 적이 있으면 6초마다 유령탄 2발. 한 발당 위력의 75% 마법 피해."
+      "short_description": "주변 600cm에 적이 있으면 6초마다 유령탄 2발. 한 발당 위력의 75% 마법 피해.",
+      "ability_name": "길을 찾는 혼불",
+      "detailed_description": "<강조>길을 찾는 혼불</>\n주변 600cm 안에 적이 있을 때 6초마다 유령탄 2발을 발사한다. 가까운 서로 다른 적을 우선하며 각 탄환은 위력의 75% 마법 피해를 준다."
     },
     {
       "id": "N033",
@@ -592,7 +656,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N033/BP_Pickup_N033",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N033",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
-      "short_description": "치명타 적중 시 마나 3 회복. 발동 간격 2초."
+      "short_description": "치명타 적중 시 마나 3 회복. 발동 간격 2초.",
+      "ability_name": "예리한 공명",
+      "detailed_description": "<강조>예리한 공명</>\n치명타 적중 시 마나 3을 회복한다. 발동 간격 2초."
     },
     {
       "id": "N034",
@@ -615,7 +681,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/S_Relic_N034",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N034/Runtime/BP_Relic_N034",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
-      "short_description": "최대 마나 +15."
+      "short_description": "최대 마나 +15.",
+      "ability_name": "담아 둔 마력",
+      "detailed_description": "<강조>담아 둔 마력</>\n최대 마나가 15 증가한다."
     },
     {
       "id": "N035",
@@ -633,7 +701,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N035/BP_Pickup_N035",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N035",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
-      "short_description": "직접 처치 시 최대 체력의 2% 회복. 발동 간격 4초."
+      "short_description": "직접 처치 시 최대 체력의 2% 회복. 발동 간격 4초.",
+      "ability_name": "승리의 치유",
+      "detailed_description": "<강조>승리의 치유</>\n직접 피해로 적을 처치하면 최대 체력의 2%를 회복한다. 발동 간격 4초."
     },
     {
       "id": "N036",
@@ -651,7 +721,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N036",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N036/Runtime/BP_Relic_N036",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
-      "short_description": "마나 10 이상 소비 시 다음 직접 적중에 위력의 60% 마법 추가 피해(6초 내). 간격 5초."
+      "short_description": "마나 10 이상 소비 시 다음 직접 적중에 위력의 60% 마법 추가 피해(6초 내). 간격 5초.",
+      "ability_name": "마력의 화음",
+      "detailed_description": "<강조>마력의 화음</>\n마나를 실제로 10 이상 소비한 뒤 첫 직접 적중에 위력의 60% 마법 피해를 추가한다. 6초 안에 적중해야 한다. 발동 간격 5초."
     },
     {
       "id": "N037",
@@ -669,7 +741,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N037",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N037/Runtime/BP_Relic_N037",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
-      "short_description": "5초간 매초 최대 체력 3% 회복·반경 220cm에 위력의 60% 마법 피해."
+      "short_description": "5초간 매초 최대 체력 3% 회복·반경 220cm에 위력의 60% 마법 피해.",
+      "ability_name": "생명의 합주",
+      "detailed_description": "<강조>생명의 합주</>\n5초 동안 매초 최대 체력의 3%를 회복하고 같은 시점에 반경 220cm의 적에게 위력의 60% 마법 피해를 준다."
     },
     {
       "id": "N038",
@@ -687,7 +761,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N038/BP_Pickup_N038",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N038",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N038/Runtime/BP_Relic_N038_Set",
-      "short_description": "체력 50% 이하: 직접 피해 +10%."
+      "short_description": "체력 50% 이하: 직접 피해 +10%.",
+      "ability_name": "궁지의 투지",
+      "detailed_description": "<강조>궁지의 투지</>\n체력이 50% 이하일 때 직접 피해가 10% 증가한다."
     },
     {
       "id": "N039",
@@ -705,7 +781,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N039/BP_Pickup_N039",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N039",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N038/Runtime/BP_Relic_N038_Set",
-      "short_description": "직접 체력 피해를 받으면 스태미나 8 회복. 발동 간격 5초."
+      "short_description": "직접 체력 피해를 받으면 스태미나 8 회복. 발동 간격 5초.",
+      "ability_name": "반격의 여력",
+      "detailed_description": "<강조>반격의 여력</>\n직접 체력 피해를 받으면 스태미나 8을 회복한다. 발동 간격 5초."
     },
     {
       "id": "N040",
@@ -723,7 +801,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N040/BP_Pickup_N040",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N040",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N038/Runtime/BP_Relic_N038_Set",
-      "short_description": "체력 50% 이하에서 직접 적중 시 최대 체력의 2% 회복. 발동 간격 5초."
+      "short_description": "체력 50% 이하에서 직접 적중 시 최대 체력의 2% 회복. 발동 간격 5초.",
+      "ability_name": "생명을 잇는 맹약",
+      "detailed_description": "<강조>생명을 잇는 맹약</>\n체력이 50% 이하일 때 직접 적중하면 최대 체력의 2%를 회복한다. 발동 간격 5초."
     },
     {
       "id": "N041",
@@ -741,7 +821,9 @@
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N041",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N041/Runtime/BP_Relic_N041",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N038/Runtime/BP_Relic_N038_Set",
-      "short_description": "체력 35% 이하로 진입 시 최대 체력의 15% 보호막(6초). 발동 간격 20초."
+      "short_description": "체력 35% 이하로 진입 시 최대 체력의 15% 보호막(6초). 발동 간격 20초.",
+      "ability_name": "위기의 보호",
+      "detailed_description": "<강조>위기의 보호</>\n체력이 35% 이하로 내려가면 최대 체력의 15% 보호막을 6초 동안 얻는다. 발동 간격 20초."
     },
     {
       "id": "N042",
@@ -759,7 +841,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N042/BP_Pickup_N042",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N042",
       "set_runtime_actor": "/Game/Game/Objects/Items/Relics/Passive/N038/Runtime/BP_Relic_N038_Set",
-      "short_description": "체력 35% 이하에서 직접 적중 시 위력의 100% 물리 추가 피해·스태미나 10 회복. 간격 5초."
+      "short_description": "체력 35% 이하에서 직접 적중 시 위력의 100% 물리 추가 피해·스태미나 10 회복. 간격 5초.",
+      "ability_name": "흉터의 반격",
+      "detailed_description": "<강조>흉터의 반격</>\n체력이 35% 이하이면 직접 적중 시 위력의 100% 물리 피해를 추가하고 스태미나 10을 회복한다. 발동 간격 5초."
     },
     {
       "id": "N043",
@@ -780,7 +864,9 @@
       "definition_asset": "/Game/Game/Objects/Items/Relics/Passive/N043/Data/DA_Relic_N043",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N043/BP_Pickup_N043",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/S_Relic_N043",
-      "short_description": "공격력 +4."
+      "short_description": "공격력 +4.",
+      "ability_name": "벼린 칼날",
+      "detailed_description": "<강조>벼린 칼날</>\n공격력이 4 증가한다."
     },
     {
       "id": "N044",
@@ -801,7 +887,9 @@
       "definition_asset": "/Game/Game/Objects/Items/Relics/Passive/N044/Data/DA_Relic_N044",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N044/BP_Pickup_N044",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/S_Relic_N044",
-      "short_description": "주문력 +4."
+      "short_description": "주문력 +4.",
+      "ability_name": "응축된 주문",
+      "detailed_description": "<강조>응축된 주문</>\n주문력이 4 증가한다."
     },
     {
       "id": "N045",
@@ -822,7 +910,9 @@
       "definition_asset": "/Game/Game/Objects/Items/Relics/Passive/N045/Data/DA_Relic_N045",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N045/BP_Pickup_N045",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/S_Relic_N045",
-      "short_description": "최대 체력 +15."
+      "short_description": "최대 체력 +15.",
+      "ability_name": "두터운 생명",
+      "detailed_description": "<강조>두터운 생명</>\n최대 체력이 15 증가한다. 현재 체력을 즉시 회복하지는 않는다."
     },
     {
       "id": "N046",
@@ -843,7 +933,9 @@
       "definition_asset": "/Game/Game/Objects/Items/Relics/Passive/N046/Data/DA_Relic_N046",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N046/BP_Pickup_N046",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/S_Relic_N046",
-      "short_description": "이동 속도 +6%."
+      "short_description": "이동 속도 +6%.",
+      "ability_name": "바람을 타는 걸음",
+      "detailed_description": "<강조>바람을 타는 걸음</>\n이동 속도가 6% 증가한다."
     },
     {
       "id": "N047",
@@ -864,7 +956,9 @@
       "definition_asset": "/Game/Game/Objects/Items/Relics/Passive/N047/Data/DA_Relic_N047",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N047/BP_Pickup_N047",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/S_Relic_N047",
-      "short_description": "구르기 스태미나 소모 -3."
+      "short_description": "구르기 스태미나 소모 -3.",
+      "ability_name": "가벼운 구르기",
+      "detailed_description": "<강조>가벼운 구르기</>\n구르기에 드는 스태미나가 3 감소한다."
     },
     {
       "id": "N048",
@@ -885,7 +979,9 @@
       "definition_asset": "/Game/Game/Objects/Items/Relics/Passive/N048/Data/DA_Relic_N048",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N048/BP_Pickup_N048",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/S_Relic_N048",
-      "short_description": "치명타 확률 +4%p."
+      "short_description": "치명타 확률 +4%p.",
+      "ability_name": "틈새 포착",
+      "detailed_description": "<강조>틈새 포착</>\n치명타 확률이 4%p 증가한다."
     },
     {
       "id": "N049",
@@ -902,7 +998,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N049/Runtime/BP_Relic_N049",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N049/BP_Pickup_N049",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N049",
-      "short_description": "직접 적중 시 체력 1 회복. 발동 간격 6초."
+      "short_description": "직접 적중 시 체력 1 회복. 발동 간격 6초.",
+      "ability_name": "작은 생명줄",
+      "detailed_description": "<강조>작은 생명줄</>\n직접 적중 시 체력 1을 회복한다. 발동 간격 6초."
     },
     {
       "id": "N050",
@@ -919,7 +1017,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N050/Runtime/BP_Relic_N050",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N050/BP_Pickup_N050",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N050",
-      "short_description": "직접 처치 시 스태미나 8 회복. 발동 간격 3초."
+      "short_description": "직접 처치 시 스태미나 8 회복. 발동 간격 3초.",
+      "ability_name": "처치의 활력",
+      "detailed_description": "<강조>처치의 활력</>\n직접 피해로 적을 처치하면 스태미나 8을 회복한다. 발동 간격 3초."
     },
     {
       "id": "N051",
@@ -936,7 +1036,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N051/Runtime/BP_Relic_N051",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N051/BP_Pickup_N051",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N051",
-      "short_description": "직접 적중 3회마다 마나 5 회복. 발동 간격 3초."
+      "short_description": "직접 적중 3회마다 마나 5 회복. 발동 간격 3초.",
+      "ability_name": "세 번의 환류",
+      "detailed_description": "<강조>세 번의 환류</>\n직접 적중 3회마다 마나 5를 회복한다. 발동 간격 3초. 발동 간격 중에는 횟수를 쌓지 않으며, 종료 후 다시 3회 적중해야 한다."
     },
     {
       "id": "N052",
@@ -953,7 +1055,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N052/Runtime/BP_Relic_N052",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N052/BP_Pickup_N052",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N052",
-      "short_description": "직접 체력 피해를 받으면 보호막 8(5초). 발동 간격 12초."
+      "short_description": "직접 체력 피해를 받으면 보호막 8(5초). 발동 간격 12초.",
+      "ability_name": "상처 위의 보호",
+      "detailed_description": "<강조>상처 위의 보호</>\n직접 체력 피해를 받으면 보호막 8을 5초 동안 얻는다. 발동 간격 12초."
     },
     {
       "id": "N053",
@@ -970,7 +1074,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N053/Runtime/BP_Relic_N053",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N053/BP_Pickup_N053",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N053",
-      "short_description": "직접 적중 시 위력의 25% 물리 추가 피해. 발동 간격 5초."
+      "short_description": "직접 적중 시 위력의 25% 물리 추가 피해. 발동 간격 5초.",
+      "ability_name": "묵직한 한 발",
+      "detailed_description": "<강조>묵직한 한 발</>\n직접 적중 시 위력의 25% 물리 피해를 추가한다. 발동 간격 5초."
     },
     {
       "id": "N054",
@@ -987,7 +1093,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N054/BP_Pickup_N054",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N054",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N054/Runtime/BP_Relic_N054",
-      "short_description": "체력이 가득 찬 적에게 위력의 35% 마법 추가 피해. 대상별 직접 적중 1회."
+      "short_description": "체력이 가득 찬 적에게 위력의 35% 마법 추가 피해. 대상별 직접 적중 1회.",
+      "ability_name": "온전한 적의 균열",
+      "detailed_description": "<강조>온전한 적의 균열</>\n체력이 가득 찬 적에게 직접 적중하면 위력의 35% 마법 피해를 추가한다. 적 한 명당 1회."
     },
     {
       "id": "N055",
@@ -1004,7 +1112,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N055/BP_Pickup_N055",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N055",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N055/Runtime/BP_Relic_N055",
-      "short_description": "주변 600cm에 적이 있으면 10초마다 최근접 적에게 3초간 매초 위력의 15% 화염 피해."
+      "short_description": "주변 600cm에 적이 있으면 10초마다 최근접 적에게 3초간 매초 위력의 15% 화염 피해.",
+      "ability_name": "다가오는 불씨",
+      "detailed_description": "<강조>다가오는 불씨</>\n주변 600cm 안에 적이 있을 때 10초마다 가장 가까운 적에게 3초간 매초 위력의 15% 화염 피해를 준다."
     },
     {
       "id": "N056",
@@ -1021,7 +1131,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N056/Runtime/BP_Relic_N056",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N056/BP_Pickup_N056",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N056",
-      "short_description": "치명타 적중 시 4초간 매초 위력의 15% 물리 지속 피해. 발동 간격 6초."
+      "short_description": "치명타 적중 시 4초간 매초 위력의 15% 물리 지속 피해. 발동 간격 6초.",
+      "ability_name": "깊이 박힌 가시",
+      "detailed_description": "<강조>깊이 박힌 가시</>\n치명타 적중 시 4초 동안 매초 위력의 15% 물리 지속 피해를 준다. 발동 간격 6초."
     },
     {
       "id": "N057",
@@ -1038,7 +1150,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N057/BP_Pickup_N057",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N057",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N057/Runtime/BP_Relic_N057",
-      "short_description": "확률 회피 시 공격자의 이동 속도 -10%(2초). 발동 간격 5초."
+      "short_description": "확률 회피 시 공격자의 이동 속도 -10%(2초). 발동 간격 5초.",
+      "ability_name": "스쳐 간 서리",
+      "detailed_description": "<강조>스쳐 간 서리</>\n확률 회피에 성공하면 공격한 적의 이동 속도를 2초 동안 10% 낮춘다. 발동 간격 5초."
     },
     {
       "id": "N058",
@@ -1055,7 +1169,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N058/Runtime/BP_Relic_N058",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N058/BP_Pickup_N058",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N058",
-      "short_description": "직접 적중 3회마다 그로기 피해 +25%(2초). 발동 간격 3초."
+      "short_description": "직접 적중 3회마다 그로기 피해 +25%(2초). 발동 간격 3초.",
+      "ability_name": "흔들리는 균형",
+      "detailed_description": "<강조>흔들리는 균형</>\n직접 적중 3회마다 2초 동안 그로기 피해가 25% 증가한다. 발동 간격 3초. 간격 중에는 횟수를 쌓지 않고 종료 후 새로 3회가 필요하다. 발동한 적중에는 소급 적용하지 않으며 같은 효과는 중첩하지 않는다."
     },
     {
       "id": "N059",
@@ -1072,7 +1188,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N059/BP_Pickup_N059",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N059",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N059/Runtime/BP_Relic_N059",
-      "short_description": "주변 600cm에 적이 있으면 9초마다 느린 돌탄: 위력의 45% 물리 피해."
+      "short_description": "주변 600cm에 적이 있으면 9초마다 느린 돌탄: 위력의 45% 물리 피해.",
+      "ability_name": "느린 추격석",
+      "detailed_description": "<강조>느린 추격석</>\n주변 600cm 안에 적이 있을 때 9초마다 가장 가까운 적에게 느린 돌탄을 발사해 위력의 45% 물리 피해를 준다."
     },
     {
       "id": "N060",
@@ -1089,7 +1207,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N060/Runtime/BP_Relic_N060",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N060/BP_Pickup_N060",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N060",
-      "short_description": "확률 회피 시 스태미나 10 회복. 발동 간격 5초."
+      "short_description": "확률 회피 시 스태미나 10 회복. 발동 간격 5초.",
+      "ability_name": "회피의 순풍",
+      "detailed_description": "<강조>회피의 순풍</>\n확률 회피에 성공하면 스태미나 10을 회복한다. 발동 간격 5초."
     },
     {
       "id": "N061",
@@ -1106,7 +1226,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N061/BP_Pickup_N061",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N061",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N061/Runtime/BP_Relic_N061",
-      "short_description": "피해로 보호막이 전부 깨지면 반경 120cm에 위력의 45% 마법 피해. 간격 10초."
+      "short_description": "피해로 보호막이 전부 깨지면 반경 120cm에 위력의 45% 마법 피해. 간격 10초.",
+      "ability_name": "파편 반격",
+      "detailed_description": "<강조>파편 반격</>\n보호막이 피해로 전부 깨지면 반경 120cm의 적에게 위력의 45% 마법 피해를 준다. 발동 간격 10초."
     },
     {
       "id": "N062",
@@ -1123,7 +1245,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N062/Runtime/BP_Relic_N062",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N062/BP_Pickup_N062",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N062",
-      "short_description": "체력 50% 이하: 이동 속도 +12%."
+      "short_description": "체력 50% 이하: 이동 속도 +12%.",
+      "ability_name": "위기 속 질주",
+      "detailed_description": "<강조>위기 속 질주</>\n체력이 50% 이하일 때 이동 속도가 12% 증가한다."
     },
     {
       "id": "N063",
@@ -1140,7 +1264,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N063/Runtime/BP_Relic_N063",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N063/BP_Pickup_N063",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N063",
-      "short_description": "체력 50% 이하에서 직접 처치 시 최대 체력의 2% 회복. 발동 간격 8초."
+      "short_description": "체력 50% 이하에서 직접 처치 시 최대 체력의 2% 회복. 발동 간격 8초.",
+      "ability_name": "다시 움트는 생명",
+      "detailed_description": "<강조>다시 움트는 생명</>\n체력이 50% 이하일 때 일반 직접 피해로 적을 처치하면 최대 체력의 2%를 회복한다. 발동 간격 8초."
     },
     {
       "id": "N064",
@@ -1157,7 +1283,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N064/BP_Pickup_N064",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N064",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N064/Runtime/BP_Relic_N064",
-      "short_description": "주변 600cm에 적이 있고 4초간 직접 피격이 없으면 10초마다 마나 10 회복."
+      "short_description": "주변 600cm에 적이 있고 4초간 직접 피격이 없으면 10초마다 마나 10 회복.",
+      "ability_name": "고요한 호흡",
+      "detailed_description": "<강조>고요한 호흡</>\n주변 600cm 안에 적이 있고 4초간 직접 피해를 받지 않았다면 10초마다 마나 10을 회복한다."
     },
     {
       "id": "N065",
@@ -1174,7 +1302,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N065/Runtime/BP_Relic_N065",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N065/BP_Pickup_N065",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N065",
-      "short_description": "치명타 적중 시 위력의 20% 물리 추가 피해. 발동 간격 2초."
+      "short_description": "치명타 적중 시 위력의 20% 물리 추가 피해. 발동 간격 2초.",
+      "ability_name": "급소의 일격",
+      "detailed_description": "<강조>급소의 일격</>\n치명타 적중 시 대상에게 위력의 20% 물리 피해를 추가한다. 발동 간격 2초."
     },
     {
       "id": "N066",
@@ -1191,7 +1321,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N066/BP_Pickup_N066",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N066",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N066/Runtime/BP_Relic_N066",
-      "short_description": "체력이 가득 찬 적에게 직접 적중 시 스태미나 5 회복. 대상별 1회."
+      "short_description": "체력이 가득 찬 적에게 직접 적중 시 스태미나 5 회복. 대상별 1회.",
+      "ability_name": "첫 적중의 여유",
+      "detailed_description": "<강조>첫 적중의 여유</>\n체력이 가득 찬 적에게 처음 직접 적중하면 스태미나 5를 회복한다. 적 한 명당 1회."
     },
     {
       "id": "N067",
@@ -1208,7 +1340,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N067/Runtime/BP_Relic_N067",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N067/BP_Pickup_N067",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N067",
-      "short_description": "치명타 적중 시 보호막 6(4초). 발동 간격 6초."
+      "short_description": "치명타 적중 시 보호막 6(4초). 발동 간격 6초.",
+      "ability_name": "예리한 수호",
+      "detailed_description": "<강조>예리한 수호</>\n치명타 적중 시 보호막 6을 4초 동안 얻는다. 발동 간격 6초."
     },
     {
       "id": "N068",
@@ -1225,7 +1359,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N068/Runtime/BP_Relic_N068",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N068/BP_Pickup_N068",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N068",
-      "short_description": "스태미나 25% 이하: 스태미나 회복 속도 +35%."
+      "short_description": "스태미나 25% 이하: 스태미나 회복 속도 +35%.",
+      "ability_name": "마지막 숨 고르기",
+      "detailed_description": "<강조>마지막 숨 고르기</>\n스태미나가 25% 이하일 때 스태미나 회복 속도가 35% 증가한다."
     },
     {
       "id": "N069",
@@ -1242,7 +1378,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N069/Runtime/BP_Relic_N069",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N069/BP_Pickup_N069",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N069",
-      "short_description": "체력 회복 시 마나 3 회복. 발동 간격 5초."
+      "short_description": "체력 회복 시 마나 3 회복. 발동 간격 5초.",
+      "ability_name": "치유의 환류",
+      "detailed_description": "<강조>치유의 환류</>\n체력을 실제로 회복하면 마나 3을 회복한다. 발동 간격 5초."
     },
     {
       "id": "N070",
@@ -1259,7 +1397,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N070/Runtime/BP_Relic_N070",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N070/BP_Pickup_N070",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N070",
-      "short_description": "직접 체력 피해를 받으면 위력의 45% 물리 반격. 발동 간격 5초."
+      "short_description": "직접 체력 피해를 받으면 위력의 45% 물리 반격. 발동 간격 5초.",
+      "ability_name": "되돌아가는 가시",
+      "detailed_description": "<강조>되돌아가는 가시</>\n직접 체력 피해를 받으면 공격한 적에게 위력의 45% 물리 피해를 준다. 발동 간격 5초."
     },
     {
       "id": "N071",
@@ -1280,7 +1420,9 @@
         "operation": "Flat",
         "value": 15
       },
-      "short_description": "받는 지속 피해 -15%."
+      "short_description": "받는 지속 피해 -15%.",
+      "ability_name": "오래 버티는 살갗",
+      "detailed_description": "<강조>오래 버티는 살갗</>\n받는 지속 피해가 15% 감소한다."
     },
     {
       "id": "N072",
@@ -1297,7 +1439,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N072/BP_Pickup_N072",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N072",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N072/Runtime/BP_Relic_N072",
-      "short_description": "마나 50% 이하·주변 600cm에 적이 있으면 2초마다 마나 3 회복."
+      "short_description": "마나 50% 이하·주변 600cm에 적이 있으면 2초마다 마나 3 회복.",
+      "ability_name": "마르지 않는 마력",
+      "detailed_description": "<강조>마르지 않는 마력</>\n현재 마나가 50% 이하이고 주변 600cm 안에 적이 있으면 2초마다 마나 3을 회복한다."
     },
     {
       "id": "N073",
@@ -1318,7 +1462,9 @@
       "definition_asset": "/Game/Game/Objects/Items/Relics/Passive/N073/Data/DA_Relic_N073",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N073/BP_Pickup_N073",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/S_Relic_N073",
-      "short_description": "최대 그로기 내구도 +15."
+      "short_description": "최대 그로기 내구도 +15.",
+      "ability_name": "꺾이지 않는 중심",
+      "detailed_description": "<강조>꺾이지 않는 중심</>\n최대 그로기 내구도가 15 증가한다."
     },
     {
       "id": "N074",
@@ -1335,7 +1481,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N074/Runtime/BP_Relic_N074",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N074/BP_Pickup_N074",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N074",
-      "short_description": "마나 75% 이상에서 직접 적중 시 스태미나 3 회복. 발동 간격 3초."
+      "short_description": "마나 75% 이상에서 직접 적중 시 스태미나 3 회복. 발동 간격 3초.",
+      "ability_name": "넘치는 마력의 활력",
+      "detailed_description": "<강조>넘치는 마력의 활력</>\n마나가 75% 이상일 때 직접 적중하면 스태미나 3을 회복한다. 발동 간격 3초."
     },
     {
       "id": "N075",
@@ -1352,7 +1500,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N075/Runtime/BP_Relic_N075",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N075/BP_Pickup_N075",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N075",
-      "short_description": "직접 물리 체력 피해를 받으면 마나 7 회복. 발동 간격 6초."
+      "short_description": "직접 물리 체력 피해를 받으면 마나 7 회복. 발동 간격 6초.",
+      "ability_name": "상처에 깃든 마나",
+      "detailed_description": "<강조>상처에 깃든 마나</>\n물리 속성의 직접 체력 피해를 받으면 마나 7을 회복한다. 발동 간격 6초."
     },
     {
       "id": "N076",
@@ -1369,7 +1519,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N076/BP_Pickup_N076",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N076",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N076/Runtime/BP_Relic_N076",
-      "short_description": "주변 600cm에 적이 있으면 10초마다 다음 직접 적중 강화: 위력의 40% 마법 추가 피해."
+      "short_description": "주변 600cm에 적이 있으면 10초마다 다음 직접 적중 강화: 위력의 40% 마법 추가 피해.",
+      "ability_name": "기다려 온 불꽃",
+      "detailed_description": "<강조>기다려 온 불꽃</>\n주변 600cm 안에 적이 있을 때 10초마다 강화 1회를 얻는다. 다음 직접 적중에 위력의 40% 마법 피해를 추가한다. 강화는 10초 유지된다."
     },
     {
       "id": "N077",
@@ -1386,7 +1538,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N077/BP_Pickup_N077",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N077",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N077/Runtime/BP_Relic_N077",
-      "short_description": "전방 300cm에 돌 3개 투척. 한 개당 위력의 35% 물리 피해."
+      "short_description": "전방 300cm에 돌 3개 투척. 한 개당 위력의 35% 물리 피해.",
+      "ability_name": "흩뿌리는 돌조각",
+      "detailed_description": "<강조>흩뿌리는 돌조각</>\n전방 부채꼴 300cm에 돌 조각 3개를 던진다. 각 조각은 처음 맞은 적에게 위력의 35% 물리 피해를 준다."
     },
     {
       "id": "N078",
@@ -1403,7 +1557,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N078/BP_Pickup_N078",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N078",
-      "short_description": "주변 150cm 적 속박 0.7초·자신에게 보호막 10(4초)."
+      "short_description": "주변 150cm 적 속박 0.7초·자신에게 보호막 10(4초).",
+      "ability_name": "멈춤의 수호진",
+      "detailed_description": "<강조>멈춤의 수호진</>\n반경 150cm의 적을 0.7초 동안 속박하고 자신에게 보호막 10을 4초 동안 준다."
     },
     {
       "id": "N079",
@@ -1420,7 +1576,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N079/BP_Pickup_N079",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N079",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N079/Runtime/BP_Relic_N079",
-      "short_description": "전방 400cm에 위력의 100% 마법 피해·이동 속도 10% 감소(3초)."
+      "short_description": "전방 400cm에 위력의 100% 마법 피해·이동 속도 10% 감소(3초).",
+      "ability_name": "서리 잉크탄",
+      "detailed_description": "<강조>서리 잉크탄</>\n전방 400cm에 잉크탄을 발사한다. 처음 맞은 적에게 위력의 100% 마법 피해를 주고 이동 속도를 3초 동안 10% 낮춘다."
     },
     {
       "id": "N080",
@@ -1437,7 +1595,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N080/Runtime/BP_Relic_N080",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N080/BP_Pickup_N080",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N080",
-      "short_description": "최대 체력의 10% 즉시 회복."
+      "short_description": "최대 체력의 10% 즉시 회복.",
+      "ability_name": "응급 처치",
+      "detailed_description": "<강조>응급 처치</>\n최대 체력의 10%를 즉시 회복한다."
     },
     {
       "id": "N081",
@@ -1454,7 +1614,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N081/Runtime/BP_Relic_N081",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N081/BP_Pickup_N081",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N081",
-      "short_description": "스태미나 30 즉시 회복."
+      "short_description": "스태미나 30 즉시 회복.",
+      "ability_name": "깊은 숨",
+      "detailed_description": "<강조>깊은 숨</>\n스태미나 30을 즉시 회복한다."
     },
     {
       "id": "N082",
@@ -1471,7 +1633,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N082/BP_Pickup_N082",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N082",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N082/Runtime/BP_Relic_N082",
-      "short_description": "이동 속도 +20%·새로 받는 기절과 속박에 면역(3초)."
+      "short_description": "이동 속도 +20%·새로 받는 기절과 속박에 면역(3초).",
+      "ability_name": "자유의 박차",
+      "detailed_description": "<강조>자유의 박차</>\n3초 동안 이동 속도가 20% 증가하고 새로 받는 기절·속박에 면역이 된다. 이미 걸린 상태는 해제하지 않는다."
     },
     {
       "id": "N083",
@@ -1488,7 +1652,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N083/BP_Pickup_N083",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N083",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N083/Runtime/BP_Relic_N083",
-      "short_description": "조준 위치에 반경 150cm 불 장판(3초). 매초 위력의 30% 화염 지속 피해."
+      "short_description": "조준 위치에 반경 150cm 불 장판(3초). 매초 위력의 30% 화염 지속 피해.",
+      "ability_name": "기름불 투척",
+      "detailed_description": "<강조>기름불 투척</>\n조준 위치 450cm 안에 기름을 뿌린다. 반경 150cm에 3초간 불이 남아 매초 위력의 30% 화염 지속 피해를 준다. 사거리 밖은 끝 지점에, 벽에 막히면 벽 충돌 지점에 생성된다."
     },
     {
       "id": "N084",
@@ -1505,7 +1671,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N084/Runtime/BP_Relic_N084",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N084/BP_Pickup_N084",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N084",
-      "short_description": "반경 180cm에 위력의 65% 마법 피해·마나 10 회복."
+      "short_description": "반경 180cm에 위력의 65% 마법 피해·마나 10 회복.",
+      "ability_name": "울려 퍼지는 생기",
+      "detailed_description": "<강조>울려 퍼지는 생기</>\n반경 180cm의 적에게 위력의 65% 마법 피해를 주고 마나 10을 회복한다."
     },
     {
       "id": "N085",
@@ -1522,7 +1690,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N085/Runtime/BP_Relic_N085",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N085/BP_Pickup_N085",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N085",
-      "short_description": "직접 적중 3회마다 위력의 70% 물리 추가 피해. 발동 간격 4초."
+      "short_description": "직접 적중 3회마다 위력의 70% 물리 추가 피해. 발동 간격 4초.",
+      "ability_name": "사슬의 세 번째 이빨",
+      "detailed_description": "<강조>사슬의 세 번째 이빨</>\n직접 적중 3회마다 대상에게 위력의 70% 물리 피해를 추가한다. 발동 간격 4초. 발동 간격 중에는 횟수를 쌓지 않으며, 종료 후 다시 3회 적중해야 한다."
     },
     {
       "id": "N086",
@@ -1539,7 +1709,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N086/BP_Pickup_N086",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N086",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N086/Runtime/BP_Relic_N086",
-      "short_description": "직접 적중 시 대상 주변 250cm의 최근접 적에게 위력의 55% 마법 피해. 간격 4초."
+      "short_description": "직접 적중 시 대상 주변 250cm의 최근접 적에게 위력의 55% 마법 피해. 간격 4초.",
+      "ability_name": "번개의 이끌림",
+      "detailed_description": "<강조>번개의 이끌림</>\n직접 적중 시 주변 250cm 안의 다른 적 한 명에게 위력의 55% 마법 피해를 준다. 발동 간격 4초."
     },
     {
       "id": "N087",
@@ -1556,7 +1728,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N087/BP_Pickup_N087",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N087",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N087/Runtime/BP_Relic_N087",
-      "short_description": "치명타 적중 시 파편탄 2발 발사. 한 발당 위력의 45% 마법 피해. 간격 5초."
+      "short_description": "치명타 적중 시 파편탄 2발 발사. 한 발당 위력의 45% 마법 피해. 간격 5초.",
+      "ability_name": "갈라지는 빛",
+      "detailed_description": "<강조>갈라지는 빛</>\n치명타 적중 시 대상 방향의 좌우 15도로 파편탄 2발을 동시에 발사한다. 최대 450cm까지 날아가며 각 탄환은 처음 맞은 적에게 위력의 45% 마법 피해를 준다. 발동 간격 5초."
     },
     {
       "id": "N088",
@@ -1573,7 +1747,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N088/BP_Pickup_N088",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N088",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N088/Runtime/BP_Relic_N088",
-      "short_description": "250cm 안에 적이 2명 이상이면 8초마다 주변에 위력의 85% 마법 피해."
+      "short_description": "250cm 안에 적이 2명 이상이면 8초마다 주변에 위력의 85% 마법 피해.",
+      "ability_name": "포위 돌파",
+      "detailed_description": "<강조>포위 돌파</>\n주변 250cm 안에 적이 2명 이상 있으면 8초마다 반경 250cm의 적에게 위력의 85% 마법 피해를 준다."
     },
     {
       "id": "N089",
@@ -1590,7 +1766,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N089/Runtime/BP_Relic_N089",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N089/BP_Pickup_N089",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N089",
-      "short_description": "직접 체력 피해 후 생존 시 잃은 체력의 20% 회복. 발동 간격 6초."
+      "short_description": "직접 체력 피해 후 생존 시 잃은 체력의 20% 회복. 발동 간격 6초.",
+      "ability_name": "되살아나는 온기",
+      "detailed_description": "<강조>되살아나는 온기</>\n직접 체력 피해를 받은 뒤 살아 있다면 잃은 체력의 20%를 즉시 회복한다. 발동 간격 6초."
     },
     {
       "id": "N090",
@@ -1607,7 +1785,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N090/Runtime/BP_Relic_N090",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N090/BP_Pickup_N090",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N090",
-      "short_description": "피해로 보호막이 전부 깨지면 스태미나 25 회복·이동 속도 +15%(3초). 간격 10초."
+      "short_description": "피해로 보호막이 전부 깨지면 스태미나 25 회복·이동 속도 +15%(3초). 간격 10초.",
+      "ability_name": "방패 뒤의 질주",
+      "detailed_description": "<강조>방패 뒤의 질주</>\n보호막이 피해로 전부 깨지면 스태미나 25를 회복하고 3초 동안 이동 속도가 15% 증가한다. 발동 간격 10초."
     },
     {
       "id": "N091",
@@ -1624,7 +1804,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N091/Runtime/BP_Relic_N091",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N091/BP_Pickup_N091",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N091",
-      "short_description": "마나 75% 이상: 직접 피해 +15%."
+      "short_description": "마나 75% 이상: 직접 피해 +15%.",
+      "ability_name": "충만한 마력의 일격",
+      "detailed_description": "<강조>충만한 마력의 일격</>\n마나가 75% 이상일 때 직접 피해가 15% 증가한다."
     },
     {
       "id": "N092",
@@ -1641,7 +1823,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N092/Runtime/BP_Relic_N092",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N092/BP_Pickup_N092",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N092",
-      "short_description": "스태미나 75% 이상에서 직접 적중 시 그로기 피해 +25%(2초). 간격 2초."
+      "short_description": "스태미나 75% 이상에서 직접 적중 시 그로기 피해 +25%(2초). 간격 2초.",
+      "ability_name": "여력의 무게",
+      "detailed_description": "<강조>여력의 무게</>\n스태미나가 75% 이상일 때 직접 적중하면 2초 동안 그로기 피해가 25% 증가한다. 발동 간격 2초. 발동한 적중에는 소급 적용하지 않으며 같은 효과는 중첩하지 않는다."
     },
     {
       "id": "N093",
@@ -1658,7 +1842,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N093/BP_Pickup_N093",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N093",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N093/Runtime/BP_Relic_N093",
-      "short_description": "같은 적을 5초 안에 직접 3회 적중하면 위력의 120% 물리 추가 피해. 간격 6초."
+      "short_description": "같은 적을 5초 안에 직접 3회 적중하면 위력의 120% 물리 추가 피해. 간격 6초.",
+      "ability_name": "균열의 세 번째 타격",
+      "detailed_description": "<강조>균열의 세 번째 타격</>\n같은 적을 5초 안에 직접 3회 적중하면 위력의 120% 물리 피해를 추가한다. 대상별 카운터를 비우며 전체 발동 간격은 6초다."
     },
     {
       "id": "N094",
@@ -1675,7 +1861,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N094/BP_Pickup_N094",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N094",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N094/Runtime/BP_Relic_N094",
-      "short_description": "주변 600cm에 적이 있고 6초간 직접 피격이 없으면 8초마다 보호막 15(6초)."
+      "short_description": "주변 600cm에 적이 있고 6초간 직접 피격이 없으면 8초마다 보호막 15(6초).",
+      "ability_name": "고요 속의 방벽",
+      "detailed_description": "<강조>고요 속의 방벽</>\n주변 600cm 안에 적이 있고 6초간 직접 피해를 받지 않았다면 8초마다 보호막 15를 6초 동안 얻는다."
     },
     {
       "id": "N095",
@@ -1692,7 +1880,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N095/Runtime/BP_Relic_N095",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N095/BP_Pickup_N095",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N095",
-      "short_description": "직접 처치 시 최대 체력의 4% 회복. 발동 간격 4초."
+      "short_description": "직접 처치 시 최대 체력의 4% 회복. 발동 간격 4초.",
+      "ability_name": "승자의 갈증",
+      "detailed_description": "<강조>승자의 갈증</>\n직접 피해로 적을 처치하면 최대 체력의 4%를 회복한다. 발동 간격 4초."
     },
     {
       "id": "N096",
@@ -1709,7 +1899,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N096/BP_Pickup_N096",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N096",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N096/Runtime/BP_Relic_N096",
-      "short_description": "직접 체력 피격 시 다음 직접 적중에 받은 속성으로 위력의 90% 추가 피해(6초 내). 간격 6초."
+      "short_description": "직접 체력 피격 시 다음 직접 적중에 받은 속성으로 위력의 90% 추가 피해(6초 내). 간격 6초.",
+      "ability_name": "기억한 상처의 반격",
+      "detailed_description": "<강조>기억한 상처의 반격</>\n직접 체력 피해를 받으면 그 피해의 속성을 6초간 저장한다. 다음 직접 적중에 저장 속성으로 위력의 90% 피해를 추가한다. 발동 간격 6초."
     },
     {
       "id": "N097",
@@ -1726,7 +1918,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N097/Runtime/BP_Relic_N097",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N097/BP_Pickup_N097",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N097",
-      "short_description": "직접 적중 시 3초간 매초 위력의 25% 화염 피해. 발동 간격 6초."
+      "short_description": "직접 적중 시 3초간 매초 위력의 25% 화염 피해. 발동 간격 6초.",
+      "ability_name": "타오르는 실",
+      "detailed_description": "<강조>타오르는 실</>\n직접 적중 시 3초 동안 매초 위력의 25% 화염 피해를 준다. 발동 간격 6초."
     },
     {
       "id": "N098",
@@ -1743,7 +1937,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N098/BP_Pickup_N098",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N098",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N098/Runtime/BP_Relic_N098",
-      "short_description": "확률 회피 시 주변 180cm 적 이동 속도 -15%(2초). 발동 간격 6초."
+      "short_description": "확률 회피 시 주변 180cm 적 이동 속도 -15%(2초). 발동 간격 6초.",
+      "ability_name": "안개 속의 발목",
+      "detailed_description": "<강조>안개 속의 발목</>\n확률 회피에 성공하면 반경 180cm의 적을 2초 동안 15% 둔화한다. 발동 간격 6초."
     },
     {
       "id": "N099",
@@ -1760,7 +1956,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N099/Runtime/BP_Relic_N099",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N099/BP_Pickup_N099",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N099",
-      "short_description": "직접 적중 시 속박 0.8초. 발동 간격 8초."
+      "short_description": "직접 적중 시 속박 0.8초. 발동 간격 8초.",
+      "ability_name": "얽어매는 선율",
+      "detailed_description": "<강조>얽어매는 선율</>\n직접 적중 시 대상을 0.8초 동안 속박한다. 발동 간격 8초."
     },
     {
       "id": "N100",
@@ -1777,7 +1975,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N100/BP_Pickup_N100",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N100",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N100/Runtime/BP_Relic_N100",
-      "short_description": "주변 600cm에 적이 있으면 12초마다 새로 받는 기절과 속박에 면역(2초)."
+      "short_description": "주변 600cm에 적이 있으면 12초마다 새로 받는 기절과 속박에 면역(2초).",
+      "ability_name": "푸른 봉인의 가호",
+      "detailed_description": "<강조>푸른 봉인의 가호</>\n주변 600cm 안에 적이 있으면 12초마다 2초 동안 새로 받는 기절·속박에 면역이 된다."
     },
     {
       "id": "N101",
@@ -1794,7 +1994,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N101/BP_Pickup_N101",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N101",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N101/Runtime/BP_Relic_N101",
-      "short_description": "전방 600cm에 관통 화살 3발. 한 발당 위력의 80% 물리 피해."
+      "short_description": "전방 600cm에 관통 화살 3발. 한 발당 위력의 80% 물리 피해.",
+      "ability_name": "관통 연사",
+      "detailed_description": "<강조>관통 연사</>\n전방 600cm에 관통 화살 3발을 부채꼴로 발사한다. 각 화살은 적 한 명당 한 번, 위력의 80% 물리 피해를 준다."
     },
     {
       "id": "N102",
@@ -1811,7 +2013,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N102/BP_Pickup_N102",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N102",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102",
-      "short_description": "사거리 600cm 벼락: 위력의 90% 마법 피해·최대 3회 추가 연쇄(적중 위치 250cm)."
+      "short_description": "사거리 600cm 벼락: 위력의 90% 마법 피해·최대 3회 추가 연쇄(적중 위치 250cm).",
+      "ability_name": "이어지는 벼락",
+      "detailed_description": "<강조>이어지는 벼락</>\n조준 방향 600cm의 첫 적에게 즉시 벼락을 쏜다. 직전 적중 위치 250cm 안의 최근접 미방문 적으로 최대 3회 전해지며 각 적에게 위력의 90% 마법 피해를 준다. 처치한 공격도 연쇄하고 벽에 막힌다."
     },
     {
       "id": "N103",
@@ -1828,7 +2032,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N103/BP_Pickup_N103",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N103",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103",
-      "short_description": "전방 450cm 잉크탄: 위력의 60% 물리 피해·5초간 매초 위력의 40% 물리 지속 피해."
+      "short_description": "전방 450cm 잉크탄: 위력의 60% 물리 피해·5초간 매초 위력의 40% 물리 지속 피해.",
+      "ability_name": "부식 주입",
+      "detailed_description": "<강조>부식 주입</>\n전방 450cm에 잉크탄을 발사해 처음 맞은 적에게 위력의 60% 물리 피해를 준다. 이어 5초 동안 매초 위력의 40% 물리 지속 피해를 준다."
     },
     {
       "id": "N104",
@@ -1845,7 +2051,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N104/BP_Pickup_N104",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N104",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N104/Runtime/BP_Relic_N104",
-      "short_description": "최대 체력의 25% 보호막(8초)·경직 면역 3초."
+      "short_description": "최대 체력의 25% 보호막(8초)·경직 면역 3초.",
+      "ability_name": "성벽의 결의",
+      "detailed_description": "<강조>성벽의 결의</>\n최대 체력의 25% 보호막을 8초 동안 얻고 3초 동안 경직에 면역이 된다. 기절·속박에는 면역이 아니다."
     },
     {
       "id": "N105",
@@ -1862,7 +2070,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N105/BP_Pickup_N105",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N105",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N105/Runtime/BP_Relic_N105",
-      "short_description": "주변 500cm의 가까운 적 최대 3명에게 위력의 140% 마법 탄환."
+      "short_description": "주변 500cm의 가까운 적 최대 3명에게 위력의 140% 마법 탄환.",
+      "ability_name": "세 갈래 별빛",
+      "detailed_description": "<강조>세 갈래 별빛</>\n주변 500cm 안의 가까운 적 최대 3명에게 별빛 탄환을 발사한다. 각 탄환은 위력의 140% 마법 피해를 준다."
     },
     {
       "id": "N106",
@@ -1879,7 +2089,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N106/BP_Pickup_N106",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N106",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N106/Runtime/BP_Relic_N106",
-      "short_description": "조준 위치에 반경 200cm 덫: 위력의 70% 물리 피해·속박 2초."
+      "short_description": "조준 위치에 반경 200cm 덫: 위력의 70% 물리 피해·속박 2초.",
+      "ability_name": "향기로운 결박",
+      "detailed_description": "<강조>향기로운 결박</>\n조준 위치 450cm 안에 덫을 놓는다. 즉시 반경 200cm의 적에게 위력의 70% 물리 피해를 주고 2초 동안 속박한다. 사거리 밖은 끝 지점에, 벽에 막히면 벽 충돌 지점에 생성된다."
     },
     {
       "id": "N107",
@@ -1896,7 +2108,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N107/Runtime/BP_Relic_N107",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N107/BP_Pickup_N107",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N107",
-      "short_description": "스태미나 25 소모: 마나 35 회복·최대 체력의 8% 보호막(5초)."
+      "short_description": "스태미나 25 소모: 마나 35 회복·최대 체력의 8% 보호막(5초).",
+      "ability_name": "마력 제련",
+      "detailed_description": "<강조>마력 제련</>\n스태미나 25를 소비해 마나 35를 회복하고 최대 체력의 8% 보호막을 5초 동안 얻는다."
     },
     {
       "id": "N108",
@@ -1913,7 +2127,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N108/Runtime/BP_Relic_N108",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N108/BP_Pickup_N108",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N108",
-      "short_description": "공격 속도 +30%·회피 확률 +10%p(5초)."
+      "short_description": "공격 속도 +30%·회피 확률 +10%p(5초).",
+      "ability_name": "붉은 가속",
+      "detailed_description": "<강조>붉은 가속</>\n5초 동안 공격 속도가 30%, 확률 회피가 10%p 증가한다."
     },
     {
       "id": "N109",
@@ -1930,7 +2146,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N109/BP_Pickup_N109",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N109",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N109/Runtime/BP_Relic_N109",
-      "short_description": "최대 체력의 20% 즉시 회복·새로 받는 기절과 속박에 면역(2초)."
+      "short_description": "최대 체력의 20% 즉시 회복·새로 받는 기절과 속박에 면역(2초).",
+      "ability_name": "은빛 치유의 울림",
+      "detailed_description": "<강조>은빛 치유의 울림</>\n최대 체력의 20%를 즉시 회복하고 2초 동안 새로 받는 기절·속박에 면역이 된다."
     },
     {
       "id": "N110",
@@ -1947,7 +2165,9 @@
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N110/Runtime/BP_Relic_N110",
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N110/BP_Pickup_N110",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N110",
-      "short_description": "치명타 적중 3회마다 위력의 160% 마법 추가 피해. 발동 간격 4초."
+      "short_description": "치명타 적중 3회마다 위력의 160% 마법 추가 피해. 발동 간격 4초.",
+      "ability_name": "세 번째 종소리",
+      "detailed_description": "<강조>세 번째 종소리</>\n치명타 적중 3회마다 그 적에게 위력의 160% 마법 피해를 추가한다. 발동 간격 4초. 발동 간격 중에는 횟수를 쌓지 않으며, 종료 후 다시 3회 적중해야 한다."
     },
     {
       "id": "N111",
@@ -1964,7 +2184,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N111/BP_Pickup_N111",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N111",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N111/Runtime/BP_Relic_N111",
-      "short_description": "확률 회피 후 반격 가능 시 위력의 150% 마법 반격·최대 체력의 15% 보호막(6초). 간격 6초."
+      "short_description": "확률 회피 후 반격 가능 시 위력의 150% 마법 반격·최대 체력의 15% 보호막(6초). 간격 6초.",
+      "ability_name": "여왕의 응수",
+      "detailed_description": "<강조>여왕의 응수</>\n확률 회피에 성공하면 공격한 적에게 위력의 150% 마법 피해를 주고 최대 체력의 15% 보호막을 6초 동안 얻는다. 발동 간격 6초."
     },
     {
       "id": "N112",
@@ -1981,7 +2203,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N112/BP_Pickup_N112",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N112",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N112/Runtime/BP_Relic_N112",
-      "short_description": "피해로 보호막이 전부 깨지면 반경 230cm에 위력의 230% 마법 피해·기절 1초. 간격 14초."
+      "short_description": "피해로 보호막이 전부 깨지면 반경 230cm에 위력의 230% 마법 피해·기절 1초. 간격 14초.",
+      "ability_name": "무너진 방패의 판결",
+      "detailed_description": "<강조>무너진 방패의 판결</>\n보호막이 피해로 전부 깨지면 반경 230cm의 적에게 위력의 230% 마법 피해를 주고 1초 동안 기절시킨다. 발동 간격 14초."
     },
     {
       "id": "N113",
@@ -1998,7 +2222,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N113/BP_Pickup_N113",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N113",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N113/Runtime/BP_Relic_N113",
-      "short_description": "직접 적중 시 대상 주변 300cm의 다른 적 최대 2명에게 위력의 100% 물리 피해. 간격 4초."
+      "short_description": "직접 적중 시 대상 주변 300cm의 다른 적 최대 2명에게 위력의 100% 물리 피해. 간격 4초.",
+      "ability_name": "퍼져 나가는 사슬",
+      "detailed_description": "<강조>퍼져 나가는 사슬</>\n직접 적중 시 적중 대상에서 300cm 안의 다른 적 최대 2명에게 각각 위력의 100% 물리 피해를 준다. 발동 간격 4초."
     },
     {
       "id": "N114",
@@ -2015,7 +2241,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N114/BP_Pickup_N114",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N114",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N114/Runtime/BP_Relic_N114",
-      "short_description": "체력 30% 이하로 진입 시 최대 체력의 30% 보호막(8초)·체력 10% 회복. 간격 30초."
+      "short_description": "체력 30% 이하로 진입 시 최대 체력의 30% 보호막(8초)·체력 10% 회복. 간격 30초.",
+      "ability_name": "벼랑 끝의 새싹",
+      "detailed_description": "<강조>벼랑 끝의 새싹</>\n체력이 30% 이하가 되면 최대 체력의 30% 보호막을 8초 동안 얻고 체력 10%를 회복한다. 발동 간격 30초."
     },
     {
       "id": "N115",
@@ -2032,7 +2260,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N115/BP_Pickup_N115",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N115",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N115/Runtime/BP_Relic_N115",
-      "short_description": "주변 600cm에 적이 있으면 7초마다 최근접 적 위치에 화염 표식. 0.6초 후 반경 180cm에 위력의 180% 화염 피해."
+      "short_description": "주변 600cm에 적이 있으면 7초마다 최근접 적 위치에 화염 표식. 0.6초 후 반경 180cm에 위력의 180% 화염 피해.",
+      "ability_name": "혜성 낙인",
+      "detailed_description": "<강조>혜성 낙인</>\n주변 600cm 안에 적이 있으면 7초마다 가장 가까운 적 위치에 표식을 남긴다. 0.6초 뒤 반경 180cm에 위력의 180% 화염 피해를 준다."
     },
     {
       "id": "N116",
@@ -2049,7 +2279,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N116/BP_Pickup_N116",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N116",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N116/Runtime/BP_Relic_N116",
-      "short_description": "스태미나 누적 40 소모 시 마나 20 회복·최대 체력의 10% 보호막(5초). 간격 5초."
+      "short_description": "스태미나 누적 40 소모 시 마나 20 회복·최대 체력의 10% 보호막(5초). 간격 5초.",
+      "ability_name": "큰 생명의 순환",
+      "detailed_description": "<강조>큰 생명의 순환</>\n실제로 소비한 스태미나가 누적 40이 될 때마다 마나 20을 회복하고 최대 체력의 10% 보호막을 5초 동안 얻는다. 발동 간격 5초."
     },
     {
       "id": "N117",
@@ -2066,7 +2298,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N117/BP_Pickup_N117",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N117",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N117/Runtime/BP_Relic_N117",
-      "short_description": "직접 처치당 공격 속도 +5%(6초, 최대 4중첩). 4중첩 달성 시 최대 체력의 15% 보호막(6초)."
+      "short_description": "직접 처치당 공격 속도 +5%(6초, 최대 4중첩). 4중첩 달성 시 최대 체력의 15% 보호막(6초).",
+      "ability_name": "승전의 기세",
+      "detailed_description": "<강조>승전의 기세</>\n직접 피해로 처치할 때마다 공격 속도 5%를 6초간 얻는다. 최대 4중첩이며 4중첩에 처음 도달하면 최대 체력의 15% 보호막을 6초간 얻는다."
     },
     {
       "id": "N118",
@@ -2083,7 +2317,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N118/BP_Pickup_N118",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N118",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N118/Runtime/BP_Relic_N118",
-      "short_description": "체력 회복량이 최대 체력의 20%만큼 쌓이면 반경 220cm에 위력의 180% 마법 피해. 간격 10초."
+      "short_description": "체력 회복량이 최대 체력의 20%만큼 쌓이면 반경 220cm에 위력의 180% 마법 피해. 간격 10초.",
+      "ability_name": "치유의 파동",
+      "detailed_description": "<강조>치유의 파동</>\n실제 체력 회복량이 최대 체력의 20%만큼 누적될 때마다 반경 220cm의 적에게 위력의 180% 마법 피해를 준다. 발동 간격 10초."
     },
     {
       "id": "N119",
@@ -2100,7 +2336,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N119/BP_Pickup_N119",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N119",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N119/Runtime/BP_Relic_N119",
-      "short_description": "자신을 따라가는 반경 250cm 폭풍(5초). 매초 위력의 90% 마법 피해·첫 파동 기절 0.8초."
+      "short_description": "자신을 따라가는 반경 250cm 폭풍(5초). 매초 위력의 90% 마법 피해·첫 파동 기절 0.8초.",
+      "ability_name": "폭풍 두르기",
+      "detailed_description": "<강조>폭풍 두르기</>\n5초 동안 자신을 따라가는 반경 250cm의 폭풍을 만든다. 매초 위력의 90% 마법 피해를 주며 첫 파동은 0.8초 기절도 준다."
     },
     {
       "id": "N120",
@@ -2117,7 +2355,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N120/BP_Pickup_N120",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N120",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120",
-      "short_description": "전방 700cm 첫 적에게 위력의 320% 공허 피해. 이 공격으로 처치 시 마나 15·스태미나 20 회복."
+      "short_description": "전방 700cm 첫 적에게 위력의 320% 공허 피해. 이 공격으로 처치 시 마나 15·스태미나 20 회복.",
+      "ability_name": "공허의 선고",
+      "detailed_description": "<강조>공허의 선고</>\n조준 방향 700cm의 첫 적에게 즉시 위력의 320% 공허 피해를 준다. 이 공격의 직접 결과로 처치하면 마나 15와 스태미나 20을 회복한다. 지형 벽에 막힌다."
     },
     {
       "id": "N121",
@@ -2134,7 +2374,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N121/BP_Pickup_N121",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N121",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121",
-      "short_description": "전방 900cm 관통 성창: 위력의 300% 물리 피해·속박 1초."
+      "short_description": "전방 900cm 관통 성창: 위력의 300% 물리 피해·속박 1초.",
+      "ability_name": "왕의 성창",
+      "detailed_description": "<강조>왕의 성창</>\n조준 방향 900cm를 관통하는 성창을 쏜다. 적마다 위력의 300% 물리 피해를 주며, 살아 있는 적을 1초 동안 속박한다."
     },
     {
       "id": "N122",
@@ -2151,7 +2393,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N122/BP_Pickup_N122",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N122",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N122/Runtime/BP_Relic_N122",
-      "short_description": "직접 적중 시 방어를 무시하는 위력의 180% 물리 추가 피해. 발동 간격 3초."
+      "short_description": "직접 적중 시 방어를 무시하는 위력의 180% 물리 추가 피해. 발동 간격 3초.",
+      "ability_name": "갑옷을 꿰는 칼끝",
+      "detailed_description": "<강조>갑옷을 꿰는 칼끝</>\n직접 적중 시 위력의 180% 물리 피해를 추가한다. 이 추가 피해는 방어력을 무시한다. 발동 간격 3초."
     },
     {
       "id": "N123",
@@ -2168,7 +2412,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N123/BP_Pickup_N123",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N123",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N123/Runtime/BP_Relic_N123",
-      "short_description": "직접 체력 피격 후 반격 가능 시 최대 체력의 25% 보호막(8초)·위력의 150% 마법 반격. 간격 10초."
+      "short_description": "직접 체력 피격 후 반격 가능 시 최대 체력의 25% 보호막(8초)·위력의 150% 마법 반격. 간격 10초.",
+      "ability_name": "아서의 응전",
+      "detailed_description": "<강조>아서의 응전</>\n직접 체력 피해를 받고 공격한 적에게 반격할 수 있으면 최대 체력의 25% 보호막을 8초 동안 얻고 그 적에게 위력의 150% 마법 피해를 준다. 발동 간격 10초."
     },
     {
       "id": "N124",
@@ -2185,7 +2431,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N124/BP_Pickup_N124",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N124",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N124/Runtime/BP_Relic_N124",
-      "short_description": "회피 확률 +12%p. 확률 회피 시 직접 피해 +30%(4초)·스태미나 20 회복. 간격 5초."
+      "short_description": "회피 확률 +12%p. 확률 회피 시 직접 피해 +30%(4초)·스태미나 20 회복. 간격 5초.",
+      "ability_name": "기사왕의 역습",
+      "detailed_description": "<강조>기사왕의 역습</>\n확률 회피가 12%p 증가한다. 확률 회피에 성공하면 4초 동안 직접 피해가 30% 증가하고 스태미나 20을 회복한다. 발동 간격 5초."
     },
     {
       "id": "N125",
@@ -2202,7 +2450,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N125/BP_Pickup_N125",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N125",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N125/Runtime/BP_Relic_N125",
-      "short_description": "전체 받는 피해 -20%. 8초간 직접 무피격 시 최대 체력의 35% 보호막(12초). 간격 16초."
+      "short_description": "전체 받는 피해 -20%. 8초간 직접 무피격 시 최대 체력의 35% 보호막(12초). 간격 16초.",
+      "ability_name": "아발론의 안식",
+      "detailed_description": "<강조>아발론의 안식</>\n전체 받는 피해가 독립적으로 20% 감소한다. 8초간 직접 피해를 받지 않으면 최대 체력의 35% 보호막을 12초 동안 얻는다. 발동 간격 16초. 발동 후 새 직접 피해를 받아야 다시 준비된다."
     },
     {
       "id": "N126",
@@ -2219,7 +2469,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N126/BP_Pickup_N126",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N126",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N126/Runtime/BP_Relic_N126",
-      "short_description": "회피 확률 +10%p. 회피 후 600cm 내 반격 가능 시 최대 체력 10% 회복·위력의 170% 마법 반격. 간격 6초."
+      "short_description": "회피 확률 +10%p. 회피 후 600cm 내 반격 가능 시 최대 체력 10% 회복·위력의 170% 마법 반격. 간격 6초.",
+      "ability_name": "루네드의 보답",
+      "detailed_description": "<강조>루네드의 보답</>\n확률 회피가 10%p 증가한다. 확률 회피에 성공하고 600cm 안에 반격 가능한 적이 있으면 최대 체력의 10%를 회복하고 가장 가까운 적에게 위력의 170% 마법 피해를 준다. 발동 간격 6초."
     },
     {
       "id": "N127",
@@ -2236,7 +2488,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N127/BP_Pickup_N127",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N127",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N127/Runtime/BP_Relic_N127",
-      "short_description": "조준 위치에 반경 300cm 폭풍(4초). 매초 위력의 130% 마법 피해·첫 파동 속박 1.5초."
+      "short_description": "조준 위치에 반경 300cm 폭풍(4초). 매초 위력의 130% 마법 피해·첫 파동 속박 1.5초.",
+      "ability_name": "폭풍 샘의 해방",
+      "detailed_description": "<강조>폭풍 샘의 해방</>\n조준 위치 600cm 안에 반경 300cm의 폭풍을 4초간 만든다. 매초 위력의 130% 마법 피해를 주고 첫 파동은 1.5초 동안 속박한다. 사거리 밖은 끝 지점에, 벽에 막히면 벽 충돌 지점에 생성된다."
     },
     {
       "id": "N128",
@@ -2253,7 +2507,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N128/BP_Pickup_N128",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N128",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N128/Runtime/BP_Relic_N128",
-      "short_description": "획득 시·20초마다 최대 체력의 35% 보호막(12초). 피해로 보호막 전부 파괴 시 반경 260cm에 위력의 220% 마법 피해(간격 12초)."
+      "short_description": "획득 시·20초마다 최대 체력의 35% 보호막(12초). 피해로 보호막 전부 파괴 시 반경 260cm에 위력의 220% 마법 피해(간격 12초).",
+      "ability_name": "흰 방패의 맹세",
+      "detailed_description": "<강조>흰 방패의 맹세</>\n획득 시 최대 체력의 35% 보호막을 12초간 얻으며 이후 20초마다 다시 얻는다. 자신의 전체 보호막이 피해로 전부 깨지면 반경 260cm에 위력의 220% 마법 피해를 준다. 폭발 발동 간격 12초."
     },
     {
       "id": "N129",
@@ -2270,7 +2526,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N129/BP_Pickup_N129",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N129",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N129/Runtime/BP_Relic_N129",
-      "short_description": "직접 적중 3회마다 대상 주변 240cm에 위력의 220% 마법 피해·마나와 스태미나 15 회복. 간격 5초."
+      "short_description": "직접 적중 3회마다 대상 주변 240cm에 위력의 220% 마법 피해·마나와 스태미나 15 회복. 간격 5초.",
+      "ability_name": "세 번째 성약",
+      "detailed_description": "<강조>세 번째 성약</>\n직접 적중 3회마다 세 번째로 맞힌 적 중심 반경 240cm에 위력의 220% 마법 피해를 주고 마나 15와 스태미나 15를 회복한다. 발동 간격 5초이며 간격 중 적중은 누적하지 않는다."
     },
     {
       "id": "N130",
@@ -2287,7 +2545,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N130/BP_Pickup_N130",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N130",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N130/Runtime/BP_Relic_N130",
-      "short_description": "같은 적을 5초 안에 직접 3회 적중하면 위력의 240% 물리 피해. 발동 간격 5초."
+      "short_description": "같은 적을 5초 안에 직접 3회 적중하면 위력의 240% 물리 피해. 발동 간격 5초.",
+      "ability_name": "운명의 삼격",
+      "detailed_description": "<강조>운명의 삼격</>\n같은 적을 5초 안에 직접 3회 적중하면 위력의 240% 물리 피해를 준다. 대상별 카운터를 비우며 전체 발동 간격은 5초다. 간격 중에는 횟수를 쌓지 않고 종료 후 새로 3회가 필요하다."
     },
     {
       "id": "N131",
@@ -2304,7 +2564,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N131/BP_Pickup_N131",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N131",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131",
-      "short_description": "전방 700cm 관통 성창: 위력의 250% 물리 피해·4초간 매초 위력의 70% 물리 피해. 최대 체력 15% 회복."
+      "short_description": "전방 700cm 관통 성창: 위력의 250% 물리 피해·4초간 매초 위력의 70% 물리 피해. 최대 체력 15% 회복.",
+      "ability_name": "성창의 상흔",
+      "detailed_description": "<강조>성창의 상흔</>\n조준 방향 700cm에 성창을 던진다. 경로의 적에게 위력의 250% 물리 피해를 주고 4초간 매초 위력의 70% 물리 지속 피해를 준다. 자신은 최대 체력의 15%를 즉시 회복한다."
     },
     {
       "id": "N132",
@@ -2321,7 +2583,9 @@
       "pickup_asset": "/Game/Game/Objects/Items/Relics/Passive/N132/BP_Pickup_N132",
       "sprite_asset": "/Game/Game/Art/Items/Relics/Passive/Sprites/SPR_Relic_N132",
       "runtime_asset": "/Game/Game/Objects/Items/Relics/Passive/N132/Runtime/BP_Relic_N132",
-      "short_description": "직접 처치 시 반경 260cm에 위력의 250% 물리 피해. 주변에 다른 적이 없으면 스태미나 25 회복. 간격 4초."
+      "short_description": "직접 처치 시 반경 260cm에 위력의 250% 물리 피해. 주변에 다른 적이 없으면 스태미나 25 회복. 간격 4초.",
+      "ability_name": "멧돼지 사냥의 끝",
+      "detailed_description": "<강조>멧돼지 사냥의 끝</>\n직접 피해로 적을 처치하면 그 위치에 반경 260cm의 칼날 파동이 터져 위력의 250% 물리 피해를 준다. 처치한 적 주변에 다른 적이 없으면 스태미나 25를 회복한다. 발동 간격 4초."
     }
   ],
   "extra_relic_short_descriptions": {

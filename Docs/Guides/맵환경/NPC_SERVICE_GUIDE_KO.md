@@ -16,6 +16,10 @@
 
 ## 방에 배치하고 기록하기
 
+2026-11-04부터 새 던전의 상점·진화소·성소는 방별 배치로 분리했다. `Data/Rooms/DA_Room_Shop_01`, `DA_Room_Evolution_01`, `DA_Room_Shrine_01`의 **내부 배치 BP**는 각각 `Layouts/BP_Layout_Shop`, `BP_Layout_Evolution`, `BP_Layout_Shrine`이다. 세 배치는 기존 `BP_Layout_Common`을 상속하므로 공통 소환점 설정을 유지한다. NPC는 방 중앙의 `FacilityNPC` 객체 배치이며, 고유 ID는 `Facility_Shop`, `Facility_Evolution`, `Facility_Shrine`이다. 역할은 NPC, 상태 보존은 켜져 있다. 기존 NPC BP와 상품·이용·대사·화면 기능은 그대로 재사용한다.
+
+새 던전의 `Rooms/BP_RoomBase_XY`에서는 종류별 NPC를 자동 부착하던 `AttachPresentation` 호출을 제거했다. NPC를 추가할 때 **방 제작 도구 → 편집할 방 DA → 객체 배치 추가 → 객체 역할 NPC → 상태 보존 사용 → 배치 BP에 반영하고 저장** 순서로 편집한다. NPC 기능 그래프를 편집할 필요는 없지만 배치 BP의 데이터는 저장된다. 기존 자동 부착 키와 새 배치 ID는 다르므로 이번 전환 후에는 새 런으로 시작한다. 원본 `/Game/Map`의 예전 템플릿과 기존 Child Actor 보존 지원 코드는 이번 변경 대상이 아니다.
+
 배치 BP에 NPC BP를 **객체 배치**로 추가한다. 객체 수명 역할은 NPC, **상태 보존 사용**을 켠다. 방 안에서 고유한 배치 ID를 사용한다. 다른 방이나 층의 같은 BP는 별도 이용 기록을 가진다.
 
 NPC 서비스는 Actor Owner 유무 대신 방 등록 컴포넌트의 원래 전투 관리자에서 맵 관리자를 찾는다. 배치 BP에서 생성되어 Owner가 없는 NPC도 같은 거래/재방문 계약을 사용한다. 기존 방 템플릿의 Child Actor 방식 시설도 방 호스트가 등록/보존한다. 구분 키는 Child Actor 컴포넌트 이름이므로 같은 계통에서 겹치지 않게 한다. 이미 플레이 중인 런에서 배치 ID/컴포넌트 이름을 바꾸면 다른 NPC로 취급될 수 있다.

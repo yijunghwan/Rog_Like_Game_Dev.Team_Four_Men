@@ -580,3 +580,7 @@ S04~S12의 21개 단계를 추가해 기존 S01~S03와 함께 **12세트·24단�
 - 선택 재임포트는 refresh_relic_art.py --icons ... --vfx ...; --check는 저장 검사만 수행한다. preview_relic_vfx.py는 실제 병합 명세에서121종·965프레임 미리보기를 갱신한다. 순수 래스터 회귀는 test_relic_vfx_raster.py다.
 - 기존149아트 에셋 저장·신규0, 재로드 수정0·121종/965프레임·밀도31종/284프레임/36연결·D3D12 PIE97·GPU14·설명서 검사 통과. 근거 Saved/Relics/art_quality_fix_20261024. 원래 맵 수동 플레이·모든 조합·패키징은 미검증이다.
 - 원본/이전 제작물은 ArtSource/Items/Relics/QualityRevision_20261024에 보존했다. ArtSource 추적0·외부 업로드/커밋/푸시 없음.
+
+# 2026-11-04 기능 이름·설명
+
+유물132종의 기능 이름은 `relic_manifest.json`의 `ability_name`, 제목을 포함한 상세 설명은 `detailed_description`이 원본이다. `effect`는 기존 효과·수치를 보존한 본문이며 짧은 설명도 유지한다. `update_relic_ability_names.py`는 상세 설명과 액티브27종의 `SkillDisplayName`만 갱신한다. `-VerifyRelicAbilityNames`는 저장 없이 재로드를 검사한다. ItemId/SkillId·스킬 설명·비용·쿨타임·기본 스탯·런타임은 변경하지 않는다. 새 생성기의 설명/표시 이름도 이 필드를 재사용한다. 실제 반영·재로드·필드 보존 결과는 `Saved/Relics/ability_names_20261104`에 기록한다.
