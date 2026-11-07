@@ -1,5 +1,5 @@
 {
-  "date": "2026-10-16",
+  "date": "2026-11-04",
   "definitions": {
     "N001": {
       "runtime_class": "/Game/Game/Objects/Items/Relics/Passive/N001/Runtime/BP_Relic_N001.BP_Relic_N001_C",
@@ -18,6 +18,7 @@
       "skills": [
         {
           "id": "Relic.N004.IceBreath",
+          "display_name": "얼어붙는 숨결",
           "cooldown": 18.0,
           "mana": 8.0,
           "stamina": 0.0,
@@ -49,6 +50,7 @@
       "skills": [
         {
           "id": "Relic.N009.Skill",
+          "display_name": "벼락 관통",
           "cooldown": 26.0,
           "mana": 18.0,
           "stamina": 0.0,
@@ -84,6 +86,7 @@
       "skills": [
         {
           "id": "Relic.N015.Skill",
+          "display_name": "독안개 살포",
           "cooldown": 26.0,
           "mana": 16.0,
           "stamina": 0.0,
@@ -127,6 +130,7 @@
       "skills": [
         {
           "id": "Relic.N023.Skill",
+          "display_name": "포획 사격",
           "cooldown": 24.0,
           "mana": 12.0,
           "stamina": 8.0,
@@ -194,6 +198,7 @@
       "skills": [
         {
           "id": "Relic.N037.Organ",
+          "display_name": "생명의 합주",
           "cooldown": 32.0,
           "mana": 22.0,
           "stamina": 0.0,
@@ -365,6 +370,7 @@
       "skills": [
         {
           "id": "Relic.N077.Skill",
+          "display_name": "흩뿌리는 돌조각",
           "cooldown": 18.0,
           "mana": 6.0,
           "stamina": 0.0,
@@ -380,6 +386,7 @@
       "skills": [
         {
           "id": "Relic.N078.StillBell",
+          "display_name": "멈춤의 수호진",
           "cooldown": 20.0,
           "mana": 8.0,
           "stamina": 0.0,
@@ -395,6 +402,7 @@
       "skills": [
         {
           "id": "Relic.N079.Skill",
+          "display_name": "서리 잉크탄",
           "cooldown": 16.0,
           "mana": 6.0,
           "stamina": 0.0,
@@ -410,6 +418,7 @@
       "skills": [
         {
           "id": "Relic.N080.Bandage",
+          "display_name": "응급 처치",
           "cooldown": 28.0,
           "mana": 10.0,
           "stamina": 0.0,
@@ -425,6 +434,7 @@
       "skills": [
         {
           "id": "Relic.N081.BreathSeed",
+          "display_name": "깊은 숨",
           "cooldown": 22.0,
           "mana": 6.0,
           "stamina": 0.0,
@@ -440,6 +450,7 @@
       "skills": [
         {
           "id": "Relic.N082.Spur",
+          "display_name": "자유의 박차",
           "cooldown": 20.0,
           "mana": 0.0,
           "stamina": 10.0,
@@ -455,6 +466,7 @@
       "skills": [
         {
           "id": "Relic.N083.Oil",
+          "display_name": "기름불 투척",
           "cooldown": 22.0,
           "mana": 8.0,
           "stamina": 0.0,
@@ -470,6 +482,7 @@
       "skills": [
         {
           "id": "Relic.N084.WhisperHorn",
+          "display_name": "울려 퍼지는 생기",
           "cooldown": 22.0,
           "mana": 0.0,
           "stamina": 12.0,
@@ -549,6 +562,7 @@
       "skills": [
         {
           "id": "Relic.N101.Skill",
+          "display_name": "관통 연사",
           "cooldown": 26.0,
           "mana": 16.0,
           "stamina": 0.0,
@@ -564,6 +578,7 @@
       "skills": [
         {
           "id": "Relic.N102.Skill",
+          "display_name": "이어지는 벼락",
           "cooldown": 28.0,
           "mana": 18.0,
           "stamina": 0.0,
@@ -579,6 +594,7 @@
       "skills": [
         {
           "id": "Relic.N103.Skill",
+          "display_name": "부식 주입",
           "cooldown": 24.0,
           "mana": 12.0,
           "stamina": 0.0,
@@ -594,6 +610,7 @@
       "skills": [
         {
           "id": "Relic.N104.Wall",
+          "display_name": "성벽의 결의",
           "cooldown": 28.0,
           "mana": 14.0,
           "stamina": 0.0,
@@ -609,6 +626,7 @@
       "skills": [
         {
           "id": "Relic.N105.Skill",
+          "display_name": "세 갈래 별빛",
           "cooldown": 24.0,
           "mana": 16.0,
           "stamina": 0.0,
@@ -624,6 +642,7 @@
       "skills": [
         {
           "id": "Relic.N106.Trap",
+          "display_name": "향기로운 결박",
           "cooldown": 26.0,
           "mana": 0.0,
           "stamina": 18.0,
@@ -639,6 +658,7 @@
       "skills": [
         {
           "id": "Relic.N107.ManaCrucible",
+          "display_name": "마력 제련",
           "cooldown": 24.0,
           "mana": 0.0,
           "stamina": 25.0,
@@ -654,6 +674,7 @@
       "skills": [
         {
           "id": "Relic.N108.Pendulum",
+          "display_name": "붉은 가속",
           "cooldown": 30.0,
           "mana": 18.0,
           "stamina": 0.0,
@@ -669,6 +690,7 @@
       "skills": [
         {
           "id": "Relic.N109.Chime",
+          "display_name": "은빛 치유의 울림",
           "cooldown": 32.0,
           "mana": 20.0,
           "stamina": 0.0,
@@ -720,6 +742,7 @@
       "skills": [
         {
           "id": "Relic.N119.Storm",
+          "display_name": "폭풍 두르기",
           "cooldown": 34.0,
           "mana": 28.0,
           "stamina": 0.0,
@@ -735,6 +758,7 @@
       "skills": [
         {
           "id": "Relic.N120.Skill",
+          "display_name": "공허의 선고",
           "cooldown": 32.0,
           "mana": 25.0,
           "stamina": 0.0,
@@ -750,6 +774,7 @@
       "skills": [
         {
           "id": "Relic.N121.Skill",
+          "display_name": "왕의 성창",
           "cooldown": 30.0,
           "mana": 24.0,
           "stamina": 0.0,
@@ -785,6 +810,7 @@
       "skills": [
         {
           "id": "Relic.N127.Fountain",
+          "display_name": "폭풍 샘의 해방",
           "cooldown": 32.0,
           "mana": 26.0,
           "stamina": 0.0,
@@ -812,6 +838,7 @@
       "skills": [
         {
           "id": "Relic.N131.Skill",
+          "display_name": "성창의 상흔",
           "cooldown": 30.0,
           "mana": 24.0,
           "stamina": 0.0,
@@ -829,6 +856,30 @@
   },
   "bindings": [
     {
+      "id": "N001",
+      "visual": "FX_N001_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N001/Runtime/BP_Relic_N001",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "N001",
+      "visual": "FX_Shared_dotFire",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N001/Runtime/BP_Relic_N001",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "N002",
+      "visual": "FX_N002_area",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N002/Runtime/BP_Relic_N002",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "S01-2",
+      "visual": "FX_S01_2_area",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N002/Runtime/BP_Relic_N002",
+      "graph": "HandleSetDamageHit"
+    },
+    {
       "id": "N004",
       "visual": "FX_Shared_root",
       "asset": "/Game/Game/Objects/Items/Relics/Active/N004/Runtime/BP_Relic_N004",
@@ -839,6 +890,48 @@
       "visual": "FX_N004_impact",
       "asset": "/Game/Game/Objects/Items/Relics/Active/N004/Runtime/BP_Relic_N004",
       "graph": "EventGraph"
+    },
+    {
+      "id": "N003",
+      "visual": "FX_Shared_slow",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N003/Runtime/BP_Relic_N003",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "S02-2",
+      "visual": "FX_Shared_slow",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N003/Runtime/BP_Relic_N003",
+      "graph": "HandleSetDamageHit"
+    },
+    {
+      "id": "S02-2",
+      "visual": "FX_S02_2_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N003/Runtime/BP_Relic_N003",
+      "graph": "HandleSetDamageHit"
+    },
+    {
+      "id": "N006",
+      "visual": "FX_Shared_mana",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N006/Runtime/BP_Relic_N006",
+      "graph": "RestoreNearEnemy"
+    },
+    {
+      "id": "N006",
+      "visual": "FX_Shared_stamina",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N006/Runtime/BP_Relic_N006",
+      "graph": "RestoreNearEnemy"
+    },
+    {
+      "id": "S03-2",
+      "visual": "FX_Shared_heal",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N005/Runtime/BP_Relic_N005",
+      "graph": "HandleSetDamageHit"
+    },
+    {
+      "id": "S03-2",
+      "visual": "FX_Shared_mana",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N005/Runtime/BP_Relic_N005",
+      "graph": "HandleSetDamageHit"
     },
     {
       "id": "N007",
@@ -901,586 +994,10 @@
       "graph": "FireRay"
     },
     {
-      "id": "N013",
-      "visual": "FX_N013_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "N013",
-      "visual": "FX_Shared_dotPoison",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "S06-2",
-      "visual": "FX_S06_2_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013_Set",
-      "graph": "HandleSetHit"
-    },
-    {
-      "id": "S06-2",
-      "visual": "FX_Shared_dotPoison",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013_Set",
-      "graph": "HandleSetHit"
-    },
-    {
-      "id": "N014",
-      "visual": "FX_Shared_root",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N014/Runtime/BP_Relic_N014",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "N015",
-      "visual": "FX_Shared_slow",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N015/Runtime/BP_Relic_N015_Area",
-      "graph": "UpdateField"
-    },
-    {
-      "id": "S06-3",
-      "visual": "FX_Shared_root",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N015/Runtime/BP_Relic_N015_Area",
-      "graph": "UpdateField"
-    },
-    {
-      "id": "N015",
-      "visual": "FX_N015_field",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N015/Runtime/BP_Relic_N015_Area",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N022",
-      "visual": "FX_Shared_buff",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N022/Runtime/BP_Relic_N022",
-      "graph": "EnableLens"
-    },
-    {
-      "id": "S08-2",
-      "visual": "FX_Shared_stamina",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
-      "graph": "HandleTargetHits2"
-    },
-    {
-      "id": "S08-4",
-      "visual": "FX_Shared_root",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
-      "graph": "ResolveTarget4"
-    },
-    {
-      "id": "S08-4",
-      "visual": "FX_S08_4_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
-      "graph": "ResolveTarget4"
-    },
-    {
-      "id": "N020",
-      "visual": "FX_Shared_buff",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020",
-      "graph": "UpdateNearEnemy"
-    },
-    {
-      "id": "N021",
-      "visual": "FX_N021_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N021/Runtime/BP_Relic_N021",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "N023",
-      "visual": "FX_Shared_root",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N023/Runtime/BP_Relic_N023_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N023",
-      "visual": "FX_N023_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N023/Runtime/BP_Relic_N023_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N023",
-      "visual": "FX_N023_projectile",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N023/Runtime/BP_Relic_N023_Projectile",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N035",
-      "visual": "FX_Shared_heal",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N035/Runtime/BP_Relic_N035",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "S11-5",
-      "visual": "FX_Shared_heal",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
-      "graph": "ChoirWave"
-    },
-    {
-      "id": "S11-2",
-      "visual": "FX_S11_2_area",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
-      "graph": "ChoirWave"
-    },
-    {
-      "id": "S11-3",
-      "visual": "FX_S11_3_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
-      "graph": "HandlePreparedHit"
-    },
-    {
-      "id": "S11-3",
-      "visual": "FX_Shared_charge",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
-      "graph": "PrepareChoirHit"
-    },
-    {
-      "id": "N033",
-      "visual": "FX_Shared_mana",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "N036",
-      "visual": "FX_Shared_charge",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N036/Runtime/BP_Relic_N036",
-      "graph": "HandleManaChanged"
-    },
-    {
-      "id": "N036",
-      "visual": "FX_N036_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N036/Runtime/BP_Relic_N036",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "N037",
-      "visual": "FX_Shared_heal",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N037/Runtime/BP_Relic_N037",
-      "graph": "OrganPulse"
-    },
-    {
-      "id": "N037",
-      "visual": "FX_N037_area",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N037/Runtime/BP_Relic_N037",
-      "graph": "OrganPulse"
-    },
-    {
-      "id": "N037",
-      "visual": "FX_Shared_dotPhysical",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N037/Runtime/BP_Relic_N037",
-      "graph": "OrganPulse"
-    },
-    {
-      "id": "N077",
-      "visual": "FX_N077_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N077/Runtime/BP_Relic_N077_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N077",
-      "visual": "FX_N059_projectile",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N077/Runtime/BP_Relic_N077_Projectile",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N078",
-      "visual": "FX_Shared_root",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N078",
-      "visual": "FX_Shared_shieldSpawn",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N078",
-      "visual": "FX_Shared_shieldLoop",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N078",
-      "visual": "FX_N078_area",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N079",
-      "visual": "FX_Shared_slow",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N079/Runtime/BP_Relic_N079_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N079",
-      "visual": "FX_N079_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N079/Runtime/BP_Relic_N079_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N079",
-      "visual": "FX_N079_projectile",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N079/Runtime/BP_Relic_N079_Projectile",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N080",
-      "visual": "FX_Shared_heal",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N080/Runtime/BP_Relic_N080",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N081",
-      "visual": "FX_Shared_stamina",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N081/Runtime/BP_Relic_N081",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N082",
-      "visual": "FX_Shared_buff",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N082/Runtime/BP_Relic_N082",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N082",
-      "visual": "FX_Shared_immunity",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N082/Runtime/BP_Relic_N082",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N083",
-      "visual": "FX_N083_field",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N083/Runtime/BP_Relic_N083",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N084",
-      "visual": "FX_Shared_mana",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N084/Runtime/BP_Relic_N084",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N084",
-      "visual": "FX_N084_area",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N084/Runtime/BP_Relic_N084",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N101",
-      "visual": "FX_N101_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N101/Runtime/BP_Relic_N101_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N101",
-      "visual": "FX_N101_projectile",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N101/Runtime/BP_Relic_N101_Projectile",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N102",
-      "visual": "FX_N102_chain",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102",
-      "graph": "ContinueChain"
-    },
-    {
-      "id": "N102",
-      "visual": "FX_N102_chain",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102",
-      "graph": "ContinueChain"
-    },
-    {
-      "id": "N102",
-      "visual": "FX_N102_chain",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102",
-      "graph": "ContinueChain"
-    },
-    {
-      "id": "N102",
-      "visual": "FX_N102_chain",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102",
-      "graph": "FireRay"
-    },
-    {
-      "id": "N103",
-      "visual": "FX_N103_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N103",
-      "visual": "FX_Shared_dotPoison",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N103",
-      "visual": "FX_N103_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N103",
-      "visual": "FX_N103_projectile",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103_Projectile",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N104",
-      "visual": "FX_Shared_shieldSpawn",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N104/Runtime/BP_Relic_N104",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N104",
-      "visual": "FX_Shared_shieldLoop",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N104/Runtime/BP_Relic_N104",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N105",
-      "visual": "FX_N105_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N105/Runtime/BP_Relic_N105_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N105",
-      "visual": "FX_N105_projectile",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N105/Runtime/BP_Relic_N105_Projectile",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N106",
-      "visual": "FX_Shared_root",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N106/Runtime/BP_Relic_N106",
-      "graph": "DetonateTrap"
-    },
-    {
-      "id": "N106",
-      "visual": "FX_N106_area",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N106/Runtime/BP_Relic_N106",
-      "graph": "DetonateTrap"
-    },
-    {
-      "id": "N107",
-      "visual": "FX_Shared_mana",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N107/Runtime/BP_Relic_N107",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N107",
-      "visual": "FX_Shared_shieldSpawn",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N107/Runtime/BP_Relic_N107",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N107",
-      "visual": "FX_Shared_shieldLoop",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N107/Runtime/BP_Relic_N107",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N108",
-      "visual": "FX_Shared_buff",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N108/Runtime/BP_Relic_N108",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N108",
-      "visual": "FX_Shared_buff",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N108/Runtime/BP_Relic_N108",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N109",
-      "visual": "FX_Shared_heal",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N109/Runtime/BP_Relic_N109",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N109",
-      "visual": "FX_Shared_immunity",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N109/Runtime/BP_Relic_N109",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N119",
-      "visual": "FX_Shared_stun",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N119/Runtime/BP_Relic_N119",
-      "graph": "StormPulse"
-    },
-    {
-      "id": "N119",
-      "visual": "FX_N119_field",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N119/Runtime/BP_Relic_N119",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N120",
-      "visual": "FX_Shared_mana",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120",
-      "graph": "ResolveVoidReward"
-    },
-    {
-      "id": "N120",
-      "visual": "FX_Shared_stamina",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120",
-      "graph": "ResolveVoidReward"
-    },
-    {
-      "id": "N120",
-      "visual": "FX_N120_beam",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120",
-      "graph": "FireRay"
-    },
-    {
-      "id": "N120",
-      "visual": "FX_N120_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120",
-      "graph": "FireRay"
-    },
-    {
-      "id": "N121",
-      "visual": "FX_Shared_root",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N121",
-      "visual": "FX_N121_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N121",
-      "visual": "FX_Shared_stagger",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N121",
-      "visual": "FX_N121_projectile",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121_Projectile",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N127",
-      "visual": "FX_Shared_root",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N127/Runtime/BP_Relic_N127",
-      "graph": "GroundPulse"
-    },
-    {
-      "id": "N127",
-      "visual": "FX_N127_field",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N127/Runtime/BP_Relic_N127",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N131",
-      "visual": "FX_N131_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N131",
-      "visual": "FX_N131_dot",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N131",
-      "visual": "FX_N131_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131_Projectile",
-      "graph": "ImpactTarget"
-    },
-    {
-      "id": "N131",
-      "visual": "FX_N131_projectile",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131_Projectile",
-      "graph": "EventGraph"
-    },
-    {
-      "id": "N131",
-      "visual": "FX_Shared_heal",
-      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131",
-      "graph": "FireShots"
-    },
-    {
-      "id": "N001",
-      "visual": "FX_N001_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N001/Runtime/BP_Relic_N001",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "N001",
-      "visual": "FX_Shared_dotFire",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N001/Runtime/BP_Relic_N001",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "N002",
-      "visual": "FX_N002_area",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N002/Runtime/BP_Relic_N002",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "S01-2",
-      "visual": "FX_S01_2_area",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N002/Runtime/BP_Relic_N002",
-      "graph": "HandleSetDamageHit"
-    },
-    {
-      "id": "N003",
-      "visual": "FX_Shared_slow",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N003/Runtime/BP_Relic_N003",
-      "graph": "HandleDamageHit"
-    },
-    {
-      "id": "S02-2",
-      "visual": "FX_Shared_slow",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N003/Runtime/BP_Relic_N003",
-      "graph": "HandleSetDamageHit"
-    },
-    {
-      "id": "S02-2",
-      "visual": "FX_S02_2_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N003/Runtime/BP_Relic_N003",
-      "graph": "HandleSetDamageHit"
-    },
-    {
-      "id": "N006",
-      "visual": "FX_Shared_mana",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N006/Runtime/BP_Relic_N006",
-      "graph": "RestoreNearEnemy"
-    },
-    {
-      "id": "N006",
-      "visual": "FX_Shared_stamina",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N006/Runtime/BP_Relic_N006",
-      "graph": "RestoreNearEnemy"
-    },
-    {
-      "id": "S03-2",
-      "visual": "FX_Shared_heal",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N005/Runtime/BP_Relic_N005",
-      "graph": "HandleSetDamageHit"
-    },
-    {
-      "id": "S03-2",
-      "visual": "FX_Shared_mana",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N005/Runtime/BP_Relic_N005",
-      "graph": "HandleSetDamageHit"
-    },
-    {
-      "id": "N012",
-      "visual": "FX_Shared_shieldSpawn",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N012/Runtime/BP_Relic_N012",
-      "graph": "ShieldNearEnemy"
-    },
-    {
-      "id": "N012",
-      "visual": "FX_Shared_shieldLoop",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N012/Runtime/BP_Relic_N012",
-      "graph": "ShieldNearEnemy"
+      "id": "N011",
+      "visual": "FX_N011_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N011/Runtime/BP_Relic_N011",
+      "graph": "HandleDamageReceived"
     },
     {
       "id": "S05-2",
@@ -1519,22 +1036,70 @@
       "graph": "EventGraph"
     },
     {
-      "id": "N011",
-      "visual": "FX_N011_impact",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N011/Runtime/BP_Relic_N011",
-      "graph": "HandleDamageReceived"
+      "id": "N012",
+      "visual": "FX_Shared_shieldSpawn",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N012/Runtime/BP_Relic_N012",
+      "graph": "ShieldNearEnemy"
     },
     {
-      "id": "N019",
+      "id": "N012",
+      "visual": "FX_Shared_shieldLoop",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N012/Runtime/BP_Relic_N012",
+      "graph": "ShieldNearEnemy"
+    },
+    {
+      "id": "N014",
+      "visual": "FX_Shared_root",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N014/Runtime/BP_Relic_N014",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "S06-2",
+      "visual": "FX_S06_2_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013_Set",
+      "graph": "HandleSetHit"
+    },
+    {
+      "id": "S06-2",
+      "visual": "FX_Shared_dotPoison",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013_Set",
+      "graph": "HandleSetHit"
+    },
+    {
+      "id": "N013",
+      "visual": "FX_N013_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "N013",
+      "visual": "FX_Shared_dotPoison",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "N015",
+      "visual": "FX_Shared_slow",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N015/Runtime/BP_Relic_N015_Area",
+      "graph": "UpdateField"
+    },
+    {
+      "id": "S06-3",
+      "visual": "FX_Shared_root",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N015/Runtime/BP_Relic_N015_Area",
+      "graph": "UpdateField"
+    },
+    {
+      "id": "N015",
+      "visual": "FX_N015_field",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N015/Runtime/BP_Relic_N015_Area",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N018",
       "visual": "FX_Shared_stagger",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N019/Runtime/BP_Relic_N019",
-      "graph": "CounterBurst"
-    },
-    {
-      "id": "N019",
-      "visual": "FX_N019_area",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N019/Runtime/BP_Relic_N019",
-      "graph": "CounterBurst"
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N018/Runtime/BP_Relic_N018",
+      "graph": "HandleDamageHit"
     },
     {
       "id": "S07-2",
@@ -1561,22 +1126,82 @@
       "graph": "HandleDamageHit"
     },
     {
-      "id": "N018",
+      "id": "N019",
       "visual": "FX_Shared_stagger",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N018/Runtime/BP_Relic_N018",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N019/Runtime/BP_Relic_N019",
+      "graph": "CounterBurst"
+    },
+    {
+      "id": "N019",
+      "visual": "FX_N019_area",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N019/Runtime/BP_Relic_N019",
+      "graph": "CounterBurst"
+    },
+    {
+      "id": "N021",
+      "visual": "FX_N021_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N021/Runtime/BP_Relic_N021",
       "graph": "HandleDamageHit"
     },
     {
-      "id": "N026",
+      "id": "S08-2",
       "visual": "FX_Shared_stamina",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N026/Runtime/BP_Relic_N026",
-      "graph": "HandleManaChanged"
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
+      "graph": "HandleTargetHits2"
     },
     {
-      "id": "N026",
-      "visual": "FX_Shared_mana",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N026/Runtime/BP_Relic_N026",
-      "graph": "HandleStaminaChanged"
+      "id": "S08-4",
+      "visual": "FX_Shared_root",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
+      "graph": "ResolveTarget4"
+    },
+    {
+      "id": "S08-4",
+      "visual": "FX_S08_4_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set",
+      "graph": "ResolveTarget4"
+    },
+    {
+      "id": "N020",
+      "visual": "FX_Shared_buff",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020",
+      "graph": "UpdateNearEnemy"
+    },
+    {
+      "id": "N022",
+      "visual": "FX_Shared_buff",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N022/Runtime/BP_Relic_N022",
+      "graph": "EnableLens"
+    },
+    {
+      "id": "N023",
+      "visual": "FX_Shared_root",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N023/Runtime/BP_Relic_N023_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N023",
+      "visual": "FX_N023_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N023/Runtime/BP_Relic_N023_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N023",
+      "visual": "FX_N023_projectile",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N023/Runtime/BP_Relic_N023_Projectile",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N027",
+      "visual": "FX_Shared_shieldSpawn",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N027/Runtime/BP_Relic_N027",
+      "graph": "ResourceShieldPulse"
+    },
+    {
+      "id": "N027",
+      "visual": "FX_Shared_shieldLoop",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N027/Runtime/BP_Relic_N027",
+      "graph": "ResourceShieldPulse"
     },
     {
       "id": "S09-4",
@@ -1621,16 +1246,16 @@
       "graph": "UpdateCondition"
     },
     {
-      "id": "N027",
-      "visual": "FX_Shared_shieldSpawn",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N027/Runtime/BP_Relic_N027",
-      "graph": "ResourceShieldPulse"
+      "id": "N026",
+      "visual": "FX_Shared_stamina",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N026/Runtime/BP_Relic_N026",
+      "graph": "HandleManaChanged"
     },
     {
-      "id": "N027",
-      "visual": "FX_Shared_shieldLoop",
-      "asset": "/Game/Game/Objects/Items/Relics/Passive/N027/Runtime/BP_Relic_N027",
-      "graph": "ResourceShieldPulse"
+      "id": "N026",
+      "visual": "FX_Shared_mana",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N026/Runtime/BP_Relic_N026",
+      "graph": "HandleStaminaChanged"
     },
     {
       "id": "N032",
@@ -1697,6 +1322,72 @@
       "visual": "FX_Shared_evade",
       "asset": "/Game/Game/Objects/Items/Relics/Passive/N031/Runtime/BP_Relic_N031",
       "graph": "HandleDamageEvaded"
+    },
+    {
+      "id": "N035",
+      "visual": "FX_Shared_heal",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N035/Runtime/BP_Relic_N035",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "S11-5",
+      "visual": "FX_Shared_heal",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
+      "graph": "ChoirWave"
+    },
+    {
+      "id": "S11-2",
+      "visual": "FX_S11_2_area",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
+      "graph": "ChoirWave"
+    },
+    {
+      "id": "S11-3",
+      "visual": "FX_S11_3_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
+      "graph": "HandlePreparedHit"
+    },
+    {
+      "id": "S11-3",
+      "visual": "FX_Shared_charge",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set",
+      "graph": "PrepareChoirHit"
+    },
+    {
+      "id": "N033",
+      "visual": "FX_Shared_mana",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "N036",
+      "visual": "FX_Shared_charge",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N036/Runtime/BP_Relic_N036",
+      "graph": "HandleManaChanged"
+    },
+    {
+      "id": "N036",
+      "visual": "FX_N036_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Passive/N036/Runtime/BP_Relic_N036",
+      "graph": "HandleDamageHit"
+    },
+    {
+      "id": "N037",
+      "visual": "FX_Shared_heal",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N037/Runtime/BP_Relic_N037",
+      "graph": "OrganPulse"
+    },
+    {
+      "id": "N037",
+      "visual": "FX_N037_area",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N037/Runtime/BP_Relic_N037",
+      "graph": "OrganPulse"
+    },
+    {
+      "id": "N037",
+      "visual": "FX_Shared_dotPhysical",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N037/Runtime/BP_Relic_N037",
+      "graph": "OrganPulse"
     },
     {
       "id": "N041",
@@ -1969,6 +1660,102 @@
       "graph": "HandleDamageHit"
     },
     {
+      "id": "N077",
+      "visual": "FX_N077_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N077/Runtime/BP_Relic_N077_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N077",
+      "visual": "FX_N059_projectile",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N077/Runtime/BP_Relic_N077_Projectile",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N078",
+      "visual": "FX_Shared_root",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N078",
+      "visual": "FX_Shared_shieldSpawn",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N078",
+      "visual": "FX_Shared_shieldLoop",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N078",
+      "visual": "FX_N078_area",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N079",
+      "visual": "FX_Shared_slow",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N079/Runtime/BP_Relic_N079_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N079",
+      "visual": "FX_N079_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N079/Runtime/BP_Relic_N079_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N079",
+      "visual": "FX_N079_projectile",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N079/Runtime/BP_Relic_N079_Projectile",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N080",
+      "visual": "FX_Shared_heal",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N080/Runtime/BP_Relic_N080",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N081",
+      "visual": "FX_Shared_stamina",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N081/Runtime/BP_Relic_N081",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N082",
+      "visual": "FX_Shared_buff",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N082/Runtime/BP_Relic_N082",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N082",
+      "visual": "FX_Shared_immunity",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N082/Runtime/BP_Relic_N082",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N083",
+      "visual": "FX_N083_field",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N083/Runtime/BP_Relic_N083",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N084",
+      "visual": "FX_Shared_mana",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N084/Runtime/BP_Relic_N084",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N084",
+      "visual": "FX_N084_area",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N084/Runtime/BP_Relic_N084",
+      "graph": "EventGraph"
+    },
+    {
       "id": "N085",
       "visual": "FX_N085_impact",
       "asset": "/Game/Game/Objects/Items/Relics/Passive/N085/Runtime/BP_Relic_N085",
@@ -2113,6 +1900,144 @@
       "graph": "TargetPulse"
     },
     {
+      "id": "N101",
+      "visual": "FX_N101_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N101/Runtime/BP_Relic_N101_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N101",
+      "visual": "FX_N101_projectile",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N101/Runtime/BP_Relic_N101_Projectile",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N102",
+      "visual": "FX_N102_chain",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102",
+      "graph": "ContinueChain"
+    },
+    {
+      "id": "N102",
+      "visual": "FX_N102_chain",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102",
+      "graph": "ContinueChain"
+    },
+    {
+      "id": "N102",
+      "visual": "FX_N102_chain",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102",
+      "graph": "ContinueChain"
+    },
+    {
+      "id": "N102",
+      "visual": "FX_N102_chain",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102",
+      "graph": "FireRay"
+    },
+    {
+      "id": "N103",
+      "visual": "FX_N103_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N103",
+      "visual": "FX_Shared_dotPoison",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N103",
+      "visual": "FX_N103_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N103",
+      "visual": "FX_N103_projectile",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103_Projectile",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N104",
+      "visual": "FX_Shared_shieldSpawn",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N104/Runtime/BP_Relic_N104",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N104",
+      "visual": "FX_Shared_shieldLoop",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N104/Runtime/BP_Relic_N104",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N105",
+      "visual": "FX_N105_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N105/Runtime/BP_Relic_N105_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N105",
+      "visual": "FX_N105_projectile",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N105/Runtime/BP_Relic_N105_Projectile",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N106",
+      "visual": "FX_Shared_root",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N106/Runtime/BP_Relic_N106",
+      "graph": "DetonateTrap"
+    },
+    {
+      "id": "N106",
+      "visual": "FX_N106_area",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N106/Runtime/BP_Relic_N106",
+      "graph": "DetonateTrap"
+    },
+    {
+      "id": "N107",
+      "visual": "FX_Shared_mana",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N107/Runtime/BP_Relic_N107",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N107",
+      "visual": "FX_Shared_shieldSpawn",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N107/Runtime/BP_Relic_N107",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N107",
+      "visual": "FX_Shared_shieldLoop",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N107/Runtime/BP_Relic_N107",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N108",
+      "visual": "FX_Shared_buff",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N108/Runtime/BP_Relic_N108",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N108",
+      "visual": "FX_Shared_buff",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N108/Runtime/BP_Relic_N108",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N109",
+      "visual": "FX_Shared_heal",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N109/Runtime/BP_Relic_N109",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N109",
+      "visual": "FX_Shared_immunity",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N109/Runtime/BP_Relic_N109",
+      "graph": "EventGraph"
+    },
+    {
       "id": "N110",
       "visual": "FX_N110_impact",
       "asset": "/Game/Game/Objects/Items/Relics/Passive/N110/Runtime/BP_Relic_N110",
@@ -2251,6 +2176,66 @@
       "graph": "FlushCharge"
     },
     {
+      "id": "N119",
+      "visual": "FX_Shared_stun",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N119/Runtime/BP_Relic_N119",
+      "graph": "StormPulse"
+    },
+    {
+      "id": "N119",
+      "visual": "FX_N119_field",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N119/Runtime/BP_Relic_N119",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N120",
+      "visual": "FX_Shared_mana",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120",
+      "graph": "ResolveVoidReward"
+    },
+    {
+      "id": "N120",
+      "visual": "FX_Shared_stamina",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120",
+      "graph": "ResolveVoidReward"
+    },
+    {
+      "id": "N120",
+      "visual": "FX_N120_beam",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120",
+      "graph": "FireRay"
+    },
+    {
+      "id": "N120",
+      "visual": "FX_N120_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120",
+      "graph": "FireRay"
+    },
+    {
+      "id": "N121",
+      "visual": "FX_Shared_root",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N121",
+      "visual": "FX_N121_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N121",
+      "visual": "FX_Shared_stagger",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N121",
+      "visual": "FX_N121_projectile",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121_Projectile",
+      "graph": "EventGraph"
+    },
+    {
       "id": "N122",
       "visual": "FX_N122_impact",
       "asset": "/Game/Game/Objects/Items/Relics/Passive/N122/Runtime/BP_Relic_N122",
@@ -2317,6 +2302,18 @@
       "graph": "HandleDamageEvaded"
     },
     {
+      "id": "N127",
+      "visual": "FX_Shared_root",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N127/Runtime/BP_Relic_N127",
+      "graph": "GroundPulse"
+    },
+    {
+      "id": "N127",
+      "visual": "FX_N127_field",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N127/Runtime/BP_Relic_N127",
+      "graph": "EventGraph"
+    },
+    {
       "id": "N128",
       "visual": "FX_N128_shieldSpawn",
       "asset": "/Game/Game/Objects/Items/Relics/Passive/N128/Runtime/BP_Relic_N128",
@@ -2363,6 +2360,36 @@
       "visual": "FX_Shared_stagger",
       "asset": "/Game/Game/Objects/Items/Relics/Passive/N130/Runtime/BP_Relic_N130",
       "graph": "ResolveTargetDamage"
+    },
+    {
+      "id": "N131",
+      "visual": "FX_N131_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N131",
+      "visual": "FX_N131_dot",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N131",
+      "visual": "FX_N131_impact",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131_Projectile",
+      "graph": "ImpactTarget"
+    },
+    {
+      "id": "N131",
+      "visual": "FX_N131_projectile",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131_Projectile",
+      "graph": "EventGraph"
+    },
+    {
+      "id": "N131",
+      "visual": "FX_Shared_heal",
+      "asset": "/Game/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131",
+      "graph": "FireShots"
     },
     {
       "id": "N132",
@@ -2616,271 +2643,271 @@
     "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stagger/FB_FX_Shared_stagger.uasset": "e50db0d6d2111176559d95f1d2b006119691f67c5d8a1db4a56218f70ccfcd1c",
     "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stamina/FB_FX_Shared_stamina.uasset": "9dc955fdaea40d7e20113a2b630e3bcd859bc626bb6e1e243005e1cfb4b4a960",
     "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stun/FB_FX_Shared_stun.uasset": "fea76d4f6a94fb2cd5e3d7aa1c72a7677850ca353b67b1238145a78b2eddb02d",
-    "Content/Game/Objects/Items/Relics/Active/N004/Data/DA_Relic_N004.uasset": "a34a28f63306464b7cd5b9dbf08b78388fdaf06279f118a0d541fec1b05cc696",
+    "Content/Game/Objects/Items/Relics/Active/N004/Data/DA_Relic_N004.uasset": "d6166e2f7d2ca4fce836a34c1c2339c3856bbea1a777b0cefab3359285d138e5",
     "Content/Game/Objects/Items/Relics/Active/N004/Runtime/BP_Relic_N004.uasset": "350d4441eaf45b2eb4569408a72f83b4f971278a71c35078c5f7f03ddce4d206",
-    "Content/Game/Objects/Items/Relics/Active/N009/Data/DA_Relic_N009.uasset": "07b4715cbd605a44ab9ec4529f9d82758d1c80618e8b9839a7df74158387cb36",
+    "Content/Game/Objects/Items/Relics/Active/N009/Data/DA_Relic_N009.uasset": "fb112dca0657539a793f256a8c410c69ec59df9017768bd6dc191ab515aa673a",
     "Content/Game/Objects/Items/Relics/Active/N009/Runtime/BP_Relic_N009.uasset": "4e497efc8a216fbb2288b9d0a263634aa2fe4ff6022d0fec09cd2eca461fb82f",
-    "Content/Game/Objects/Items/Relics/Active/N015/Data/DA_Relic_N015.uasset": "6dbe73a66b4a6be60ab3b595db29b430be1a63056cd4c00a8791f66f9ae0306a",
+    "Content/Game/Objects/Items/Relics/Active/N015/Data/DA_Relic_N015.uasset": "0591490fd8f296652df0dc4b24cab6b67b7f8899d656a66d2ef68c0c0fec7f28",
     "Content/Game/Objects/Items/Relics/Active/N015/Runtime/BP_Relic_N015_Area.uasset": "581ccdb06a84bfbc4b5caec9750499f3ce22715f7b015b83f6256971b55a8402",
-    "Content/Game/Objects/Items/Relics/Active/N023/Data/DA_Relic_N023.uasset": "8e43e342684bbf78d15f90199284fa0b59ec047d09e080b9e3e2b9ac4963a299",
+    "Content/Game/Objects/Items/Relics/Active/N023/Data/DA_Relic_N023.uasset": "1bc6d074aeb7eaee5c73019949010c53785256c6a5f8e6078adaaa00df1cfdc8",
     "Content/Game/Objects/Items/Relics/Active/N023/Runtime/BP_Relic_N023_Projectile.uasset": "844f9f20f8728186b7eaef8680debb03a79661b892dcbbaaa7f88ed1ff2e51b9",
-    "Content/Game/Objects/Items/Relics/Active/N037/Data/DA_Relic_N037.uasset": "684e0649469d8c9356811e4960e93e1d4aab604d090eafe42995fe75e9bc0c76",
+    "Content/Game/Objects/Items/Relics/Active/N037/Data/DA_Relic_N037.uasset": "dc657a837fc9ee7460ea93779740aa5db47a6e84ea16d645628142c633f2a2e8",
     "Content/Game/Objects/Items/Relics/Active/N037/Runtime/BP_Relic_N037.uasset": "9eaef04cfb5e134c69ab97d73842278df31a69f6579247ac4895c0e6a06ad8b6",
-    "Content/Game/Objects/Items/Relics/Active/N077/Data/DA_Relic_N077.uasset": "e3a6aa129631738d43ae05970d48757349b2ae30d2e1167aaa3424de79106450",
+    "Content/Game/Objects/Items/Relics/Active/N077/Data/DA_Relic_N077.uasset": "b26a10ea0f6f0d8f9011d284f6faf9a58b68ea8ccb339d4142599df4bf844407",
     "Content/Game/Objects/Items/Relics/Active/N077/Runtime/BP_Relic_N077_Projectile.uasset": "073d31e8f609cfc44bc27b2e152d73f748fc022200f4255998f792eca61d80c6",
-    "Content/Game/Objects/Items/Relics/Active/N078/Data/DA_Relic_N078.uasset": "67b3a588dd4a1db065d053fb211c9e17370b73c2f9f52f8beff1cf2d25c8c0f0",
+    "Content/Game/Objects/Items/Relics/Active/N078/Data/DA_Relic_N078.uasset": "3863279aef88f2e503e708e7e01b55f8469dc5bb661d48e1d87cd644b7522f20",
     "Content/Game/Objects/Items/Relics/Active/N078/Runtime/BP_Relic_N078.uasset": "9cdf1bbbd9bba652e975bb2888ea1e0842dad924c740c6a6b9b414a87bf962ab",
-    "Content/Game/Objects/Items/Relics/Active/N079/Data/DA_Relic_N079.uasset": "e85e212cab08cb2a4ee876ddc1657934d0779e89b4d4166ceff6f44900087957",
+    "Content/Game/Objects/Items/Relics/Active/N079/Data/DA_Relic_N079.uasset": "24d066090bd79a38ec0dfec557f99f1f55985747cf8e9ec742e9db9a25ea4380",
     "Content/Game/Objects/Items/Relics/Active/N079/Runtime/BP_Relic_N079_Projectile.uasset": "30f23f24152d9e66210af2478b45c91a3367c641983c70204361da0ae4a1d5aa",
-    "Content/Game/Objects/Items/Relics/Active/N080/Data/DA_Relic_N080.uasset": "3a8a932f44e78b35f5b944975e995b9a758b6671d6acefee257348ce21fc6e64",
+    "Content/Game/Objects/Items/Relics/Active/N080/Data/DA_Relic_N080.uasset": "cede190787cc9b5e6b976087a1e622d129a1665f679733bf0e0e230402896293",
     "Content/Game/Objects/Items/Relics/Active/N080/Runtime/BP_Relic_N080.uasset": "cf71e2ab522a71496eda92f98bb11c32f7fbe3a5179a7315ea0b771af2c42d19",
-    "Content/Game/Objects/Items/Relics/Active/N081/Data/DA_Relic_N081.uasset": "e1df9439375d4fde77c56f83b12ec74cb167cac5dce956d9f83f15687a7f9ec0",
+    "Content/Game/Objects/Items/Relics/Active/N081/Data/DA_Relic_N081.uasset": "62b2046100ad1ae8e36437a5bee721824ca78299531fba1b7f35c709a9932a73",
     "Content/Game/Objects/Items/Relics/Active/N081/Runtime/BP_Relic_N081.uasset": "71cdd87a5ac9eecd136ac45cc140ee375855b816f0182e6a4ac46376007f7402",
-    "Content/Game/Objects/Items/Relics/Active/N082/Data/DA_Relic_N082.uasset": "5d80d453ea0b2b0affb2a82dd1e64e5a247273893c7732ce4d34cc6bda75016f",
+    "Content/Game/Objects/Items/Relics/Active/N082/Data/DA_Relic_N082.uasset": "8123a8a4556f66ce99d2ba9542c1bd974ae8585dd421e7f5c9a0b11cbe783820",
     "Content/Game/Objects/Items/Relics/Active/N082/Runtime/BP_Relic_N082.uasset": "37123d4d8a711aef8c79863183858076f7ab16ee5662c0d83c29c16c4252c593",
-    "Content/Game/Objects/Items/Relics/Active/N083/Data/DA_Relic_N083.uasset": "2d288c43e198fcd2a6511db5d904b8159f6a132633f48082874dd095e1920c64",
+    "Content/Game/Objects/Items/Relics/Active/N083/Data/DA_Relic_N083.uasset": "362de1268261b1d0e8358ca18674ea6354a91c492a22829f27acc2f6fd614fa1",
     "Content/Game/Objects/Items/Relics/Active/N083/Runtime/BP_Relic_N083.uasset": "831753427bd552f945200b50b5b5f9059f3fec19b4a940b592a92db930c72ee3",
-    "Content/Game/Objects/Items/Relics/Active/N084/Data/DA_Relic_N084.uasset": "fa1cd2f7a233b6dac3b94a47b71f52056f6db66ce969c3fbbd32acd0f06b9665",
+    "Content/Game/Objects/Items/Relics/Active/N084/Data/DA_Relic_N084.uasset": "775fe881533829a82c5bb74f946556eabe90e9c1e9efe3928246ddcc8c7cf5af",
     "Content/Game/Objects/Items/Relics/Active/N084/Runtime/BP_Relic_N084.uasset": "2a00f192a5350e8a2d8ec13cc3e8963d9228397e9a28121c70debfcee137f10d",
-    "Content/Game/Objects/Items/Relics/Active/N101/Data/DA_Relic_N101.uasset": "a8f450bc51a856654ff10d0557d79049446b91a5c7150f4fe627d453ebc1d3c0",
+    "Content/Game/Objects/Items/Relics/Active/N101/Data/DA_Relic_N101.uasset": "eca5e08255bb52ca156f4125e4cdc6a3df83ea37d347a3aaa5062cc635f1b967",
     "Content/Game/Objects/Items/Relics/Active/N101/Runtime/BP_Relic_N101_Projectile.uasset": "31f3aeb8d7e1bd17a043c1b02b24ce7c8f35ebe51a5f7ef0060b3589498c6125",
-    "Content/Game/Objects/Items/Relics/Active/N102/Data/DA_Relic_N102.uasset": "1e2212e31369f223cc416d023e9791e0990aa5062ccf842fe70222c5ea581947",
+    "Content/Game/Objects/Items/Relics/Active/N102/Data/DA_Relic_N102.uasset": "680ab938ed3acd8e258fa9a414cf2e0915f7b01db2d9f67ef16e03a388ca05e4",
     "Content/Game/Objects/Items/Relics/Active/N102/Runtime/BP_Relic_N102.uasset": "6e40deb889b9114348783dfc72de05571a88843364ff8eaeae4887853066f3bd",
-    "Content/Game/Objects/Items/Relics/Active/N103/Data/DA_Relic_N103.uasset": "768b2b4772dea507e7eaf7e3568d5110cfb89e63dd19740f2f31202051205a75",
+    "Content/Game/Objects/Items/Relics/Active/N103/Data/DA_Relic_N103.uasset": "ba093c7619d605603d8657c4da65fc3ce6260783f8251113ccf8710659990ff4",
     "Content/Game/Objects/Items/Relics/Active/N103/Runtime/BP_Relic_N103_Projectile.uasset": "838356d07c23a74b166e7fb1609007c36dd12898c75290fb5ac1c2e0ab74fbd2",
-    "Content/Game/Objects/Items/Relics/Active/N104/Data/DA_Relic_N104.uasset": "01ec3eab36b9dba0d1ba09c9d65065b26936efdbc00a7716ab3513dae51081b2",
+    "Content/Game/Objects/Items/Relics/Active/N104/Data/DA_Relic_N104.uasset": "870c3265abaa7a80f2de03c2a0f0c5f778f0d14d92e60d452c22a410ae7594c2",
     "Content/Game/Objects/Items/Relics/Active/N104/Runtime/BP_Relic_N104.uasset": "2db6169402e54e5cdfe9d3f6de07335f6c0adebf255430e57301e0ce385c2ca8",
-    "Content/Game/Objects/Items/Relics/Active/N105/Data/DA_Relic_N105.uasset": "a09fe55eaaa20b838d466ec74b1328a1b881bbbf6c593e2b26b6dbcf198cfaa3",
+    "Content/Game/Objects/Items/Relics/Active/N105/Data/DA_Relic_N105.uasset": "d7550ac8aae1ff7a4608a9568ffcaf1b89de1b45fd9bddee9a59ed8277e70ca3",
     "Content/Game/Objects/Items/Relics/Active/N105/Runtime/BP_Relic_N105_Projectile.uasset": "16cf51eaddca6825b25041ead255dbd6c060b04f95c94fda549b956bf7e83aef",
-    "Content/Game/Objects/Items/Relics/Active/N106/Data/DA_Relic_N106.uasset": "5afbba14f85c256ed4e4c684bca31ba12a5d04ff07cec1b596fefb6838eb565c",
+    "Content/Game/Objects/Items/Relics/Active/N106/Data/DA_Relic_N106.uasset": "33338b9d6cc10e5dfafc6abfe588d7e420db406703235d9e2108051b2d650ea6",
     "Content/Game/Objects/Items/Relics/Active/N106/Runtime/BP_Relic_N106.uasset": "23d08bfadca661fb4c73660561f9532b989e1893e92f889520e7a8a5d8f0ca45",
-    "Content/Game/Objects/Items/Relics/Active/N107/Data/DA_Relic_N107.uasset": "66df0104b888751ed44da3750cc660413d4dbba225ee46b05fb8458523a6f9fd",
+    "Content/Game/Objects/Items/Relics/Active/N107/Data/DA_Relic_N107.uasset": "c2dbc3c51f09895cd738c671c19341f9e976e83c1bc7e7a3ad6639bbedab668c",
     "Content/Game/Objects/Items/Relics/Active/N107/Runtime/BP_Relic_N107.uasset": "fb4eb947c8582ca81ab1699a16354b881943dc9cc7de4ddda540424e50aab319",
-    "Content/Game/Objects/Items/Relics/Active/N108/Data/DA_Relic_N108.uasset": "525facfa23ec002269d3c017dbe8b90d616b353fe97a6444df2c38484f59826b",
+    "Content/Game/Objects/Items/Relics/Active/N108/Data/DA_Relic_N108.uasset": "4097e567546ca87155da14008731f043ea1156fc64716298a15121be23b8964b",
     "Content/Game/Objects/Items/Relics/Active/N108/Runtime/BP_Relic_N108.uasset": "d22101026595ccb1fc0174a23c872ff397206feda9648dea79d1ee30b4c64beb",
-    "Content/Game/Objects/Items/Relics/Active/N109/Data/DA_Relic_N109.uasset": "c4e8719f90fb1b9fe5c21a931221a0211210ca623dab00a513ec7a9fc298f1b5",
+    "Content/Game/Objects/Items/Relics/Active/N109/Data/DA_Relic_N109.uasset": "5469dc09352ce902344e226836b5bacc413cdab18bfa37c6ab65177b175b66df",
     "Content/Game/Objects/Items/Relics/Active/N109/Runtime/BP_Relic_N109.uasset": "ed3bf644a42dd55d7c9364f42a3bdcf780a6782a264ab11cd455f2dbc7c835ef",
-    "Content/Game/Objects/Items/Relics/Active/N119/Data/DA_Relic_N119.uasset": "e7ab99a6de6c3be25b1051ae2773033afe782079bde474758c5258eb0f5b9d83",
+    "Content/Game/Objects/Items/Relics/Active/N119/Data/DA_Relic_N119.uasset": "914f82cf9262503a06a49301c85130cee235f81472568d9f2213ebd0a18d85ce",
     "Content/Game/Objects/Items/Relics/Active/N119/Runtime/BP_Relic_N119.uasset": "5c75403fef66287644bf1b096fee6d1f36bb02b53034876298183e2318c5b16d",
-    "Content/Game/Objects/Items/Relics/Active/N120/Data/DA_Relic_N120.uasset": "5f9b16ada1648cdedc47754c3514f67e1de1f87c1cf292e4a08073934157c21c",
+    "Content/Game/Objects/Items/Relics/Active/N120/Data/DA_Relic_N120.uasset": "044774eeac04e40683fce697372b69ac4a369ae6e352d498cec0dc7967c02952",
     "Content/Game/Objects/Items/Relics/Active/N120/Runtime/BP_Relic_N120.uasset": "ff3e68cd0b8dbc8f2549b813755ce2680675d14d3e669dc5520ab0ea5c6e1e71",
-    "Content/Game/Objects/Items/Relics/Active/N121/Data/DA_Relic_N121.uasset": "4b139001d829a548dfb1e271075ad85a6448b9f8950450a239e352c5b0d83ecb",
+    "Content/Game/Objects/Items/Relics/Active/N121/Data/DA_Relic_N121.uasset": "13b4b9cb24972d4f492e789403673e84c1b799bc01e80a51d8a6bb96d43b9613",
     "Content/Game/Objects/Items/Relics/Active/N121/Runtime/BP_Relic_N121_Projectile.uasset": "a1d5b7794358c14867c045d92b8358fd78077fe75c4f9469da59e9853cc5020e",
-    "Content/Game/Objects/Items/Relics/Active/N127/Data/DA_Relic_N127.uasset": "3c99ebec7b32ff8ed1b3d6d202d4818f55f498a87af34f4baa3a28d9e6076a90",
+    "Content/Game/Objects/Items/Relics/Active/N127/Data/DA_Relic_N127.uasset": "444c61b995fc9a80d1e8bbbfa0e526c0edc3dae495204b69e761ea2ba95322d7",
     "Content/Game/Objects/Items/Relics/Active/N127/Runtime/BP_Relic_N127.uasset": "0c77ce1f33680ede8ceeedcdeba5d50bb17554115b196a793b6b05946ebba405",
-    "Content/Game/Objects/Items/Relics/Active/N131/Data/DA_Relic_N131.uasset": "3147be47796bb447ddb3855b6e08ac4455642f723dd4ffe1eda94a5575009cd8",
+    "Content/Game/Objects/Items/Relics/Active/N131/Data/DA_Relic_N131.uasset": "7e1f191c42a1da2e9807abfda14b0e5f614774c8a09056fd48703b7a03286176",
     "Content/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131.uasset": "7cd0491d9d8e6afe4bdc82753b8300f745f484ad3745273977d486e17ff73e53",
     "Content/Game/Objects/Items/Relics/Active/N131/Runtime/BP_Relic_N131_Projectile.uasset": "552ec2370c701d9366fc3ea6b47a4df238f5ddd648605c671d26882b09243ee2",
-    "Content/Game/Objects/Items/Relics/Passive/N001/Data/DA_Relic_N001.uasset": "1aaa464dc69f6184b814d54ff2cd6a76c854ee54281a5ae401653d5f974510f1",
+    "Content/Game/Objects/Items/Relics/Passive/N001/Data/DA_Relic_N001.uasset": "fb78e615765bcce79c60a26ac337e39e64893386065fa117eaf79f816d144fcd",
     "Content/Game/Objects/Items/Relics/Passive/N001/Runtime/BP_Relic_N001.uasset": "f9ae34533ceade2f14b07a07440909aee9c326767db6abc9c623e7da09d738a7",
-    "Content/Game/Objects/Items/Relics/Passive/N002/Data/DA_Relic_N002.uasset": "63eb8777cade5d7f70e2ec392843c293f6deffdf023c8ea904be144140b5a23e",
+    "Content/Game/Objects/Items/Relics/Passive/N002/Data/DA_Relic_N002.uasset": "b84b5b0f7bc8a4acf9bd58fb0abb11531c4b306a8ebefe5962ea3fdcd5b93cd7",
     "Content/Game/Objects/Items/Relics/Passive/N002/Runtime/BP_Relic_N002.uasset": "a05fd93be0a44b3a00614a114aaf908bc78f202bcbeaaba38e56ea4fd02a94b9",
-    "Content/Game/Objects/Items/Relics/Passive/N003/Data/DA_Relic_N003.uasset": "2ee1b04db2c8964fa3f0f6012f96798468452a63c5fad11a94b7504c1de169ac",
+    "Content/Game/Objects/Items/Relics/Passive/N003/Data/DA_Relic_N003.uasset": "a52cd1907bc51d19d68fa841d13005d9d006de6f1a87190a32bfc2739981a69b",
     "Content/Game/Objects/Items/Relics/Passive/N003/Runtime/BP_Relic_N003.uasset": "a679468c8c0d36ff212a5544172c6a92265b78a564dfc94a582ea51f3ea9eaa2",
-    "Content/Game/Objects/Items/Relics/Passive/N005/Data/DA_Relic_N005.uasset": "62933a7f9a42c99eebaaa1e1d152e24afa5733e4b4fd7c23de96ae947df46453",
+    "Content/Game/Objects/Items/Relics/Passive/N005/Data/DA_Relic_N005.uasset": "a51c972e8ab164a982579ba509fd46c26f3f5e106d7235566c663a6607e97f00",
     "Content/Game/Objects/Items/Relics/Passive/N005/Runtime/BP_Relic_N005.uasset": "c7f03fb62145784981833b421a12b899d75f1bd2c3755e65bd00482a227b40d0",
-    "Content/Game/Objects/Items/Relics/Passive/N006/Data/DA_Relic_N006.uasset": "debf2bbfc2e8a5a948732e5924e63df1683e109fc64c93a9c3b6727a59e258f4",
+    "Content/Game/Objects/Items/Relics/Passive/N006/Data/DA_Relic_N006.uasset": "26b72ffc066d17e2f0524a22f6da2402ef9682e4ecd573fba1a7a52381236642",
     "Content/Game/Objects/Items/Relics/Passive/N006/Runtime/BP_Relic_N006.uasset": "404eaf1361874ae7842d7977d8e790677460804f8666447cd2a3c0d8e254c3b4",
-    "Content/Game/Objects/Items/Relics/Passive/N007/Data/DA_Relic_N007.uasset": "8cf29f0c622844fa5702463cdb9902e6b133e4fbfc9ce701db32837a88a35ab8",
+    "Content/Game/Objects/Items/Relics/Passive/N007/Data/DA_Relic_N007.uasset": "fd9faf2785f343963e0f3245b154026d03d5c04606797fa01992b2eb1b735898",
     "Content/Game/Objects/Items/Relics/Passive/N007/Runtime/BP_Relic_N007.uasset": "a787b11b0393bea843c0a39c88e69080d8228540d6edadc700e4907ae082c0c8",
     "Content/Game/Objects/Items/Relics/Passive/N007/Runtime/BP_Relic_N007_Set.uasset": "ce89e4a71054fe3c27395cfd3162f600d88b708f7f0304b98d4536e6a7859081",
-    "Content/Game/Objects/Items/Relics/Passive/N008/Data/DA_Relic_N008.uasset": "15968b545bbe2fb35e71164032860db7fbf1f8025dba1b4febf1617f5989a222",
+    "Content/Game/Objects/Items/Relics/Passive/N008/Data/DA_Relic_N008.uasset": "a49c49c4c419c4418edc570b5bd642b05fb37e0f06aeae17622567ab8cc6c4f4",
     "Content/Game/Objects/Items/Relics/Passive/N008/Runtime/BP_Relic_N008.uasset": "153d84d6bd4f23ba119dd3dfeb69a073bac4a477e45c2a550265c70bbdf96464",
-    "Content/Game/Objects/Items/Relics/Passive/N010/Data/DA_Relic_N010.uasset": "ea7ef3d39725d21ac9eaa788b9abed093ae39ec654dbdbb2f4e7d60aedd05622",
+    "Content/Game/Objects/Items/Relics/Passive/N010/Data/DA_Relic_N010.uasset": "6155b59d549de74d6700e4d2eefbe54cba759ae11f480870439e9e485c5dd99f",
     "Content/Game/Objects/Items/Relics/Passive/N010/Runtime/BP_Relic_N010.uasset": "647265376ba2d5e48b919028918bb39502a0311dd3655d805e76844d183d39c9",
     "Content/Game/Objects/Items/Relics/Passive/N010/Runtime/BP_Relic_N010_Set.uasset": "2d43e79026d264da349d4461a73cbed405f0d33ed65a48dd6b86e0e03afc9666",
-    "Content/Game/Objects/Items/Relics/Passive/N011/Data/DA_Relic_N011.uasset": "ed7e500ec845f908f0854e90948a313e6f02e44c7f9a97c150c671c15009e4cb",
+    "Content/Game/Objects/Items/Relics/Passive/N011/Data/DA_Relic_N011.uasset": "d0bb4b82debc6c9bec6d75a8252a6d397e8a9c0c72cb7d853d9456af5bbb8e74",
     "Content/Game/Objects/Items/Relics/Passive/N011/Runtime/BP_Relic_N011.uasset": "4e2ede9dbe8791ec93f1eda20c886078678174f7efd4bc86af6eada42708720e",
-    "Content/Game/Objects/Items/Relics/Passive/N012/Data/DA_Relic_N012.uasset": "6e3ce8585b0c425aca3b9dc8e1d05143f70ccc6c875af2f6fbb9ebe50e92ce03",
+    "Content/Game/Objects/Items/Relics/Passive/N012/Data/DA_Relic_N012.uasset": "876ffd6b29d69c34add40e0db3d7f908774fbfaf23aba3b5c6f9957403eab6de",
     "Content/Game/Objects/Items/Relics/Passive/N012/Runtime/BP_Relic_N012.uasset": "bff53ec322796a4b85e14056e0ea20061f3e638d5ba17ccb21e1b2f556d7f8b0",
-    "Content/Game/Objects/Items/Relics/Passive/N013/Data/DA_Relic_N013.uasset": "1bfb553a9214e6c64cfd1182956b07abcb053113160fb28af57751d425057b82",
+    "Content/Game/Objects/Items/Relics/Passive/N013/Data/DA_Relic_N013.uasset": "288b17acb402f90ce335c54dfafc13ba1ed78e0a1511a66defc437861b357415",
     "Content/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013.uasset": "bee0afcbe162a2a13004b91ceda0a95f2d69e93299ce034af78aec8eed4ad192",
     "Content/Game/Objects/Items/Relics/Passive/N013/Runtime/BP_Relic_N013_Set.uasset": "c2015def5f92446110f708edcda4bb3e42af503ec66f8d711e0be3552a17c1e9",
-    "Content/Game/Objects/Items/Relics/Passive/N014/Data/DA_Relic_N014.uasset": "d5f08ae113afe80af2d214fe77b1c81c71d40066e48398c69ea7350b5e4a17fb",
+    "Content/Game/Objects/Items/Relics/Passive/N014/Data/DA_Relic_N014.uasset": "8a820424e4259c7dd0e3b992337e6f21552b08aa273c9f1d4c5bda5abd51d324",
     "Content/Game/Objects/Items/Relics/Passive/N014/Runtime/BP_Relic_N014.uasset": "e91dca905d6e2287ed06e74f040f7150d2fb7af5ecfda8f87a7f15f3008a0e3a",
-    "Content/Game/Objects/Items/Relics/Passive/N016/Data/DA_Relic_N016.uasset": "393e523cc8f14bf6e4149ad3280c313bee9512670b913ed7bea015b19bdfd3e8",
+    "Content/Game/Objects/Items/Relics/Passive/N016/Data/DA_Relic_N016.uasset": "46d3773572f0613f93a8cbd3333984b21d3b21c62791b8a35ca5a271c36ef158",
     "Content/Game/Objects/Items/Relics/Passive/N016/Runtime/BP_Relic_N016_Set.uasset": "d578c0e1592ee99efc779597e1b47cf0f35f3d493dad420a212a59a603f36a90",
-    "Content/Game/Objects/Items/Relics/Passive/N017/Data/DA_Relic_N017.uasset": "0825b2a80193819d7118868ebcd7d4460182c890e8170b68ca658eb14c29b158",
+    "Content/Game/Objects/Items/Relics/Passive/N017/Data/DA_Relic_N017.uasset": "43997f3b5dd4baf394886df850cdf2e144155f2e81aa58bd1e22a7f38b2026b0",
     "Content/Game/Objects/Items/Relics/Passive/N017/Runtime/BP_Relic_N017.uasset": "c5a67c8ed09a8d4fb150bf470a844b2e88746eda75b43e9d4c33f969230b8d2a",
-    "Content/Game/Objects/Items/Relics/Passive/N018/Data/DA_Relic_N018.uasset": "7a1e0ad242b343d84886ac0e319fb04b5d01eb4d7acfd287512ecde818c061a8",
+    "Content/Game/Objects/Items/Relics/Passive/N018/Data/DA_Relic_N018.uasset": "1937f7a815bda1cfd8a47ee14dd1a6742fb55d2a1a63640c6d1e5134fadf261b",
     "Content/Game/Objects/Items/Relics/Passive/N018/Runtime/BP_Relic_N018.uasset": "fa5fee9ffc63ec53c908d2ba415ac5e86d628628b1dc665f0e14ea6cd332adfd",
-    "Content/Game/Objects/Items/Relics/Passive/N019/Data/DA_Relic_N019.uasset": "d34f0f1256f9dba2202759248926ce0e4d269ee03ab35bfc5d586a9054e70130",
+    "Content/Game/Objects/Items/Relics/Passive/N019/Data/DA_Relic_N019.uasset": "41cbe8913e682a1c87c253e451bff33227f451dde745ab1ae0b28a14bde165f9",
     "Content/Game/Objects/Items/Relics/Passive/N019/Runtime/BP_Relic_N019.uasset": "4ec3a9a493f3e072c7b7111e1e4af8450a2b0cad159169fef2d7dd84f22dab88",
-    "Content/Game/Objects/Items/Relics/Passive/N020/Data/DA_Relic_N020.uasset": "aeb8628b7f055958cc99fd631c7c53f9e591b2a4564c0469ab5bb771c59409bb",
+    "Content/Game/Objects/Items/Relics/Passive/N020/Data/DA_Relic_N020.uasset": "5d3324dab1dc38f0206cbe760d0e787b46185f0b2fa084e043776baffb6152ce",
     "Content/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020.uasset": "caad523d8bc2b6e9316d351d85d7396c3c1366d50b0b6c1a9fdd77090a745708",
     "Content/Game/Objects/Items/Relics/Passive/N020/Runtime/BP_Relic_N020_Set.uasset": "6f846953554de39f294a4fa3c2f3ac3bf12288047c4447ac9e3242fb1bad5ead",
-    "Content/Game/Objects/Items/Relics/Passive/N021/Data/DA_Relic_N021.uasset": "afbccae792d5f95cc395eb7c7c473027a1c2ca0dab5993d8a5e45b0ab9999c55",
+    "Content/Game/Objects/Items/Relics/Passive/N021/Data/DA_Relic_N021.uasset": "8df801f41a1ded94420df52d5af84cdb5c0145929a63d13387bc0c5c28a31bfe",
     "Content/Game/Objects/Items/Relics/Passive/N021/Runtime/BP_Relic_N021.uasset": "389ae3fbd6cb78bfb331bb6a7ea3961bf02bacf0f6afd1be7d79c69f20faa565",
-    "Content/Game/Objects/Items/Relics/Passive/N022/Data/DA_Relic_N022.uasset": "e0528ae2d03669144a327406d8dfe941c4c6be51db99f38e0bf1ab4b73764301",
+    "Content/Game/Objects/Items/Relics/Passive/N022/Data/DA_Relic_N022.uasset": "e8492224268686f486bffc700b55c96c62ceef98784a14a60ea0fd63dcbda5d9",
     "Content/Game/Objects/Items/Relics/Passive/N022/Runtime/BP_Relic_N022.uasset": "5a37d2eff5ec4c5fbb167fa816ccdf6fd63977e3533b7c9ee32c0257bcba0bae",
-    "Content/Game/Objects/Items/Relics/Passive/N024/Data/DA_Relic_N024.uasset": "162dde443f519cf89bd0ed9c28d1edaa0f514eac12cabffc2c9a2d09da0b63ad",
+    "Content/Game/Objects/Items/Relics/Passive/N024/Data/DA_Relic_N024.uasset": "8fa6b5087441480fc5631d8d57b2e09defa2c33cadfb4e5877c84a8d4c936b77",
     "Content/Game/Objects/Items/Relics/Passive/N024/Runtime/BP_Relic_N024.uasset": "da1c03ee078d1a2a3808cdf9c5d4083ea18c43a4ef79c64776aa0a58b3e59089",
     "Content/Game/Objects/Items/Relics/Passive/N024/Runtime/BP_Relic_N024_Set.uasset": "2a8d5c042daa14a0c36cd2d856cd91b85ad672a972e5dec7a5e385a1bff060f3",
-    "Content/Game/Objects/Items/Relics/Passive/N025/Data/DA_Relic_N025.uasset": "86957abca22ab9c1b0b7256b387d477601843000660b846255ab2d23ec287b0f",
+    "Content/Game/Objects/Items/Relics/Passive/N025/Data/DA_Relic_N025.uasset": "32b8976adb3a5c5b4797846817ac09cb4df17b3e8f95aefba1d1234d0cafe335",
     "Content/Game/Objects/Items/Relics/Passive/N025/Runtime/BP_Relic_N025.uasset": "f69a34637133dd51f93bad1ef5c331424b1874f475d44062e0e0ede1895ee9a5",
-    "Content/Game/Objects/Items/Relics/Passive/N026/Data/DA_Relic_N026.uasset": "fa30d3b9be2405eed215b8b152f8874d655f2409bdebc0343c5841fe8e0ad0cd",
+    "Content/Game/Objects/Items/Relics/Passive/N026/Data/DA_Relic_N026.uasset": "b89d2762770b04a804a697b6b91f1c975c571648b02edb74b22ca4f624a96531",
     "Content/Game/Objects/Items/Relics/Passive/N026/Runtime/BP_Relic_N026.uasset": "0181fd997a2d5f01092793b6877da3bdedf546028c4e1968693aa9727d90f791",
-    "Content/Game/Objects/Items/Relics/Passive/N027/Data/DA_Relic_N027.uasset": "8292ffb47ddb072227c439287b380872fa9c488ad234bdae82baa1d132a601f2",
+    "Content/Game/Objects/Items/Relics/Passive/N027/Data/DA_Relic_N027.uasset": "f9dbd29417f84546653d95e47e38a6979309d5cd40da5cef8eda0c54427f3a49",
     "Content/Game/Objects/Items/Relics/Passive/N027/Runtime/BP_Relic_N027.uasset": "a08da9d6004b32275aee7d2e4d1230b23473ef4fccb21e58c6f749547ad73d09",
-    "Content/Game/Objects/Items/Relics/Passive/N028/Data/DA_Relic_N028.uasset": "57e87982452bb5b651d40bb544133001f19fba2f2422441a0bc2c13da5856375",
+    "Content/Game/Objects/Items/Relics/Passive/N028/Data/DA_Relic_N028.uasset": "3764beecda413a0b87edd770219a93e3e9864ea2550acc7198fb24d184b22b09",
     "Content/Game/Objects/Items/Relics/Passive/N028/Runtime/BP_Relic_N028.uasset": "5b198c5b8f8e92aeb6ef38b3a8e0c4fff7d6762f6314c285b5ca98d12a2a0858",
     "Content/Game/Objects/Items/Relics/Passive/N028/Runtime/BP_Relic_N028_Set.uasset": "414c6872801f0eee069f1e3b07e79ac1e0f4471b590eecebb935be16979a2279",
     "Content/Game/Objects/Items/Relics/Passive/N028/Runtime/BP_Relic_N028_Set_Projectile.uasset": "540d4660186d367d00f9fcba59d1c551cab40b8ec034e134d60f0b20554b4f42",
-    "Content/Game/Objects/Items/Relics/Passive/N029/Data/DA_Relic_N029.uasset": "a1c88724b4e9ebcbec9380447b418e0b35186c22895579743b1274603b568564",
+    "Content/Game/Objects/Items/Relics/Passive/N029/Data/DA_Relic_N029.uasset": "4d302e8613196c5fa4bdabad57ed9deb926f893c5dd307f8e731c5d8e13dc7e8",
     "Content/Game/Objects/Items/Relics/Passive/N029/Runtime/BP_Relic_N029.uasset": "dfa2f47a2844b30598aac03b40bfc6bc7652cde622b4aab87d58c783aa6adde1",
-    "Content/Game/Objects/Items/Relics/Passive/N030/Data/DA_Relic_N030.uasset": "4fc803667e8de44c0a86fa251f9504914676d83f7d5784a3df9afee015a7bc69",
+    "Content/Game/Objects/Items/Relics/Passive/N030/Data/DA_Relic_N030.uasset": "479077064f55e55f27248552297db45ecf07752edc525d0bbc26b476e609ae24",
     "Content/Game/Objects/Items/Relics/Passive/N030/Runtime/BP_Relic_N030_Projectile.uasset": "13144c67520a2667ad6380c8e06c4f568c91e5db1a528b69a18d2a0fc2ce1fef",
-    "Content/Game/Objects/Items/Relics/Passive/N031/Data/DA_Relic_N031.uasset": "2548725baf83d20ef109690879d641edf484054a7079cb4732e33cfa607a0477",
+    "Content/Game/Objects/Items/Relics/Passive/N031/Data/DA_Relic_N031.uasset": "5af2dbbd343d1546555d2dd68454c4d0e4a9fddef01817863313e7ccb0c48fc9",
     "Content/Game/Objects/Items/Relics/Passive/N031/Runtime/BP_Relic_N031.uasset": "6f0f8dedd876dcabdaa30b7857980c5e04e654f9adeb05d2d22e351df40358e5",
-    "Content/Game/Objects/Items/Relics/Passive/N032/Data/DA_Relic_N032.uasset": "29382fc2f7944b9ae74537dbc52ba7b4ffff92b79c5487943b8fdbcd70e4200f",
+    "Content/Game/Objects/Items/Relics/Passive/N032/Data/DA_Relic_N032.uasset": "17513a285be17ace49a64bd2a938a9a8e43f92edef0d4be2a508eabbca9e0209",
     "Content/Game/Objects/Items/Relics/Passive/N032/Runtime/BP_Relic_N032_Projectile.uasset": "b209af8f542a98e2112efd11db8b405fdca9ba89b41d4eec105e5d0911d15420",
-    "Content/Game/Objects/Items/Relics/Passive/N033/Data/DA_Relic_N033.uasset": "395c8ad437bc9036d44f922514764cdad048d1d8f2bcd21da255e54d78cb40e0",
+    "Content/Game/Objects/Items/Relics/Passive/N033/Data/DA_Relic_N033.uasset": "332e9d7c5782bcdfa1b739d29da241892ca1c6a291717a8599279629445522eb",
     "Content/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033.uasset": "12943d005a3648a476b7bb38e8ee6230acb34b5f80685816c7434f222469664c",
     "Content/Game/Objects/Items/Relics/Passive/N033/Runtime/BP_Relic_N033_Set.uasset": "df8dfa9ad37437a6116a27e7cf6a033c36df2d156c8575b41d1e37647f24f691",
-    "Content/Game/Objects/Items/Relics/Passive/N034/Data/DA_Relic_N034.uasset": "f4657190989b0c887feb5978f424d24c91a45a49984f9f6f76e90a81b98488d3",
-    "Content/Game/Objects/Items/Relics/Passive/N035/Data/DA_Relic_N035.uasset": "5a8f392332ae4efe9ae6e80b439f9462b3c8f68767eeaf80ca17458cc80bb161",
+    "Content/Game/Objects/Items/Relics/Passive/N034/Data/DA_Relic_N034.uasset": "647fc6ad815a9183604dfffb26512d4f4671a31a39e36f8a81ba02a9bc482077",
+    "Content/Game/Objects/Items/Relics/Passive/N035/Data/DA_Relic_N035.uasset": "9da81fb44f31a1f070964b6ff44050c99a8d56de07242417f292dea99672ea3f",
     "Content/Game/Objects/Items/Relics/Passive/N035/Runtime/BP_Relic_N035.uasset": "2813b08f5bbe5b36b892b178cab6108257475d40e25af6087b39584a8fa84eb7",
-    "Content/Game/Objects/Items/Relics/Passive/N036/Data/DA_Relic_N036.uasset": "5782dd39e8b1b824fc66dd62d126f8dcc28cf02722e6c272120c38727991bca3",
+    "Content/Game/Objects/Items/Relics/Passive/N036/Data/DA_Relic_N036.uasset": "a7b1fd198fc046516795dd9dddc8a50c9b1da10ea04df65f0b3e6c3385804d8f",
     "Content/Game/Objects/Items/Relics/Passive/N036/Runtime/BP_Relic_N036.uasset": "a8d1bd4c64e17b176c5153d3d07b8fb64b66d1ae0e921a6cdea9c6b40a29bf47",
-    "Content/Game/Objects/Items/Relics/Passive/N038/Data/DA_Relic_N038.uasset": "d0a8fd8372ae52e9464832579b8f9708bf14637296ea2e8e08e3bcf882ff6421",
+    "Content/Game/Objects/Items/Relics/Passive/N038/Data/DA_Relic_N038.uasset": "640fb732598ad7208266dd7d25f87870373a831648cb4013c0acf1e206a07467",
     "Content/Game/Objects/Items/Relics/Passive/N038/Runtime/BP_Relic_N038.uasset": "4bde43da1ee3f1858a67d121fa5c71ef14376043b5cae494fa17e1683e2fd122",
     "Content/Game/Objects/Items/Relics/Passive/N038/Runtime/BP_Relic_N038_Set.uasset": "748e41234a9b5014be0b70f073c6d19ebe549397050f0e5b7025db8bac3b5b50",
-    "Content/Game/Objects/Items/Relics/Passive/N039/Data/DA_Relic_N039.uasset": "e73091b5545d0a80f1bb19ad59a5cc151424dc4c24bc0ecd015e4d0d608019e9",
+    "Content/Game/Objects/Items/Relics/Passive/N039/Data/DA_Relic_N039.uasset": "acf87de0b135eda32432fdbc7fd048edb8eee129d2b747269c3c6b31b7aa3217",
     "Content/Game/Objects/Items/Relics/Passive/N039/Runtime/BP_Relic_N039.uasset": "bf21bb5c60ae143d28610ce56a4a50bc384fb3bdd9fdadcde5c87dd1862b877e",
-    "Content/Game/Objects/Items/Relics/Passive/N040/Data/DA_Relic_N040.uasset": "eb1a8a0d713629c3d486917eb63b871182b949d069047ef64715a554f9fa6628",
+    "Content/Game/Objects/Items/Relics/Passive/N040/Data/DA_Relic_N040.uasset": "0566f3e31262d604f7cf0639a61859820a1ee25bd30ca9d8e6a0e782ccc79cfb",
     "Content/Game/Objects/Items/Relics/Passive/N040/Runtime/BP_Relic_N040.uasset": "5ad224836d18df47c2e4b4d32423b6cd4604d65ba46cdb4fb54b4a103ef42f87",
-    "Content/Game/Objects/Items/Relics/Passive/N041/Data/DA_Relic_N041.uasset": "65deffbe55334152dc54ee64333c8b3240234fd955631c3127a2dcd62a20391c",
+    "Content/Game/Objects/Items/Relics/Passive/N041/Data/DA_Relic_N041.uasset": "7aa8b1fa1d3a28fd16dcafd2f12747451811c9b4854f3a4ad7ca0a2c4241d7d6",
     "Content/Game/Objects/Items/Relics/Passive/N041/Runtime/BP_Relic_N041.uasset": "a1983496c4cc85965d2bced9afddb8b2efd0a120f7d215c0725819f8de805fdc",
-    "Content/Game/Objects/Items/Relics/Passive/N042/Data/DA_Relic_N042.uasset": "f2885bed41b55630e616a5c739d4351fffc46eb2a9df0a0b93b644d3a5bbfdfd",
+    "Content/Game/Objects/Items/Relics/Passive/N042/Data/DA_Relic_N042.uasset": "ac31760e7ca0ca53ff271d45242bbc80c11b9b798cd3e22f8e8d2130539d9820",
     "Content/Game/Objects/Items/Relics/Passive/N042/Runtime/BP_Relic_N042.uasset": "97d0a940eb2a95093d6d6513ee7dd32cd5633cdbb1e7a961b13355d5aa2cdab8",
-    "Content/Game/Objects/Items/Relics/Passive/N043/Data/DA_Relic_N043.uasset": "58446afcb38f243d43500de5865eb6fb5094ec58b9390fb108ac5ea568af8c74",
-    "Content/Game/Objects/Items/Relics/Passive/N044/Data/DA_Relic_N044.uasset": "840f74cc800ed221db5b723c70e5911e81f8e5cfbed3c545156a4f1a5b6b6b53",
-    "Content/Game/Objects/Items/Relics/Passive/N045/Data/DA_Relic_N045.uasset": "1d1d2c018c503142347d7e549837b2fd61c61f478a9a578b3a004797f44c30d7",
-    "Content/Game/Objects/Items/Relics/Passive/N046/Data/DA_Relic_N046.uasset": "11c341baf71e307290bc993a952f8297422bd10f6f3b7b66a00451b47f84dc6e",
-    "Content/Game/Objects/Items/Relics/Passive/N047/Data/DA_Relic_N047.uasset": "3de5e8bb6450344331d87a28e9d7a8068e50ef2de85a1905acbb3128d2eeb2f1",
-    "Content/Game/Objects/Items/Relics/Passive/N048/Data/DA_Relic_N048.uasset": "711dbeed1061d0e43ebd0ab1446ca8b3e297405e41160a0c0864dd61e97a022b",
-    "Content/Game/Objects/Items/Relics/Passive/N049/Data/DA_Relic_N049.uasset": "653730c925cc6dbab8147ec209316df88af3739319836ce5fef307403e1997af",
-    "Content/Game/Objects/Items/Relics/Passive/N050/Data/DA_Relic_N050.uasset": "ab8ea91617a964e253161a615da33c0573bbb808058d2bfa5bca5bbdca45b216",
+    "Content/Game/Objects/Items/Relics/Passive/N043/Data/DA_Relic_N043.uasset": "70b6a79d82ad54f4638eb66d3c5e6547ea3d110d1d1d88c0d6611374055c794b",
+    "Content/Game/Objects/Items/Relics/Passive/N044/Data/DA_Relic_N044.uasset": "88c8570f8e534f94fd2c7672d67dfc6a89d720d3f2c494bcda16705ef0cb0471",
+    "Content/Game/Objects/Items/Relics/Passive/N045/Data/DA_Relic_N045.uasset": "db8479d32623933522862bd1db5711371889661a115cb2d2b11f7a4f28861e01",
+    "Content/Game/Objects/Items/Relics/Passive/N046/Data/DA_Relic_N046.uasset": "059f4562b49925ea991bddbf0f5164481861ec147c1c537a5316ba3c0aa325bc",
+    "Content/Game/Objects/Items/Relics/Passive/N047/Data/DA_Relic_N047.uasset": "70f8d66547592fa1577b4db5b4f50afbba9d2ae539e430ca1a1155011dfcd73b",
+    "Content/Game/Objects/Items/Relics/Passive/N048/Data/DA_Relic_N048.uasset": "fbeaaf9d64fd74df3995a3a4b9a4096336e0a0c0b6200542568a8639320af1c1",
+    "Content/Game/Objects/Items/Relics/Passive/N049/Data/DA_Relic_N049.uasset": "9282e19371ea2afec8b0851920cfa22f8f42a6c2b9830c8f9bb2e6f54f126771",
+    "Content/Game/Objects/Items/Relics/Passive/N050/Data/DA_Relic_N050.uasset": "b5ed0db2525302242ccb697587c905bbcac62dbb8d95f5c1af22f65641c79c01",
     "Content/Game/Objects/Items/Relics/Passive/N050/Runtime/BP_Relic_N050.uasset": "ec8d354741e18655139733587676949cf8277c67ffd4f07c600cb5ce6ffdeb28",
-    "Content/Game/Objects/Items/Relics/Passive/N051/Data/DA_Relic_N051.uasset": "13ef1e63239ef8ae03c91bbd8cb86826d234109703d278d7ffe43b9f26931376",
+    "Content/Game/Objects/Items/Relics/Passive/N051/Data/DA_Relic_N051.uasset": "aaf1395ccec2012fbdeb8a49e52f59a12ba14499bc0c58470b9b9c3ced544887",
     "Content/Game/Objects/Items/Relics/Passive/N051/Runtime/BP_Relic_N051.uasset": "bb25d41266a9adc800d02da91a7409f5f67db3b5df8d932ac74dc89ad3379f47",
-    "Content/Game/Objects/Items/Relics/Passive/N052/Data/DA_Relic_N052.uasset": "e5308f723c5f440245945111a4dde6a40f454f9677dd24037983a01d26d93874",
+    "Content/Game/Objects/Items/Relics/Passive/N052/Data/DA_Relic_N052.uasset": "f80572a0d95da39e3a20340c911c0c65fd2d42ead9e68886241a52cc6b0250fc",
     "Content/Game/Objects/Items/Relics/Passive/N052/Runtime/BP_Relic_N052.uasset": "490bd25f01e082fbce29d35c7edd552a554f00d1ae10cf6ed3ba8cba99c41de4",
-    "Content/Game/Objects/Items/Relics/Passive/N053/Data/DA_Relic_N053.uasset": "7e8c82803cfc2acea1a6784cb01f73d6616cf9bcce0c2b3d117b224ab3af0767",
+    "Content/Game/Objects/Items/Relics/Passive/N053/Data/DA_Relic_N053.uasset": "5db3e8d560c50b948884e9c2f5068a59fa510e4df5e5a9934105e4955b6dfe09",
     "Content/Game/Objects/Items/Relics/Passive/N053/Runtime/BP_Relic_N053.uasset": "080567d49fa6c45190edbf4a72f2ebb68d858812bddbcf0ae801cbff8dd9213d",
-    "Content/Game/Objects/Items/Relics/Passive/N054/Data/DA_Relic_N054.uasset": "20f1107ab38cd607c26bad3e5837e9b0a486c9fd108e3a70ff036d0530f08af9",
+    "Content/Game/Objects/Items/Relics/Passive/N054/Data/DA_Relic_N054.uasset": "0e065fdd93e12e5b2bdac1aaa036290c44983f52f67b37cc1e683678b57094b2",
     "Content/Game/Objects/Items/Relics/Passive/N054/Runtime/BP_Relic_N054.uasset": "49bd812692455dc83f600b129f23bb68b93d33b76052a98d6e7d08345de0d8c8",
-    "Content/Game/Objects/Items/Relics/Passive/N055/Data/DA_Relic_N055.uasset": "5fbe196704d4beb99bdb895e8ee01f38e85d1def48ce12aecf5aa676657aca9f",
+    "Content/Game/Objects/Items/Relics/Passive/N055/Data/DA_Relic_N055.uasset": "8f5fad8c15abd22bc895846d52d0b543ae6812e5bd53d69e8cd07e64ec7ad99a",
     "Content/Game/Objects/Items/Relics/Passive/N055/Runtime/BP_Relic_N055.uasset": "db4602710af400f375b767ebfe38cd56de1fb95a7aeca58c651c8b65d4eb56d7",
-    "Content/Game/Objects/Items/Relics/Passive/N056/Data/DA_Relic_N056.uasset": "894ecd7db73e240ef8a66885481467c4ed412837a35548a109301e06f41dfaf8",
+    "Content/Game/Objects/Items/Relics/Passive/N056/Data/DA_Relic_N056.uasset": "19d4872c117a31d3bd249da256ee7b691c4ba70818de681f0076e10d0c38fa06",
     "Content/Game/Objects/Items/Relics/Passive/N056/Runtime/BP_Relic_N056.uasset": "1a4ef6b536996fae55618f004d114889aff93147fecd66fbbdc786b0f13425c8",
-    "Content/Game/Objects/Items/Relics/Passive/N057/Data/DA_Relic_N057.uasset": "4c8fbf23afa219a650ef0dd41ce455174d8da0bb75bd6533a0ef20433ec0f791",
+    "Content/Game/Objects/Items/Relics/Passive/N057/Data/DA_Relic_N057.uasset": "ffc628f155651dc7579e38ab60d117d6f6d37abeeaf42787a110a013e157539f",
     "Content/Game/Objects/Items/Relics/Passive/N057/Runtime/BP_Relic_N057.uasset": "ec45f92b919bf37510bcd6155529f5814ece0e713cc1faca11c891c939ae9f8f",
-    "Content/Game/Objects/Items/Relics/Passive/N058/Data/DA_Relic_N058.uasset": "a895d13aea306bf157dda59f1e375a382d8458c3985e1cf7849edeb780a32186",
+    "Content/Game/Objects/Items/Relics/Passive/N058/Data/DA_Relic_N058.uasset": "6fa81abb1e4e0b6af59f30db670bb4744ff57522327ee7d8e0ed06c322197c1b",
     "Content/Game/Objects/Items/Relics/Passive/N058/Runtime/BP_Relic_N058.uasset": "1e9cb1ae93a519e23fa1aeba6f25f925f50269cd097605eb3cf64f01abb7937e",
-    "Content/Game/Objects/Items/Relics/Passive/N059/Data/DA_Relic_N059.uasset": "74ddc8ad605541c1b3465cb5f2fa02ef7070f91712d8a2a3be06a6a9f66ec777",
+    "Content/Game/Objects/Items/Relics/Passive/N059/Data/DA_Relic_N059.uasset": "6e22fd92ef430981e24093021d68df20695298e6f98cf104d611068b9ee47b62",
     "Content/Game/Objects/Items/Relics/Passive/N059/Runtime/BP_Relic_N059_Projectile.uasset": "04807174db751d0cc085cf8560caaa7e447b458518d6f2ec8d11b4a792d88f31",
-    "Content/Game/Objects/Items/Relics/Passive/N060/Data/DA_Relic_N060.uasset": "9dd648b06cac24e205ca52e6544d5dfee23ffc47cf504c41e288e249cb0468b0",
+    "Content/Game/Objects/Items/Relics/Passive/N060/Data/DA_Relic_N060.uasset": "12b802cf99bf9ffad29278b3568eebac707d2af390af3b921a55ecac12c7b41d",
     "Content/Game/Objects/Items/Relics/Passive/N060/Runtime/BP_Relic_N060.uasset": "89ad591cada98b3b5be56da0aebb46b2b94266669847331589b9151fc467091b",
-    "Content/Game/Objects/Items/Relics/Passive/N061/Data/DA_Relic_N061.uasset": "4e1c74e2c5eb852b6f4605e3e2a07c1650315bb4a409be3bcf7d801523e21738",
+    "Content/Game/Objects/Items/Relics/Passive/N061/Data/DA_Relic_N061.uasset": "ac5331b679c40f86ab2ae17ff791bc2d69b5e09c2f00720aed0e0811404c9c5e",
     "Content/Game/Objects/Items/Relics/Passive/N061/Runtime/BP_Relic_N061.uasset": "d09e2acad7ec6d1544918918f8c5b731cf7f2d7f9ffc3afd427df5d555103e75",
-    "Content/Game/Objects/Items/Relics/Passive/N062/Data/DA_Relic_N062.uasset": "3e1e4f6f9aed65088385d02b4d16da562d6a25fa97a8b3171b6e42306261c340",
+    "Content/Game/Objects/Items/Relics/Passive/N062/Data/DA_Relic_N062.uasset": "6438e01e25dc5710f03683dd8a1fecda2355d822670173702fae8ab976291b7e",
     "Content/Game/Objects/Items/Relics/Passive/N062/Runtime/BP_Relic_N062.uasset": "2cd0a0f0a9cbdab737d5b58056dac22a8b6c7ca7a4510d30c7ff94a28ff7e4b9",
-    "Content/Game/Objects/Items/Relics/Passive/N063/Data/DA_Relic_N063.uasset": "4f9d806e56c94d8451d0ee8868dade89ca0aa670a85a0e197d55dc47f943b2ad",
+    "Content/Game/Objects/Items/Relics/Passive/N063/Data/DA_Relic_N063.uasset": "af000f37d36df243e0071d8421c41404c3412ec9ce094bbf439568fcf6aae775",
     "Content/Game/Objects/Items/Relics/Passive/N063/Runtime/BP_Relic_N063.uasset": "72f50ad9e4621c56a33f361e27ffc34fa60d16a52b38852b4e35fe04a1c5fb2b",
-    "Content/Game/Objects/Items/Relics/Passive/N064/Data/DA_Relic_N064.uasset": "5ad9baeef5319b114a8dc0527c0234ca2b3f03c1cab327b8d968f82d331210d7",
+    "Content/Game/Objects/Items/Relics/Passive/N064/Data/DA_Relic_N064.uasset": "cdd0b49532db3f2e3902cbca7f2723765e65be17b7b2f48ceba072fd21b70b5b",
     "Content/Game/Objects/Items/Relics/Passive/N064/Runtime/BP_Relic_N064.uasset": "51b389f9d555b544bc329492928c30b1a429a69771ed3d24a6870a679bd9b5d5",
-    "Content/Game/Objects/Items/Relics/Passive/N065/Data/DA_Relic_N065.uasset": "4cbc2811a65cc187b5a3c11289c99223a7954ba813aee9c74785dafc3d8d069a",
+    "Content/Game/Objects/Items/Relics/Passive/N065/Data/DA_Relic_N065.uasset": "28b06642f68564043180fa155b686393ed87ea73f4fc6129c8b29fef0d6b2237",
     "Content/Game/Objects/Items/Relics/Passive/N065/Runtime/BP_Relic_N065.uasset": "988c157a86245985e64bfc67c9d71c765ff7cda0cd7c980d5142dae5bc6797e8",
-    "Content/Game/Objects/Items/Relics/Passive/N066/Data/DA_Relic_N066.uasset": "cea774903009976cdd4bd371c1194a3816467c7067bd24068b362b92ada9634d",
+    "Content/Game/Objects/Items/Relics/Passive/N066/Data/DA_Relic_N066.uasset": "e1918af60ea938540d7ff4425fea48c2edac67b4c9d8bcd5484dbc67737aea15",
     "Content/Game/Objects/Items/Relics/Passive/N066/Runtime/BP_Relic_N066.uasset": "9c96e1c63b83ce8bc3271c03c67ae9d392f102e4fdc695480a26d5df64e82112",
-    "Content/Game/Objects/Items/Relics/Passive/N067/Data/DA_Relic_N067.uasset": "4296b0e9b0495add23bba11f510add8664257bb26d5e1cc00062cfa62f36b63b",
+    "Content/Game/Objects/Items/Relics/Passive/N067/Data/DA_Relic_N067.uasset": "a90cd2aa1a8c700eecc8beb8763eeace53e28f94eebacbf07f2791219738086c",
     "Content/Game/Objects/Items/Relics/Passive/N067/Runtime/BP_Relic_N067.uasset": "ff638e977ffa2a47ffca1730f0d276a2eddc1e63f6a7f0f3fbceefda60449625",
-    "Content/Game/Objects/Items/Relics/Passive/N068/Data/DA_Relic_N068.uasset": "c33f22ab3d0b6994339007a35a46e7104e4b194c89fd50528bcb5e9cd3e5c834",
+    "Content/Game/Objects/Items/Relics/Passive/N068/Data/DA_Relic_N068.uasset": "f9775c246db7dacccefd900a229d4cecb468d00b849677c1618e135c41f70075",
     "Content/Game/Objects/Items/Relics/Passive/N068/Runtime/BP_Relic_N068.uasset": "1dd368f2092a2ed00738c8694b5e9afb751e6a339e5a8bb60f5a20e41e6ab616",
-    "Content/Game/Objects/Items/Relics/Passive/N069/Data/DA_Relic_N069.uasset": "8f1b20c10f6f599ca20778124022028ce614f09c00844705e2e1e10421d536e4",
+    "Content/Game/Objects/Items/Relics/Passive/N069/Data/DA_Relic_N069.uasset": "b46fc54dbf143b9d0ab1608dcdfacdf35c563ab8ba4d1d7da432c0a16ce1aba6",
     "Content/Game/Objects/Items/Relics/Passive/N069/Runtime/BP_Relic_N069.uasset": "f51118a8d2458aa2784d1851ec771eec0ac682c87840094ee13c417a26da1309",
-    "Content/Game/Objects/Items/Relics/Passive/N070/Data/DA_Relic_N070.uasset": "0af800ac65fbc768ed481c3d767e543fd09090e792cf095f6164ff9fc69ea330",
+    "Content/Game/Objects/Items/Relics/Passive/N070/Data/DA_Relic_N070.uasset": "f331e115a32365b9e9f1d3a839ebc487905370a6b253bf01897612a18bebb58e",
     "Content/Game/Objects/Items/Relics/Passive/N070/Runtime/BP_Relic_N070.uasset": "6003d03748422563a1b224f6703f95e5d03d384d915e9a4d64e6f9ee8f080218",
-    "Content/Game/Objects/Items/Relics/Passive/N071/Data/DA_Relic_N071.uasset": "0aa2a9749df5b47dc0a9c07ba5ffe08d9e8219a59c3e1c6045819909c2f2ee66",
-    "Content/Game/Objects/Items/Relics/Passive/N072/Data/DA_Relic_N072.uasset": "1bdf8fa82c13c44a9332a8276f13fb2c58d8ed959af17d9b2627da6a197454ea",
+    "Content/Game/Objects/Items/Relics/Passive/N071/Data/DA_Relic_N071.uasset": "9902ff8c61fb3ded28745246a0cebec1b9b678c074a99d48cd140d6a7bcfd422",
+    "Content/Game/Objects/Items/Relics/Passive/N072/Data/DA_Relic_N072.uasset": "717ac218687b0b79827e07a99a787201912cacd33baee10a104c96b8e1793e7a",
     "Content/Game/Objects/Items/Relics/Passive/N072/Runtime/BP_Relic_N072.uasset": "63c4fc83c8b283188733b805238b35effd019939697fd1306c311a3068549492",
-    "Content/Game/Objects/Items/Relics/Passive/N073/Data/DA_Relic_N073.uasset": "66469db02b3362f0a96de7d68f399bc9aa719ef6408c2f8402833a62a8dd9f46",
-    "Content/Game/Objects/Items/Relics/Passive/N074/Data/DA_Relic_N074.uasset": "20f854f19324b199bcfd903b7b9868753c4681c54affd917e5cc15641df9a920",
+    "Content/Game/Objects/Items/Relics/Passive/N073/Data/DA_Relic_N073.uasset": "5f68b13e47921e6eb2015e20347a3191fc01fc34d9be28dc666c2804a99d97a3",
+    "Content/Game/Objects/Items/Relics/Passive/N074/Data/DA_Relic_N074.uasset": "ac00206dd26dfa43784262840f660fd7499b2829a242821441cc5bf74177b57c",
     "Content/Game/Objects/Items/Relics/Passive/N074/Runtime/BP_Relic_N074.uasset": "e3f88bdb761856f41cd2089c50a647186e8b509b6d5260f9ec643887b8559230",
-    "Content/Game/Objects/Items/Relics/Passive/N075/Data/DA_Relic_N075.uasset": "11a662155f67dc1e61e2cb44d0cb848f2dbe97376cb6bbaab55db75f0130d573",
+    "Content/Game/Objects/Items/Relics/Passive/N075/Data/DA_Relic_N075.uasset": "9e903c88cfbaf992929aec8baa42713f640d1e949f6ac6ed6d3e1c6e8b0d3bb9",
     "Content/Game/Objects/Items/Relics/Passive/N075/Runtime/BP_Relic_N075.uasset": "8e9a23c7671b07fd22e5debc7d08c1b97c46ca3a17bb2af01fde74a7ec8cd3ae",
-    "Content/Game/Objects/Items/Relics/Passive/N076/Data/DA_Relic_N076.uasset": "a000ad2ee4bef353b6a4faf5e4c4fdc48fb9aa525273ab7c7be05f61bc94b20e",
+    "Content/Game/Objects/Items/Relics/Passive/N076/Data/DA_Relic_N076.uasset": "9e2ee379813649510f068a180390f38e0b183a629030ccbb2bd871ab56558563",
     "Content/Game/Objects/Items/Relics/Passive/N076/Runtime/BP_Relic_N076.uasset": "838d812cec395f49120efdaffeb2053f9ea9cb4b3edaa215b77b09d1752e7a3d",
-    "Content/Game/Objects/Items/Relics/Passive/N085/Data/DA_Relic_N085.uasset": "a07ea2caddcf2bdeed78c5000d88b6ffa253988d8ec19ecd4d54b8eb0397880a",
+    "Content/Game/Objects/Items/Relics/Passive/N085/Data/DA_Relic_N085.uasset": "e64998a5ea84f91e74412fe368cfa48ad28be8e8bc5d4bff9903e368f230d404",
     "Content/Game/Objects/Items/Relics/Passive/N085/Runtime/BP_Relic_N085.uasset": "8b66adad2f3b279bc5490d76d10021108b5c14bcd8f687e9457de9dd7ecff152",
-    "Content/Game/Objects/Items/Relics/Passive/N086/Data/DA_Relic_N086.uasset": "51402dc5b32124e9c7f437daf1022ea4c890250e069f7c46e290004b1e684496",
+    "Content/Game/Objects/Items/Relics/Passive/N086/Data/DA_Relic_N086.uasset": "835af11126a7cb2e3c8b2fdc7864626142177c7c161f4c9996a38d47157af57d",
     "Content/Game/Objects/Items/Relics/Passive/N086/Runtime/BP_Relic_N086.uasset": "d499836af940a235e11b79fa33ffbd6ddf62b7fd0fe3b56297fc9e81635f96c8",
-    "Content/Game/Objects/Items/Relics/Passive/N087/Data/DA_Relic_N087.uasset": "9098205e6e8bfd31d482436c33197d3d206baf8fc3dc970be93c81494d4c90aa",
+    "Content/Game/Objects/Items/Relics/Passive/N087/Data/DA_Relic_N087.uasset": "05005f67ccbcdfabdb57dbdb7770d3863ec4a3798c79864875f9525fc315b9bf",
     "Content/Game/Objects/Items/Relics/Passive/N087/Runtime/BP_Relic_N087_Projectile.uasset": "77c5b29fce5ca53d48b9abd547385e5e6af9f41099b09c79a86306d70903cf89",
-    "Content/Game/Objects/Items/Relics/Passive/N088/Data/DA_Relic_N088.uasset": "2f572076015e9056668be4b51e7eb5e22129b3ead05307d8639048bf79133c5c",
+    "Content/Game/Objects/Items/Relics/Passive/N088/Data/DA_Relic_N088.uasset": "16cebf5f9b79512beb7ee9ca05ed9badfa56556cd04068de42d44a21b7731a7c",
     "Content/Game/Objects/Items/Relics/Passive/N088/Runtime/BP_Relic_N088.uasset": "263bfb0d25bbc1c7f08224efbcafc4f893d82581464feab43e5f2057f9a62bd0",
-    "Content/Game/Objects/Items/Relics/Passive/N089/Data/DA_Relic_N089.uasset": "a0b8d7604d2d3962ebd184c8854ea74d7c230f61075e5910522ccd2c20aff8a1",
+    "Content/Game/Objects/Items/Relics/Passive/N089/Data/DA_Relic_N089.uasset": "54042cd510ba7067cf3a638734c812a868ae15581382e5155f75dd39860c5ba4",
     "Content/Game/Objects/Items/Relics/Passive/N089/Runtime/BP_Relic_N089.uasset": "cf6c4a6d7191f1caa97243ee3643d654146f675a355192887ddbc55fc94ef212",
-    "Content/Game/Objects/Items/Relics/Passive/N090/Data/DA_Relic_N090.uasset": "feb2518ea992946d478400675a757ac66b5ab3188383dd99f24b1b0a4f2bb1a3",
+    "Content/Game/Objects/Items/Relics/Passive/N090/Data/DA_Relic_N090.uasset": "2554aa655b93643c6f92554e3080654a416a6b7f754b620177668bce70a08747",
     "Content/Game/Objects/Items/Relics/Passive/N090/Runtime/BP_Relic_N090.uasset": "8f4fbbe3f3a615e6deff0bfea986630583ce0b1612b611aa203da32d3cc5751f",
-    "Content/Game/Objects/Items/Relics/Passive/N091/Data/DA_Relic_N091.uasset": "daf67fd75a77cdde65c2198fa00ddf3a71b8317cdb2764f0ffe5751c7ffa45ac",
+    "Content/Game/Objects/Items/Relics/Passive/N091/Data/DA_Relic_N091.uasset": "a7ce9a2e087688a0b6b8960d75c2c8cbefb7cae2520daa94b046fa522da24378",
     "Content/Game/Objects/Items/Relics/Passive/N091/Runtime/BP_Relic_N091.uasset": "e49a6a0cab92c62655d33c40647beb867ff9fb89035629b21bc423b539eb05f8",
-    "Content/Game/Objects/Items/Relics/Passive/N092/Data/DA_Relic_N092.uasset": "d350b66d2c725ee0f8e82f5c6541cc46a47a1d4fd176735dda4313d1c08253ec",
+    "Content/Game/Objects/Items/Relics/Passive/N092/Data/DA_Relic_N092.uasset": "93deb7ffca18e77dd74288c6a5d6fff7db99c60cb0ba4b214ecba7da8f931258",
     "Content/Game/Objects/Items/Relics/Passive/N092/Runtime/BP_Relic_N092.uasset": "e4f4c010bca0ccec8fe268f69293b241c239c0511ee15df76145b79cb3ce6a48",
-    "Content/Game/Objects/Items/Relics/Passive/N093/Data/DA_Relic_N093.uasset": "7d4fb2a8c8fba2b7d5713bff8b03369b98c2eeddc1834a17d48edd00fcd08941",
+    "Content/Game/Objects/Items/Relics/Passive/N093/Data/DA_Relic_N093.uasset": "832c28049e779050c314173064dade519e65585b329168ec201ab64671a3582f",
     "Content/Game/Objects/Items/Relics/Passive/N093/Runtime/BP_Relic_N093.uasset": "e157f93a789214455dcd5a13ba5a3c6bf09c0189397ffb13c2b6ddd67a68a854",
-    "Content/Game/Objects/Items/Relics/Passive/N094/Data/DA_Relic_N094.uasset": "efc162cdd6408778676328a7f18553c00fbc9ef5f8b2d0bb5474da33a8b47850",
+    "Content/Game/Objects/Items/Relics/Passive/N094/Data/DA_Relic_N094.uasset": "f9b0600121891f8a9a6329e3ee25b502ca722122cd1b1f440fb10237c702b273",
     "Content/Game/Objects/Items/Relics/Passive/N094/Runtime/BP_Relic_N094.uasset": "812fb3ee2fd2e1373af105a91aee43cd38d3e97ef2703a626d4008e6a79e9b10",
-    "Content/Game/Objects/Items/Relics/Passive/N095/Data/DA_Relic_N095.uasset": "0df7391db8ecb099b123cf8d428956da6ef4b75665f7dfcc490ec0f06904f5dd",
+    "Content/Game/Objects/Items/Relics/Passive/N095/Data/DA_Relic_N095.uasset": "4f5b3650e1f6e99b9e37e40b42662b9e13e098ffacc491a7000993d4751a9fe0",
     "Content/Game/Objects/Items/Relics/Passive/N095/Runtime/BP_Relic_N095.uasset": "53bc97de42db4f726c0f126002186f9f5d3684396a9477278e120fe7e916f0a3",
-    "Content/Game/Objects/Items/Relics/Passive/N096/Data/DA_Relic_N096.uasset": "4f842c8faa25c9d8344ac96375f1711b0126e3decdf0707172f97abce13f03a4",
+    "Content/Game/Objects/Items/Relics/Passive/N096/Data/DA_Relic_N096.uasset": "d0fcb4fe4e72ad18e17dd8a99a80cf921f7b77ab3a55574ddf46714c77a75772",
     "Content/Game/Objects/Items/Relics/Passive/N096/Runtime/BP_Relic_N096.uasset": "99ed1e39e2e5e4bf3c5f89718a5413f426d22fa10041c6ef902039e0435836bb",
-    "Content/Game/Objects/Items/Relics/Passive/N097/Data/DA_Relic_N097.uasset": "e7fa6f8df7fcf9a3e17dee464db696c29eef047f3ecb303c614565186cd1bc75",
+    "Content/Game/Objects/Items/Relics/Passive/N097/Data/DA_Relic_N097.uasset": "fc948553849916800d2f78f9ee63f430574c3809484ec8a90640b6d582d386bd",
     "Content/Game/Objects/Items/Relics/Passive/N097/Runtime/BP_Relic_N097.uasset": "9a7634f00c0f577cb4421971f456a27494b320f64cdfd40bed62698fe548a979",
-    "Content/Game/Objects/Items/Relics/Passive/N098/Data/DA_Relic_N098.uasset": "0fa4a9dcc151a895053ceca6f9cad59bb0890d74fdaca2a79d24b3197fe4af09",
+    "Content/Game/Objects/Items/Relics/Passive/N098/Data/DA_Relic_N098.uasset": "13fd7d160593e72cbc0ebe05f5884b4e0444718f036b3fc18825dfb7c035f32a",
     "Content/Game/Objects/Items/Relics/Passive/N098/Runtime/BP_Relic_N098.uasset": "2e6cb040626e920c3cd11c31d3c5116d41d0af8228bc5941c506d972cca36df1",
-    "Content/Game/Objects/Items/Relics/Passive/N099/Data/DA_Relic_N099.uasset": "40ed426ebcc8cefa915c238b954c30efb13a51fb948cd7ef4689df64e44a483b",
+    "Content/Game/Objects/Items/Relics/Passive/N099/Data/DA_Relic_N099.uasset": "4ecd0afc5c6a1e970649d4153c85827fe61eb0905e45a8260886d278487ffd5f",
     "Content/Game/Objects/Items/Relics/Passive/N099/Runtime/BP_Relic_N099.uasset": "e0c3e03109f0ef9c7aac795ebd464643506e4df5b5f9a5f45497220ee3c9b992",
-    "Content/Game/Objects/Items/Relics/Passive/N100/Data/DA_Relic_N100.uasset": "5ab69c8faed048db2218d11e13ba46e8359297bf119fe4614ce1e92cbba1e298",
+    "Content/Game/Objects/Items/Relics/Passive/N100/Data/DA_Relic_N100.uasset": "a65c163c7a764b630dc751885b615f3218a3a5776367a5923e22dd7406c1687f",
     "Content/Game/Objects/Items/Relics/Passive/N100/Runtime/BP_Relic_N100.uasset": "9fb77caaa85334ec1aa07b71699c60f9a70bf07e6561c70f6ce03962f00c31d8",
-    "Content/Game/Objects/Items/Relics/Passive/N110/Data/DA_Relic_N110.uasset": "01fa5f2785c0f649691b0200cc827f4f6ae89f940d3c8be95cf89ce197f36143",
+    "Content/Game/Objects/Items/Relics/Passive/N110/Data/DA_Relic_N110.uasset": "6c4f24b80c3680c12160a24e9ba8c08c893c57743bc58f83bbdb6e2f53e0c3ac",
     "Content/Game/Objects/Items/Relics/Passive/N110/Runtime/BP_Relic_N110.uasset": "434061897f471957aae0b64d1a5004982dfa0ee25879f8d9e9ae8d5769e85b47",
-    "Content/Game/Objects/Items/Relics/Passive/N111/Data/DA_Relic_N111.uasset": "7efd7435b6910199c4e84caada1f1ac33922d631eabec41f578bad7bcd713527",
+    "Content/Game/Objects/Items/Relics/Passive/N111/Data/DA_Relic_N111.uasset": "301ba2c3eabe9f6b5c3386bb5b16ac76bb5248867d0f9758618ac18a18a9ede7",
     "Content/Game/Objects/Items/Relics/Passive/N111/Runtime/BP_Relic_N111.uasset": "4cd74161180aa0aa1187fb8eda83fb23c80844a0359be4857ebac940ac5b5ad8",
-    "Content/Game/Objects/Items/Relics/Passive/N112/Data/DA_Relic_N112.uasset": "42c9d833ac40993f0d2cc966f4197b05a50bf8ee02e87c21d31af04a02acd7d8",
+    "Content/Game/Objects/Items/Relics/Passive/N112/Data/DA_Relic_N112.uasset": "24094d0bc9d50f43a9a3433b65e23d1f24de03d5dff726ba6a03df962412f5bf",
     "Content/Game/Objects/Items/Relics/Passive/N112/Runtime/BP_Relic_N112.uasset": "3bc372a4839c61041244d36dd4629669cb67a8cd16ba3aa4feb2678f6384d3fd",
-    "Content/Game/Objects/Items/Relics/Passive/N113/Data/DA_Relic_N113.uasset": "bd5c738cd6e09e5c3748815376a74cee1f080880d4c37be7181a296574729368",
+    "Content/Game/Objects/Items/Relics/Passive/N113/Data/DA_Relic_N113.uasset": "2af83a229be852dabc8a65e59b7604bbacc5d08f8f7d7755cfd8e1ed0034b0f5",
     "Content/Game/Objects/Items/Relics/Passive/N113/Runtime/BP_Relic_N113.uasset": "a9d7ab1891a2df5c4195a6476825fb91c0c690827779dca396ac33ae9147db9d",
-    "Content/Game/Objects/Items/Relics/Passive/N114/Data/DA_Relic_N114.uasset": "8f2a6a6faeae1fb1dd905a8b24e59a5919dbba357912a2108cc438bef2afa685",
+    "Content/Game/Objects/Items/Relics/Passive/N114/Data/DA_Relic_N114.uasset": "01a7400b75a2e2620431b586c6c92a43dfad05fa6e5e4086975077a564eac19f",
     "Content/Game/Objects/Items/Relics/Passive/N114/Runtime/BP_Relic_N114.uasset": "ad7f824b7a074c88a71317cada7abbb36a921a42c683dcb60bad4a27e209f33f",
-    "Content/Game/Objects/Items/Relics/Passive/N115/Data/DA_Relic_N115.uasset": "5f60b959451f75acd430f296989ff7840380bc7db16e5508739bf17496c403e6",
+    "Content/Game/Objects/Items/Relics/Passive/N115/Data/DA_Relic_N115.uasset": "6d690e292458c9a01eaa092e2877cc1cc5bb60625a2e84fae1f020aac2e01b1c",
     "Content/Game/Objects/Items/Relics/Passive/N115/Runtime/BP_Relic_N115.uasset": "d5fb4308b94f31845b53a961f4fb560ca337b55753426c1f1740b447a998aa87",
-    "Content/Game/Objects/Items/Relics/Passive/N116/Data/DA_Relic_N116.uasset": "9f25c0a1d372ce1e2e34d79fa43f9f557353e2f0ad427466fa8d856aff09d562",
+    "Content/Game/Objects/Items/Relics/Passive/N116/Data/DA_Relic_N116.uasset": "19d7f592b5154ac4aa855eb8f76b159a04368e75bbd53d1bc9f979b7c7e7aebf",
     "Content/Game/Objects/Items/Relics/Passive/N116/Runtime/BP_Relic_N116.uasset": "10c8b11924e429f9908ee4ca579818de3999fc0cf217d0d3a2ffd449a3403f7e",
-    "Content/Game/Objects/Items/Relics/Passive/N117/Data/DA_Relic_N117.uasset": "73410618988f9dc7723a21cac132c83b6cf15a6a114f1d32c5a595754c17ac61",
+    "Content/Game/Objects/Items/Relics/Passive/N117/Data/DA_Relic_N117.uasset": "efff51e03c695a83f80f0f05ce0ce1f483b60aadbf49e1ee7dbadb3f3fceb7d9",
     "Content/Game/Objects/Items/Relics/Passive/N117/Runtime/BP_Relic_N117.uasset": "0957474d01f00d39313c59c0b523be098d9d9946a48c04508734d8a4f068cdfd",
-    "Content/Game/Objects/Items/Relics/Passive/N118/Data/DA_Relic_N118.uasset": "9719303d1ed4fb673239c942f3cba0922ba79d9aca170c16e1df760941b87c15",
+    "Content/Game/Objects/Items/Relics/Passive/N118/Data/DA_Relic_N118.uasset": "49207de0e33bdd96daa3c9dbd87b75810bf7016d10b6d82c00964e8c1c8cacb0",
     "Content/Game/Objects/Items/Relics/Passive/N118/Runtime/BP_Relic_N118.uasset": "37595b4139ff4a674e37330f91ba9e9587c92c623f19161dd501ab447ebddedf",
-    "Content/Game/Objects/Items/Relics/Passive/N122/Data/DA_Relic_N122.uasset": "340494288cb7bcde8e214a8c640a95a460c173b9b66dcd335ff07f219e15b31e",
+    "Content/Game/Objects/Items/Relics/Passive/N122/Data/DA_Relic_N122.uasset": "206312d80996fdb2a433f246de6411b72ddf03620112e6b2e2363627963462c4",
     "Content/Game/Objects/Items/Relics/Passive/N122/Runtime/BP_Relic_N122.uasset": "787af4f3665a07badcd0c9c6ae14ff651a149b5e11ce877e5d30a4d510f7373f",
-    "Content/Game/Objects/Items/Relics/Passive/N123/Data/DA_Relic_N123.uasset": "9e8e2061c02f7b13b955003adda9ad25ae42d7d4a79a0a32d8f0d00e65ce4cc9",
+    "Content/Game/Objects/Items/Relics/Passive/N123/Data/DA_Relic_N123.uasset": "2dce0bfee5598eecffb91b28171f8dfd89c47416c71bcf29053c4eb5213871b0",
     "Content/Game/Objects/Items/Relics/Passive/N123/Runtime/BP_Relic_N123.uasset": "5be1fbb8b162c296ec8f3d87ab97ff91f1db34cd093a4d1ee409ff30e10fc979",
-    "Content/Game/Objects/Items/Relics/Passive/N124/Data/DA_Relic_N124.uasset": "1aae79d9f5cd0001cb4662c490da4289817c5dce2e912a096d0352129a85b87d",
+    "Content/Game/Objects/Items/Relics/Passive/N124/Data/DA_Relic_N124.uasset": "8a2eb899bc942ff4a3e792bb6d7630219817cfd0fa9b31f66834a98b3263de7c",
     "Content/Game/Objects/Items/Relics/Passive/N124/Runtime/BP_Relic_N124.uasset": "62462622d9a899207a3553372f0f3d099c0a71ef494a937e83d06a4bad0344a2",
-    "Content/Game/Objects/Items/Relics/Passive/N125/Data/DA_Relic_N125.uasset": "e32b01a42e6c0958b50eff75c58c86b221e29345f33d234bc03987d4feac7a3e",
+    "Content/Game/Objects/Items/Relics/Passive/N125/Data/DA_Relic_N125.uasset": "74ea001e02267de82b7f55007115e16306dfe68fabb9cae84a2ed79e9d9ee9a2",
     "Content/Game/Objects/Items/Relics/Passive/N125/Runtime/BP_Relic_N125.uasset": "69ccd2b027cd6986ca97fa021ab7c5d3bf8cb3f663a36f3c7b0b820eeaaf4495",
-    "Content/Game/Objects/Items/Relics/Passive/N126/Data/DA_Relic_N126.uasset": "769d93842cf5fabaa2bd733ff2b4d9057321c43036beee2ce0e67d809704542e",
+    "Content/Game/Objects/Items/Relics/Passive/N126/Data/DA_Relic_N126.uasset": "76140560cf01e0b444c14753078e3a78af9fbd65bc7f88d2f39c263a39b2c91d",
     "Content/Game/Objects/Items/Relics/Passive/N126/Runtime/BP_Relic_N126.uasset": "e182d34ccb246c67df2cbb89dd8e402d6bb68b152d4949921a132c201cc6b0e7",
-    "Content/Game/Objects/Items/Relics/Passive/N128/Data/DA_Relic_N128.uasset": "b46f505f441725ce9c74a66dd0bb8132462488584e6aefa1944b90af7c9e2ab4",
+    "Content/Game/Objects/Items/Relics/Passive/N128/Data/DA_Relic_N128.uasset": "65a931362d4c5a0c6b1412e4b50a920ae6f042cc7b8df23071b14536c941061c",
     "Content/Game/Objects/Items/Relics/Passive/N128/Runtime/BP_Relic_N128.uasset": "bbbec87c1207fb9775e00d0dae157affcd822279830c92c212410cb3d23cf007",
-    "Content/Game/Objects/Items/Relics/Passive/N129/Data/DA_Relic_N129.uasset": "29b942e077d7be663bf6baaab83ca8917d5ef550d3ce271d8aed735d7a3e0401",
+    "Content/Game/Objects/Items/Relics/Passive/N129/Data/DA_Relic_N129.uasset": "7a8728ccb80c8ce581a58522598d9769364712c95a9094c5a9bd68cb9120bcd8",
     "Content/Game/Objects/Items/Relics/Passive/N129/Runtime/BP_Relic_N129.uasset": "34075dfa9c4f15a333f572389f714040c3584a96463ae0640cd1dd730745426a",
-    "Content/Game/Objects/Items/Relics/Passive/N130/Data/DA_Relic_N130.uasset": "575d1d0ba54fa3ec304d5267704445300e2a8317e84f988ecbeaf836111e13a1",
+    "Content/Game/Objects/Items/Relics/Passive/N130/Data/DA_Relic_N130.uasset": "b18ac0f122229b747cd37ab0d4e9be3ec1d03f2e0e3606bebeec4cf8dba554b2",
     "Content/Game/Objects/Items/Relics/Passive/N130/Runtime/BP_Relic_N130.uasset": "42f1cc6e09789ea4e94a6734973e76c9ff4f2b808fe6c4d5f1d02a05ac5dfd8f",
-    "Content/Game/Objects/Items/Relics/Passive/N132/Data/DA_Relic_N132.uasset": "e11005d2b3ce3cad3d7a1279b2bedfd27715f19d016ee9d6262bddb9d39ddf1c",
+    "Content/Game/Objects/Items/Relics/Passive/N132/Data/DA_Relic_N132.uasset": "e8f41b25b2c2a8b8f9da444d6b2277e0410c324c1c6d1de9ba0638fc5a846d10",
     "Content/Game/Objects/Items/Relics/Passive/N132/Runtime/BP_Relic_N132.uasset": "0937b70022079ac16af29c7bf4092b318777847a7b600ee156923825ef880732",
-    "Scripts/Relics/relic_manifest.json": "25afe98022d198190dab7e9e1fd9edec49a6d1bce741c2b849e8061b5b332026",
+    "Scripts/Relics/relic_manifest.json": "fe263b885d155896d7f8decf55bb10f0e1bfb5e1aaf9a2b32379c943922a64d1",
     "Scripts/Relics/relic_set_manifest.json": "82b8520e66175ef119252bc12f46027574945568b27361109bf1ad3e567c0820",
     "Scripts/Relics/relic_vfx_manifest.json": "811baa8b08ffcace1161536544c87e0881e156205e635a60548cfeac757ff78d"
   },

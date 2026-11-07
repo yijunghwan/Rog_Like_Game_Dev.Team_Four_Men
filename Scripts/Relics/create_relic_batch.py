@@ -141,7 +141,7 @@ def definition(row, texture):
         asset.set_editor_property("additional_tags", labels)
         asset.set_editor_property("display_name", row["name"])
         asset.set_editor_property("short_description", row.get("short_description", row["effect"]))
-        asset.set_editor_property("detailed_description", row["effect"])
+        asset.set_editor_property("detailed_description", row.get("detailed_description", row["effect"]))
         asset.set_editor_property("icon", texture)
         asset.set_editor_property("runtime_behavior_class", unreal.ARLoadoutItemInstance)
         asset.set_editor_property("default_stat_modifiers", [modifier])

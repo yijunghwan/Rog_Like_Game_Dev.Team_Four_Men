@@ -719,7 +719,7 @@ def definition(row, texture, bp, skill_config=None):
         base.require(tag.import_text('(TagName="Item.Type.' + ("ActiveRelic" if row["kind"] == "Active" else "PassiveRelic") + '")'), "Relic tag")
         for key, val in [("item_type_tag", tag), ("item_id", row["item_id"]), ("additional_tags", labels),
                          ("display_name", row["name"]), ("short_description", row.get("short_description", row["effect"])),
-                         ("detailed_description", row["effect"]), ("icon", texture),
+                         ("detailed_description", row.get("detailed_description", row["effect"])), ("icon", texture),
                          ("runtime_behavior_class", B.generated_class(bp))]:
             asset.set_editor_property(key, val)
         if skill_config is not None:
@@ -735,7 +735,7 @@ def definition(row, texture, bp, skill_config=None):
             cost.set_editor_property("mana", skill_config[2])
             cost.set_editor_property("stamina", skill_config[3])
             skill.set_editor_property("resource_cost", cost)
-            skill.set_editor_property("skill_display_name", row["name"])
+            skill.set_editor_property("skill_display_name", row.get("ability_name", row["name"]))
             skill.set_editor_property("skill_description", row["effect"])
             skill.set_editor_property("skill_icon", texture)
             asset.set_editor_property("skill_definitions", [skill])

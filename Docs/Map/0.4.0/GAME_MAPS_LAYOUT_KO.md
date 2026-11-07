@@ -10,6 +10,8 @@
 
 ## 실행과 파일 위치
 
+2026-11-04 NPC 배치는 방별로 분리했다. 상점·진화소·성소 방 DA의 내부 배치 BP는 각각 `BP_Layout_Shop`, `BP_Layout_Evolution`, `BP_Layout_Shrine`이다. 기존 시설 NPC와 서비스 기능은 유지하고 방 템플릿의 자동 부착만 제거했다. 실제 위치와 상태 보존은 방 제작 도구의 NPC 객체 배치에서 편집한다. 자세한 설정은 [NPC 제작 안내](../../Guides/맵환경/NPC_SERVICE_GUIDE_KO.md)를 따른다. 이번 배치 분리는 방 타일 외형·크기·문 위치를 바꾸지 않는다.
+
 콘텐츠 브라우저에서 **콘텐츠 → Game → Maps → Main → LevelTestXY**를 열고 플레이한다.
 
 ```text
