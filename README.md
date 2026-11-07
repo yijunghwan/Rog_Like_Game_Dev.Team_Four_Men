@@ -1,6 +1,8 @@
 # Action_RogueLike — Team Four Men
 
-현재 작업 버전: **0.6.1** · [버전 파일](VERSION) · [0.6.1 패치노트](Docs/History/PATCH_NOTES_0_6_1_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 작업 버전: **0.6.2** · [버전 파일](VERSION) · [0.6.2 패치노트](Docs/History/PATCH_NOTES_0_6_2_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+
+0.6.2는 시설 전용 방·배치, 일반방5종 무작위 배정, 가시 애니메이션·절벽 아트 연결과 유물132종의 기능 이름을 포함합니다. 절벽은 바닥 높이로 표시하고 외벽·맵 외부만 높은 가림을 유지합니다. 기본 고정 시드는1이며 패키징은 미검증입니다. 아래0.6.1 설명은 이전 이력입니다.
 
 0.6.0 이후 UI를 UMG 위젯 BP30개로 전환해 Designer에서 직접 편집할 수 있게 했습니다. 세트 효과의 장착 개수·활성 단계 표시, 전투/메뉴 도트 커서와 클릭 연출을 추가하고 NPC 화면 갱신 시 순간 글자 이동·본문 누락 및 툴팁을 수정했습니다. 현재 브랜치는 `codex/acquisition-npc-ui`입니다. [Designer 편집 HTML](Docs/Guides/공통/위젯_디자이너_편집안내.html) · [AI/개발자용 MD](Docs/Guides/공통/UI_DESIGNER_EDITING_KO.md) · [현재 구현/검증](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
 

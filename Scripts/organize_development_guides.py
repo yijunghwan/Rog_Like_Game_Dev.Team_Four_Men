@@ -819,6 +819,8 @@ def main():
     update()
     from generate_node_search_guide import generate
     generate()
+    from Relics.generate_relic_content_guide import generate as generate_relic_content
+    save('nsh/RELIC_CONTENT_REFERENCE_KO.html', generate_relic_content())
     save(HOME_NAME,portal_index())
     # Rewrite moved common references and split enemy anchors across every canonical page.
     for category,url,_,_ in PAGES:

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 DEST = ROOT / 'Docs/Guides/아이템제작/구현유물_132종_상세설명.html'
 SNAPSHOT = HERE / 'relic_guide_snapshot.json'
-DATE = '2026-10-16'
+DATE = '2026-11-04'
 
 
 def read(name):
@@ -44,6 +44,14 @@ def set_display_description(row):
     return row['effect'] + '\n\n' + '\n'.join(lines)
 
 
+def named_set_display_description(row):
+    """Keep the authored ability name above the base effect and set details."""
+    display = set_display_description(row)
+    if not row.get('ability_name'):
+        return display
+    return '<강조>' + row['ability_name'] + '</>\n' + display
+
+
 def snapshot():
     import unreal
     rows = read('relic_manifest.json')['relics']
@@ -58,12 +66,15 @@ def snapshot():
         get = item.get_editor_property
         assert get('item_id') == row['item_id'], row['id']
         assert str(get('short_description')) == row['short_description'], row['id']
-        assert str(get('detailed_description')) in (row['effect'], set_display_description(row)), row['id']
+        allowed_descriptions = (row['effect'], set_display_description(row),
+                                row.get('detailed_description'), named_set_display_description(row))
+        assert str(get('detailed_description')) in allowed_descriptions, row['id']
         entry = {'runtime_class': get('runtime_behavior_class').get_path_name(), 'skills': []}
         for skill in get('skill_definitions'):
             cost = skill.get_editor_property('resource_cost')
             entry['skills'].append({
                 'id': str(skill.get_editor_property('skill_id')),
+                'display_name': str(skill.get_editor_property('skill_display_name')),
                 'cooldown': skill.get_editor_property('base_cooldown'),
                 'mana': cost.get_editor_property('mana'), 'stamina': cost.get_editor_property('stamina'),
                 'cooldown_group': str(skill.get_editor_property('cooldown_time_group')),
@@ -424,7 +435,7 @@ def generate():
         uid = row['id']
         recorded = snap['definitions'][uid]
         body = '<p class="short"><strong>플레이어용 Short</strong><br>' + esc(row['short_description']) + '</p>'
-        body += '<h3>효과·수치</h3>' + bullets(re.split(r'(?<=\.)\s+', row['effect']))
+        body += '<h3>' + esc(row.get('ability_name', '효과·수치')) + '</h3>' + bullets(re.split(r'(?<=\.)\s+', row['effect']))
         if recorded['skills']:
             skill = recorded['skills'][0]
             body += table(['기본 쿨다운', '마나 비용', '스태미나 비용', '쿨다운 그룹'], [[f"{skill['cooldown']:g}초", f"{skill['mana']:g}", f"{skill['stamina']:g}", 'Player']])
@@ -528,7 +539,7 @@ def generate():
         ('아이템_데이터에셋_제작가이드.html', '아이템 DA'), ('아이템_런타임_기본참고서.html', '런타임'),
         ('아이템_스킬_런타임참고서.html', '아이템 스킬'), ('../공통/피해_회복_노드와공식.html', '피해·회복 공식'),
         ('../공통/군중제어_경직_참고서.html', 'CC·경직'), ('../주의사항/시간그룹_선택과주의점.html', '시간 그룹'),
-        ('../../../Scripts/Relics/README.md', '구현 기록'), ('../../../Scripts/Relics/유물_작업검증_상세기록.md', '확정 규칙 상세 기록')]) + '</p>')
+        ('../../../Scripts/Relics/README.md', '구현 기록'), ('../../Content/Relics/유물_제작_상세기록.md', '확정 규칙 상세 기록')]) + '</p>')
     html = '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     html += '<title>구현 유물 132종 상세 설명 · Action RogueLike</title><link rel="stylesheet" href="../공통자료/guide.css"><style>' + CSS + '</style></head><body>\n'
     html += navigation(DEST, 'item')
@@ -551,6 +562,9 @@ def check():
     assert not doc.errors, doc.errors
     assert set(r['id'] for r in rows) <= set(doc.ids)
     assert len(rows) == 132 and Counter(r['tier'] for r in rows) == {'T1': 60, 'T2': 40, 'T3': 20, 'T4': 12}
+    assert len({r['ability_name'] for r in rows}) == 132
+    assert all(r['detailed_description'] == '<강조>' + r['ability_name'] + '</>\n' + r['effect'] for r in rows)
+    assert all(s['display_name'] == r['ability_name'] for r in rows for s in snap['definitions'][r['id']]['skills'])
     assert len(snap['definitions']) == 132
     skills = [s for d in snap['definitions'].values() for s in d['skills']]
     assert len(skills) == 27 and all('PLAYER' in s['cooldown_group'] for s in skills)
