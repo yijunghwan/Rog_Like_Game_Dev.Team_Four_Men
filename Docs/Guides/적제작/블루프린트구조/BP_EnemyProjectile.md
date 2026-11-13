@@ -28,7 +28,7 @@ N5 Branch
     true → N6
     false → N7
 N6 ARCombatBlueprintLibrary.ApplyDamageOverTime
-    Spec ← Make ARDamageOverTimeSpec(Damage Request=Make ARCombatDamageRequest(Attacker=Source, Target=[Event OnComponentBeginOverlap (Collision)].OtherActor, Delivery=Direct, Attribute=Break S_EnemyAttack(S_EnemyAttack=Attack).DamageAttribute, Base Damage=0.000000, Attack Power Coefficient=BurnCoef, Spell Power Coefficient=0.000000, Guaranteed Hit=False, Apply Evasion=True, Can Crit=True, Guaranteed Critical=False, Apply Amplification=True, Ignore Defense=False, Ignore Shield=False, Apply Absorption=False, Apply on Hit Effects=True, Apply Groggy Damage=True, Source=(Category=Other,SourceId=\"\",DisplayName=\"\"), Damage Name=Shaman_Burn, Damage Name Interval=0.200000, Ignore Damage Name Interval=true, Attack Tag=(TagName=\"\")), Duration=BurnDuration, Tick Interval=BurnInterval, Dot Name=None, Stack Policy=Independent, Apply Stagger Each Tick=True, Stagger Template=(BaseStaggerDamage=0.000000,StaggerMultiplier=1.000000,Source=(Category=Other,SourceId=\"\",DisplayName=\"\"),EffectName=\"\"))
+    Spec ← Make ARDamageOverTimeSpec(Damage Request=Make ARCombatDamageRequest(Attacker=Source, Target=[Event OnComponentBeginOverlap (Collision)].OtherActor, Delivery=Direct, Attribute=Break S_EnemyAttack(S_EnemyAttack=Attack).DamageAttribute, Base Damage=0.000000, Attack Power Coefficient=BurnCoef, Spell Power Coefficient=0.000000, Guaranteed Hit=False, Apply Evasion=True, Can Crit=True, Guaranteed Critical=False, Apply Amplification=True, Ignore Defense=False, Ignore Shield=False, Apply Absorption=False, Apply on Hit Effects=True, Apply Groggy Damage=True, Source=(Category=Other,SourceId=\"\",DisplayName=\"\"), Damage Name=Shaman_Burn, Damage Name Interval=0.200000, Ignore Damage Name Interval=true, Attack Tag=(TagName=\"\")), Duration=BurnDuration, Tick Interval=BurnInterval, Dot Name=Burn, Stack Policy=RefreshSameName, Apply Stagger Each Tick=True, Stagger Template=(BaseStaggerDamage=0.000000,StaggerMultiplier=1.000000,Source=(Category=Other,SourceId=\"\",DisplayName=\"\"),EffectName=\"\"))
     → N7
 N7 Branch
     Condition ← Greater_DoubleDouble(A=Break S_EnemyAttack(S_EnemyAttack=Attack).StaggerPower)
@@ -43,6 +43,9 @@ N8 ARCombatBlueprintLibrary.ApplyStaggerAndGroggyDamageFromResult
 N9 K2_DestroyActor
 N10 K2_DestroyActor
 ```
+
+- 2026-11-12 사용자 재붙여넣기 확인: 화상 DOT는 이미 **Dot Name=Burn, Stack Policy=RefreshSameName**(시간만 갱신, 중첩 안 됨). 10-15 추출본의 None/Independent는 옛 값이었음. 화상 피해는 Base 0 + Source 공격력 × BurnCoef(고정 아님), 화상 틱의 Apply on Hit Effects는 기본 ✔.
+- 2026-11-12 화상 피해 확인(코드 ARCombatSubsystem.cpp): 틱 = 시전 후 0.5초부터 0.5초마다, 만료 3초 포함 → **6틱**. 틱마다 공격자의 **그 순간** 공격력 스냅샷 사용(공격자 사망 시 마지막 값) → 틱 피해 = 주술사 공격력 × 0.2(FireballBurnCoef), 총 약 공격력 × 1.2(방어 적용 전). 틱은 회피 불가(bApplyEvasion 강제 false), Can Crit ✔라 틱도 치명타 가능, Stagger Template 0이라 경직 없음. 재적중 갱신 시 ExpireAt=지금+3, **NextTickAt=지금+0.5로 초기화** → 0.5초보다 자주 다시 맞으면 틱이 계속 밀림. 갱신은 피해·시간·간격·속성·치명 설정이 같아야 함(다르면 기존 유지+실패).
 
 ### Event OnProjectileStop (ProjectileMovement)
 

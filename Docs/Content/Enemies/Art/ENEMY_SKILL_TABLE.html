@@ -1,0 +1,373 @@
+﻿<title>적 스킬 판정표</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Silkscreen&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a field manual for one dungeon — sticky filter bar, then one ruled table per skill type; numbers in mono so columns line up. */
+:root {
+  --bg: #f4f3f7;
+  --surface: #ffffff;
+  --sunk: #ebe9f1;
+  --fg: #1a1622;
+  --muted: #5f5a70;
+  --line: #d9d6e3;
+  --mana: #2c3fa8;
+  --mana-soft: #e3e8ff;
+  --fire: #b8501a;
+  --cc: #8a6400;
+  --cc-soft: #fff3cf;
+  --gold: #8a6a1f;
+  --f1: #3d7a2a; --f2: #8a5a2e; --f3: #4b5a8a; --f4: #6b2a5a;
+  --font-body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-pixel: "Silkscreen", "Courier New", monospace;
+  --font-num: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14121b; --surface: #1d1a27; --sunk: #262232; --fg: #ebe8f3; --muted: #a6a0b8; --line: #34304a;
+  --mana: #9ec2ff; --mana-soft: #23294a; --fire: #f39a5c; --cc: #ffd25a; --cc-soft: #3a3118; --gold: #f2e1a0;
+  --f1: #8dc46a; --f2: #d8a273; --f3: #9fb0e6; --f4: #e09ad0; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #14121b; --surface: #1d1a27; --sunk: #262232; --fg: #ebe8f3; --muted: #a6a0b8; --line: #34304a;
+  --mana: #9ec2ff; --mana-soft: #23294a; --fire: #f39a5c; --cc: #ffd25a; --cc-soft: #3a3118; --gold: #f2e1a0;
+  --f1: #8dc46a; --f2: #d8a273; --f3: #9fb0e6; --f4: #e09ad0; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { padding-block: 28px 18px; display: grid; gap: 10px; }
+.eyebrow { font-family: var(--font-pixel); font-size: 11px; letter-spacing: .12em; color: var(--mana); text-transform: uppercase; }
+h1 { font-size: clamp(22px, 3.2vw, 30px); margin: 0; text-wrap: balance; font-weight: 700; }
+.lede { color: var(--muted); max-width: 68ch; margin: 0; }
+.units { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.units b { color: var(--fg); font-family: var(--font-num); font-weight: 600; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { padding-block: 10px; display: grid; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.row > span.lbl { font-size: 12px; color: var(--muted); min-width: 34px; }
+.chip { font: inherit; font-size: 12.5px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 3px; padding: 3px 9px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip:focus-visible, input:focus-visible { outline: 2px solid var(--mana); outline-offset: 2px; }
+input[type="search"] { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--fg); min-width: 0; flex: 1 1 200px; max-width: 320px; }
+.count { font-size: 12px; color: var(--muted); font-family: var(--font-num); }
+
+main { padding-block: 18px 40px; display: grid; gap: 26px; }
+section.grp { display: grid; gap: 8px; }
+section.grp > h2 { margin: 0; font-size: 17px; display: flex; gap: 10px; align-items: baseline; text-wrap: balance; }
+section.grp > h2 .code { font-family: var(--font-pixel); font-size: 13px; color: var(--mana); }
+section.grp > p { margin: 0; color: var(--muted); font-size: 13px; max-width: 80ch; }
+.tablebox { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--sunk); font-weight: 500; font-size: 12px; color: var(--muted); white-space: nowrap; position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.mon { white-space: nowrap; font-weight: 500; }
+td.mon small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+.fl { display: inline-block; font-family: var(--font-pixel); font-size: 10px; padding: 0 5px; border-radius: 2px; margin-right: 6px; color: var(--surface); vertical-align: 1px; }
+.fl[data-f="1"] { background: var(--f1); } .fl[data-f="2"] { background: var(--f2); } .fl[data-f="3"] { background: var(--f3); } .fl[data-f="4"] { background: var(--f4); }
+.star { color: var(--gold); font-weight: 700; }
+.cc { background: var(--cc-soft); color: var(--cc); padding: 0 4px; border-radius: 2px; white-space: nowrap; }
+.nodmg { color: var(--muted); }
+.key { font-weight: 700; color: var(--mana); }
+.changed { border-bottom: 1px dashed var(--fire); }
+
+.calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.calc fieldset { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); padding: 12px 14px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+.calc legend { font-size: 13px; font-weight: 700; padding: 0 4px; }
+.calc label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; align-items: center; }
+.calc input[type="number"] { font: inherit; font-family: var(--font-num); width: 90px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--fg); }
+.calc output { font-family: var(--font-num); font-size: 13px; display: grid; gap: 2px; color: var(--fg); }
+.calc output span { color: var(--muted); }
+footer { padding-block: 0 32px; color: var(--muted); font-size: 12px; }
+@media (max-width: 600px) { th, td { padding: 6px 8px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Four Men · Enemy Reference · 2026-11-01</div>
+    <h1>적 스킬 판정표</h1>
+    <p><a href="ENEMY_SKILL_ART_REQUIREMENTS_KO.md">전체 스킬 그림 체크리스트</a> · 본체/전조/발동/명중·잔류/종료 + 패시브·페이즈</p>
+    <p><a href="ENEMY_FX_PROJECTILE_CATALOG_KO.md">이펙트·투사체 제작 목록</a> — 45개 스킬행에 대응하는 그림과 공용 재사용 항목</p>
+    <p class="lede">몬스터 16종의 공격을 판정 모양별로 묶었습니다. 그림 크기와 프레임 수를 정하는 기준이며, 수치는 1차 값입니다. 숫자를 바꾸면 아래 계산기로 px와 프레임을 다시 구하세요.</p>
+    <div class="units">
+      <span><b>1m = 32px</b> (언리얼 100)</span>
+      <span><b>1초 = 8프레임</b> (기본 8fps)</span>
+      <span><span class="star">★</span> 강조 모션: 같은 시간에 프레임 1.5배</span>
+      <span>바닥 그림은 세로 <b>½</b> (쿼터뷰 타원)</span>
+      <span>괄호 숫자 = 프레임 수</span>
+    </div>
+  </header>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="row" role="group" aria-label="유형">
+      <span class="lbl">유형</span>
+      <button class="chip" type="button" data-type="all" aria-pressed="true">전체</button>
+      <button class="chip" type="button" data-type="A" aria-pressed="false">A 근접 부채꼴</button>
+      <button class="chip" type="button" data-type="B" aria-pressed="false">B 직선·돌진·도약</button>
+      <button class="chip" type="button" data-type="C" aria-pressed="false">C 투사체</button>
+      <button class="chip" type="button" data-type="D" aria-pressed="false">D 바닥 즉발</button>
+      <button class="chip" type="button" data-type="E" aria-pressed="false">E 장판·설치물</button>
+      <button class="chip" type="button" data-type="F" aria-pressed="false">F 지속 공격</button>
+      <button class="chip" type="button" data-type="G" aria-pressed="false">G 소환·버프·보호</button>
+      <button class="chip" type="button" data-type="H" aria-pressed="false">H 이동·CC</button>
+      <button class="chip" type="button" data-type="I" aria-pressed="false">I 패시브</button>
+    </div>
+    <div class="row" role="group" aria-label="층">
+      <span class="lbl">층</span>
+      <button class="chip" type="button" data-floor="all" aria-pressed="true">전체</button>
+      <button class="chip" type="button" data-floor="1" aria-pressed="false">1층</button>
+      <button class="chip" type="button" data-floor="2" aria-pressed="false">2층</button>
+      <button class="chip" type="button" data-floor="3" aria-pressed="false">3층</button>
+      <button class="chip" type="button" data-floor="4" aria-pressed="false">최종</button>
+      <input id="q" type="search" placeholder="몬스터·스킬 검색 (예: 토네이도)" aria-label="검색">
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section class="grp" data-type="A">
+  <h2><span class="code">A</span>근접 부채꼴</h2>
+  <p>판정은 적의 중심(발 기준점)에서 시작합니다. 현 = 부채꼴 바깥 끝의 폭(2·r·sin 반각). 몸 밖 사거리 = 반지름 − 몸 반길이. 화면 크기는 바닥에 그린 부채꼴의 px(오른쪽 볼 때 / 아래 볼 때).</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>몬스터</th><th>스킬</th><th>전조</th><th>발동</th><th>후딜</th><th>쿨</th><th>반지름 · 전체 각</th><th>현</th><th>몸 밖</th><th>화면 px (→ / ↓)</th><th>효과</th><th>전조 표시</th><th>FX</th></tr></thead>
+    <tbody>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>고블린 전사</td><td>베기</td><td class="n">0.5 (4)</td><td class="n">0.25 (2)</td><td class="n">0.5 (4)</td><td class="n">1.5</td><td class="n">1.0m · 100°</td><td class="n">1.53m</td><td class="n">0.67m</td><td class="n">32×25 / 49×16</td><td>피해</td><td>단검 끝 반짝</td><td class="n">48×48 (3)</td></tr>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>늑대<small>엘리트</small></td><td>할퀴기</td><td class="n">0.4 (3)</td><td class="n">0.25 (2)</td><td class="n">0.4 (3)</td><td class="n">1.5</td><td class="n">1.5m · 100°</td><td class="n">2.30m</td><td class="n">0.62m</td><td class="n">48×37 / 74×24</td><td>피해</td><td>발톱 반짝</td><td class="n">64×64 (3)</td></tr>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>늑대 우두머리<small>보스</small></td><td>할퀴기 3연타 + <span class="changed">전진 0.8m씩</span></td><td class="n">0.6 (5)</td><td class="n">0.35 간격 ×3</td><td class="n">0.8 (6)</td><td class="n">3</td><td class="n"><span class="changed">3.0m</span> · 120°</td><td class="n">5.20m</td><td class="n">1.25m</td><td class="n">96×83 / 166×48</td><td>피해 (+출혈)</td><td>발톱이 하얗게</td><td class="n">112×112 (3)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 전사</td><td><span class="changed">2연타</span> + <span class="changed">전진 0.5m씩</span></td><td class="n">0.6 (5)</td><td class="n">0.4 간격 ×2</td><td class="n">0.8 (6)</td><td class="n">3</td><td class="n">1.6m · 110°</td><td class="n">2.62m</td><td class="n">1.07m</td><td class="n">51×42 / 84×26</td><td>피해</td><td>도끼날 반짝</td><td class="n">64×64 (3)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 주술사<small>엘리트</small></td><td>번개</td><td class="n">0.6 (5)</td><td class="n">0.25 (3)</td><td class="n">0.6 (5)</td><td class="n">4</td><td class="n">3.0m · 90°</td><td class="n">4.24m</td><td class="n">2.47m</td><td class="n">96×68 / 136×48</td><td>피해 + <span class="cc">기절 0.3</span></td><td>노란빛 3단계, 가장자리 전기</td><td class="n">192×128 (4)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 로드<small>보스</small></td><td>번개 <span class="star">★</span></td><td class="n">0.8 (9)</td><td class="n">0.3 (4)</td><td class="n">0.6 (5)</td><td class="n">4</td><td class="n">4.5m · 100°</td><td class="n">6.89m</td><td class="n">3.19m</td><td class="n">144×110 / 221×72</td><td>피해 + <span class="cc">기절 0.4</span></td><td>+ 몸 주변 오라</td><td class="n">288×192 (6)</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>자이언트 골렘 기사<small>엘리트</small></td><td>검 베기</td><td class="n">0.8 (6)</td><td class="n">0.3 (3)</td><td class="n">0.8 (6)</td><td class="n">2.5</td><td class="n">2.5m · 120°</td><td class="n">4.33m</td><td class="n">1.44m</td><td class="n">80×69 / 139×40</td><td>피해, 슈퍼아머</td><td>검 끝 반짝</td><td class="n">96×96 (3)</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>자이언트 골렘 기사<small>엘리트</small></td><td>패링 <span class="star">★</span> (가드 중 피격 시)</td><td class="n">즉시</td><td class="n">0.4 (6)</td><td class="n">0.4 (3)</td><td class="n">가드 7</td><td class="n">2.5m · 120°</td><td class="n">4.33m</td><td class="n">1.44m</td><td class="n">80×69 / 139×40</td><td>피해 + <span class="cc">기절 1.0</span></td><td>방패가 하얗게 번쩍</td><td class="n">176×88 (7)</td></tr>
+      <tr data-f="4"><td class="mon"><span class="fl" data-f="4">최종</span>타락한 영웅 아서</td><td>검 2연타</td><td class="n">0.5 (4)</td><td class="n">0.3 간격 ×2</td><td class="n">0.6 (5)</td><td class="n">2</td><td class="n">2.2m · 120°</td><td class="n">3.81m</td><td class="n">1.61m</td><td class="n">70×61 / 122×35</td><td>피해</td><td>칼날 금빛</td><td class="n">96×96 (3)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grp" data-type="B">
+  <h2><span class="code">B</span>직선 · 돌진 · 도약</h2>
+  <div class="tablebox"><table>
+    <thead><tr><th>몬스터</th><th>스킬</th><th>전조</th><th>발동</th><th>후딜</th><th>쿨</th><th>판정</th><th>화면 px (→ / ↓)</th><th>효과</th><th>전조 표시</th><th>FX</th></tr></thead>
+    <tbody>
+      <tr data-f="1 2 3"><td class="mon"><span class="fl" data-f="1">1-3F</span>슬라임 3종</td><td>돌진</td><td class="n">0.6 (5)</td><td class="n">≤0.8초 3.5m</td><td class="n">0.6 (5)</td><td class="n">2.5</td><td class="n">직선 3.5 × 1.0m</td><td class="n">112×16 / 32×56</td><td>피해 (녹색 자국, 보라 독)</td><td>납작해지며 2번 밝아짐</td><td class="n">먼지 16×8</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>골렘 기사</td><td>창 찌르기</td><td class="n">0.7 (6)</td><td class="n">0.25 (2)</td><td class="n">0.7 (6)</td><td class="n">2</td><td class="n">직선 2.2 × 0.6m</td><td class="n">70×10 / 19×35</td><td>피해, 슈퍼아머</td><td>균열이 파랗게</td><td class="n">섬광 80×24 (3)</td></tr>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>늑대 우두머리</td><td>돌진 <span class="star">★</span></td><td class="n">0.8 (9)</td><td class="n">0.6초 7m</td><td class="n">0.4+0.6</td><td class="n">6</td><td class="n">직선 7 × 1.6m</td><td class="n">224×26 / 51×112</td><td>피해</td><td>붉은 눈, 흙 차기</td><td>잔상(색조)</td></tr>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>늑대</td><td>도약</td><td class="n">0.6 (5)</td><td class="n">공중 0.5 (4)</td><td class="n">0.6 (5)</td><td class="n">4</td><td class="n">1.8~4.5m, 착지 r0.8m</td><td class="n">착지 51×26</td><td>피해</td><td>웅크림 + 파란 눈</td><td class="n">먼지 64×32 (5)</td></tr>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>늑대 우두머리</td><td>도약 ×3</td><td class="n">매번 0.5 (4)</td><td class="n">공중 0.5, 사이 0.3</td><td class="n">0.8 (6)</td><td class="n">7</td><td class="n">착지 r1.6m</td><td class="n">102×51</td><td>피해</td><td>착지 원</td><td class="n">충격파 128×64 (5)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grp" data-type="C">
+  <h2><span class="code">C</span>투사체</h2>
+  <p>모든 투사체: 날아감 반복 + 꼬리 + 명중 + 벽에 막힘을 따로 그림. 오른쪽(E) 한 장만 그리고 엔진에서 진행 방향으로 회전(둥근 구체는 꼬리만 회전).</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>몬스터</th><th>스킬</th><th>전조</th><th>발동</th><th>쿨</th><th>수 · 속도 · 사거리</th><th>크기 / 폭발</th><th>효과</th><th>FX</th></tr></thead>
+    <tbody>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>고블린 궁수</td><td>화살</td><td class="n">0.75 (6)</td><td class="n">0.25 (2)</td><td class="n">2.5</td><td class="n">1발 · 9m/s · 6m</td><td class="n">0.5m</td><td>피해</td><td class="n">16×8, 꽂힘 4, 튕김 3</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 궁수</td><td>3방향 화살</td><td class="n">0.9 (7)</td><td class="n">0.25 (2)</td><td class="n">3</td><td class="n">3발 ±30° · 10m/s · 7m</td><td class="n">0.75m</td><td>피해</td><td class="n">24×8</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>골렘 궁수</td><td>10연발 <span class="star">★</span></td><td class="n">0.8 (6)</td><td class="n">0.15 간격 ×10</td><td class="n">5</td><td class="n">10발 · 12m/s · 8m</td><td class="n">0.5m</td><td>피해</td><td class="n">볼트 16×8, 섬광 8×8</td></tr>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>늑대 우두머리</td><td>참격 3갈래</td><td class="n">0.6 (5)</td><td class="n">0.3 (3)</td><td class="n">5</td><td class="n">3발 ±25° · 9m/s · 9m</td><td class="n">폭 1.5m</td><td>피해</td><td class="n">초승달 48×48 (반복 4)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 주술사</td><td>파이어볼</td><td class="n">0.7 (6)</td><td class="n">0.25 (2)</td><td class="n">3</td><td class="n">1발 · 7m/s · 8m</td><td class="n">0.5m / 폭발 r0.6m</td><td>피해 + 화상 3초</td><td class="n">16×16, 폭발 48×48 (5)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 로드</td><td>파이어볼 <span class="star">★</span></td><td class="n">0.8 (9)</td><td class="n">0.3 (4)</td><td class="n">4</td><td class="n">1발(2페이즈 2) · 7m/s · 10m</td><td class="n">0.8m / 폭발 r1.0m</td><td>피해 + 화상 3초</td><td class="n">32×32, 폭발 80×80 (7)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 주술사</td><td>물 공 (포물선)</td><td class="n">0.8 (6)</td><td class="n">던지기 0.3 + 비행 0.8</td><td class="n">6</td><td class="n">목표 지점</td><td class="n">착지 r1.5m</td><td>피해 + 둔화 장판</td><td class="n">16×16, 물 튀김 112×56</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 로드</td><td>물 공 <span class="star">★</span></td><td class="n">0.8 (9)</td><td class="n">0.3 + 비행 0.9</td><td class="n">4</td><td class="n">목표 지점</td><td class="n">착지 r2.2m</td><td>피해 + 둔화 장판</td><td class="n">32×32, 물 튀김 160×80 (7)</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>던전 코어</td><td>에너지 볼</td><td class="n">충전 0.5 (4)</td><td>산탄 12 / 연사 8 / 혼합</td><td class="n">3</td><td class="n">6m/s</td><td class="n">0.4m</td><td>피해</td><td class="n">16×16, 터짐 4</td></tr>
+      <tr data-f="4"><td class="mon"><span class="fl" data-f="4">최종</span>타락한 영웅 아서</td><td>이기어검 <span class="star">★</span></td><td class="n">소환 0.8 (10)</td><td>6자루 공전(r1.5m, ≤5초) → 감지 6m에서 한 번에 발사</td><td class="n">12</td><td class="n">7m/s · 느린 유도</td><td class="n">0.5 × 1.5m</td><td>피해, 맞거나 벽 → 사라짐</td><td class="n">검 16×48 (E 한 장 + 회전), 궤적 4</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grp" data-type="D">
+  <h2><span class="code">D</span>바닥 범위 (즉시 판정)</h2>
+  <div class="tablebox"><table>
+    <thead><tr><th>몬스터</th><th>스킬</th><th>전조</th><th>발동</th><th>후딜</th><th>쿨</th><th>판정</th><th>화면 px</th><th>효과</th><th>전조 표시</th><th>FX</th></tr></thead>
+    <tbody>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 로드</td><td>지팡이 휘두르기</td><td class="n">0.6 (5)</td><td class="n">0.25 (2)</td><td class="n">0.7 (6)</td><td class="n">2</td><td class="n">원 r2.5m</td><td class="n">160×80</td><td>피해</td><td>해골 눈 반짝</td><td class="n">160×80</td></tr>
+      <tr data-f="4"><td class="mon"><span class="fl" data-f="4">최종</span>타락한 영웅 아서</td><td>검기 소환</td><td class="n">0.5 (4)</td><td>3회(2페이즈 5), 각 0.6초 뒤</td><td class="n">0.6 (5)</td><td class="n">6</td><td class="n">원 r1.2m</td><td class="n">77×38</td><td>피해</td><td>금빛 자국이 먼저</td><td class="n">96×48 (5)</td></tr>
+      <tr data-f="4"><td class="mon"><span class="fl" data-f="4">최종</span>타락한 영웅 아서</td><td>광역 기절 <span class="star">★</span></td><td class="n">1.0 (12) + 멈춤 0.3</td><td class="n">즉시</td><td class="n">0.8 (6)</td><td class="n">12</td><td class="n">원 r3.5m</td><td class="n">224×112</td><td><span class="cc">기절 1.0</span> <span class="nodmg">피해 없음</span></td><td>대검을 머리 위로</td><td class="n">240×120 (6)</td></tr>
+      <tr data-f="4"><td class="mon"><span class="fl" data-f="4">최종</span>타락한 영웅 아서</td><td>검의 비 <span class="star">★</span></td><td class="n">검이 1.2초 (14) 떠 있음</td><td class="n">낙하 0.2</td><td class="n">0.8 (6)</td><td class="n">14</td><td class="n">＋자, 팔 6m × 폭 1.2m, 32자루</td><td class="n">팔 192×19 / 38×96</td><td>피해</td><td>떠 있는 검 자체</td><td class="n">검 16×48, 착지 32×24</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>던전 코어</td><td>낙석</td><td class="n">그림자 1.2</td><td class="n">낙하</td><td class="n">0.5</td><td class="n">9</td><td class="n">6개, 원 r1.0m</td><td class="n">64×32</td><td>피해, 2개는 벽</td><td>그림자가 커짐</td><td class="n">돌 32×32, 벽 32×40</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grp" data-type="E">
+  <h2><span class="code">E</span>지속 장판 · 설치물</h2>
+  <p>장판은 사라지기 0.5초 전부터 깜빡여 끝나는 시간을 알려 줍니다. 끌림 범위는 바닥에 희미한 바람 줄무늬로 표시합니다.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>몬스터</th><th>스킬</th><th>생성 (전조 / 발동 / 후딜 / 쿨)</th><th>크기</th><th>화면 px</th><th>유지</th><th>효과</th><th>FX</th></tr></thead>
+    <tbody>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 주술사</td><td>토네이도</td><td class="n">0.8 / 0.3 / 0.6 / 8</td><td class="n">피해 <span class="key">r1.5m</span> · 끌림 <span class="key">3.5m</span></td><td class="n">96×48 / 224×112</td><td class="n">3초, 2.5m/s 전진</td><td>0.5초마다 피해 + 끌어당김</td><td class="n">104×128 (4 / 6+6 / 4)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 로드</td><td>토네이도 <span class="star">★</span></td><td class="n">0.8 (9) / — / — / 4</td><td class="n">피해 <span class="key">r2.5m</span> · 끌림 <span class="key">5m</span></td><td class="n">160×80 / 320×160</td><td class="n">4초</td><td>0.5초마다 피해 + 끌어당김</td><td class="n">176×208 (5 / 8+8 / 5)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>주술사 / 로드</td><td>둔화 장판 (물 공)</td><td>착지 때</td><td class="n">r1.5m / r2.2m</td><td class="n">96×48 / 141×70</td><td class="n">3초 / 4초</td><td><span class="cc">이동 −40%</span> <span class="nodmg">피해 없음</span></td><td>데칼 (+물결 64×32)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 로드</td><td>저주 장판</td><td class="n">0.6 + 장판 전조 1.0 / 8</td><td class="n">3곳(2페이즈 5), r1.5m</td><td class="n">96×48</td><td class="n">5초</td><td>0.5초마다 피해 + <span class="cc">스태미나 감소</span></td><td class="n">112×56 (4 / 6 / 4)</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 로드</td><td>토템 소환 <span class="star">★</span></td><td class="n">1.0 (12) / 0.3 / 0.7 / 15</td><td>방 삼각형 위치 3곳</td><td class="n">토템 24×48</td><td>부술 때까지</td><td>1페이즈 1개 · 2페이즈 3개 켜짐. <span class="cc">물리 공격 / 마법 공격 / 마법 방어 약화</span></td><td>꺼짐 / 켜짐 4 / 파괴 5 × 3색</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>녹색 슬라임</td><td>산성 자국</td><td>이동 중 0.1초마다</td><td class="n">r0.6m</td><td class="n">38×19</td><td class="n">2초</td><td>위에 있는 동안 피해</td><td>데칼 (+거품 32×16)</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>보라 슬라임</td><td>독 장판</td><td>이동 중</td><td class="n">r0.6m</td><td class="n">38×19</td><td class="n">3초</td><td>피해 + 독 게이지 2초 → <span class="cc">중독 4초</span></td><td>데칼, 공용 중독</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>던전 코어</td><td>낙석 벽</td><td>낙석 때 2개</td><td class="n">1 × 1.25m</td><td class="n">32×40</td><td>부서질 때까지</td><td>양쪽 투사체·레이저 차단</td><td>멀쩡 / 금 감 / 부서짐 6</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grp" data-type="F">
+  <h2><span class="code">F</span>지속 공격</h2>
+  <div class="tablebox"><table>
+    <thead><tr><th>몬스터</th><th>스킬</th><th>전조</th><th>지속</th><th>후딜</th><th>쿨</th><th>판정</th><th>효과</th><th>전조 표시</th><th>FX</th></tr></thead>
+    <tbody>
+      <tr data-f="4"><td class="mon"><span class="fl" data-f="4">최종</span>타락한 영웅 아서</td><td>난무 <span class="star">★</span></td><td class="n">0.4 (5)</td><td class="n">2.0초, 0.25초마다</td><td class="n">0.6 (5)</td><td class="n">8</td><td class="n">주변 원 r2.5m</td><td>다단 피해</td><td>빠른 회전 시작</td><td class="n">고리 176×88</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>던전 코어</td><td>회전 레이저 <span class="star">★</span></td><td class="n">조준 고정 1.0 (12)</td><td class="n">3초, 초당 30°</td><td class="n">0.6</td><td class="n">10</td><td class="n">직선 15 × 0.8m (480×13px)</td><td>지속 피해, 회전 방향 무작위 1회</td><td>가는 조준선 깜빡임</td><td class="n">충전 5, 빔 타일 32×32 (반복 4), 끝 4</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grp" data-type="G">
+  <h2><span class="code">G</span>소환 · 버프 · 보호</h2>
+  <div class="tablebox"><table>
+    <thead><tr><th>몬스터</th><th>스킬</th><th>전조</th><th>발동</th><th>후딜</th><th>쿨</th><th>내용</th><th>FX</th></tr></thead>
+    <tbody>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>늑대 우두머리</td><td>포효 <span class="star">★</span></td><td class="n">0.5 (6)</td><td class="n">1.2 (14)</td><td class="n">0.5 (4)</td><td class="n">15</td><td>늑대 2마리 소환(2페이즈 4), 반경 8m 아군 이동·공격 속도 증가</td><td class="n">고리 128×64, 공용 버프</td></tr>
+      <tr data-f="2"><td class="mon"><span class="fl" data-f="2">2F</span>오크 로드</td><td>실드 강화 <span class="star">★</span></td><td class="n">0.6 (7)</td><td class="n">1.0 (12)</td><td class="n">0.4 (3)</td><td class="n">20</td><td>실드 = 최대 HP 25%. 실드 동안 공격력 +30%, 쿨 −30%. 깨지면 해제</td><td class="n">오라 112×128, 공용 실드</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>던전 코어</td><td>소환</td><td class="n">1.0 (8)</td><td class="n">0.5</td><td class="n">0.5</td><td class="n">15</td><td>1페이즈 일반 4 + 엘리트 1, 2페이즈 엘리트 2. 코어가 죽으면 같이 사망</td><td class="n">마법진 64×32 (8)</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>던전 코어</td><td>반사 보호막 <span class="star">★</span></td><td class="n">0.6 (7)</td><td class="n">4초 유지</td><td class="n">0.4</td><td class="n">18</td><td>받는 피해 −50%, 받은 피해의 30% 반사</td><td class="n">192×224, 섬광 32×32</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>자이언트 골렘 기사</td><td>가드 <span class="star">★</span></td><td class="n">들기 0.3 (4)</td><td class="n">≤1.5초 (4 반복)</td><td class="n">0.4 (3)</td><td class="n">7</td><td>이동 불가, 피해 무시, 맞으면 패링(A)</td><td class="n">막기 불꽃 32×32</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grp" data-type="H">
+  <h2><span class="code">H</span>이동기 · 행동 방해</h2>
+  <div class="tablebox"><table>
+    <thead><tr><th>몬스터</th><th>스킬</th><th>전조</th><th>후딜</th><th>쿨</th><th>내용</th><th>전조 표시</th><th>FX</th></tr></thead>
+    <tbody>
+      <tr data-f="4"><td class="mon"><span class="fl" data-f="4">최종</span>타락한 영웅 아서</td><td>순보</td><td class="n">사라짐 0.3 (4)</td><td class="n">나타남 0.3 (4)</td><td class="n">5</td><td>플레이어 6m 안 무작위 위치로 순간이동</td><td>나타날 자리에 그림자 0.2초 먼저</td><td class="n">잔상 64×80</td></tr>
+      <tr data-f="4"><td class="mon"><span class="fl" data-f="4">최종</span>타락한 영웅 아서</td><td>그림자 손길 (끌어당기기)</td><td class="n">0.6 (5)</td><td class="n">0.5 (4)</td><td class="n">9</td><td>반경 7m 안의 플레이어를 아서 앞 1.5m로 당김 <span class="nodmg">피해 없음</span></td><td>손의 검은 빛 + 플레이어를 붙잡는 그림자 손</td><td class="n">그림자 연결 32×16 타일 + 손아귀(칸 미정)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grp" data-type="I">
+  <h2><span class="code">I</span>패시브 · 공통 규칙</h2>
+  <div class="tablebox"><table>
+    <thead><tr><th>대상</th><th>내용</th><th>그림</th></tr></thead>
+    <tbody>
+      <tr data-f="1"><td class="mon"><span class="fl" data-f="1">1F</span>늑대 우두머리</td><td>공격이 맞으면 20% 확률로 출혈 (5초, 1초마다 피해)</td><td>공용 출혈 VFX</td></tr>
+      <tr data-f="4"><td class="mon"><span class="fl" data-f="4">최종</span>타락한 영웅 아서</td><td>피격 시 20% 확률로 피해 무시 + 반사</td><td class="n">금빛 섬광 32×32</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>골렘 기사 · 자이언트</td><td>공격 중 경직되지 않음 (기절은 걸림)</td><td>보라 외곽 빛 (머티리얼)</td></tr>
+      <tr data-f="3"><td class="mon"><span class="fl" data-f="3">3F</span>던전 코어</td><td>2페이즈 전 그로기(수정이 붉게 변한 그로기 그림). 죽을 때 폭발해 플레이어에게 피해</td><td class="n">폭발 224×224 (14)</td></tr>
+      <tr data-f="1 2 4"><td class="mon">보스 공통</td><td>HP 60%에서 그로기 3초 → 2페이즈 (던전 코어 제외)</td><td>그로기 별, 2페이즈 고리</td></tr>
+      <tr data-f="1 2 3 4"><td class="mon">상태 이상</td><td>화상 · 출혈 · 중독 · 둔화 · 기절 · 스태미나 감소 · 버프 · 실드</td><td>유물 공용 VFX 재사용</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grp" id="calc-sec">
+  <h2><span class="code">±</span>미세 조정 계산기</h2>
+  <p>값을 바꾸면 그림 크기와 프레임 수가 바로 계산됩니다. 결과를 알려 주시면 가이드 문서에 반영합니다.</p>
+  <div class="calc">
+    <fieldset>
+      <legend>부채꼴</legend>
+      <label for="sr">반지름 (m) <input id="sr" type="number" step="0.1" min="0.1" value="2.2"></label>
+      <label for="sh">반각 (°) <input id="sh" type="number" step="5" min="5" max="180" value="60"></label>
+      <label for="sb">몸 반길이 (m) <input id="sb" type="number" step="0.05" min="0" value="0.59"></label>
+      <output id="so" for="sr sh sb"></output>
+    </fieldset>
+    <fieldset>
+      <legend>원 · 직선</legend>
+      <label for="cr">원 반지름 (m) <input id="cr" type="number" step="0.1" min="0.1" value="1.5"></label>
+      <label for="ll">직선 길이 (m) <input id="ll" type="number" step="0.1" min="0.1" value="3.5"></label>
+      <label for="lw">직선 폭 (m) <input id="lw" type="number" step="0.1" min="0.1" value="1.0"></label>
+      <output id="co" for="cr ll lw"></output>
+    </fieldset>
+    <fieldset>
+      <legend>시간 → 프레임</legend>
+      <label for="ts">시간 (초) <input id="ts" type="number" step="0.05" min="0.05" value="0.75"></label>
+      <output id="to" for="ts"></output>
+    </fieldset>
+  </div>
+</section>
+
+</main>
+<footer class="wrap">기준: <code>Docs/Content/Enemies/Art/ENEMY_PIXEL_ART_GUIDE_KO.md</code> 7-0 ~ 7-3장 · 점선 밑줄은 2026-11-01에 바뀐 값</footer>
+
+<script>
+(function () {
+  var state = { type: 'all', floor: 'all', q: '' };
+  var groups = Array.prototype.slice.call(document.querySelectorAll('section.grp[data-type]'));
+  var countEl = document.getElementById('count');
+
+  function apply() {
+    var q = state.q.trim().toLowerCase();
+    var shown = 0;
+    groups.forEach(function (g) {
+      var typeOk = state.type === 'all' || g.dataset.type === state.type;
+      var rows = g.querySelectorAll('tbody tr');
+      var visible = 0;
+      rows.forEach(function (r) {
+        var floors = (r.dataset.f || '').split(' ');
+        var floorOk = state.floor === 'all' || floors.indexOf(state.floor) >= 0;
+        var textOk = !q || r.textContent.toLowerCase().indexOf(q) >= 0;
+        var ok = typeOk && floorOk && textOk;
+        r.hidden = !ok;
+        if (ok) visible++;
+      });
+      g.hidden = visible === 0;
+      shown += visible;
+    });
+    countEl.textContent = shown + '개';
+  }
+
+  function bindChips(attr) {
+    var chips = document.querySelectorAll('.chip[data-' + attr + ']');
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        chips.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+        c.setAttribute('aria-pressed', 'true');
+        state[attr] = c.dataset[attr];
+        apply();
+      });
+    });
+  }
+  bindChips('type'); bindChips('floor');
+  document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value; apply(); });
+  apply();
+
+  // calculators
+  var PX = 32;
+  function v(id) { var x = parseFloat(document.getElementById(id).value); return isFinite(x) ? x : 0; }
+  function f(x, d) { return (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toString(); }
+  function calc() {
+    var r = v('sr'), h = Math.min(v('sh'), 180), b = v('sb');
+    var rad = h * Math.PI / 180;
+    var chord = h >= 90 ? 2 * r : 2 * r * Math.sin(rad);
+    var arc = r * 2 * rad;
+    document.getElementById('so').innerHTML =
+      '<div><span>전체 각</span> ' + f(2 * h, 0) + '°</div>' +
+      '<div><span>현 (바깥 폭)</span> ' + f(chord, 2) + 'm · ' + Math.round(chord * PX) + 'px</div>' +
+      '<div><span>호 길이</span> ' + f(arc, 2) + 'm</div>' +
+      '<div><span>몸 밖 사거리</span> ' + f(r - b, 2) + 'm</div>' +
+      '<div><span>화면 → 볼 때</span> ' + Math.round(r * PX) + '×' + Math.round(chord * PX / 2) + 'px</div>' +
+      '<div><span>화면 ↓ 볼 때</span> ' + Math.round(chord * PX) + '×' + Math.round(r * PX / 2) + 'px</div>';
+    var cr = v('cr'), ll = v('ll'), lw = v('lw');
+    document.getElementById('co').innerHTML =
+      '<div><span>원 화면 타원</span> ' + Math.round(2 * cr * PX) + '×' + Math.round(cr * PX) + 'px</div>' +
+      '<div><span>원 지름</span> ' + f(2 * cr, 2) + 'm</div>' +
+      '<div><span>직선 → 볼 때</span> ' + Math.round(ll * PX) + '×' + Math.round(lw * PX / 2) + 'px</div>' +
+      '<div><span>직선 ↓ 볼 때</span> ' + Math.round(lw * PX) + '×' + Math.round(ll * PX / 2) + 'px</div>';
+    var t = v('ts');
+    document.getElementById('to').innerHTML =
+      '<div><span>기본 8fps</span> ' + Math.max(1, Math.round(t * 8)) + '프레임</div>' +
+      '<div><span>강조 (×1.5)</span> ' + Math.max(1, Math.round(t * 12)) + '프레임</div>' +
+      '<div><span>1프레임</span> 0.125초</div>';
+  }
+  ['sr', 'sh', 'sb', 'cr', 'll', 'lw', 'ts'].forEach(function (id) { document.getElementById(id).addEventListener('input', calc); });
+  calc();
+})();
+</script>

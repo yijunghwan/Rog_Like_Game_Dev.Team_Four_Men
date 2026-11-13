@@ -1,0 +1,653 @@
+<!-- 2026-11-08: Cancel +32 only for OrcLord96x128 and Arthur80x96. WolfLeader/DungeonCore/FX unchanged. Arthur old112x128 art pending redraw; Lord original-concept-led96x128 R/L10-colour standing saved; Arthur document-only, redraw pending. -->
+﻿<title>적 그림 작업 목록</title>
+<!-- 2026-11-08 OrcShaman: new48x64 front-biased R/L standing,11colours,56px whole staff height, matching new orc materials/player pixel rendering. Skull staff/compact green core, long hair, fur mantle and long ritual robe. Current Directions and Move READMEs; R/L6-frame native walk,11colours, short steps,1px body/robe sway, integrated staff/grip,130ms preview. -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- 2026-11-08 OrcArcher: new standing and R/L6-frame walk matching new Warrior/shared non-enemy game style,48x64,11 of common12colors,51px height,R/L mirror. Lowered wooden bow/back quiver. Old4dir retired; current native walk uses same11colors, short steps,1px bob, stable bow/string/grip/quiver,130ms preview. Current OrcArcher/Directions and Move READMEs. -->
+<!-- 2026-11-08 latest OrcWarrior: standing from non-enemy game style, new matching R/L6-frame walk now saved,48x64,12colors,L full mirror,130ms preview. Retired8color walk is not reused. Current Directions and Move READMEs. -->
+<!-- 2026-11-06 latest Slime Move: Blue/Green/Purple,32x32,R/L6,6colors,grounded creep,120ms. Broad gel contact on row29 every frame; leading edge extends, mass follows, rear draws inward. No hop/airborne/splash. Existing color swaps; per-character Move/README.md. -->
+<!-- 2026-11-06 WolfLeader heavy walk: R/L6 frames,160x128,existing9colors,140ms review. Original textured limbs, long stance, delayed tail. Separate E/W sources preserve asymmetric scar; not a full R mirror. Current WolfLeader/Move/README.md. -->
+<!-- Current2026-11-12 Wolf Move: DiagonalPairs32_PushLean R/L32frames,64x48/6grey,1020ms,1px forward push-off upper-body lean. -->
+<!-- 2026-11-06 approved: both goblin mirrored idle pairs. Move previews now saved for Warrior and Archer, each R/L6 frames,32x32,8colors,100ms; L exact mirror. Idle approved, animations still draft, no game import. -->
+<!-- 2026-11-06 latest user rule: GoblinWarrior and GoblinArcher L=exact whole-canvas mirror of R, including equipment. Warrior Move mirrors each matching R frame. Overrides anatomical same-hand constraints for these goblins. -->
+<!-- 2026-11-06 latest: Warrior Idle/Move shared8colors, same shapes/timing. Archer L body matches first R body proportions/color masses; L head and left-hand bow preserved. Current native ASE/PNG override generated source. -->
+<!-- 2026-11-06 GoblinWarrior Move: R/L each6 native32 frames, sheet192x64 R row then L,100ms preview frames, same right-hand dagger. Current files: ArtSource/Characters/Enemies/Ch1/GoblinWarrior/Move/README.md. Draft only, no game import. -->
+<!-- 2026-11-06 색 지시: 특징이 읽히는 최소 명암만. 궁수 현재 ASE/PNG는 유사색 병합18→8색. 불필요한 중간색/잔무늬를 늘리지 않는다. 모든 적8색 강제는 아님. -->
+<!-- 2026-11-06: 고블린 궁수만 사용자 요청으로 픽셀풍 전체포즈 재제작 후 실제32x32 변환. R/L 같은 왼손 활. 현재 원본/프롬프트/ASE: ArtSource/Characters/Enemies/Ch1/GoblinArcher/Directions/README.md. 다른 적 기존도트 재사용 유지. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Silkscreen&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a work order — rules and the style prompt first, then one collapsible job card per monster with a checklist of images, each carrying its own copy-ready prompt. */
+:root {
+  --bg: #f4f3f7; --surface: #ffffff; --sunk: #ebe9f1; --fg: #1a1622; --muted: #5f5a70; --line: #d9d6e3;
+  --mana: #2c3fa8; --mana-soft: #e3e8ff; --done: #2f7a3e; --warn: #8a6400;
+  --f1: #3d7a2a; --f2: #8a5a2e; --f3: #4b5a8a; --f4: #6b2a5a;
+  --font-body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-pixel: "Silkscreen", "Courier New", monospace;
+  --font-num: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14121b; --surface: #1d1a27; --sunk: #262232; --fg: #ebe8f3; --muted: #a6a0b8; --line: #34304a;
+  --mana: #9ec2ff; --mana-soft: #23294a; --done: #8dd49a; --warn: #ffd25a;
+  --f1: #8dc46a; --f2: #d8a273; --f3: #9fb0e6; --f4: #e09ad0; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #14121b; --surface: #1d1a27; --sunk: #262232; --fg: #ebe8f3; --muted: #a6a0b8; --line: #34304a;
+  --mana: #9ec2ff; --mana-soft: #23294a; --done: #8dd49a; --warn: #ffd25a;
+  --f1: #8dc46a; --f2: #d8a273; --f3: #9fb0e6; --f4: #e09ad0; color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.55; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { padding-block: 28px 8px; display: grid; gap: 10px; }
+.eyebrow { font-family: var(--font-pixel); font-size: 11px; letter-spacing: .12em; color: var(--mana); text-transform: uppercase; }
+h1 { font-size: clamp(22px, 3.2vw, 30px); margin: 0; text-wrap: balance; }
+h2 { font-size: 17px; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 70ch; margin: 0; }
+main { padding-block: 12px 48px; display: grid; gap: 22px; }
+.steps { display: grid; gap: 6px; margin: 0; padding-left: 20px; max-width: 78ch; }
+.steps li::marker { font-family: var(--font-num); color: var(--mana); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 18px; font-size: 13px; }
+.rules b { font-family: var(--font-num); font-weight: 600; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { font: inherit; font-size: 12.5px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 3px; padding: 3px 9px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--mana); outline-offset: 2px; }
+.total { margin-left: auto; font-family: var(--font-num); font-size: 12.5px; color: var(--muted); }
+details.mon { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+details.mon > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+details.mon > summary::-webkit-details-marker { display: none; }
+details.mon > summary::before { content: "▸"; color: var(--muted); font-size: 12px; }
+details.mon[open] > summary::before { content: "▾"; }
+.fl { font-family: var(--font-pixel); font-size: 10px; padding: 0 5px; border-radius: 2px; color: var(--surface); }
+.fl[data-f="1"] { background: var(--f1); } .fl[data-f="2"] { background: var(--f2); } .fl[data-f="3"] { background: var(--f3); } .fl[data-f="4"] { background: var(--f4); }
+.mname { font-weight: 700; font-size: 15.5px; }
+.meta { color: var(--muted); font-size: 12.5px; font-family: var(--font-num); }
+.prog { margin-left: auto; font-family: var(--font-num); font-size: 12.5px; color: var(--muted); }
+.prog.full { color: var(--done); }
+.body { padding: 0 16px 14px; display: grid; gap: 12px; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.note b { color: var(--warn); font-weight: 600; }
+.stage { display: grid; gap: 8px; }
+.stage > h3 { margin: 6px 0 0; font-size: 13.5px; color: var(--mana); font-weight: 700; }
+.task { border: 1px solid var(--line); border-radius: 3px; display: grid; gap: 6px; padding: 10px 12px; background: var(--bg); min-width: 0; }
+.task.is-done { opacity: .55; }
+.thead { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.thead label { display: flex; gap: 8px; align-items: center; font-family: var(--font-num); font-size: 13px; font-weight: 600; cursor: pointer; }
+.attach { font-size: 12.5px; color: var(--muted); }
+.attach b { color: var(--fg); font-weight: 500; }
+.opt { font-size: 11.5px; color: var(--warn); border: 1px dashed var(--warn); border-radius: 2px; padding: 0 6px; }
+.compass { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 420px; }
+.compass div { border: 1px solid var(--line); border-radius: 3px; padding: 6px; text-align: center; font-size: 12px; background: var(--bg); }
+.compass b { display: block; font-family: var(--font-num); font-size: 13px; color: var(--mana); }
+.copy { margin-left: auto; font: inherit; font-size: 12px; border: 1px solid var(--mana); color: var(--mana); background: var(--surface); border-radius: 3px; padding: 2px 10px; cursor: pointer; }
+.copy.ok { background: var(--mana); color: var(--surface); }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--font-num); font-size: 12px; line-height: 1.5; background: var(--surface); border: 1px solid var(--line); border-radius: 3px; padding: 8px 10px; max-height: 220px; overflow: auto; }
+footer { padding-block: 0 32px; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Four Men · Enemy Pixel Art · 1차 작업 (공격 제외)</div>
+    <h1>적 그림 작업 목록</h1>
+    <p class="lede">공격을 뺀 모든 동작에 필요한 GPT 그림을 모았습니다: 서 있는 자세(Idle), 이동(Move), 피격 경직(Hit), 사망(Death), 보스 그로기(Groggy). 공격 모션은 나중에 따로 합니다. 각 줄의 프롬프트를 복사해 GPT에 붙이고, 적힌 그림을 첨부하세요. 체크 표시는 이 브라우저에만 저장됩니다.</p>
+  </header>
+</div>
+
+<main class="wrap">
+  <section class="panel">
+    <h2>진행 순서</h2>
+    <p><a href="ENEMY_SKILL_ART_REQUIREMENTS_KO.md">전체 스킬 그림 체크리스트</a> — 기본 시트 이후의 본체 공격/근접 궤적/마법/설치물 전 단계 목록</p>
+    <p><a href="ENEMY_FX_PROJECTILE_CATALOG_KO.md">이펙트·투사체 제작 목록</a> · <a href="ENEMY_SKILL_TABLE.html">스킬 판정표</a> · 비행/충돌/벽/소멸과 공용 재사용 항목을 별도로 정리했습니다.</p>
+    <p><a href="../../../Guides/common/ART_PRODUCTION_WORKFLOW_KO.md">프로젝트 기본 아트 제작 방식</a>을 작업 전에 실제로 읽습니다.</p>
+    <ol class="steps">
+      <li>현재 몬스터의 투명 정면 PNG와 확정된 방향 원본을 열고, 발 기준선과 무기 손을 표시합니다.</li>
+      <li>① 확정 기준 그림을 참조해 도트 시안을 만들고 검수한 뒤 실제 픽셀 크기와 최소 팔레트로 정리하고 재검수합니다.</li>
+      <li><b>② 방향</b> FrontStudies_v01.png의 정면(S)을 그대로 두고 E·N·W를 같은 디자인으로 제작한다. 한 캐릭터의 네 방향을 검수한 뒤 다음 캐릭터로 진행한다.</li>
+      <li><b>③ 이동</b>은 확정 기본 그림으로 시작·끝 자세 제작과 검수 → 픽셀 변환과 재검수 → 중간 프레임 제작과 재검수 순서로 진행합니다. 같은 외형과 동작을 다른 방향으로 이어갑니다.</li>
+      <li><b>④ 피격 경직</b>(1장)은 맞은 방향이 보이도록 <b>4방향</b>, <b>⑤ 사망</b>(쓰러지는 중 + 쓰러진 뒤 2장)은 <b>한 방향만</b> 받습니다. 앞모습에서 시작해 <b>옆으로 쓰러지는</b> 모습이고(뒤로 눕거나 엎어지지 않음), 누운 몸이 들어가도록 칸을 정사각형으로 키웁니다. 게임에서는 죽을 때 항상 이 애니메이션을 씁니다. 보스는 <b>⑥ 그로기</b>(1장, 4방향)도 받습니다. 피, 불꽃, 먼지, 별 같은 효과는 그리지 않습니다. 효과는 따로 만듭니다. 제작자가 이 키포즈로 피격 3프레임, 사망 8~16프레임, 그로기 시작·반복·끝을 만듭니다.</li>
+      <li>원래 크기의 PNG와 방향별 스트립을 저장합니다. 이동 프레임 수는 먼저 제한하지 않습니다. 발 디딤과 몸 전체의 체중 이동·후행 반응을 연결하고, 반복 재생해 접지·좌우 장비·루프 끝 연결을 검사합니다.</li>
+    </ol>
+    <div class="rules">
+      <span>배경 <b>투명</b> (안 되면 #FF00FF)</span>
+      <span>해상도 <b>16배</b> (32×32 → 512×512)</span>
+      <span>방향 <b>4방향 전부</b> (S·E·N·W)</span>
+      <span>적 무기 <b>몸·팔과 한 프레임</b> (단독 그림은 참고용)</span>
+      <span>발 기준선 <b>아래 2px</b>, 모든 그림 동일</span>
+      <span>투사체·베기 궤적 <b>E 기준</b> (게임에서 회전, <a href="ENEMY_FX_PROJECTILE_CATALOG_KO.md">별도 제작 목록</a>)</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <p class="note"><b>2026-11-05 현재 우선:</b> 고블린 전사·궁수는 얼굴·가슴이 보이는 정면형 R/L 2방향, 각2×1픽셀의 짙은 올리브 눈으로 변경. 현재는 기본2장만 제작했으며 새 이동/공격은 후속 작업입니다. 다른 적은 기존 상태이고 골렘 계열·아서는 변경하지 않습니다. 근접 전조의 실제 역이동은 시스템 담당, 그림은 준비/공격/복귀 자세만 표현. 원거리 역방향 움찔 없음.</p>
+    <h2>다른 적의 기존4방향과 배경</h2>
+    <div class="compass" aria-label="4방향">
+      <div></div><div><b>N</b>뒷모습</div><div></div>
+      <div><b>W</b>왼쪽 옆</div><div><b>·</b>몬스터</div><div><b>E</b>오른쪽 옆 · 기준</div>
+      <div></div><div><b>S</b>앞모습 (카메라 쪽)</div><div></div>
+    </div>
+    <p class="note">FrontStudies_v01.png의 정면(S)을 그대로 두고 E·N·W를 같은 디자인으로 제작한다. 한 캐릭터의 네 방향을 검수한 뒤 다음 캐릭터로 진행한다. 던전 코어는 무방향이다.</p>
+    <p class="note">배경은 <b>완전히 투명</b>(빈 공간)으로 요청합니다. GPT가 체크무늬를 그림으로 그려 넣으면 투명이 아니라서 다시 요청하세요. 투명이 계속 안 되면 마젠타(#FF00FF) 단색도 괜찮습니다. 정리 도구가 둘 다 지우고, 최종 PNG는 항상 투명입니다.</p>
+  </section>
+
+  <section class="panel">
+    <h2>도트 정리 도구 (GPT 그림 → 진짜 도트)</h2>
+    <p class="note">GPT 그림은 도트처럼 보여도 한 칸 안에 여러 색이 섞여 있습니다. 받은 그림은 아래 도구로 <b>격자를 찾아 칸마다 색 하나</b>로 다시 찍습니다. 스타일 고정 프롬프트에도 "이 도구로 정리할 것이니 격자를 고르게 지켜라"는 문장을 넣었습니다.</p>
+    <div class="rules">
+      <span><b>Clean-PixelArt.ps1</b> (기본, 바로 사용 가능)<br>저장소 <code>Scripts/EnemyArt/</code>. Python 없이 실행. 격자 자동 감지, 칸마다 1색, 최대 16색, 잡티 정리, 발 기준 배치, 투명·마젠타 배경 모두 제거. 시험 그림 4종에서 틀린 칸 0개</span>
+      <span><b>perfectPixel</b> (대안, 준비 필요)<br>AI 도트 정리용 오픈소스 도구. 이 PC에는 <b>Python이 없어서 아직 못 씀</b>. 쓰려면 python.org에서 Python 3.11 이상을 설치하고 <code>pip install pillow "perfect-pixel[opencv]"</code>. 기본 도구로 격자가 잘 안 잡히는 그림이 있을 때 비교용으로 사용</span>
+    </div>
+    <p class="note">1배 원본과 확대 루프를 함께 검수합니다.</p>
+  </section>
+
+  <section class="panel">
+    <div class="thead"><h2>스타일 고정 프롬프트 (대화마다 맨 처음)</h2><button class="copy" type="button" data-copy="p0">복사</button></div>
+    <pre id="p0"></pre>
+  </section>
+
+  <div class="bar" role="group" aria-label="층 필터">
+    <button class="chip" type="button" data-floor="all" aria-pressed="true">전체</button>
+    <button class="chip" type="button" data-floor="1" aria-pressed="false">1층</button>
+    <button class="chip" type="button" data-floor="2" aria-pressed="false">2층</button>
+    <button class="chip" type="button" data-floor="3" aria-pressed="false">3층</button>
+    <button class="chip" type="button" data-floor="4" aria-pressed="false">최종</button>
+    <span class="total" id="total"></span>
+  </div>
+
+  <div id="list" style="display:grid;gap:12px"></div>
+</main>
+<footer class="wrap">기준 문서: <code>Docs/Content/Enemies/Art/ENEMY_PIXEL_ART_GUIDE_KO.md</code>, <code>GPT_PROMPTS_IDLE_MOVE_KO.md</code> · 2026-11-02 (몬스터 4방향)</footer>
+
+<script>
+(function () {
+  var playerStyle = "NEWEST USER OVERRIDE: convert the approved attached goblin pair to ACTUAL32x32 native pixels. For other enemies reuse their existing4dir art and modify left/right directly. No fresh image generation or whole redesign without a request; preserve current concept overrides. Continue docs/old-version cleanup, quick format/save check then share. Previous high-resolution-direct-game-output wording below is superseded. LATEST USER OVERRIDE 2026-11-05: use the final drawing itself as the game asset, with a visible32x32-authored pixel-art FEEL: square pixel clusters, stepped contours and connected2-3-step material shading matching the project player/relics. Not realistic illustration. Do not quantize to eight colours or downsample to32px. Use original contact-sheet style but preserve latest approved boss/character concept changes. Both head AND shoulders/chest/hips/toes turn together slightly in each front-biased facing. Quick canvas/alpha/save check, share draft; detailed corrections on user request; continue docs and old-version cleanup. Earlier native-pixel instructions below are historical if they conflict. Enemy sprites include body, arms and weapon in one integrated frame. Standalone weapon drawings are design reference only, not independently attached or rotated attack sprites. Review grip, joints and attack timing together. For animation, use the approved base image to draw and review start/end poses first; normalize those to native pixels and review again; then draw the in-betweens and review the full sequence at native size and intended speed. Use the minimum necessary colours. Keep each material within a narrow related hue range, with quiet connected shade clusters. Avoid unrelated colour accents, stippling, mottling or contrast added merely to distinguish adjacent areas. Match the approved front sprite's identity, material colours, shadow depth and highlight coverage. Use the player art production records and the saved weapon/relic pixel-art prompts as rendering references. Render deliberate connected square-pixel clusters at the intended game scale, with compact material-specific shade planes, hard stepped edges and clear silhouettes. Use opaque pixels with a transparent background, a fixed canvas and ground pivot, and the specified colour limit. When using image generation, create a reference-guided pixel-art source first, then normalize its logical resolution, palette and alpha, comparing it beside the approved front at native size. Preserve readable faces, natural joints and consistent equipment sides. Follow the user-selected facing count. Quick canvas/alpha/save check and share the draft; detailed visual corrections on user request. Continue document and old-version cleanup. Enlargements are previews only.";
+  var P0 = [
+    playerStyle,
+    'You are the pixel-art director for a 2D action roguelike made in Unreal Paper2D.',
+    'For every image in this conversation, follow these rules exactly:',
+    '',
+    '- True pixel art: every pixel is a crisp square block. No anti-aliasing, no blur, no gradients, no dithering noise, no painterly texture.',
+    '- Preview the finished sprite as a clean enlarged pixel grid: a W×H sprite drawn at exactly 16× scale (e.g. 32×32 → 512×512), each logical pixel = one 16×16 square.',
+    '- Camera: top-down 3/4 view (we see the top and a little of the front). Never a pure side view, never isometric.',
+    '- GoblinWarrior, GoblinArcher, OrcWarrior and OrcArcher use TWO FRONT-biased facings R/L, face and chest visible; not E/W side profiles. Orcs remain48x64 with the new Warrior material palette: Warrior12colours, Archer11colours. Other enemies retain their per-character current direction rules; DungeonCore has no facing. Golem-family and Arthur remain unchanged.',
+    '- Full body. Feet centered horizontally, standing on a baseline 2 logical pixels above the bottom edge — identical in every direction and every frame.',
+    '- Proportions: compact shapes with the clear facial features and connected shoulders of the player sprite, adapted to each creature.',
+    '- Mood ramps by floor: floor 1 wary and mischievous; floor 2 rough and tribal; floor 3 and the final boss cool, imposing dark fantasy.',
+    '- Outline: 1-pixel outline in #1A1622 (very dark purple), never pure black.',
+    '- Shading: base color + 2 darker tones + 1 highlight, light from TOP-LEFT. Max 16 colors per character including outline.',
+    '- Signature motif follows the approved sprite. Latest GoblinWarrior override: tiny muted dark-olive eyes #4B5235, no yellow/blue eye glint. Golem-family and Arthur keep their existing accents.',
+    '- Weapons are drawn clearly separated from the body silhouette so they can be cut out.',
+    '- Background: FULLY TRANSPARENT (a real alpha-channel PNG with empty space around the character). Do NOT draw a checkerboard or any pattern to fake transparency. No shadow, no floor, no text, no border, no extra objects. Only if true transparency is impossible, use one flat #FF00FF magenta fill instead.',
+    '- Directions: W is NOT a simple mirror image of E. One-sided items (weapon hand, shield arm, scar, pouch) stay on the same side of the BODY in every direction.',
+    '- Keep the SAME design, size, palette, camera and foot position across every image of the same character.',
+    '',
+    'If I attach a reference image, match its pixel scale and outline/shading style.',
+    'Reply "OK" and wait for my requests.'
+  ].join('\n');
+
+  var BG = 'Transparent background (real alpha, empty space, no checkerboard). Only if impossible: flat #FF00FF.';
+  // 4방향(2026-11-02): E 외의 3방향, 그리는 순서. 세 번째 값 = W의 짝(E)
+  var DIRS = [
+    ['S', 'S (facing the camera: front view seen slightly from above)'],
+    ['N', 'N (facing away from the camera: back view seen slightly from above)'],
+    ['W', 'W (left: side view facing left)', 'E'],
+  ];
+  var MOVE = {
+    run: { type: 'run', poses: ['contact: right foot forward, left foot back, body at its lowest point', 'passing: feet under the body, body 1 pixel higher', 'contact: left foot forward, right foot back, body at its lowest point'] },
+    heavy: { type: 'slow heavy walk with a short stride', poses: ['heavy step: right foot planted forward, body leaning and lowered 1-2 pixels', 'passing: weight centered, body back up', 'heavy step: left foot planted forward, body lowered 1-2 pixels'] },
+    gallop: { type: 'gallop', poses: ['gathered: all four legs bunched under the body, back arched, head low', 'extended: front legs reaching forward, back legs stretched behind, body long and flat'] },
+    creep: { type: 'grounded creep', poses: ['grounded mass: broad continuous floor contact, no eyes', 'leading edge extends with the belly planted; height varies by at most one pixel', 'upper mass follows and rear gel draws inward; no hop, no airborne frames, no splashes'] },
+    regal: { type: 'slow, heavy, regal walk', poses: ['stride: right foot forward, greatsword held low at the right side, cape trailing behind', 'passing: feet together, body upright, cape settling', 'stride: left foot forward, greatsword held low, cape trailing behind'] }
+  };
+
+  var MONS = [
+    { id: 'GoblinWarrior', ko: '고블린 전사', en: 'Goblin Warrior', f: 1, ch: 'Ch1', cv: '32×32', bd: '21×30', concept: '고블린 전사.png',
+      design: 'small olive-green goblin, big pointed ears, TWO muted dark-olive eyes #4B5235, each a horizontal2x1 pixel cluster, short closed mouth, ragged brown neck cloth, belt with pouch, wrapped forearms, bare feet; wiry and watchful.',
+      idle: 'narrow relaxed stance, slight crouch, knees bent, free hand open', weapon: 'rusty short dagger held low in the RIGHT hand', mana: 'no yellow/blue eye glint; retain the muted approved eight-colour palette',
+      side: 'dagger always in the RIGHT hand, pouch on the LEFT hip', move: 'run',
+      note: '현재 기본: Directions. 정면형 R/L 2방향 기본만 새로 제작. 이전 시안/백업/4방향 이동은 삭제했으며 새2방향 이동·공격은 미제작. 눈은 짙은 올리브 각2×1픽셀. 골렘 계열과 아서는 기존 상태 유지.' },
+    { id: 'BlueSlime', ko: '파란 슬라임', en: 'Blue Slime', f: 1, ch: 'Ch1', cv: '32×32', bd: '28×24', concept: '파란 슬라임.png',
+      design: 'glossy translucent sky-blue jelly blob, big highlight on the upper left, a seamless eyeless surface, tiny droplets at the base. Floor 1 mood: fluid and unsettling.',
+      idle: 'resting blob, slightly wobbly', weapon: 'no weapon', mana: 'a blue reflection on the gel surface', sym: true,
+      side: 'keep the eyeless gel design; R moves by forward extension and rear drag, L is its mirror; maintain broad floor contact every frame', move: 'creep',
+      note: '녹색·보라 슬라임은 이 그림들을 제작자가 색만 바꿔 만듭니다. GPT로 따로 그리지 않습니다.' },
+    { id: 'GoblinArcher', ko: '고블린 궁수', en: 'Goblin Archer', f: 1, ch: 'Ch1', cv: '32×32', bd: '21×30', concept: '고블린 궁수.png', extra: 'GoblinWarrior_Idle_R.png, GoblinWarrior_Idle_L.png (같은 몸)',
+      design: 'the same goblin as the attached Goblin Warrior sprite (same body, face and palette), carrying a short wooden bow and a quiver of arrows on the back.',
+      idle: 'bow held down at the side, ready stance', weapon: 'short bow in the LEFT hand, no arrow drawn', mana: 'muted olive #4B5235 eyes, each2x1; no blue glint',
+      side: 'bow in the LEFT hand, quiver over the RIGHT shoulder', move: 'run' },
+    { id: 'Wolf', ko: '늑대', en: 'Wolf', f: 1, ch: 'Ch1', cv: '64×48', bd: '60×36', concept: '늑대.png', grade: '엘리트',
+      design: 'lean grey-and-white wolf, layered spiky fur tufts, white chest and tail tip, dark claws. Floor 1 elite: sharper than the goblins but lean and watchful.',
+      idle: 'low hunting stance, head forward, tail low', weapon: 'no weapon', mana: 'glowing blue eyes', sym: true, side: 'no one-sided details', move: 'gallop', breath: 'fur on the back bristles slightly' },
+    { id: 'WolfLeader', ko: '늑대 우두머리', en: 'Wolf Leader', f: 1, ch: 'Ch1', cv: '160×128', bd: '144×112', concept: '늑대의 왕.png', grade: '보스',
+      design: 'huge mature ash-grey wolf leader, angular pale chest mane, raised muscular shoulders, heavy forelegs and broad dark-clawed forepaws, head lowered with narrow predatory eyes, big centered upward-curled tail. Scar and red eye on anatomical RIGHT side; a subtle muted dried-red tinge on the scar and a few coherent muzzle/mane/front-paw fur tips, cool grey remains dominant. Intimidating through anatomy and stance, clean connected limited-palette clusters.',
+      idle: 'powerful compact four-paw stance, shoulders raised, head low and eyes fixed ahead, natural bent hocks', weapon: 'no weapon', mana: 'blue glow in the LEFT eye and faint blue rune marks inside the mane',
+      side: 'scar and red eye always on the wolf\'s RIGHT side', move: 'gallop', breath: 'mane fur slightly puffed up' },
+    { id: 'OrcWarrior', ko: '오크 전사', en: 'Orc Warrior', f: 2, ch: 'Ch2', cv: '48×64', bd: '34×50', concept: '오크 전사.png',
+      design: 'hulking green orc, tusks, top-knot hair, fur pelt over the shoulders, bone trinkets, leather straps and loincloth. Floor 2 mood: rough, tribal, heavier shapes.',
+      idle: 'wide stance, shoulders hunched forward', weapon: 'large double-bladed axe held in both hands across the body, axe head on the RIGHT', mana: 'blue war-paint rune on the chest',
+      side: 'axe head on the RIGHT side', move: 'run' },
+    { id: 'OrcArcher', ko: '오크 궁수', en: 'Orc Archer', f: 2, ch: 'Ch2', cv: '48×64', bd: '34×50', concept: '오크 궁수.png', extra: 'OrcWarrior_Idle_R.png, OrcWarrior_Idle_L.png (현재 몸 참조)',
+      design: 'the same orc build as the attached Orc Warrior sprite, with a large bow decorated with bones and a quiver on the back.',
+      idle: 'bow lowered, alert', weapon: 'large bow in the LEFT hand', mana: 'blue rune on the bow grip', side: 'bow in the LEFT hand', move: 'run' },
+    { id: 'OrcShaman', ko: '오크 주술사', en: 'Orc Shaman', f: 2, ch: 'Ch2', cv: '48×64', bd: '34×52', concept: '오크 주술사.png', grade: '엘리트',
+      design: 'orc shaman, green skin, long dark hair with bones, heavy fur cloak, feathers and bone charms, skull-topped wooden staff wrapped with green mana smoke.',
+      idle: 'standing tall, staff planted beside the body', weapon: 'staff in the RIGHT hand, taller than the shaman', mana: 'blue gem in the staff skull\'s eye',
+      side: 'staff in the RIGHT hand', move: 'run', breath: 'green smoke around the staff rises a little' },
+    { id: 'OrcLord', ko: '오크 로드', en: 'Orc Lord', f: 2, ch: 'Ch2', cv: '96×128', bd: '84×108', concept: '오크 로드.png', grade: '보스',
+      design: 'giant orc chieftain, horned bone helmet, layered furs and skulls, broad shoulders, ritual staff with a big skull wrapped in green mana. Much bigger and more imposing than the shaman.',
+      idle: 'dominant upright stance, staff planted, chin up', weapon: 'huge staff in the RIGHT hand', mana: 'blue glowing eyes and blue runes on the skull staff',
+      side: 'staff in the RIGHT hand', move: 'heavy', breath: 'fur mantle rises slightly' },
+    { id: 'GolemKnight', ko: '골렘 기사', en: 'Golem Knight', f: 3, ch: 'Ch3', cv: '48×64', bd: '34×56', concept: '골램 기사.png',
+      design: 'stone golem knight, cracked grey stone armor plates, glowing blue light inside the cracks, long sword only, NO shield, torn dark navy cloth tabard. Floor 3 mood: cool, imposing, darker palette.',
+      idle: 'upright guard stance', weapon: 'long sword in the RIGHT hand pointing up, LEFT arm relaxed, NO shield', mana: 'blue light in the armor cracks and helmet slit',
+      side: 'sword in the RIGHT hand, LEFT arm relaxed, NO shield', move: 'heavy' },
+    { id: 'GolemArcher', ko: '골렘 궁수', en: 'Golem Archer', f: 3, ch: 'Ch3', cv: '64×64', bd: '44×54', concept: '골렘 궁수.png',
+      design: 'stone golem marksman, cracked stone body, heavy crossbow built into the arms, a glowing blue mana bolt loaded, navy cloth strips. Floor 3 mood: cool, imposing.',
+      idle: 'crossbow held level at the chest', weapon: 'heavy crossbow held with both hands, pointing forward', mana: 'glowing blue bolt and blue cracks',
+      side: 'RIGHT hand on rear trigger/grip, LEFT hand supporting forward stock; rotate the same crossbow and string with the body, rear view shows its back', move: 'heavy' },
+    { id: 'GiantGolemKnight', ko: '자이언트 골렘 기사', en: 'Giant Golem Knight', f: 3, ch: 'Ch3', cv: '80×112', bd: '54×72', concept: '거대 골렘 기사.png', grade: '엘리트',
+      design: 'massive stone knight, thick cracked armor, huge rectangular gate-like shield, giant stone greatsword, navy cloth hanging, blue light in the cracks.',
+      idle: 'heavy stance, sword point resting near the ground', weapon: 'greatsword in the RIGHT hand, shield on the LEFT arm', mana: 'blue cracks across the chest and the shield emblem',
+      side: 'sword RIGHT, shield LEFT', move: 'heavy', breath: 'blue cracks glow a little brighter' },
+    { id: 'DungeonCore', ko: '던전 코어', en: 'Dungeon Core', f: 3, ch: 'Ch3', cv: '160×224 (레이어)', bd: '수정 80×144', concept: '던전 코어.png', grade: '보스', core: true },
+    { id: 'Arthur', ko: '타락한 영웅 아서', en: 'Fallen Hero Arthur', f: 4, ch: 'Final', cv: '80×96', bd: '67×90', concept: '빛 바랜 영웅 - 아서.png', grade: '보스',
+      design: 'match the ORIGINAL Arthur concept: tall lean imposing fallen sovereign, narrow waist and long limbs, sharp fractured obsidian-black plate facets and swept blade-like shoulders, very thin muted-gold fissures and worn bevels, many narrow shredded navy cape strips, narrow faceless thorned crown helm and thin spiked broken halo, dark cruciform greatsword with a narrow gold fissure. Preserve this original silhouette with clean connected native pixel clusters.',
+      idle: 'standing straight, greatsword planted point-down in front of the body, both hands on the hilt', weapon: 'greatsword held in front with both hands', mana: 'faint blue glow in the visor slit (gold is his main accent)',
+      side: 'cape torn on the LEFT side', move: 'regal', breath: 'halo glows slightly brighter, cape lifts 1 pixel' }
+  ];
+
+  function base(m) {
+    return ['Pixel sprite: ' + m.en + '. Canvas ' + m.cv + ' px (body about ' + m.bd + '), authored at native resolution, previewed with a 16× preview with crisp square pixels.',
+      'Use the attached concept art for design, simplified to clean pixel art under the style rules.',
+      'Design: ' + m.design,
+      'Facing: E (right), top-down 3/4 view. Pose: relaxed idle stance, ' + m.idle + '.',
+      'Weapon: ' + m.weapon + ' — draw body, arms and weapon in this same integrated sprite; keep the weapon silhouette readable. No separate runtime weapon.',
+      'Dungeon-mana blue accent (#4B6CFF / #9EC2FF) at: ' + m.mana + '.',
+      'Feet centered, standing on a baseline 2 logical pixels above the bottom edge. ' + BG + ''].join('\n');
+  }
+  function breath(m) {
+    return ['Same sprite as the attached ' + m.en + ' E-facing idle, identical in every way, except: chest/shoulders raised 1 pixel and ' + m.breath + '.',
+      'Same canvas, same foot position. ' + BG + ''].join('\n');
+  }
+  function leftNote(d) {
+    return d[2] ? 'This is a LEFT-side facing. Do NOT just mirror the ' + d[2] + ' sprite: the character really turned around, so one-sided items stay on the same side of the BODY (they may now be hidden behind the body or on the far side).' : '';
+  }
+  function dir(m, d) {
+    return ['Same character as the attached E-facing ' + m.en + ' sprite: identical design, palette, size, pixel scale and foot position.',
+      'Draw it facing ' + d[1] + ' in the same idle pose. One image only. ' + BG,
+      'Keep one-sided details on the same body side: ' + m.side + '.',
+      leftNote(d)].join('\n').replace(/\n$/, '');
+  }
+  function moveE(m, k, n, pose) {
+    var mv = MOVE[m.move];
+    return ['Using the attached ' + m.en + ' E-facing idle sprite — identical design, palette, size, pixel scale and foot position —',
+      'draw ONE key pose of its ' + mv.type + ' cycle facing E (right): pose ' + k + ' of ' + n + ' = ' + pose + '.',
+      'No effects. ' + BG + ' The feet baseline must not drift. ' + (m.weapon === 'no weapon' ? '' : 'Weapon stays in the same hand and moves only slightly with the body.'),
+      (m.move === 'creep' ? m.side + '.' : '')].join('\n').replace(/\n$/, '');
+  }
+  function moveD(m, k, d) {
+    return ['Same character and the SAME pose as the attached ' + m.en + ' move pose ' + k + ' (facing E).',
+      'Draw that pose facing ' + d[1] + '. The attached ' + d[0] + ' idle sprite shows how the character looks from this angle.',
+      'Identical size, palette, pixel scale and foot position. One image only. ' + BG,
+      'Keep one-sided details on the same body side: ' + m.side + '.',
+      leftNote(d)].join('\n').replace(/\n$/, '');
+  }
+  // hit / death / groggy key poses by body type
+  var BODY = { GoblinWarrior: 'humanoid', GoblinArcher: 'humanoid', OrcWarrior: 'humanoid', OrcArcher: 'humanoid', OrcShaman: 'humanoid', OrcLord: 'humanoid',
+    GolemKnight: 'golem', GolemArcher: 'golem', GiantGolemKnight: 'golem', Wolf: 'wolf', WolfLeader: 'wolf', BlueSlime: 'slime', Arthur: 'arthur' };
+  var REACT = {
+    humanoid: { hit: 'hit recoil: upper body jolted backward away from the facing direction, chin recoils with the shoulders while head size stays fixed, eyes squeezed shut, weapon still held',
+      death: ['toppling sideways: knees giving way, both knees land first, chest folds toward the RIGHT, keep the head at its idle size and the neck cloth connected, weapon slipping from the hand', 'down on its side: lying on its side across the ground, low held silhouette with the head on the right and feet trailing left, shoulder partly obscuring the jaw as the cloth settles, eyes closed, weapon dropped beside it'] },
+    golem: { hit: 'hit recoil: the heavy body barely moves, shoulders jolted back 1 pixel, blue cracks flaring brighter',
+      death: ['toppling sideways: the stone body tilting about 45° toward the RIGHT side of the image, cracks splitting open, blue glow fading', 'broken on its side: the body lying on its side across the ground (head toward the right) and broken into large stone chunks, the broken weapon beside it, a few dim blue embers'] },
+    wolf: { hit: 'hit recoil: body flinching backward, head pulled back, ears flattened, mouth open in a yelp',
+      death: ['collapsing: legs giving way, the body tipping over toward the RIGHT side of the image', 'down on its side: lying on its side across the ground (head toward the right), legs limp, eyes closed, tongue out'] },
+    slime: { hit: 'hit recoil: body squished inward on the struck side, surface folded inward',
+      death: ['melting: body sagging and spreading, surface tension breaking', 'puddle: a flat jelly puddle with a few droplets, no eyes'] },
+    arthur: { hit: 'hit recoil: armored body jolted back slightly, cape flaring, still standing firm with the greatsword',
+      death: ['falling: dropped to one knee and tilting about 45° sideways toward the RIGHT side of the image, greatsword slipping from his grip', 'down on his side: lying on his side across the ground (head toward the right), cape spread, greatsword beside him, gold light leaking from the armor cracks (the final dissolve is a separate effect)'] }
+  };
+  var GROGGY = {
+    WolfLeader: 'dazed: legs splayed wide, head drooping low, eyes half-closed and dizzy',
+    OrcLord: 'dazed: dropped to one knee, leaning heavily on the staff, head drooping',
+    Arthur: 'dazed: kneeling on one knee, greatsword stuck in the ground, both hands on the hilt, head bowed'
+  };
+  function actE(m, action, k, n, desc) {
+    return ['Using the attached ' + m.en + ' E-facing idle sprite — identical design, palette, size, pixel scale and foot position —',
+      'draw ONE ' + action + ' key pose facing E (right)' + (n > 1 ? ': pose ' + k + ' of ' + n + ' = ' : ' = ') + desc + '.',
+      'No effects (no blood, sparks, dust or stars — effects are separate). ' + BG,
+      'Same canvas. Standing poses keep the same feet baseline; lying or collapsed poses rest on that same baseline.'].join('\n');
+  }
+  function actD(m, action, file, d) {
+    return ['Same character and the SAME ' + action + ' pose as the attached ' + file + ' (facing E).',
+      'Draw that pose facing ' + d[1] + '. The attached ' + d[0] + ' idle sprite shows how the character looks from this angle.',
+      'Identical size, palette, pixel scale and baseline. One image only. No effects. ' + BG,
+      'Keep one-sided details on the same body side: ' + m.side + '.',
+      leftNote(d)].join('\n').replace(/\n$/, '');
+  }
+  function reactTasks(m) {
+    var t = [], r = REACT[BODY[m.id]];
+    function addSet(stage, action, key, descs) {
+      descs.forEach(function (desc, i) {
+        var nm = key + (descs.length > 1 ? (i + 1) : '');
+        t.push({ stage: stage + ' (E)', file: m.id + '_' + nm + '_E.png', att: m.id + '_Idle_E.png', p: actE(m, action, i + 1, descs.length, desc) });
+      });
+      DIRS.forEach(function (d) {
+        descs.forEach(function (desc, i) {
+          var nm = key + (descs.length > 1 ? (i + 1) : '');
+          t.push({ stage: stage + ' (' + d[0] + ')', file: m.id + '_' + nm + '_' + d[0] + '.png', att: m.id + '_' + nm + '_E.png, ' + m.id + '_Idle_' + d[0] + '.png',
+            p: actD(m, action, m.id + '_' + nm + '_E.png', d), opt: !!(d[2] && m.sym) });
+        });
+      });
+    }
+    addSet('④ 피격 경직', 'hit-stagger', 'Hit', [r.hit]);
+    // death: ONE direction only — starts from the front-facing (S) idle and falls over SIDEWAYS (not onto its back).
+    // The game always plays this one animation (mirrored at random is optional). Canvas is square so a lying body fits.
+    var wh = m.cv.split('×').map(function (s) { return parseInt(s, 10); });
+    var dsz = Math.max(wh[0], wh[1]) + '×' + Math.max(wh[0], wh[1]);
+    r.death.forEach(function (desc, i) {
+      var nm = 'Death' + (i + 1);
+      t.push({ stage: '⑤ 사망 (한 방향, 옆으로 쓰러짐)', file: m.id + '_' + nm + '.png', att: m.id + '_Idle_S.png' + (i > 0 ? ', ' + m.id + '_Death1.png' : ''),
+        p: ['Using the attached ' + m.en + ' front-facing (S) idle sprite — identical design, palette, pixel scale —',
+          'draw ONE death key pose: pose ' + (i + 1) + ' of ' + r.death.length + ' = ' + desc + '.',
+          (BODY[m.id] === 'slime' ? 'It melts in place (no falling). Seen from the same top-down 3/4 camera.' : 'It falls over SIDEWAYS toward the right side of the image — NOT backward onto its back and NOT forward onto its face. Seen from the same top-down 3/4 camera.'),
+          (i > 0 ? 'It continues from the attached Death1 pose: same direction of fall.' : ''),
+          'Canvas ' + dsz + ' px (square, so the lying body fits), authored at native resolution, previewed with a 16× preview. The body rests on a ground line 2 logical pixels above the bottom edge; the feet stay near the horizontal center.',
+          'No effects (no blood, sparks, dust or stars — effects are separate). ' + BG].filter(Boolean).join('\n') });
+    });
+    if (GROGGY[m.id]) addSet('⑥ 그로기', 'groggy (stunned after losing 40% HP)', 'Groggy', [GROGGY[m.id]]);
+    return t;
+  }
+
+  function coreTasks(m) {
+    return [
+      { stage: '② 사망', file: 'DungeonCore_Death1.png', att: 'DungeonCore_Crystal.png',
+        p: 'Same crystal as attached, identical size and canvas, but heavily cracked, glowing red-violet from inside, large pieces starting to split apart.\nNo explosion effect (the explosion is separate). ' + BG },
+      { stage: '② 사망', file: 'DungeonCore_Death2.png', att: 'DungeonCore_Death1.png',
+        p: 'Same crystal, now shattered: broken into several large falling shards with dim fading light, same canvas and position.\nNo explosion effect. ' + BG },
+      { stage: '① 레이어', file: 'DungeonCore_Crystal.png', att: '던전 코어.png',
+        p: 'Pixel sprite layer: the DUNGEON CORE CRYSTAL only. Canvas 80×144 px with a 16× preview with crisp square pixels.\nA tall floating blue MAIN crystal only with sharp facets, bright core and darker edges. No nearby shards baked into this image. Keep this independent layer intact for later vertical idle movement.\nFront view in top-down 3/4 perspective. Dungeon-mana palette #2C3FA8 / #4B6CFF / #9EC2FF. No rings, no chains, no altar. ' + BG + '' },
+      { stage: '① 레이어', file: 'DungeonCore_CrystalShards.png', att: 'DungeonCore_Idle.png',
+        p: 'Only the small floating shards around the main crystal, matching their approved positions and colours. Canvas 80×144. Do not include the main crystal, rings, ornaments or altar. Save as an independent layer; the main crystal will move vertically later. ' + BG },
+      { stage: '① 레이어', file: 'DungeonCore_CrystalBright.png', att: 'DungeonCore_Crystal.png',
+        p: 'Same crystal as attached, identical shape and size, but glowing brighter: lighter core, brighter facet edges, shards slightly brighter.\nSame canvas. ' + BG + '' },
+      { stage: '① 레이어', file: 'DungeonCore_RingTop.png', att: '던전 코어.png',
+        p: 'Pixel sprite layer: ONE upper stone ring for the dungeon core. Canvas 64×16 px with a 16× preview.\nA thin cracked stone ring seen in 3/4 perspective (a flat ellipse), runes carved on it, faint blue glow in the runes.\nDraw the full ellipse. The upper ring is the same size as the lower ring; the middle ring is larger. No chains. ' + BG + '' },
+      { stage: '① 레이어', file: 'DungeonCore_RingMedium.png', att: 'DungeonCore_RingTop.png',
+        p: 'Same style as the attached ring, but medium size: canvas 96×24 px with a 16× preview. Same stone, runes and glow. ' + BG + '' },
+      { stage: '① 레이어', file: 'DungeonCore_RingSmall.png', att: 'DungeonCore_RingTop.png',
+        p: 'Same style as the attached ring, but small size: canvas 64×16 px with a 16× preview. Same stone, runes and glow. ' + BG + '' },
+      { stage: '① 레이어', file: 'DungeonCore_Altar.png', att: '던전 코어.png',
+        p: 'Pixel sprite layer: stepped stone altar base under the dungeon core. Canvas 128×48 px with a 16× preview.\nDark stone steps with blue rune lines, small pillars at both ends, without chains. Top-down 3/4 view. ' + BG + '' }
+    ];
+  }
+  function tasks(m) {
+    var current=existingEnemyTasks(m);
+    if (m.id==='GoblinWarrior') {
+      // GoblinBladeTrail: native32 follows the actual existing blade, additional to preserved range slash.
+      ['E','W'].forEach(function(d){for(var f=0;f<8;f++)current.push({stage:'검날 부착 잔상 · '+d,file:'GoblinBladeTrail_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Effects/GoblinBladeTrail/GoblinBladeTrail.aseprite; Effects/GoblinBladeTrail/Production/Build_BladeTrail.py',p:'Additional short blade-attached native32x32 trail. Exact existing blade_start/tip,maximum4px lag,4close metalgreys. Attack6-13/8frames250ms. Old GoblinSlash48/100cm and body32 unchanged. Place trail above range FX and behind character,review only; no runtime edits.'});});
+      // GoblinSlash native source; composite Review images are not game character frames.
+      ['E','W'].forEach(function(d){for(var f=0;f<8;f++)current.push({stage:'기본베기 범위 FX · '+d,file:'GoblinSlash_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Effects/GoblinSlash/GoblinSlash.aseprite; Effects/GoblinSlash/Production/Key_Art_Prompt.txt',p:'Independent native48x48 dagger slash,3key designs plus8totalframes250ms,4close metalgreys/stagedalpha. User planned100cm/32px radius/halfangle50deg/floorY0.5,all visible pixels inside sector. E pivot5,24; W fullmirror pivot42,24. Slash arc ONLY, no filled sector/innerarea. Attack6-13 exact durations;FX4 matches contactAttack10. Original characterPNG/skillrules unchanged; separate Review64 composites are viewing only, runtime/camera/PPU matching pending.'});});
+
+      var attacks=[];
+      for(var df=0;df<16;df++)current.push({stage:'사망 · 쓰러지기 · 단일 동작',file:'GoblinWarrior_DeathFall_'+('0'+df).slice(-2)+'.png',att:'DeathFall/GoblinWarrior_DeathFall.aseprite, DeathFall/Production/DeathFall_Config.json',p:'Current32x32 original8-colour Goblin Warrior.16frames1000ms one collapse sequence. Knees buckle and body falls left onto shoulder/side. Both arms LIMP near waist: NEVER planted palm, elbow support or catching fall. Preserve current design/grey dagger. Exact Idle_R start and original static Death_00 endpoint. Fresh whole-body keys/native review then fresh whole-body inbetweens/native review. Current No_Brace_Prompt and Fall_Prompt, Convert_Fall and Build_DeathFall. Static Death is preserved separately. No new game death-duration or physics rules.'});
+      current.push({stage:'사망 · 쓰러진 정지1장',file:'GoblinWarrior_Death_00.png',att:'Death/GoblinWarrior_Death.aseprite, Death/Production/Death_Config.json',p:'Current32x32 original8-colour Goblin Warrior, ONE final static fallen pose, single direction only. Fully lying on its side, head left/feet right, limp arms/knees, tiny closed eye, same brown neckcloth/belt/pouch and neutral-grey dagger by hand. No fall animation, intermediate frames, blood, FX or new design. Current Death/Production/Death_Drawing and Death_Prompt.txt, Build_Death/Finish_Death. Runtime death rules unchanged.'});
+      ['R','L'].forEach(function(d){for(var f=0;f<20;f++)attacks.push({stage:'현재 기본 공격 · 대각 내려베기 · '+d,file:m.id+'_Attack_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Attack/GoblinWarrior_Attack.aseprite, Attack/Production/Attack_Config.json',p:'Approved native32x32 goblin, original8-colour palette and compact grey dagger. Raise sword diagonally ABOVE HEAD, HOLD peak frame5 for320ms, then accelerating powerful downward diagonal cut with shoulder/torso follow and planted feet.20frames perR/L:Windup0-5 500ms,Slash6-13 250ms,Recovery14-19 500ms,total1250ms. Same hand withinR, exact whole-frame mirror forL. Native authored keys then native inbetweens, no green blade/no new palette/no baked trails. Exact approved idle endpoints. Current Attack/Production/Build_Attack.py and Authored_Poses.json. Art timing/reference contact10 only; runtime/damage/range/cooldown untouched.'});});
+      current=attacks.concat(current);
+    }
+    if (m.id==='WolfLeader') {
+      var wolfActions=[];
+      ['R','L'].forEach(function(d){for(var f=0;f<30;f++)wolfActions.push({stage:'현재 기본 베어물기 3연타 · '+d,file:m.id+'_BiteCombo_'+d+'_'+('0'+f).slice(-2)+'.png',att:'BiteCombo/WolfLeader_BiteCombo.aseprite, BiteCombo/Production/BiteCombo_Config.json',p:'Native160x128 existing grey wolf boss / nine-colour range. New whole keypose drawings then native review then whole inbetweens. FULL BODY linked motion: shoulders/chest coil then roll/down with head, spine/hips follow, alternating foreleg load/brace and delayed tail. No static torso or whole-sprite sliding. Bite1/3 FAR-high to NEAR-low; Bite2 OPPOSITE NEAR-high to FAR-low, ALL3 high-to-low and closed resets; supported standing chest, no claw swipes or crawling finish. Frame '+f+' of30:Windup0-3 hold350ms,Bite1 4-9,Bite2 10-17,Bite3 18-25,Recovery26-29. Art2970ms; accelerate toward each bite snap, contacts7/15/23. Keep own R/E and L/W identity, pale throat, curled tail and restrained dusty pink scars. Movement screenshots are motion only, no fire/orange. Current sources/prompts in BiteCombo/Production/BodyDrawings and Yaw_Rebuild.json; Build_Bite_And_Slash.py --bite-only. Runtime rules/idle/walk unchanged.'});});
+      ['R','L'].forEach(function(d){for(var f=0;f<24;f++)wolfActions.push({stage:'현재 참격용 1회 휘두르기 · '+d,file:m.id+'_SlashCast_'+d+'_'+('0'+f).slice(-2)+'.png',att:'SlashCast/WolfLeader_SlashCast.aseprite, SlashCast/Production/SlashCast_Config.json',p:'Use existing finished claw art for ONE swing only, not basic attack and not three swings. Native160x128 existing palette R/L, 24 frames:Windup0-5,SingleSwing6-17,Recovery18-23;2150ms,windup hold350ms,contact15. Exact original claw sources0-17 and42-47; source pixels retained in SlashCast/Production/SourceFrames. Projectile lanes and phase2 volley counts unchanged; engine not connected.'});});
+      ['R','L'].forEach(function(d){for(var f=0;f<24;f++)wolfActions.push({stage:'현재 하울링/소환·버프 포효 · '+d,file:m.id+'_Roar_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Roar/WolfLeader_Roar.aseprite, Roar/Production/Roar_Source_Config.json',p:'Current Roar24: exact grey wolf boss160x128 original9-colour range, own R/E and L/W scar-eye identity. Frame '+f+' of24:Windup0-5(500ms) inhale/chest expand/shoulder lift and raise head;Howl6-19(1200ms) SMALL narrowly open rounded mouth with lower jaw raised, distinct from wide bite gape/upward muzzle with tiny chest/throat breath;Recovery20-23(500ms) close jaw/lower head and chest/exact idle. FOUR paws support body, no sitting/rearing/jump/claw/lunge. Whole new keyposes then native review then whole inbetweens; no old limb transforms. Roar/Production/SmallMouth head-edit drawing/prompt and mouth-only patches; Convert_Small_Mouth/Build_Small_Mouth/Finish_Small_Mouth. No damage; original summon/buff/phase/cooldown unchanged. Roar ring is separate FX, not baked into body. Existing bite/slash/idle/move unchanged.'});});
+      ['R','L'].forEach(function(d){for(var f=0;f<48;f++)wolfActions.push({stage:'현재 전신 체중 이동 3연속 할퀴기 · '+d,file:m.id+'_ClawCombo_'+d+'_'+('0'+f).slice(-2)+'.png',att:'ClawCombo/WolfLeader_ClawCombo.aseprite, ClawCombo/Production/CombatWeight/Config.json',p:'Native160x128 original9-colour grey boss R/L48frames3460ms. NEW whole keyposes corrected before inbetweens: preparation forepaw UP ABOVE HEAD, no chin-fold or duplicate forepaw. Back-weight coil then hind-leg drive, chest/head roll forward-down with rake, planted support foreleg absorbs, pelvis and tail follow, rebound. RIGHT-LEFT-RIGHT forepaws. First/third inward diagonal downward rake; second opposite outward downward rake, NOT reverse-play uppercut. Windup0-5 hold350ms, attacks6-17/18-29/30-41, recovery42-47, art contact refs15/27/39 unchanged. Whole new middle drawings, native review, original idle endpoints. Current CombatWeight source/prompt set and Build_Combat_Claw/Finish_Combat_Claw. Run/Move/other actions and gameplay unchanged; user review pending. MIDDLE ARM CORRECTION: foreground near leg stays planted, opposite far foreleg rises behind neck ABOVE ears and swipes forwards; body and palette retained. Only18-29 replaced,72 other PNGs byte-identical. Current CombatWeight/OppositeArm and Finish_Opposite_Arm.'});});
+      // BiteGrabThrow: separate optional art proposal; existing BiteCombo stays.
+      ['R','L'].forEach(function(d){for(var f=0;f<48;f++)wolfActions.push({stage:'별도 물기·포획·씹기·던지기 시안 · '+d,file:m.id+'_BiteGrabThrow_'+d+'_'+('0'+f).slice(-2)+'.png',att:'BiteGrabThrow/WolfLeader_BiteGrabThrow.aseprite, BiteGrabThrow/README.md',p:'Optional NEW skill ART, preserve existing BiteCombo. EXACT existing BiteCombo first body/head diagonal sweeping bite; SNATCH prey DURING sweep at8 -> new full-body lift transition while clamped -> chew2-3 times (draft3) -> KEEP clamped during first side preload310ms, REVERSE head/chest90/50/40ms and ONLY THEN release43; R throws RIGHT and L LEFT, no release on first turn. Native160x128, original9-palette range, own R/L identity. New whole keyposes/native review then full inbetweens. Frame '+f+' of48:Windup0-5,Bite6-11,Lift12-17,Chew18-35,ClampedCoilAndReverseThrow36-43,Recovery44-47. Art4500ms;catch8/crunch21,27,33/release43 are drawing cues only. Grey victim/anchors/side-throw trajectory PREVIEW ONLY, separate from enemy PNGs. Repeats/damage/grab eligibility/immunity/cooldown/world throw range UNCONFIRMED; no engine changes.'});});
+      ['R','L'].forEach(function(d){for(var f=0;f<18;f++)wolfActions.push({stage:'별도 포획물기 빗나감 복귀 · '+d,file:m.id+'_BiteGrabThrow_Miss_'+d+'_'+('0'+f).slice(-2)+'.png',att:'BiteGrabThrow/Miss/WolfLeader_BiteGrabThrow_Miss.aseprite',p:'Initial bite NOT confirmed: return empty, no prey attachment/high lift/chew/throw. Native160x128 same palette R/L18 frames, art1800ms, no runtime implementation.'});});
+      // Leap current: one jump, front paws first; P2 adds planted-hind chest lift and slam.
+      ['R','L'].forEach(function(d){for(var f=0;f<32;f++)wolfActions.push({stage:'도약 1회 · 앞발 먼저 착지 · '+d,file:m.id+'_Leap_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Leap/WolfLeader_Leap.aseprite, Leap/README.md',p:'Native160x128 original9 palette R/E L/W. New whole keyposes/native review then full inbetweens. Crouch0-5(500ms),hind push/stretched airborne6-25(900),8 newly drawn whole airborne inbetweens,FOREPAWS FIRST landing26/rear27,recovery28-31(800 combined landing/recovery),32frames2200ms. One jump ONLY. Original idle endpoints; motion/shadow PREVIEW ONLY; NO WAVE overlay, separate FX production deferred; no world range/damage/physics/engine changes.'});});
+      ['R','L'].forEach(function(d){for(var f=0;f<44;f++)wolfActions.push({stage:'2페이즈 도약 후 추가 내리찍기 · '+d,file:m.id+'_LeapP2_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Leap/Phase2/WolfLeader_LeapP2.aseprite, Leap/Production/Leap_Source_Config.json',p:'Same first28frames as Leap then HIND PAWS STAY PLANTED, chest and both forepaws raise28-33,hold34,accelerating downstroke35-37,second forepaw SLAM impact38/compress39,recover40-43. No second full-body jump. Native160x128 same grey boss/palette R/L44frames2940ms ART proposal. Impacts26/38; NO wave overlay, wave FX separate future production; existing gameplay rule only, numbers/engine unchanged.'});});
+      // Optional Run: preserve existing Move6 and its entire folder.
+      ['R','L'].forEach(function(d){for(var f=0;f<16;f++)wolfActions.push({stage:'별도 Run · 기존 걷기 유지 · '+d,file:m.id+'_Run_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Run/WolfLeader_Run.aseprite, Run/README.md',p:'OPTIONAL new Run folder, DO NOT modify existing Move6/840ms. Native160x128 original grey wolf palette/own R/E L/W identity,16 whole new controlled-trot cyclic poses70ms1120ms, slower than previous720ms and smooth15-to0. Moderate stride, steady trunk/head, low foot passing and diagonal support. No stretched gallop or abrupt both-paw tuck. Current Smooth/Build_Smooth_Run/Finish_Motion_Corrections. Whole keyposes/native review then full inbetweens, last11->0 continuous. No limb mesh, no effects. Runtime movement speed/default walk untouched.'});});
+      return wolfActions.concat(current);
+    }
+    if(m.id==='Wolf'){var wolfBase=[];['R','L'].forEach(function(d){wolfBase.push({stage:'새 늑대 기본 · '+d,file:'Wolf_Idle_'+d+'.png',att:'Directions/Wolf_Directions.aseprite; Directions/Production/Redesign_20261112/Standing_Prompt.txt',p:'Current64x48 original6grey wolf redesigned with elongated canine muzzle, original two-row dark eye with ONLY lower-row central2pixels pale/tiny fang, pointed ears/angular neckruff, lean high shoulders/long4legs and LOW extended bushy tail. R facesright topdown3/4; L exact fullR mirror. Same game player/relic pixel-cluster discipline, no noise/cute curledtail/boss effects. New whole-pose drawing then nearest native/6palette, native anatomy/readability review. Current Directions/Production/Redesign_20261112/Build_Standing. Current Move/Hit/Attack/Leap and DeathFall/Death use the same current wolf; engine unchanged.'});});current=wolfBase.concat(current);}
+    if (m.id==='Wolf') {
+      current=current.filter(function(t){return t.file.indexOf('Wolf_Move')!==0 && t.file.indexOf('Wolf_Attack')!==0 && t.file.indexOf('Wolf_Leap')!==0 && t.file.indexOf('Wolf_Hit')!==0 && t.file.indexOf('Wolf_Death')!==0;});
+      var wolfFX=[];
+      [{id:'WolfBite',n:8,dirs:['E','W'],size:'32x32',ms:390,motion:'Airborne Leap10-17/snap14; short canine jaw bands follow nose. Not basic Attack. Horizontal WorldPlane64x64 source.'},{id:'WolfClaw',n:5,dirs:['E','W'],size:'64x64',ms:170,motion:'Standing Attack10-14/contact12; THREE approved bowed claw cuts within1.5m/100deg footorigin. WorldPlane96x96 uncompressed for horizontal rotation.'},{id:'WolfLand',n:5,dirs:['none'],size:'64x32',ms:290,motion:'Low dust only,visual size just10%larger,open center,visual footprint56x28 within64x32. Gameplay0.8m unchanged. First forepaw landing17;ends21.'}].forEach(function(fx){fx.dirs.forEach(function(d){for(var f=0;f<fx.n;f++)wolfFX.push({stage:'독립 FX · '+fx.id+' · '+d,file:fx.id+(d==='none'?'':'_'+d)+'_'+('0'+f).slice(-2)+'.png',att:'Effects/'+fx.id+'/'+fx.id+'.aseprite; Effects/Production/'+fx.id.replace('Wolf','')+'_Key_Art_Prompt.txt',p:'Independent transparent '+fx.size+' nativeFX,nearby4colours/stagedalpha,'+fx.n+'frames'+fx.ms+'ms. '+fx.motion+' Generatedkey study/native key review then native intermediate review. OriginalWolf64x48 body/timing/280mswindup unchanged. Effects/Review composite is NOT character import source. No runtime damage/range/movement changes.'});});});
+      var wolfDeath=[];
+      ['R','L'].forEach(function(d){for(var f=0;f<16;f++)wolfDeath.push({stage:'사망 쓰러지기0.5초 · '+d,file:'Wolf_DeathFall_'+d+'_'+('0'+f).slice(-2)+'.png',att:'DeathFall/Wolf_DeathFall.aseprite; DeathFall/Production/DeathFall_Prompt.txt',p:'Current64x48 original6grey wolf.16frames EXACT500ms one fast passive knee-buckle -> side-flank collapse -> closed-eye headground and limp legs/tail settle. Original idle start/exact final static Death end,RmirrorL. Whole key drawing/native review then fresh full intermediate drawing/native review. No pawbracing/revival/jump/flash/FX/fade/worldtravel/runtime death-rule change.'});wolfDeath.push({stage:'사망 최종정지 · '+d,file:'Wolf_Death_'+d+'_00.png',att:'Death/Wolf_Death.aseprite',p:'Exact final DeathFall pixels,64x48 original6grey closedeye side-lying corpse,RmirrorL. Single static pose;1000ms viewer duration is NOT despawn/lifetime.'});});
+      var wolfLeap=[];
+      ['R','L'].forEach(function(d){for(var f=0;f<24;f++)wolfLeap.push({stage:'도약 + 공중 할퀴기 · '+d,file:'Wolf_Leap_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Leap/Wolf_Leap.aseprite; Leap/Production/Leap_Prompt.txt',p:'Current64x48 original6grey normal wolf,24frames1570ms. Crouch0-4(last4 hold280ms),push5-7,airborne paw raise8-11,ONE diagonal down-forward claw12-16,front-paw landing17-19,recover20-23. Boss Leap body flow plus single near-forepaw swipe. Entire body shoulder/chest/hips/tail reacts; substantial legs,closedmouth,exact idle endpoints/R mirror L. Native visual air arc max8px is in PNG; world travel/damage/actual timing/runtime unchanged. Fresh whole key drawings/native review then fresh whole inbetween drawings/native review. Basic bite Attack unchanged. No second boss phase,shockwave or separate FX.'});});
+      var wolfAttack=[];
+      ['R','L'].forEach(function(d){for(var f=0;f<24;f++)wolfAttack.push({stage:'기본 물기1회 · '+d,file:'Wolf_Attack_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Attack/Wolf_Attack.aseprite; Attack/Production/Bite_Prompt.txt; Attack/README.md',p:'Current normal Wolf64x48/6grey24frames1300ms. Windup last frame7 holds280ms. Windup last frame7 holds280ms. ONE bite using boss first-bite body flow only: hind brace/head-chest rise/open jaw windup0-7, diagonal down-forward neck AND shoulder snap8-15, closed-jaw recovery16-23. Preserve long substantial legs/grey material planes/low tail, exact idle endpoints and whole R mirror L. New whole key drawing/native review then fresh whole inbetween drawing/native review. Current Convert_Bite.py and Export_Bite.py. No claw swipe/triple combo/grab/throw/FX/world travel/runtime change.'});});
+      var wolfMove=[];
+      ['R','L'].forEach(function(d){for(var f=0;f<32;f++)wolfMove.push({stage:'현재 접지중심 걸음 · '+d,file:'Wolf_Move_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Move/Wolf_Move.aseprite; Move/Production/GroundedWalk_20261112/Keyposes_Prompt.txt',p:'Current TaDakSharedPush32 native64x48/6grey.32frames Current_Timing.json total1020ms. Quick diagonal taps near_fore0/far_hind2 and far_fore16/near_hind18,70ms apart. Leading forepaw briefly waits, both paws then drive together at equal speed2-9/18-25 and leave together10/26. Single grouped load and1px push lean; low flight180ms/apex60ms/max3px. Complete standing leg material/widths and body/eyes preserved, full R mirror L. Original authoring folder unchanged; runtime movement/speed unchanged.'});});
+      var wolfHit=[];
+      ['R','L'].forEach(function(d){for(var f=0;f<12;f++)wolfHit.push({stage:'현재 외형 피격12장 · '+d,file:'Wolf_Hit_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Hit/Wolf_Hit.aseprite; Hit/Production/SmoothFlinch/Authored_Poses.json',p:'Current64x48 original6grey wolf native12frame420ms flinch. Immediate Impact0-2 70ms,Stagger3-4 120ms,Recovery5-11 230ms. Exact original face/ears/eyes/muzzle/bib translated2px back1down,upper torso1back/2down,shallow legs and EXACT original soles rows44/45. Preserve leg widths/material planes,exact idle end and RmirrorL. Direct native keys review then native intermediates review,Build_Smooth_Hit.py. No flash/newpalette/worldknockback/runtime change.'});});
+      // Current combat revision: grounded claw, airborne bite.
+      wolfAttack.forEach(function(t){t.p='CURRENT: standing one-forepaw CLAW swipe,not bite.64x48/6greys/1300ms,windup280ms. WolfClaw10-14/contact12. Footorigin1.5m100deg;WorldPlane horizontal source. CombatActions instructions.';});
+      wolfLeap.forEach(function(t){t.p='CURRENT: leaping BITE,not claw.64x48/6greys/1570ms,windup280ms. New airborne whole drawings8-16,original launch/landing. WolfBite10-17/snap14,land17. Engine handles world movement.';});
+      return wolfFX.concat(wolfDeath,wolfHit,wolfLeap,wolfAttack,wolfMove,current);
+    }
+    if (m.id==='GoblinArcher') {
+      current.push({stage:'사망 · 최종 누운1장',file:'GoblinArcher_Death_00.png',att:'Death/GoblinArcher_Death.aseprite',p:'Current32x32 original8colour archer corpse, headLEFT/feetRIGHT, limp arms, bow low near hand and quiver strapped to back. Exact final DeathFall frame. No hand/elbow bracing, blood, loaded arrow or FX.'});
+      for(var ad=0;ad<16;ad++)current.push({stage:'사망 · 쓰러지기 · 단일 동작',file:'GoblinArcher_DeathFall_'+('0'+ad).slice(-2)+'.png',att:'DeathFall/GoblinArcher_DeathFall.aseprite; DeathFall/Production/DeathFall_Config.json',p:'Current32x32 original8colour goblin archer. One16frame1000ms collapse from exact Idle_R into exact static Death_00. Knees buckle, torso falls LEFT onto shoulder/side, both arms and empty wooden bow limp near abdomen; quiver remains strapped. NEVER catch fall with palm or elbow. Whole key drawing/native review then fresh whole inbetween drawing/native review. Current Keyposes_Prompt/Fall_Prompt, Build_DeathFall and Finish_DeathFall. No gameplay changes.'});
+      var archerAttack=[];['R','L'].forEach(function(d){for(var af=0;af<32;af++)archerAttack.push({stage:'화살 걸기/당김/발사 · '+d,file:'GoblinArcher_Attack_'+d+'_'+('0'+af).slice(-2)+'.png',att:'Attack/GoblinArcher_Attack.aseprite; Projectiles/GoblinArrow/GoblinArrow_Flight_E.png',p:'Current native32/8colours archer,32frames1730ms. Nock0-7,draw8-15,aim16-19,release20-23,recover24-31. Loaded arrow visible7-19 only;20 empty bow, spawn separate16x8 E arrow identical to nocked pixels. Exact R mirror L and idle endpoints/feet. New whole-pose key study then native keys/inbetweens; existing face/clothes retained. Attack/Production/Build_Attack and actual Shot_Keyposes_Prompt/Config. Art timing/anchors only; runtime/BP unchanged.'});});
+      var archerHit=[];
+      ['R','L'].forEach(function(d){for(var f=0;f<10;f++)archerHit.push({stage:'현재10프레임 피격 경직 · '+d,file:m.id+'_Hit_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Hit/GoblinArcher_Hit.aseprite, Hit/Production/Hit_Config.json',p:'Approved native32x32 archer original8colours, current R/L full mirror. Warrior-style10frame380ms staged back flinch: Impact0-2 70ms,Stagger3-4 120ms,Recovery5-9 190ms. Head2px back/torso1px, shallow knees, free arm reacts, bow follows late. Original face/ears/quiver and bow/string/grip rigid; exact soles rows28/29 and final idle. No shot/string draw/new colours/world displacement/gameplay change. Direct native authored keys review then inbetween review. Current Hit/Production/Build_Smooth_Hit.py and SmoothFlinch/Authored_Poses.json, Finish_Smooth_Hit. Idle/move/warrior/other art unchanged.'});});
+      return archerAttack.concat(archerHit,current);
+    }
+    if (m.id==='GoblinWarrior') {
+      // GoblinBladeTrail: native32 follows the actual existing blade, additional to preserved range slash.
+      ['E','W'].forEach(function(d){for(var f=0;f<8;f++)current.push({stage:'검날 부착 잔상 · '+d,file:'GoblinBladeTrail_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Effects/GoblinBladeTrail/GoblinBladeTrail.aseprite; Effects/GoblinBladeTrail/Production/Build_BladeTrail.py',p:'Additional short blade-attached native32x32 trail. Exact existing blade_start/tip,maximum4px lag,4close metalgreys. Attack6-13/8frames250ms. Old GoblinSlash48/100cm and body32 unchanged. Place trail above range FX and behind character,review only; no runtime edits.'});});
+      // GoblinSlash native source; composite Review images are not game character frames.
+      ['E','W'].forEach(function(d){for(var f=0;f<8;f++)current.push({stage:'기본베기 범위 FX · '+d,file:'GoblinSlash_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Effects/GoblinSlash/GoblinSlash.aseprite; Effects/GoblinSlash/Production/Key_Art_Prompt.txt',p:'Independent native48x48 dagger slash,3key designs plus8totalframes250ms,4close metalgreys/stagedalpha. User planned100cm/32px radius/halfangle50deg/floorY0.5,all visible pixels inside sector. E pivot5,24; W fullmirror pivot42,24. Slash arc ONLY, no filled sector/innerarea. Attack6-13 exact durations;FX4 matches contactAttack10. Original characterPNG/skillrules unchanged; separate Review64 composites are viewing only, runtime/camera/PPU matching pending.'});});
+
+      var goblinHit=[];
+      ['R','L'].forEach(function(d){for(var f=0;f<10;f++)goblinHit.push({stage:'현재 10프레임 피격 경직 · '+d,file:m.id+'_Hit_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Hit/GoblinWarrior_Hit.aseprite, Hit/Production/Hit_Config.json',p:'Current native32x32 original8-colour goblin. Facing R/L, exact whole R mirrored L. Immediate head/shoulder back flinch then shallow knee buckle and bracing free hand, rigid original dagger arm catches up, short stiff pause and progressive recovery.10frames:Impact0-2 70ms,Stagger3-4 120ms,Recovery5-9 190ms,total380ms REVIEW ONLY. Original face opaque pixels intact; original feet rows28/29 EXACT, original grey dagger and holding arm rigidly retained, final exact idle. No full actor sliding, flash, new palette or gameplay changes. Current Build_Smooth_Hit and SmoothFlinch/Authored_Poses/Finish_Smooth_Hit. Standing/move/new Attack and other monsters unchanged.'});});
+      return goblinHit.concat(current);
+    }
+
+    if (['BlueSlime','GreenSlime','PurpleSlime'].indexOf(m.id)===-1)return current;
+    var slimeDeath=[];slimeDeath.push({stage:'사망 · 정지 젤웅덩이1장',file:m.id+'_Death_00.png',att:'Death/'+m.id+'_Death.aseprite',p:'Current32x32 original6colour eyeless slime. One static dead-gel puddle, flat irregular oval, no upright dome/face/drops/fadeout. Exact DeathFall final15. Ground row29/fixed pivot.'});for(var sd=0;sd<16;sd++)slimeDeath.push({stage:'사망 · 녹아내리기',file:m.id+'_DeathFall_'+('0'+sd).slice(-2)+'.png',att:'DeathFall/'+m.id+'_DeathFall.aseprite',p:'Current32x32 original6colour eyeless gel.16frames1140ms: dome deflates0-5,melts/spreads6-11,settles12-15 to persistent flat puddle. One connected mass, no jump/particles/face/wholeactor travel. Exact neutral start/static puddle end. New whole keys/native endpoint review then new whole inbetween drawing/native review; green/purple existing exact palette maps. Current BlueSlime/DeathFall/Production/Build_Slime_Death and actual Keyposes_Prompt/Death_Prompt. No engine/corpse-duration/drop changes.'});
+    var slimeCharge=[];['R','L'].forEach(function(d){for(var sc=0;sc<16;sc++)slimeCharge.push({stage:'돌진 · 웅크림/전방탄성발사 · '+d,file:m.id+'_Charge_'+d+'_'+('0'+sc).slice(-2)+'.png',att:'Charge/'+m.id+'_Charge.aseprite',p:'Current32x32 six-colour eyeless gel.16frames1060ms. Crouch0-4 low/hold,forwardmassload5,accelerating forward spring6-8,lowrush9-10,contact11,recover12-15.1pxlow lift8-10 only;connectedbody/noeyes/no loose droplets/no talljump. Wholegelkey drawing/native inspection then fresh wholeinbetweens/native inspection;green/purple exact existing palette maps. Base/Move preserved. TravelGIF offsets review-only, no engine/skill-speed change.'});});
+    var hit=[];
+    ['R','L'].forEach(function(d){for(var f=0;f<12;f++)hit.push({stage:'현재12프레임 피격 · '+d,file:m.id+'_Hit_'+d+'_'+('0'+f).slice(-2)+'.png',att:'Hit/'+m.id+'_Hit.aseprite',p:'Eyeless current32x32 six-colour slime, facingR/L exact fullR mirrorL.12frames420ms: immediate back-recoil Impact0-2 70ms,Stagger3-4 90ms,gel rebound5-8 160ms,damped recovery9-11 100ms. Exact original peak2/settle4,final Move neutral. Connected gel/29row contact/fixed pivot, no world slide/jump/drops/eyes/flash. Native keys then inbetween pixel review, existing green/purple palette maps. Current BlueSlime/Hit/Production/Build_Smooth_Hit and SmoothFlinch/Authored_Poses.json. Charge/Move and other art unchanged.'});});
+    return slimeDeath.concat(slimeCharge,hit,current);
+  }
+  function existingEnemyTasks(m) {
+    if (m.id === 'GolemKnight') {
+      var guardTasks=[];
+      ['R','L'].forEach(function(d) {
+        var guardRule='Current48x64/8-colour native stone knight. Preserve existing closed pointed helmet, tiny blue visor, cathedral shoulders, stone armour/navy tabard and legs. RIGHT-hand long sword angled inward across torso with naturally lowered weapon arm and grip beside hip; LEFT empty arm restored relaxed down beside body; no spear/shield. L exact whole R mirror. Transparent integrated PNG/ASE. Use Production/Combat_Pose_Instructions_KO.md and Build_Combat_Standing.py, not older low-sword converter.';
+        guardTasks.push({stage:'① 검을 든 준비 자세',file:m.id+'_Idle_'+d+'.png',att:'Directions/'+m.id+'_Idle_'+d+'.png',p:guardRule});
+        for(var k=0;k<6;k++)guardTasks.push({stage:'② 팔·검 연동 걷기',file:m.id+'_Move_'+d+'_0'+k+'.png',att:'Move/GolemKnight_Move.aseprite, Production/Combat_Walk_Config.json',p:guardRule+' Whole thigh/shin/ankle/foot envelopes, no static leg fragments or split seams, hip roots follow torso. Short grounded steps,1px body bob,2px max foot lift,subtle cloth lag. Sword/grip has independent1px/2degree sway; bent arm follows shoulder and gripping hand; the lowered empty arm has small independent wrist/elbow motion. No sword on ground or rigid weapon-body lock. Contact0/3 then middle1/2/4/5,150ms preview only. Frame '+k+' of6. User review pending.'});
+      });
+      return guardTasks;
+    }
+    // BEGIN_REVIEWED_NATIVE_PAIRS
+    var reviewedNativePairs = {"GolemArcher": {"canvas": [64, 64], "palette": 9, "ms": 150}};
+    if (reviewedNativePairs[m.id]) {
+      var meta=reviewedNativePairs[m.id], current=[];
+      ['R','L'].forEach(function(d) {
+        var rule='Reuse current reviewed native '+meta.canvas.join('x')+' transparent '+meta.palette+'-colour standing. FRONT-biased '+d+', whole body turns with face/chest; L exact whole R mirror. Equipment stays integrated with holding hands. Match current Directions/README.md and actual Production/StyleStudy/Standing_Generation_Prompt.txt; original concept controls boss design. No retired4dir references, extra colours, broad black masses or speckles.';
+        current.push({stage:'① 현재기본 · 2방향',file:m.id+'_Idle_'+d+'.png',att:'Directions/'+m.id+'_Idle_'+d+'.png',p:rule});
+        for(var f=0;f<6;f++)current.push({stage:'③ 현재걷기 · '+d,file:m.id+'_Move_'+d+'_0'+f+'.png',att:'Directions/'+m.id+'_Idle_'+d+'.png, Move/'+m.id+'_Move_Sheet.png',p:rule+' Articulate original knee/shin/foot pixels with short alternating grounded steps, restrained body bob and pinned cloth lag; weapon/gripping hands stay with torso. Contact0/3 then intermediate1/2/4/5. Frame '+f+' of6. Preview '+meta.ms+'ms, no gameplay changes. See current Move/README.md and Joint_Guide.json.'});
+      });
+      return current;
+    }
+    // END_REVIEWED_NATIVE_PAIRS
+    if (m.core) {
+      var c = coreTasks(m), f = [];
+      for (var i=0;i<24;i++) f.push({stage:'中央 수정만 상하 부유',file:'DungeonCore_Idle_'+String(i).padStart(2,'0')+'.png',att:'Idle/DungeonCore_Idle.aseprite, Default/FloatParts',p:'Existing160x224/12-colour separated art. Move only Crystal_Main_MoveY by integer Y offsets +/-4px,24 frames/100ms each,2.4s review loop. Rings/front/back/shards/crown/altar fixed. Preserve source pixels/colour/shape and foreground ring occlusion. No chains, no new drawing or scaling. Composite and crystal-only PNGs plus three-layer ASE/GIF saved under Idle; user review pending, gameplay unchanged.'});
+      return f.concat(c.slice(2).concat(c.slice(0,2)));
+    }
+    if (m.id === 'Arthur' || m.id === 'GiantGolemKnight') {
+      var isArthur=m.id==='Arthur', poseTasks=[];
+      var poseRule=isArthur?'Current80x96/9-colour native Arthur. Keep thorned crown/thin halo, black angular plate and shredded navy cape. Both hands grip ONE long greatsword diagonally across waist/body; NO shield. Formerly sword-occluded leg has restored thigh/knee/shin armour volume and tapered ankle, not a one-pixel strip.':'Current80x112/8-colour native giant cathedral knight. RIGHT hand holds greatsword diagonally across waist/body, LEFT forearm carries upright gothic gate shield in front. Preserve original stone armour/pinnacles/navy cloth and gate-shield identity.';
+      poseRule+=' User sketch Production/User_Pose_Reference.png controls pose only. R front-biased, L exact full mirror; transparent integrated PNG/ASE. Current Production/Pose_Instructions_KO.md and Build_Combat_Standing.py are authoritative; no old floor sword or fixed-weapon walk.';
+      ['R','L'].forEach(function(d) {
+        poseTasks.push({stage:'① 스케치 구도 기본',file:m.id+'_Idle_'+d+'.png',att:'Directions/'+m.id+'_Idle_'+d+'.png, Production/User_Pose_Reference.png',p:poseRule});
+        for(var f=0;f<6;f++)poseTasks.push({stage:'② 양팔·무기 연동 걷기',file:m.id+'_Move_'+d+'_0'+f+'.png',att:'Move/'+m.id+'_Move.aseprite, Production/Combat_Walk_Config.json',p:poseRule+' Short grounded steps,1px body bob,2px max foot lift; cloth/cape lag. Both gripping arms follow small independent equipment sway. Entire leg envelopes, no static calf/ankle fragments. Contact0/3 before middle1/2/4/5;150ms preview only. Frame '+f+' of6. User review pending; gameplay unchanged.'});
+      });return poseTasks;
+    }
+    if (m.id === 'OrcLord') {
+      var lordTasks=['R','L'].map(function(d){return {stage:'① 플레이어화풍/최신원화 RL기본',file:m.id+'_Idle_'+d+'.png',att:'Directions/Production/StyleStudy/Latest_Concept_Reference.png, Directions/Production/StyleStudy/Player_Game_Style_Reference.png',p:'Current96x128/11-colour front-biased R/L source. Preserve horned skull crown, stern dark-pupil eyes, layered grey-brown fur/narrow waist/braids/brown leather ritual cloth/bone belt and knees, one crooked skull staff/tiny green core. Latest original design plus actual player clear connected pixel clusters. R slightly right; L full mirror. Staff relaxed/supportive, not combat-raised. Source-hue material quantization prevents skin colour in fur/wood; no old face-coordinate patches. Use GameStyle_Generation_Prompt/Source and Convert_Standing/Finish_GameStyle. Current matching support-staff walk saved, user review pending.'};});
+      ['R','L'].forEach(function(d){for(var f=0;f<6;f++)lordTasks.push({stage:'② 지팡이 짚기/회수·팔연동 걷기',file:m.id+'_Move_'+d+'_'+String(f).padStart(2,'0')+'.png',att:'Move/OrcLord_Move.aseprite, Production/Combat_Walk_Config.json',p:'Current native96x128/11-colour source. Six frames,150ms art preview. Staff tip Y[125,125,123,122,123,125], contact0/1/5 and lift2/3/4. Hand stays with staff, elbow/forearm flexes from shoulder to moving grip independently of body bob. Short grounded steps/cloth lag. Equipment remains integrated in runtime sprite; source authoring parts are internal only. L exact R mirror. See Combat_Walk config/Move README. User review pending.'});});
+      return lordTasks;
+    }
+    if (m.id === 'OrcShaman') {
+      var shamanTasks = ['R','L'].map(function(d) {
+        return {stage:'① 새게임화풍 · 정면형2방향',file:m.id+'_Idle_'+d+'.png',att:'Directions/OrcShaman_Idle_R.png, OrcWarrior/Directions/OrcWarrior_Idle_R.png',p:'Current native48x64 transparent,11 material colours, pivot24/62, bottom2rows clear, whole staff and wisp at most56px high. Match player darkoutline/broad connected pixel planes and new orc olive/brown/ivory materials. Preserve long dark hair, slightly stooped stern tusked face, fur mantle, long ritual robe, few bone/feather charms. R front-biased slightly right; staff in anatomical RIGHT hand screen LEFT, planted naturally; animal-skull top with compact green core and short attached wisp. Open opposite hand by waist. No green on cloth/wood/bone. L exact full R mirror. Current standing and matching walk; cast/attack not created. Current native ASE/PNG and Production/StyleStudy/Standing_Generation_Prompt.txt override retired4dir references.'};
+      });
+      ['R','L'].forEach(function(d) {
+        for (var f=0;f<6;f++) {
+          shamanTasks.push({stage:'③ 새스탠딩 기준 걷기 · '+d,file:m.id+'_Move_'+d+'_0'+f+'.png',att:'Directions/OrcShaman_Idle_'+d+'.png, Move/OrcShaman_Move_Sheet.png',p:'Reuse current native48x64 Shaman,11 colours, transparent. Preserve long hair/face/fur mantle/robe/skull staff/green core. Short alternating grounded steps beneath robe;1px torso bob and connected robe follow-through. Small free-hand counter swing. Staff, skull/core and grasping hand stay rigidly connected with torso; robe never overlaps staff shaft. L exact R mirror. Contact0/3 first, inspect then passing1/2/4/5. At least one actual foot touches row61 excluding staff tip; bottom2rows clear.130ms preview only, no gameplay changes. Current Move/README.md.'});
+        }
+      });
+      return shamanTasks;
+    }
+    if (m.id === 'OrcArcher') {
+      var archerTasks = ['R', 'L'].map(function(d) {
+        return {stage: '① 새전사와 같은 분위기 · 정면형2방향', file: m.id + '_Idle_' + d + '.png', att: 'Directions/OrcArcher_Idle_R.png, OrcWarrior/Directions/OrcWarrior_Idle_R.png',
+          p: 'Match the new Orc Warrior body identity and non-enemy game pixel rendering: clear dark outline, broad material planes,48x64 transparent,11 colours within the Warrior12-colour palette, same51px figure height, soles row61. FRONT-biased R, face/chest/shoulders/hips/toes slightly turned together. Lowered wooden bow in R anatomical LEFT hand on screen RIGHT, one natural grip, continuous curved wood and thin taut string, hand occludes string; free opposite hand relaxed. Leather quiver behind opposite shoulder, small rim and2-3 arrow shafts/fletchings. No axe, no green on wood/leather/bone. L is exact full R mirror. Current standing plus matching6-frame native walk; attack not created. Current native ASE/PNG and Production/StyleStudy/Standing_Generation_Prompt.txt override old4dir references.'};
+      });
+      ['R','L'].forEach(function(d) {
+        for (var f=0;f<6;f++) {
+          archerTasks.push({stage:'③ 새스탠딩 기준 걷기 · '+d,file:m.id+'_Move_'+d+'_0'+f+'.png',att:'Directions/OrcArcher_Idle_'+d+'.png, Move/OrcArcher_Move_Sheet.png',p:'Edit current native48x64 Archer standing, same11 material colours, transparent alpha. Preserve face, clothes, shin wraps and feet. Short alternating grounded steps,1px body bob, small opposite-arm counter swing. Bow, thin string, gripping hand and back quiver move together with body; do not bend or separate the bow. Contact0/3 first, inspect, then passing1/2/4/5. L is exact full R mirror. Bottom2rows clear, at least one foot touches row61 each frame.130ms preview only, no gameplay-speed changes. Current Move/README.md.'});
+        }
+      });
+      return archerTasks;
+    }
+    if (m.id === 'OrcWarrior') {
+      var currentOrc = [];
+      ['R', 'L'].forEach(function (d) {
+        var rule = 'Native48x64, current12 material colours, transparent alpha, soles row61 and bottom2 rows clear. Use the game player/relic/sword/dungeon tile references for rendering style: clear dark silhouette and broad connected clusters. Enemy images provide design only. Preserve top-knot, olive face/tusks, bone/leather shoulder gear and integrated low grey-steel axe. Face and chest visible with the whole pose slightly turned R. L is the exact whole-body mirror of R, including axe/gear. No speckles or green in leather/steel. See Production/StyleStudy/STYLE_ANALYSIS_KO.md and Standing_Generation_Prompt.txt.';
+        currentOrc.push({stage: '① 현재 기본 · 정면형2방향', file: m.id + '_Idle_' + d + '.png', att: 'Directions/OrcWarrior_Idle_R.png, Production/OrcWarrior_Front_Source.png', p: rule + '\nUse facing ' + d + '. Edit the current native drawing; keep its design.'});
+        for (var f = 0; f < 6; f++) {
+          currentOrc.push({stage: '③ 새스탠딩 기준 걷기 · ' + d, file: m.id + '_Move_' + d + '_0' + f + '.png', att: 'Directions/OrcWarrior_Idle_' + d + '.png, Move/OrcWarrior_Move_Sheet.png', p: rule + '\nUse the current12-colour standing, not the retired8-colour Orc. Short heavy alternating step, frame ' + f + ' of6; preserve face, clothes, shin wraps and feet. Torso bobs1pixel, free arm counter-swings slightly, axe and gripping hand stay together. L is exact R mirror. Make contact0/3 first, then passing1/2/4/5. Preview130ms per frame; do not change gameplay speed.'});
+        }
+      });
+      return currentOrc;
+    }
+    if (m.id === 'GoblinWarrior' || m.id === 'GoblinArcher') {
+      return ['R', 'L'].map(function (d) {
+        return { stage: '① 현재 기본 · 정면형2방향', file: m.id + '_Idle_' + d + '.png',
+          att: d === 'R' ? 'Directions/' + m.id + '_Idle_R.png' : m.id + '_Idle_R.png, Directions/' + m.id + '_Idle_L.png',
+          p: ['Pixel sprite: ' + m.en + '. Native canvas32x32, preview16x, eight approved colours, transparent alpha.',
+            'Match the selected current R/L sprite identity and connected olive-green/brown material planes.',
+            'Facing ' + d + ': FRONT-biased ' + (d === 'R' ? 'right' : 'left') + ', both muted dark-olive eyes #4B5235 (each horizontal2x1 pixels, one skin pixel between) and chest visible. Nose, shoulders and toes bias toward this side. Not a full profile or back view.',
+            'Design: ' + m.design, 'Pose: ' + m.idle + '. Body, arms and the character weapon are ONE integrated sprite.',
+            'Keep sided anatomy: ' + m.side + '. Do not mirror the entire body.',
+            'No yellow/blue eyes, white pupil dots, thick sockets, teeth dots, noisy shading or green contamination of cloth/blade.',
+            'Feet midpoint16px, soles row29, bottom2 rows empty. No ground/shadow/text/effects.',
+            'Only this default pose is requested. Two-facing movement/attack is a separate later task; do not use the deleted legacy4dir motion as current.'].join('\n') };
+      });
+    }
+    var t = [];
+    var att = m.concept + (m.extra ? ', ' + m.extra : '');
+    t.push({ stage: '① 기준 그림', file: m.id + '_Idle_E.png', att: att, p: base(m) });
+    if (m.breath) t.push({ stage: '① 기준 그림', file: m.id + '_Breath_E.png', att: m.id + '_Idle_E.png', p: breath(m) });
+    DIRS.forEach(function (d) {
+      var att2 = m.id + '_Idle_E.png' + (d[2] && d[2] !== 'E' ? ', ' + m.id + '_Idle_' + d[2] + '.png' : '');
+      t.push({ stage: '② 방향', file: m.id + '_Idle_' + d[0] + '.png', att: att2, p: dir(m, d), opt: !!(d[2] && m.sym) });
+    });
+    var mv = MOVE[m.move], n = mv.poses.length;
+    mv.poses.forEach(function (pose, i) {
+      t.push({ stage: '③ 이동 키포즈 (E)', file: m.id + '_Move' + (i + 1) + '_E.png', att: m.id + '_Idle_E.png', p: moveE(m, i + 1, n, pose) });
+    });
+    DIRS.forEach(function (d) {
+      mv.poses.forEach(function (pose, i) {
+        t.push({ stage: '③ 이동 키포즈 (' + d[0] + ')', file: m.id + '_Move' + (i + 1) + '_' + d[0] + '.png', att: m.id + '_Move' + (i + 1) + '_E.png, ' + m.id + '_Idle_' + d[0] + '.png', p: moveD(m, i + 1, d), opt: !!(d[2] && m.sym) });
+      });
+    });
+    return t.concat(reactTasks(m));
+  }
+
+  // per-viewer checklist (convenience only)
+  var KEY = 'enemyDrawList.cardinal.v1', done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+
+  document.getElementById('p0').textContent = P0;
+  var list = document.getElementById('list');
+  var progEls = [];
+
+  MONS.forEach(function (m, mi) {
+    var ts = tasks(m);
+    var det = document.createElement('details');
+    det.className = 'mon'; det.dataset.f = String(m.f);
+    if (mi === 0) det.open = true;
+    var sum = document.createElement('summary');
+    sum.innerHTML = '<span class="fl" data-f="' + m.f + '">' + (m.f === 4 ? '최종' : m.f + 'F') + '</span>' +
+      '<span class="mname">' + m.ko + (m.grade ? ' · ' + m.grade : '') + '</span>' +
+      '<span class="meta">' + m.id + ' · 칸 ' + m.cv + ' · 몸 ' + m.bd + '</span>' +
+      '<span class="prog"></span>';
+    det.appendChild(sum);
+    var body = document.createElement('div'); body.className = 'body';
+    var info = document.createElement('p'); info.className = 'note';
+    info.innerHTML = '컨셉 원화: <b>' + m.concept + '</b> · 저장 위치: <code>ArtSource/Characters/Enemies/' + m.ch + '/' + m.id + '/gpt_raw/</code>' +
+      (m.note ? '<br>' + m.note : '') + (m.core ? '<br>이동과 방향이 없는 보스라 레이어만 그립니다. 고리 회전 8프레임은 제작자가 만듭니다.' : '');
+    body.appendChild(info);
+    var stages = {};
+    ts.forEach(function (t, ti) {
+      var st = stages[t.stage];
+      if (!st) {
+        st = document.createElement('div'); st.className = 'stage';
+        st.innerHTML = '<h3>' + t.stage + '</h3>';
+        body.appendChild(st); stages[t.stage] = st;
+      }
+      var id = m.id + ':' + t.file;
+      var box = document.createElement('div'); box.className = 'task' + (done[id] ? ' is-done' : '');
+      var cbId = 'cb-' + mi + '-' + ti, preId = 'pr-' + mi + '-' + ti;
+      box.innerHTML = '<div class="thead"><label for="' + cbId + '"><input id="' + cbId + '" type="checkbox"' + (done[id] ? ' checked' : '') + '>' + t.file + '</label>' +
+        (t.opt ? '<span class="opt">선택 · 좌우 대칭이라 제작자가 반전으로 대신 가능</span>' : '') +
+        '<span class="attach">첨부: <b>' + t.att + '</b></span>' +
+        '<button class="copy" type="button" data-copy="' + preId + '">복사</button></div>' +
+        '<pre id="' + preId + '"></pre>';
+      box.querySelector('pre').textContent = playerStyle + '\n\n' + t.p;
+      box.querySelector('input').addEventListener('change', function (e) {
+        if (e.target.checked) done[id] = 1; else delete done[id];
+        box.classList.toggle('is-done', e.target.checked); save(); updateProg();
+      });
+      st.appendChild(box);
+    });
+    det.appendChild(body);
+    list.appendChild(det);
+    progEls.push({ el: sum.querySelector('.prog'), m: m, ts: ts, det: det });
+  });
+
+  function updateProg() {
+    var all = 0, fin = 0;
+    progEls.forEach(function (p) {
+      var c = 0;
+      p.ts.forEach(function (t) { if (done[p.m.id + ':' + t.file]) c++; });
+      p.el.textContent = c + ' / ' + p.ts.length + '장';
+      p.el.classList.toggle('full', c === p.ts.length);
+      if (!p.det.hidden) { all += p.ts.length; fin += c; }
+    });
+    document.getElementById('total').textContent = '완료 ' + fin + ' / ' + all + '장';
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.copy'); if (!b) return;
+    var pre = document.getElementById(b.dataset.copy); var text = pre.textContent;
+    function mark() { b.textContent = '복사됨'; b.classList.add('ok'); setTimeout(function () { b.textContent = '복사'; b.classList.remove('ok'); }, 1400); }
+    function fallback() { var r = document.createRange(); r.selectNodeContents(pre); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = '선택됨 · Ctrl+C'; }
+    try { navigator.clipboard.writeText(text).then(mark, fallback); } catch (err) { fallback(); }
+  });
+
+  var chips = document.querySelectorAll('.chip[data-floor]');
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      chips.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      c.setAttribute('aria-pressed', 'true');
+      var f = c.dataset.floor;
+      progEls.forEach(function (p) { p.det.hidden = !(f === 'all' || p.det.dataset.f === f); });
+      updateProg();
+    });
+  });
+  updateProg();
+})();
+</script>
