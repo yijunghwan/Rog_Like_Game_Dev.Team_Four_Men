@@ -39,6 +39,8 @@ N3 ShowSectorTelegraph
 
 ## SpawnMeleeHitbox
 
+> **2026-11-09 사용자 확인: 현재 BP_Melee_Base에는 SpawnMeleeHitbox 오버라이드가 없음.** 호출은 BP_EnemyBase.SpawnMeleeHitbox로 바로 감. 아래는 10-13 당시 기록(폐기됨).
+
 ### SpawnMeleeHitbox
 
 붙여넣기: 2026-10-13 16:41

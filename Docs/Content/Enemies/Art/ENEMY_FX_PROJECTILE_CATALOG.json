@@ -1,0 +1,1641 @@
+{
+  "schema_version": 2,
+  "date": "2026-11-04",
+  "scope": "Existing enemy skills: art planning only; no gameplay changes and no images generated.",
+  "reference_priority": [
+    "User instructions",
+    "ENEMY_PIXEL_ART_GUIDE_KO.md 7-0/7-1/7-2/7-3",
+    "ENEMY_SKILL_TABLE.html",
+    "3장 initial art overview"
+  ],
+  "asset_groups": [
+    {
+      "id": "GoblinArrow",
+      "owner": "GoblinArcher",
+      "kind": "발사체",
+      "name": "고블린 화살",
+      "spec": "16×8 · 비행1~2/기본정지1",
+      "stages": "비행 / 꽂힘4 / 벽 종료3",
+      "source": "7-0 C / 7-3",
+      "note": "단발용. 화살촉·깃/나무자루를 현재 고블린 궁수 활과 맞춤.",
+      "status": "비행 원본1장 제작/사용자검수대기; 꽂힘·벽종료 미제작",
+      "priority": "기본",
+      "current_art": {
+        "date": "2026-11-12",
+        "flight": "ArtSource/Characters/Enemies/Ch1/GoblinArcher/Projectiles/GoblinArrow/GoblinArrow_Flight_E.png",
+        "canvas": [
+          16,
+          8
+        ],
+        "frames": 1,
+        "attack_release_frame": 20,
+        "runtime_changed": false
+      }
+    },
+    {
+      "id": "OrcArrow",
+      "owner": "OrcArcher",
+      "kind": "발사체",
+      "name": "오크 화살",
+      "spec": "24×8 · 비행1~2/기본정지1",
+      "stages": "비행 / 별도 꽂힘·벽 종료 보완",
+      "source": "7-0 C / 7-1 2층",
+      "note": "3발은 같은 화살을 각도만 달리 사용. 고블린 화살을 엔진 확대하지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "GolemBolt",
+      "owner": "GolemArcher",
+      "kind": "발사체",
+      "name": "골렘 마력 볼트",
+      "spec": "16×8 · 비행1~2/기본정지1",
+      "stages": "비행 / 석궁발사섬광 / 충돌·종료 보완",
+      "source": "7-0 C / 7-1 3층",
+      "note": "10연발은 동일 볼트 사용. 석궁의 돌·푸른 마력 재질.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "WolfCrescent",
+      "owner": "WolfLeader",
+      "kind": "발사체",
+      "name": "늑대 우두머리 참격탄",
+      "spec": "48×48",
+      "stages": "생성2 / 비행4반복+꼬리 / 흩어짐3",
+      "source": "7-0 C / 7-3",
+      "note": "흰 초승달. 3갈래는 같은 외형의 각도 차이, 근접 발톱궤적과 별도.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ShamanFireball",
+      "owner": "OrcShaman",
+      "kind": "발사체",
+      "name": "주술사 파이어볼",
+      "spec": "본체16×16 / 명중폭발48×48",
+      "stages": "생성2 / 비행4반복·불씨꼬리 / 폭발5",
+      "source": "7-0 C / 7-1 2층 / 7-3",
+      "note": "플레이어/벽 충돌 폭발 외형 공유. 화상 상태표시는 기존 공용.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "LordFireball",
+      "owner": "OrcLord",
+      "kind": "발사체",
+      "name": "로드 파이어볼",
+      "spec": "본체32×32 / 명중폭발80×80",
+      "stages": "생성·비행4반복·불씨꼬리 / 폭발7",
+      "source": "7-0 C / 7-1 2층",
+      "note": "로드 전용 그림. 주술사 것의 엔진 확대 금지.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ShamanWaterOrb",
+      "owner": "OrcShaman",
+      "kind": "발사체",
+      "name": "주술사 물 공",
+      "spec": "본체16×16 / 착지112×56",
+      "stages": "생성2 / 포물선 비행4반복 / 물튀김5",
+      "source": "7-0 C / 7-3",
+      "note": "바닥 물결64×32는 선택, 장판은 기존 데칼. 직선 물바늘은 과거 기획.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "LordWaterOrb",
+      "owner": "OrcLord",
+      "kind": "발사체",
+      "name": "로드 물 공",
+      "spec": "본체32×32 / 착지160×80",
+      "stages": "포물선 비행4반복 / 물튀김7",
+      "source": "7-0 C / 7-1 2층",
+      "note": "로드 전용 그림. 둔화 장판의 판정/수명은 기존 값 유지.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreEnergyOrb",
+      "owner": "DungeonCore",
+      "kind": "발사체",
+      "name": "던전 코어 에너지 볼",
+      "spec": "16×16",
+      "stages": "생성2 / 맥동4반복 / 터짐4",
+      "source": "7-0 C / 7-3",
+      "note": "산탄12/연사8/혼합은 같은 외형. 둥근 본체는 고정, 진행 꼬리만 회전.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurSwordBody",
+      "owner": "Arthur",
+      "kind": "발사체",
+      "name": "아서 소환검 공통 외형",
+      "spec": "기존16×48 / E축 정렬안48×16",
+      "stages": "검의비: 떠오름3·빛4반복·낙하2 / 이기어검: 소환4·공전4반복",
+      "source": "7-0 C·D / 7-3",
+      "note": "검의 비와 동일한 검 디자인 공유. E비행은 길이48/폭16을 유지해 무손실90도 회전하는 제작 정렬안. 기존 표의16×48(E) 방향 표기를 보완하며 그림 크기를 늘리지 않음.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "OrcArrowContacts",
+      "owner": "OrcArcher",
+      "kind": "충돌·발사",
+      "name": "오크 화살 꽂힘/벽 종료",
+      "spec": "화살24×8 기준 · 꽂힘4/벽3은 화살 공통 단계 적용안",
+      "stages": "대상 꽂힘 / 벽에 부딪혀 짧게 종료",
+      "source": "7-0 C 화살 공통 / 7-3",
+      "note": "벽 튕김은 시각적 종료, 실제 되쏘기/추가 피해 규칙을 만들지 않음.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "BoltContacts",
+      "owner": "GolemArcher",
+      "kind": "충돌·발사",
+      "name": "볼트 명중/벽 파쇄",
+      "spec": "제작 제안16×16 · 3~4프레임",
+      "stages": "푸른 마력·작은 돌/금속 파편이 짧게 흩어짐",
+      "source": "7-3 투사체 충돌 규칙",
+      "note": "화살의 나무 꽂힘과 구별. 단독 볼트 몸체와 별도 저장.",
+      "status": "추가 제안",
+      "priority": "기본"
+    },
+    {
+      "id": "CrossbowFlash",
+      "owner": "GolemArcher",
+      "kind": "충돌·발사",
+      "name": "석궁 발사 섬광",
+      "spec": "8×8 · 2프레임",
+      "stages": "발사 시 순간 섬광",
+      "source": "3장 / 7-1 3층",
+      "note": "석궁/몸체는 본체 프레임, 이 섬광만 별도 FX.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArrowTrail",
+      "owner": "GoblinArcher,OrcArcher",
+      "kind": "충돌·발사",
+      "name": "물리 화살 짧은 잔상",
+      "spec": "제작 제안16×8 · 2~3프레임",
+      "stages": "중립색 짧은 꼬리",
+      "source": "7-3 꼬리 규칙",
+      "note": "선택. 작은 화살을 가리지 않는 길이, 강한 마법 꼬리로 바꾸지 않음.",
+      "status": "추가 제안",
+      "priority": "선택"
+    },
+    {
+      "id": "BoltTrail",
+      "owner": "GolemArcher",
+      "kind": "충돌·발사",
+      "name": "볼트 마력 꼬리",
+      "spec": "제작 제안24×8 · 3~4프레임",
+      "stages": "짧은 푸른 잔상 소멸",
+      "source": "7-3 꼬리 규칙",
+      "note": "10연발의 누적 밝기/잔상 길이 검수.",
+      "status": "추가 제안",
+      "priority": "선택"
+    },
+    {
+      "id": "ArthurSwordTrail",
+      "owner": "Arthur",
+      "kind": "충돌·발사",
+      "name": "이기어검 비행 궤적",
+      "spec": "4프레임 · 캔버스는 제작 시 확정",
+      "stages": "비행 방향의 검은/금색 짧은 궤적",
+      "source": "3장 / 7-0 C / 7-3",
+      "note": "검 몸체와 별도. 비행 회전 중 방향 끊김 검수.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurSwordShatter",
+      "owner": "Arthur",
+      "kind": "충돌·발사",
+      "name": "이기어검 명중/벽/수명 끝 부서짐",
+      "spec": "4프레임 · 제작 제안32×32",
+      "stages": "검 파편이 사라지는 종료",
+      "source": "7-0 C / 7-3",
+      "note": "동일 종료 그림 재사용 가능. 새 폭발 피해 없음.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "ExpiryFade",
+      "owner": "_Shared",
+      "kind": "충돌·발사",
+      "name": "사거리/수명 종료 구분",
+      "spec": "기존 본체/잔상 또는 머티리얼 · 별도 치수 없음",
+      "stages": "필요 시 조용한 소멸",
+      "source": "현행 기획 독립수명 / 7-3",
+      "note": "명중 폭발과 이벤트를 구분. 기존 소멸을 유지할 수 있고 새 PNG가 필수는 아님.",
+      "status": "추가 제안",
+      "priority": "선택"
+    },
+    {
+      "id": "GoblinSlash",
+      "owner": "GoblinWarrior",
+      "kind": "근접·착지",
+      "name": "단검 베기",
+      "spec": "48×48",
+      "stages": "3프레임",
+      "source": "7-0 A·B / 7-1",
+      "note": "통합 단검 모션의 날끝을 따라 짧게 합성. 본체와 궤적의 타격 순간을 일치시킴.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "WolfClaw",
+      "owner": "Wolf",
+      "kind": "근접·착지",
+      "name": "발톱3줄",
+      "spec": "64×64",
+      "stages": "3프레임",
+      "source": "7-0 A·B / 7-1",
+      "note": "세 줄 발톱 흐름을 앞발 모션과 일치시킴. 별도 무기 그림 없음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "WolfLeaderClaw",
+      "owner": "WolfLeader",
+      "kind": "근접·착지",
+      "name": "우두머리 근접 발톱궤적",
+      "spec": "112×112",
+      "stages": "3프레임·3연타 좌우 흐름",
+      "source": "7-0 A·B / 7-1",
+      "note": "왼쪽/오른쪽/마무리 3타 궤적을 구분해 타격별3프레임 검수. 전진하는 몸과 발톱 접점 일치.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "OrcAxeCombo",
+      "owner": "OrcWarrior",
+      "kind": "근접·착지",
+      "name": "도끼2연타 궤적",
+      "spec": "64×64",
+      "stages": "타격별3프레임·서로 다른2종",
+      "source": "7-0 A·B / 7-1",
+      "note": "서로 다른 두 도끼 궤적을 각 타격에 연결. 손·도끼는 본체 모션 유지.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "LordStaffSweep",
+      "owner": "OrcLord",
+      "kind": "근접·착지",
+      "name": "지팡이 원형 휘두름",
+      "spec": "160×80",
+      "stages": "발동 궤적·프레임은 제작 시 확정",
+      "source": "7-0 A·B / 7-1",
+      "note": "지팡이 원형 휘두름에 맞춘 바닥 궤적. 지팡이 자체는 본체 통합.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "GolemThrust",
+      "owner": "GolemKnight",
+      "kind": "근접·착지",
+      "name": "창 찌르기 섬광",
+      "spec": "80×24",
+      "stages": "3프레임",
+      "source": "7-0 A·B / 7-1",
+      "note": "창끝 전진 방향으로 짧은 찌르기 섬광. 창과 팔은 본체 통합.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "GiantSlash",
+      "owner": "GiantGolemKnight",
+      "kind": "근접·착지",
+      "name": "거대검 베기",
+      "spec": "96×96",
+      "stages": "3프레임",
+      "source": "7-0 A·B / 7-1",
+      "note": "거대검 베기 방향과 타격 시점에 맞춤. 다른 적 궤적을 확대해 대체하지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "GiantParry",
+      "owner": "GiantGolemKnight",
+      "kind": "근접·착지",
+      "name": "방패 패링 충격파",
+      "spec": "176×88",
+      "stages": "7프레임",
+      "source": "7-0 A·B / 7-1",
+      "note": "패링 성공 순간 방패 접점에서 충격파. 방패와 몸은 통합 모션.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "GiantBlock",
+      "owner": "GiantGolemKnight",
+      "kind": "근접·착지",
+      "name": "막기 불꽃",
+      "spec": "32×32",
+      "stages": "4프레임",
+      "source": "7-0 A·B / 7-1",
+      "note": "실제 막은 접점에 짧게 합성. 패링 충격파와 구별.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurSlash",
+      "owner": "Arthur",
+      "kind": "근접·착지",
+      "name": "아서 대검2연타",
+      "spec": "96×96",
+      "stages": "타격별3프레임",
+      "source": "7-0 A·B / 7-1",
+      "note": "좌우 흐름이 다른 1타/2타 궤적을 각각 검수. 하나의96×96 세트 안 타격별3프레임, 검·팔은 본체 통합.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "WolfLand",
+      "owner": "Wolf",
+      "kind": "근접·착지",
+      "name": "늑대 착지 먼지",
+      "spec": "64×32",
+      "stages": "5프레임",
+      "source": "7-0 A·B / 7-1",
+      "note": "도약 착지 순간 발밑에 합성. 일반 발걸음 먼지와 구별.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "WolfLeaderLand",
+      "owner": "WolfLeader",
+      "kind": "근접·착지",
+      "name": "우두머리 착지 충격파",
+      "spec": "128×64",
+      "stages": "5프레임",
+      "source": "7-0 A·B / 7-1",
+      "note": "보스 도약의 착지 접점을 중심으로 합성. 일반 늑대 먼지의 엔진 확대판으로 대체하지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ShamanLightning",
+      "owner": "OrcShaman",
+      "kind": "마법·장판",
+      "name": "주술사 부채꼴 번개",
+      "spec": "192×128",
+      "stages": "번개 번쩍4 + 잔상 전기2(7-3)",
+      "source": "7-0 A / 7-1 / 7-3",
+      "note": "즉시 부채꼴 공격. 날아가는 번개탄을 추가하지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "LordLightning",
+      "owner": "OrcLord",
+      "kind": "마법·장판",
+      "name": "로드 부채꼴 번개",
+      "spec": "288×192",
+      "stages": "6프레임·2번 번쩍/잔상",
+      "source": "7-0 A / 7-1",
+      "note": "로드 전용. 판정 시작 시각은 기존 공격 값에 맞춤.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ShamanTornado",
+      "owner": "OrcShaman",
+      "kind": "마법·장판",
+      "name": "주술사 이동 토네이도",
+      "spec": "104×128",
+      "stages": "생성4 / 반복A·B 각6 / 소멸4",
+      "source": "7-0 E / 7-1",
+      "note": "앞으로 이동하는 지속 공격장. 날아가는 단발 바람칼 아님.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ShamanPullFloor",
+      "owner": "OrcShaman",
+      "kind": "마법·장판",
+      "name": "주술사 끌림 바닥",
+      "spec": "224×112",
+      "stages": "희미한 바람줄6반복",
+      "source": "7-0 E / 7-3",
+      "note": "피해 범위보다 넓은 끌림 범위를 표현. 별도 피해를 추가하지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "LordTornado",
+      "owner": "OrcLord",
+      "kind": "마법·장판",
+      "name": "로드 이동 토네이도",
+      "spec": "176×208",
+      "stages": "생성5 / 반복A·B 각8 / 소멸5",
+      "source": "7-0 E / 7-1",
+      "note": "로드 전용 별도 그림, 바닥 끌림도 따로.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "LordPullFloor",
+      "owner": "OrcLord",
+      "kind": "마법·장판",
+      "name": "로드 끌림 바닥",
+      "spec": "320×160",
+      "stages": "바람줄 반복 · 프레임은 제작 시 확정",
+      "source": "7-0 E / 7-1",
+      "note": "외곽은 끌림, 토네이도 내부 피해와 읽힘 구분.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "WaterRipple",
+      "owner": "OrcShaman,OrcLord",
+      "kind": "마법·장판",
+      "name": "둔화 장판 물결",
+      "spec": "64×32",
+      "stages": "6반복",
+      "source": "3장 / 7-0 E",
+      "note": "선택 오버레이. 장판 자체는 기존 M_GroundZone, 장판 위 추가 피해 없음.",
+      "status": "기존 정리",
+      "priority": "선택"
+    },
+    {
+      "id": "CurseZone",
+      "owner": "OrcLord",
+      "kind": "마법·장판",
+      "name": "저주 장판 문양/연기",
+      "spec": "112×56",
+      "stages": "생성4 / 반복6 / 끝4·마지막 깜빡임",
+      "source": "7-0 E / 7-3",
+      "note": "기존 보라/검정 문양, 피해·스태미나 감소는 기존 스킬.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "GreenFoam",
+      "owner": "GreenSlime",
+      "kind": "마법·장판",
+      "name": "산성 자국 거품",
+      "spec": "32×16",
+      "stages": "4반복",
+      "source": "3장 / 7-0 E",
+      "note": "선택 표면 오버레이. 기본 장판은 기존 데칼.",
+      "status": "기존 정리",
+      "priority": "선택"
+    },
+    {
+      "id": "PurpleFoam",
+      "owner": "PurpleSlime",
+      "kind": "마법·장판",
+      "name": "독 장판 거품",
+      "spec": "제작 제안32×16",
+      "stages": "4반복 제안",
+      "source": "7-0 E 독장판 기반 시각 보완",
+      "note": "녹색 거품의 팔레트 변형 가능. 중독 표시는 기존 공용, 새 효과/게이지 없음.",
+      "status": "추가 제안",
+      "priority": "선택"
+    },
+    {
+      "id": "ArthurGroundAura",
+      "owner": "Arthur",
+      "kind": "마법·장판",
+      "name": "아서 위치 지정 검기",
+      "spec": "96×48",
+      "stages": "베기5 / 잔상3",
+      "source": "7-0 D / 7-3",
+      "note": "희미한 금빛 자국 뒤 목표 위치에서 발동. 비행 검기 투사체 아님.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurFlurry",
+      "owner": "Arthur",
+      "kind": "마법·장판",
+      "name": "아서 난무 고리",
+      "spec": "176×88",
+      "stages": "6반복(3장 프레임)·시작/끝 키포즈 별도 검수",
+      "source": "7-0 F / 7-1",
+      "note": "몸 회전 모션과 타격 타이밍을 맞춤.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurStunWave",
+      "owner": "Arthur",
+      "kind": "마법·장판",
+      "name": "아서 광역 기절 충격파",
+      "spec": "240×120",
+      "stages": "확장6 / 소멸3",
+      "source": "7-0 D / 7-3",
+      "note": "기존 기절 공격이며 피해 없음, 금빛/CC 경고 유지.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "Totems",
+      "owner": "OrcLord",
+      "kind": "설치물·보호",
+      "name": "3종 토템",
+      "spec": "24×48 × 빨강/파랑/보라",
+      "stages": "비활성1 / 활성4반복 / 파괴5",
+      "source": "3장 / 7-0 E",
+      "note": "물리공격/마법공격/마법방어 약화의 기존3종. 모양/문양으로도 구분.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "TotemActivate",
+      "owner": "OrcLord",
+      "kind": "설치물·보호",
+      "name": "토템 켜짐 전환",
+      "spec": "제작 제안24×48 · 3프레임",
+      "stages": "꺼짐→문양점등→활성 반복",
+      "source": "기존 비활성/활성 사이 전환 보완",
+      "note": "토템 상태가 바뀐 순간만 읽기 쉽게 함.",
+      "status": "추가 제안",
+      "priority": "선택"
+    },
+    {
+      "id": "LordShieldAura",
+      "owner": "OrcLord",
+      "kind": "설치물·보호",
+      "name": "로드 실드 강화 오라",
+      "spec": "112×128",
+      "stages": "6반복·생성/소멸은 공용 실드와 조합",
+      "source": "3장 / 7-0 G",
+      "note": "보스 몸128×160 확대 이후 합성 크기 검수 필요. 이번에 오라 규격을 자동 확대하지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreLaser",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "회전 레이저 부품 세트",
+      "spec": "충전/시작/중간타일/끝 각32×32",
+      "stages": "충전5 / 빔타일4반복 / 종료4",
+      "source": "3장 / 7-0 F / 7-3",
+      "note": "타일 좌우 이음매·시작/끝 분리. 기존 길이/폭에 맞춰 타일 배치, 벽 뒤에는 빔 없음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreLaserContact",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "레이저 끝/벽 착탄 불꽃",
+      "spec": "제작 제안32×32 · 4반복",
+      "stages": "실제 충돌 끝점에서만 접촉 번쩍임",
+      "source": "3장 착탄 / 7-3 끝 지점 불꽃",
+      "note": "끝 캡과 충돌 불꽃을 분리해 거리 끝에서 벽 충돌처럼 보이지 않게 함.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreRock",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "낙석 낙하 돌 본체",
+      "spec": "32×32 · 기존낙하3프레임",
+      "stages": "낙하 / 바닥 접촉 / 남는 돌은 CoreWall로 연결",
+      "source": "7-0 D / 7-3",
+      "note": "그림자는 CoreRockShadow로 분리. 낙하 돌/착지 먼지/남는 벽을 한 이미지에 굽지 않음. 남지 않는 돌에 임의의 충돌/잔해 규칙을 추가하지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreRockLand",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "낙석 착지 먼지",
+      "spec": "48×24",
+      "stages": "5프레임",
+      "source": "3장 / 7-3",
+      "note": "원형 위험 전조는 별도 기존 머티리얼/그림자.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreWall",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "남는 바위 벽",
+      "spec": "32×40",
+      "stages": "멀쩡 / 금감 / 부서짐6",
+      "source": "7-0 E / 7-3",
+      "note": "양쪽 투사체/레이저를 막는 기존 벽. 몸체 상태와 공용 돌피격 조합.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreSummon",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "적 소환 마법진",
+      "spec": "64×32",
+      "stages": "8프레임",
+      "source": "7-0 G / 7-1",
+      "note": "새 적 종류 그림 추가 없음. 소환되는 기존 몬스터 + 공용 등장 마력.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreReflectShield",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "코어 반사 보호막",
+      "spec": "192×224",
+      "stages": "생성5 / 반복6 / 깨짐6",
+      "source": "3장 / 7-0 G / 7-3",
+      "note": "육각 막. 캐릭터 칸 확대와 별개로 현재 보호막 규격 유지/합성 검수.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreReflectFlash",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "코어 반사 섬광",
+      "spec": "32×32",
+      "stages": "4프레임",
+      "source": "3장 / 7-0 G",
+      "note": "피격 접점 피드백. 별도의 반사탄/되쏘기 스킬을 새로 만들지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreShieldRipple",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "보호막 피격 잔물결",
+      "spec": "제작 제안32×32 · 3프레임",
+      "stages": "피격 지점의 짧은 육각 파문",
+      "source": "기존 보호막 피드백 보완",
+      "note": "반사 섬광만으로 충분하면 생략.",
+      "status": "추가 제안",
+      "priority": "선택"
+    },
+    {
+      "id": "CoreDeathBurst",
+      "owner": "DungeonCore",
+      "kind": "설치물·보호",
+      "name": "코어 사망 폭발",
+      "spec": "224×224",
+      "stages": "14프레임",
+      "source": "3장 / 7-0 I",
+      "note": "수정 균열/붉은 깜빡임은 본체 모션과 연계.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurRainImpact",
+      "owner": "Arthur",
+      "kind": "설치물·보호",
+      "name": "검의 비 착지/꽂힘",
+      "spec": "32×24",
+      "stages": "착지·꽂힘5 / 소멸3",
+      "source": "3장 / 7-0 D / 7-3",
+      "note": "떠 있는 검 외형은 ArthurSwordBody 공유, 낙하/착지 상태는 별도.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurTeleport",
+      "owner": "Arthur",
+      "kind": "설치물·보호",
+      "name": "아서 순보 잔상",
+      "spec": "64×80",
+      "stages": "4프레임",
+      "source": "7-0 H / 7-1",
+      "note": "사라짐/등장 자세는 본체 모션. 착지 예고 그림자는 기존 전조 표현.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurPull",
+      "owner": "Arthur",
+      "kind": "설치물·보호",
+      "name": "그림자 손길 연결 그림자",
+      "spec": "32×16 연결 타일 · 기존4프레임",
+      "stages": "손에서 이어짐 / 당기는 방향 흐름 / 연결 풀림",
+      "source": "3장 기존 타일 / 2026-11-04 사용자 외형 교체",
+      "note": "사슬 타일 대신 연결된 검은 그림자. 손아귀는 ArthurShadowHand, 시전 손 빛은 ArthurHandGlow. 순간 당김 판정과 동기화하며 연출을 새 지속 효과로 취급하지 않음.",
+      "status": "사용자 확정 외형",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurPullAnchor",
+      "owner": "Arthur",
+      "kind": "설치물·보호",
+      "name": "그림자 손길 대상 접점",
+      "spec": "제작 제안32×16 · 3~4프레임",
+      "stages": "대상을 붙잡는 발밑/몸 접점 / 풀림",
+      "source": "7-2 기존 대상 접점 / 2026-11-04 그림자 손 선택",
+      "note": "기존 발밑 사슬 고리는 사용하지 않음. 손아귀와 닿는 그림자로 바꾸며 ArthurShadowHand에 자연스럽게 포함되면 별도 PNG 생략.",
+      "status": "누락 구체화",
+      "priority": "선택"
+    },
+    {
+      "id": "ArthurReflect",
+      "owner": "Arthur",
+      "kind": "설치물·보호",
+      "name": "아서 반사 섬광",
+      "spec": "32×32",
+      "stages": "4프레임",
+      "source": "3장 / 7-0 I",
+      "note": "금색 피드백, 기존 반사 패시브와 연결. 새로운 검탄을 만들지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurPhaseHalo",
+      "owner": "Arthur",
+      "kind": "설치물·보호",
+      "name": "아서 2페이즈 후광",
+      "spec": "64×32",
+      "stages": "6반복",
+      "source": "3장",
+      "note": "현재112×128 본체 후광과 합성/앞뒤 가림 검수. 자동 크기 변경 없음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "EnemyGlint",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "무기끝/눈 반짝임",
+      "spec": "16×16",
+      "stages": "3프레임",
+      "source": "7-2",
+      "note": "무기 자체를 별도 회전시키지 않고 통합 모션의 해당 위치에 붙이는 작은 FX.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ElementCharge",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "지팡이 속성 빛",
+      "spec": "16×16 × 4원소색",
+      "stages": "4반복",
+      "source": "3장",
+      "note": "불/물/바람/번개의 시전 예고. 몸/팔/지팡이는 기존 통합 그림.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "HitSpark",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "공용 피격 불꽃",
+      "spec": "16×16",
+      "stages": "4프레임",
+      "source": "3장 공용",
+      "note": "필요한 접점에만, 피격 하얀 번쩍임은 머티리얼.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "StoneHit",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "공용 돌 파편 피격",
+      "spec": "16×16",
+      "stages": "4프레임",
+      "source": "3장 공용",
+      "note": "골렘/낙석 벽 접점 공용.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "DeathMana",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "사망 마력 흩어짐 S/M/L",
+      "spec": "32/64/128 각 정사각",
+      "stages": "8프레임",
+      "source": "3장 공용",
+      "note": "종별 몸체 사망 모션과 따로 합성.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "SpawnMana",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "등장 마력 모임 S/M/L",
+      "spec": "32/64/128 각 정사각",
+      "stages": "8프레임",
+      "source": "3장 공용",
+      "note": "소환된 몬스터 등장에도 사용.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "GroggyStar",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "그로기 별",
+      "spec": "32×16",
+      "stages": "6반복",
+      "source": "3장 공용",
+      "note": "코어에는 사용하지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "PhasePulse",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "2페이즈 폭발 고리",
+      "spec": "128×64",
+      "stages": "6프레임",
+      "source": "3장 공용",
+      "note": "기존 보스 페이즈 전환용.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "Dust",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "작은 돌진/발걸음 먼지",
+      "spec": "16×8",
+      "stages": "4프레임",
+      "source": "3장 공용",
+      "note": "슬라임·늑대 돌진 등에 선택적 재사용.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "LandDust",
+      "owner": "_Shared",
+      "kind": "공용",
+      "name": "공용 작은 착지 먼지",
+      "spec": "48×16",
+      "stages": "5프레임",
+      "source": "3장 공용",
+      "note": "늑대 전용64×32/보스128×64를 이것의 엔진 확대판으로 대체하지 않음.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ReuseStatus",
+      "owner": "_Shared",
+      "kind": "재사용",
+      "name": "상태/버프/실드 공용 VFX",
+      "spec": "기존 FB_FX_Shared_* 사용",
+      "stages": "신규 그림 없음",
+      "source": "3장 상태FX / 실파일 확인",
+      "note": "10개 관련 Flipbook 존재 확인. 게임 바인딩/새 보스 체형 합성은 별도 검증.",
+      "status": "재사용",
+      "priority": "기본"
+    },
+    {
+      "id": "ReuseTelegraph",
+      "owner": "_Shared",
+      "kind": "재사용",
+      "name": "원·부채꼴·직선 전조",
+      "spec": "M_EnemyTelegraph / M_EnemyTelegraph_Line",
+      "stages": "신규 PNG 없음",
+      "source": "3장 / 7-2 / 실파일 확인",
+      "note": "크기/색/채움은 기존 머티리얼 표현. 공통 시스템 변경은 담당자 범위.",
+      "status": "재사용",
+      "priority": "기본"
+    },
+    {
+      "id": "ReuseGround",
+      "owner": "_Shared",
+      "kind": "재사용",
+      "name": "슬라임/물 장판 바닥",
+      "spec": "M_GroundZone",
+      "stages": "신규 바닥 PNG 없음",
+      "source": "3장 / 7-0 E / 실파일 확인",
+      "note": "필요한 거품/물결만 별도 오버레이.",
+      "status": "재사용",
+      "priority": "기본"
+    },
+    {
+      "id": "ReuseMaterial",
+      "owner": "_Shared",
+      "kind": "재사용",
+      "name": "피격/가드 번쩍·돌진 잔상·슈퍼아머",
+      "spec": "본체/머티리얼 연출",
+      "stages": "별도 신체 복제 PNG 없음",
+      "source": "3장 / 7-2",
+      "note": "예고/가드/잔상은 이미 확정된 본체 모션과 머티리얼로 처리.",
+      "status": "재사용",
+      "priority": "기본"
+    },
+    {
+      "id": "WolfRoar",
+      "owner": "WolfLeader",
+      "kind": "설치물·보호",
+      "name": "우두머리 포효 고리",
+      "spec": "128×64",
+      "stages": "8프레임",
+      "source": "3장 / 7-0 G",
+      "note": "피해 없는 포효, 소환된 늑대는 기존 늑대 기본그림/등장 FX.",
+      "status": "기존 정리",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurHandGlow",
+      "owner": "Arthur",
+      "kind": "전조·보조",
+      "name": "그림자 손길 시전 손의 검은 빛",
+      "spec": "본체 손 위치 / 별도 FX 칸 미정",
+      "stages": "손을 뻗기 / 검은 빛 / 종료",
+      "source": "7-2 / 2026-11-04 사용자",
+      "note": "손·팔은 본체 통합 그림. 빛은 기존 발광 표현과 합성하며 새 파지/피해 규칙 없음.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurShadowHand",
+      "owner": "Arthur",
+      "kind": "전조·보조",
+      "name": "그림자 손길 손아귀",
+      "spec": "손아귀 캔버스 미정 / 기존 연결 타일32×16 유지",
+      "stages": "나타남 / 손가락 펼침→붙잡음 / 당김 모양 / 풀려 흩어짐",
+      "source": "2026-11-04 사용자: 끌어당기기=그림자 손",
+      "note": "기존 사슬 외형을 교체. 기존 한 번의 즉시 당김·피해 없음 유지. 붙잡음은 그림 상태이며 추가 속박/지속 채널링을 만들지 않음. 손가락이 읽히는 실제 칸은 제작 전 확정.",
+      "status": "사용자 확정 외형",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurGroundPreview",
+      "owner": "Arthur",
+      "kind": "전조·보조",
+      "name": "검기 소환의 희미한 금빛 자국",
+      "spec": "본 발동96×48 기준 / 전조는 같은 위치·별도 상태",
+      "stages": "희미한 베기 자국 / 본 발동 직전 / 잔상으로 전환",
+      "source": "7-2 / 7-3",
+      "note": "원 전조 머티리얼과 장식 자국은 다른 역할. 이미 판정이 난 베기로 오해할 만큼 밝게 그리지 않음.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurTeleportShadow",
+      "owner": "Arthur",
+      "kind": "전조·보조",
+      "name": "순보 도착 위치 그림자",
+      "spec": "칸 미정 / 확정112×128 본체 발 기준점과 정렬",
+      "stages": "기존 도착0.2초 전 / 등장 때 종료",
+      "source": "7-2 / 7-0 H",
+      "note": "검은 연기 잔상64×80과 별개. 도착 그림자를 본체로 오해하지 않도록 바닥에만 표시. 기존 머티리얼로 재현 가능하면 새 PNG 불필요.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurSwordLaunchGlint",
+      "owner": "Arthur",
+      "kind": "전조·보조",
+      "name": "이기어검 발사 직전 검끝 섬광",
+      "spec": "EnemyGlint16×16 재사용 / 기존 검 픽셀",
+      "stages": "목표를 향함 / 기존 발사0.2초 전 섬광 / 발사",
+      "source": "7-0 C / 7-2",
+      "note": "검 6자루마다 기존 검/섬광 공유. 유도 각도와 타이밍을 새로 정하지 않음.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurStunCharge",
+      "owner": "Arthur",
+      "kind": "전조·보조",
+      "name": "광역 기절 대검 금빛 충전",
+      "spec": "기존 본체/칼날 발광 / 독립 PNG 칸 미정",
+      "stages": "검을 머리 위로 / 금빛이 커짐 / 내려꽂는 발동 자세로 연결",
+      "source": "7-0 D / 7-1 / 7-2",
+      "note": "전조의 머리 위 자세와 본체 Stun_Slam의 내려꽂기를 전후 포즈로 잇는 제작안. 기존 기절·피해 없음·시간 유지.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "TotemSummonColumn",
+      "owner": "OrcLord",
+      "kind": "전조·보조",
+      "name": "토템 자리 등장 빛기둥",
+      "spec": "토템24×48 배치 기준 / 기둥 캔버스 미정",
+      "stages": "자리 빛 / 솟음 / 토템 표시 뒤 소멸",
+      "source": "7-2 토템 자리 빛기둥",
+      "note": "3자리 같은 기둥 재사용. 토템의 3종 문양/색과 비활성·활성·파괴는 Totems에 별도 포함.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "LordCastRune",
+      "owner": "OrcLord",
+      "kind": "전조·보조",
+      "name": "로드 토템/저주 시전 발밑 문양",
+      "spec": "제작 칸 미정 / 바닥2:1",
+      "stages": "희미한 문양 / 시전 / 사라짐",
+      "source": "7-2 로드 토템·저주 전조",
+      "note": "시전자 발밑 장식과 플레이어 목표 저주 장판을 구분. 문양은 새로운 피해 영역이 아님.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "LordCastAura",
+      "owner": "OrcLord",
+      "kind": "전조·보조",
+      "name": "로드 속성 시전 몸 주변 오라",
+      "spec": "칸 미정 / 현재128×160 본체와 합성",
+      "stages": "원소색 오라 / 발동 / 회복 때 해제",
+      "source": "7-0 A·C / 7-1 로드4속성",
+      "note": "실드 유지 오라와 별개 상태. 기존 발광 머티리얼 재현 여부 확인 후 독립 PNG 필요성을 확정.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "BossWarningAura",
+      "owner": "_Shared",
+      "kind": "재사용",
+      "name": "보스 큰 기술 보조 오라/멈춤",
+      "spec": "기존 본체/발광 머티리얼 우선 / 독립 칸 미정",
+      "stages": "기존 강조 전조에 맞춘 오라 / 해제",
+      "source": "7-2 보스 큰 기술",
+      "note": "새로 시간을 추가하지 않음. 원소/아서 금빛 등 확정 색을 사용. 스킬별 별도 오라와 중복 합성하지 않음.",
+      "status": "재사용 검토",
+      "priority": "기본"
+    },
+    {
+      "id": "LightningEdgePreview",
+      "owner": "OrcShaman,OrcLord",
+      "kind": "전조·보조",
+      "name": "번개 부채꼴 가장자리 전기",
+      "spec": "주술사192×128 / 로드288×192 발동 영역 기준",
+      "stages": "원소빛3단계 / 가장자리 작은 전기 / 첫 본 번쩍임",
+      "source": "7-0 A / 7-2",
+      "note": "전조 작은 전기와 실제 발동 번개를 명암으로 구분. 로드 전용 그림 기준 유지.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreLaserEdge",
+      "owner": "DungeonCore",
+      "kind": "전조·보조",
+      "name": "회전 레이저 가장자리 불꽃",
+      "spec": "기존32×32 빔 타일과 맞춤 / 반복4 공유",
+      "stages": "빔 루프와 함께 / 가늘어지는 종료와 함께",
+      "source": "7-3 레이저 가장자리 불꽃",
+      "note": "독립 작은 타일 또는 빔 타일 안에 포함 가능. 접촉점 불꽃 CoreLaserContact와 구별하며 빔 길이/폭 변경 없음.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "CoreShieldPreview",
+      "owner": "DungeonCore",
+      "kind": "전조·보조",
+      "name": "반사 보호막 육각 전조",
+      "spec": "기존 보호막192×224 / 생성5의 앞부분 재사용",
+      "stages": "희미한 육각 / 생성 / 유지로 연결",
+      "source": "7-2 / 7-3",
+      "note": "새 세트가 아니라 기존 생성 구간의 필수 읽힘 점검. 반사탄 생성 없음.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    },
+    {
+      "id": "ArthurRainShadow",
+      "owner": "Arthur",
+      "kind": "전조·보조",
+      "name": "검의 비 공중 검 아래 작은 그림자",
+      "spec": "칸 미정 / 기존 검16×48과 동일 바닥 기준",
+      "stages": "공중 대기 / 동시 낙하 / 종료",
+      "source": "7-2 검의 비 선택 그림자",
+      "note": "선택. ＋자 전체 바닥 경고를 새로 추가하지 않음. 그림자가 없어도 떠 있는 검 자체가 전조.",
+      "status": "기존 선택 연출 구체화",
+      "priority": "선택"
+    },
+    {
+      "id": "CoreRockShadow",
+      "owner": "DungeonCore",
+      "kind": "전조·보조",
+      "name": "낙석 바닥 그림자",
+      "spec": "64×32 · 기존6프레임",
+      "stages": "기존1.2초 동안 커짐 / 낙하·접촉 때 종료",
+      "source": "7-0 D / 7-3",
+      "note": "CoreRock에서 제작 부품을 명시적으로 분리. 돌 본체32×32·착지 먼지48×24·벽32×40과 같은 바닥 기준점. 6개는 같은 그림자 재사용.",
+      "status": "누락 구체화",
+      "priority": "기본"
+    }
+  ],
+  "skill_coverage": [
+    {
+      "owner": "1F고블린 전사",
+      "skill": "베기",
+      "asset_ids": [
+        "GoblinSlash",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "1F늑대엘리트",
+      "skill": "할퀴기",
+      "asset_ids": [
+        "WolfClaw",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "1F늑대 우두머리보스",
+      "skill": "할퀴기 3연타 + 전진 0.8m씩",
+      "asset_ids": [
+        "WolfLeaderClaw",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "2F오크 전사",
+      "skill": "2연타 + 전진 0.5m씩",
+      "asset_ids": [
+        "OrcAxeCombo",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "2F오크 주술사엘리트",
+      "skill": "번개",
+      "asset_ids": [
+        "ShamanLightning",
+        "ElementCharge",
+        "LightningEdgePreview",
+        "ReuseTelegraph",
+        "ReuseStatus"
+      ]
+    },
+    {
+      "owner": "2F오크 로드보스",
+      "skill": "번개 ★",
+      "asset_ids": [
+        "LordLightning",
+        "ElementCharge",
+        "LightningEdgePreview",
+        "ReuseTelegraph",
+        "ReuseStatus",
+        "LordCastAura",
+        "BossWarningAura"
+      ]
+    },
+    {
+      "owner": "3F자이언트 골렘 기사엘리트",
+      "skill": "검 베기",
+      "asset_ids": [
+        "GiantSlash",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "ReuseMaterial",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "3F자이언트 골렘 기사엘리트",
+      "skill": "패링 ★ (가드 중 피격 시)",
+      "asset_ids": [
+        "GiantParry",
+        "GiantBlock",
+        "ReuseMaterial",
+        "ReuseStatus"
+      ]
+    },
+    {
+      "owner": "최종타락한 영웅 아서",
+      "skill": "검 2연타",
+      "asset_ids": [
+        "ArthurSlash",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "1-3F슬라임 3종",
+      "skill": "돌진",
+      "asset_ids": [
+        "Dust",
+        "ReuseTelegraph",
+        "ReuseMaterial",
+        "ReuseGround",
+        "GreenFoam",
+        "ReuseStatus",
+        "PurpleFoam"
+      ]
+    },
+    {
+      "owner": "3F골렘 기사",
+      "skill": "창 찌르기",
+      "asset_ids": [
+        "GolemThrust",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "ReuseMaterial",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "1F늑대 우두머리",
+      "skill": "돌진 ★",
+      "asset_ids": [
+        "Dust",
+        "EnemyGlint",
+        "ReuseMaterial",
+        "ReuseTelegraph",
+        "HitSpark",
+        "BossWarningAura"
+      ]
+    },
+    {
+      "owner": "1F늑대",
+      "skill": "도약",
+      "asset_ids": [
+        "WolfLand",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "1F늑대 우두머리",
+      "skill": "도약 ×3",
+      "asset_ids": [
+        "WolfLeaderLand",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "1F고블린 궁수",
+      "skill": "화살",
+      "asset_ids": [
+        "GoblinArrow",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "ArrowTrail",
+        "ExpiryFade"
+      ]
+    },
+    {
+      "owner": "2F오크 궁수",
+      "skill": "3방향 화살",
+      "asset_ids": [
+        "OrcArrow",
+        "OrcArrowContacts",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "ArrowTrail",
+        "ExpiryFade"
+      ]
+    },
+    {
+      "owner": "3F골렘 궁수",
+      "skill": "10연발 ★",
+      "asset_ids": [
+        "GolemBolt",
+        "CrossbowFlash",
+        "BoltContacts",
+        "EnemyGlint",
+        "ReuseMaterial",
+        "ReuseTelegraph",
+        "BoltTrail",
+        "ExpiryFade"
+      ]
+    },
+    {
+      "owner": "1F늑대 우두머리",
+      "skill": "참격 3갈래",
+      "asset_ids": [
+        "WolfCrescent",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "2F오크 주술사",
+      "skill": "파이어볼",
+      "asset_ids": [
+        "ShamanFireball",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "ReuseStatus",
+        "ExpiryFade"
+      ]
+    },
+    {
+      "owner": "2F오크 로드",
+      "skill": "파이어볼 ★",
+      "asset_ids": [
+        "LordFireball",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "ReuseStatus",
+        "LordCastAura",
+        "BossWarningAura",
+        "ExpiryFade"
+      ]
+    },
+    {
+      "owner": "2F오크 주술사",
+      "skill": "물 공 (포물선)",
+      "asset_ids": [
+        "ShamanWaterOrb",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "ReuseGround",
+        "ReuseStatus",
+        "WaterRipple"
+      ]
+    },
+    {
+      "owner": "2F오크 로드",
+      "skill": "물 공 ★",
+      "asset_ids": [
+        "LordWaterOrb",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "ReuseGround",
+        "ReuseStatus",
+        "LordCastAura",
+        "BossWarningAura",
+        "WaterRipple"
+      ]
+    },
+    {
+      "owner": "3F던전 코어",
+      "skill": "에너지 볼",
+      "asset_ids": [
+        "CoreEnergyOrb",
+        "ReuseMaterial",
+        "ExpiryFade"
+      ]
+    },
+    {
+      "owner": "최종타락한 영웅 아서",
+      "skill": "이기어검 ★",
+      "asset_ids": [
+        "ArthurSwordBody",
+        "ArthurSwordTrail",
+        "ArthurSwordShatter",
+        "ArthurSwordLaunchGlint",
+        "BossWarningAura"
+      ]
+    },
+    {
+      "owner": "2F오크 로드",
+      "skill": "지팡이 휘두르기",
+      "asset_ids": [
+        "LordStaffSweep",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "최종타락한 영웅 아서",
+      "skill": "검기 소환",
+      "asset_ids": [
+        "ArthurGroundPreview",
+        "ArthurGroundAura",
+        "ReuseTelegraph",
+        "HitSpark"
+      ]
+    },
+    {
+      "owner": "최종타락한 영웅 아서",
+      "skill": "광역 기절 ★",
+      "asset_ids": [
+        "ArthurStunCharge",
+        "ArthurStunWave",
+        "ReuseTelegraph",
+        "ReuseStatus",
+        "BossWarningAura"
+      ]
+    },
+    {
+      "owner": "최종타락한 영웅 아서",
+      "skill": "검의 비 ★",
+      "asset_ids": [
+        "ArthurSwordBody",
+        "ArthurRainImpact",
+        "BossWarningAura",
+        "ArthurRainShadow"
+      ]
+    },
+    {
+      "owner": "3F던전 코어",
+      "skill": "낙석",
+      "asset_ids": [
+        "CoreRockShadow",
+        "CoreRock",
+        "CoreRockLand",
+        "CoreWall",
+        "StoneHit",
+        "ReuseMaterial"
+      ]
+    },
+    {
+      "owner": "2F오크 주술사",
+      "skill": "토네이도",
+      "asset_ids": [
+        "ShamanTornado",
+        "ShamanPullFloor",
+        "ElementCharge",
+        "ReuseTelegraph"
+      ]
+    },
+    {
+      "owner": "2F오크 로드",
+      "skill": "토네이도 ★",
+      "asset_ids": [
+        "LordTornado",
+        "LordPullFloor",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "LordCastAura",
+        "BossWarningAura"
+      ]
+    },
+    {
+      "owner": "2F오크 로드",
+      "skill": "저주 장판",
+      "asset_ids": [
+        "LordCastRune",
+        "CurseZone",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "ReuseStatus"
+      ]
+    },
+    {
+      "owner": "2F오크 로드",
+      "skill": "토템 소환 ★",
+      "asset_ids": [
+        "Totems",
+        "TotemSummonColumn",
+        "LordCastRune",
+        "EnemyGlint",
+        "BossWarningAura",
+        "TotemActivate"
+      ]
+    },
+    {
+      "owner": "2F녹색 슬라임",
+      "skill": "산성 자국",
+      "asset_ids": [
+        "ReuseGround",
+        "GreenFoam"
+      ]
+    },
+    {
+      "owner": "3F보라 슬라임",
+      "skill": "독 장판",
+      "asset_ids": [
+        "ReuseGround",
+        "ReuseStatus",
+        "PurpleFoam"
+      ]
+    },
+    {
+      "owner": "3F던전 코어",
+      "skill": "낙석 벽",
+      "asset_ids": [
+        "CoreRockShadow",
+        "CoreRock",
+        "CoreWall",
+        "StoneHit"
+      ]
+    },
+    {
+      "owner": "최종타락한 영웅 아서",
+      "skill": "난무 ★",
+      "asset_ids": [
+        "ArthurFlurry",
+        "ReuseTelegraph",
+        "HitSpark",
+        "BossWarningAura"
+      ]
+    },
+    {
+      "owner": "3F던전 코어",
+      "skill": "회전 레이저 ★",
+      "asset_ids": [
+        "CoreLaser",
+        "CoreLaserEdge",
+        "CoreLaserContact",
+        "ReuseTelegraph",
+        "ReuseMaterial",
+        "BossWarningAura"
+      ]
+    },
+    {
+      "owner": "1F늑대 우두머리",
+      "skill": "포효 ★",
+      "asset_ids": [
+        "WolfRoar",
+        "ReuseStatus",
+        "SpawnMana",
+        "BossWarningAura"
+      ]
+    },
+    {
+      "owner": "2F오크 로드",
+      "skill": "실드 강화 ★",
+      "asset_ids": [
+        "LordShieldAura",
+        "ReuseStatus",
+        "BossWarningAura"
+      ]
+    },
+    {
+      "owner": "3F던전 코어",
+      "skill": "소환",
+      "asset_ids": [
+        "CoreSummon",
+        "SpawnMana",
+        "ReuseMaterial"
+      ]
+    },
+    {
+      "owner": "3F던전 코어",
+      "skill": "반사 보호막 ★",
+      "asset_ids": [
+        "CoreShieldPreview",
+        "CoreReflectShield",
+        "CoreReflectFlash",
+        "BossWarningAura",
+        "CoreShieldRipple"
+      ]
+    },
+    {
+      "owner": "3F자이언트 골렘 기사",
+      "skill": "가드 ★",
+      "asset_ids": [
+        "GiantBlock",
+        "ReuseMaterial"
+      ]
+    },
+    {
+      "owner": "최종타락한 영웅 아서",
+      "skill": "순보",
+      "asset_ids": [
+        "ArthurTeleportShadow",
+        "ArthurTeleport"
+      ]
+    },
+    {
+      "owner": "최종타락한 영웅 아서",
+      "skill": "그림자 손길 (끌어당기기)",
+      "asset_ids": [
+        "ArthurHandGlow",
+        "ArthurPull",
+        "ArthurShadowHand",
+        "ReuseTelegraph",
+        "ArthurPullAnchor"
+      ]
+    }
+  ],
+  "existing_shared_flipbooks": {
+    "dotFire": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_dotFire/FB_FX_Shared_dotFire.uasset",
+    "dotPhysical": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_dotPhysical/FB_FX_Shared_dotPhysical.uasset",
+    "dotPoison": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_dotPoison/FB_FX_Shared_dotPoison.uasset",
+    "slow": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_slow/FB_FX_Shared_slow.uasset",
+    "stun": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stun/FB_FX_Shared_stun.uasset",
+    "stamina": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_stamina/FB_FX_Shared_stamina.uasset",
+    "buff": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_buff/FB_FX_Shared_buff.uasset",
+    "shieldSpawn": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_shieldSpawn/FB_FX_Shared_shieldSpawn.uasset",
+    "shieldLoop": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_shieldLoop/FB_FX_Shared_shieldLoop.uasset",
+    "shieldBreak": "Content/Game/Art/Items/Relics/Shared/VFX/FX_Shared_shieldBreak/FB_FX_Shared_shieldBreak.uasset"
+  },
+  "audit_counts": {
+    "skill_rows": 45,
+    "mapped_skill_rows": 45,
+    "projectile_silhouettes": 10,
+    "asset_groups": 92,
+    "optional_groups": 10,
+    "full_skill_art_entries": 61,
+    "supplementary_visual_events": 14
+  },
+  "gameplay_modified": false,
+  "images_created": 0,
+  "full_skill_art_audit": "ENEMY_SKILL_ART_REQUIREMENTS_KO.md",
+  "latest_user_confirmation": {
+    "date": "2026-11-04",
+    "skill": "그림자 손길",
+    "same_gameplay_skill_as": "끌어당기기",
+    "visual": "그림자 손; 사슬 연출 교체",
+    "gameplay_change": false
+  }
+}

@@ -26,6 +26,7 @@ Docs/
 - 현재 작업 상태·실행 전 확인·검사 근거: [작업 기록·검증](History/작업_기록_검증.md).
 - 유물 담당자의 기존 작업 문서는 루트 [유물_작업검증.md](../유물_작업검증.md)를 유지한다. 엑스칼리버 전용 기록만 분리했으며 다른 개발자의 유물 기록을 대체·삭제하지 않는다.
 - 버전별 업데이트: [CHANGELOG](History/CHANGELOG.md). 현재 버전 값은 루트 [VERSION](../VERSION) 하나를 사용한다.
+- 이미지·애니메이션 제작 전 필독 · [프로젝트 기본 아트 제작 방식](Guides/common/ART_PRODUCTION_WORKFLOW_KO.md).
 - 실제 제작·노드 사용법: [HTML 가이드 메인](Guides/가이드%20메인%20페이지.html).
 - NPC 상품·대사·서비스 제작: [HTML](Guides/맵환경/상점_진화_성소_대사_제작안내.html) · [AI/개발자용 MD](Guides/맵환경/NPC_SERVICE_GUIDE_KO.md). 실제 연결·검사 결과는 구현 진행 기록을 따른다.
 - 획득·NPC·UI 개발 중: [실제 구현 진행](Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md), [실행 설계](Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_PLAN_KO.html), [공용 거래 사용](Guides/맵환경/ACQUISITION_CORE_GUIDE_KO.md), [런 UI 편집](Guides/맵환경/RUN_UI_AUTHORING_GUIDE_KO.md). 실제 월드 상자/NPC 서비스와 UI 기본 연결의 완료 범위를 구분한다.

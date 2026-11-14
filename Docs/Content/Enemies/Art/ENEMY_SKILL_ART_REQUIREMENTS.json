@@ -1,0 +1,2231 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-04",
+  "scope": "Enemy skills and associated visual states only; documentation audit, no images generated.",
+  "reference_sources": [
+    "ENEMY_SKILL_TABLE.html",
+    "ENEMY_PIXEL_ART_GUIDE_KO.md 3/7-0/7-1/7-2/7-3",
+    "../ENEMY_CHARACTER_ELEMENTS_KO.md",
+    "../ENEMY_CONCEPT_DESIGN_KO.html latest notes",
+    "2026-11-04 user: Shadow Hand = pull skill, shadow-hand appearance"
+  ],
+  "source_skill_rows": [
+    {
+      "index": 1,
+      "cells": [
+        "1F고블린 전사",
+        "베기",
+        "0.5 (4)",
+        "0.25 (2)",
+        "0.5 (4)",
+        "1.5",
+        "1.2m · 100°",
+        "1.84m",
+        "0.87m",
+        "38×30 / 59×19",
+        "피해",
+        "단검 끝 반짝",
+        "48×48 (3)"
+      ]
+    },
+    {
+      "index": 2,
+      "cells": [
+        "1F늑대엘리트",
+        "할퀴기",
+        "0.4 (3)",
+        "0.25 (2)",
+        "0.4 (3)",
+        "1.5",
+        "1.8m · 100°",
+        "2.76m",
+        "0.92m",
+        "58×44 / 88×29",
+        "피해",
+        "발톱 반짝",
+        "64×64 (3)"
+      ]
+    },
+    {
+      "index": 3,
+      "cells": [
+        "1F늑대 우두머리보스",
+        "할퀴기 3연타 + 전진 0.8m씩",
+        "0.6 (5)",
+        "0.35 간격 ×3",
+        "0.8 (6)",
+        "3",
+        "3.0m · 120°",
+        "5.20m",
+        "1.25m",
+        "96×83 / 166×48",
+        "피해 (+출혈)",
+        "발톱이 하얗게",
+        "112×112 (3)"
+      ]
+    },
+    {
+      "index": 4,
+      "cells": [
+        "2F오크 전사",
+        "2연타 + 전진 0.5m씩",
+        "0.6 (5)",
+        "0.4 간격 ×2",
+        "0.8 (6)",
+        "3",
+        "1.6m · 110°",
+        "2.62m",
+        "1.07m",
+        "51×42 / 84×26",
+        "피해",
+        "도끼날 반짝",
+        "64×64 (3)"
+      ]
+    },
+    {
+      "index": 5,
+      "cells": [
+        "2F오크 주술사엘리트",
+        "번개",
+        "0.6 (5)",
+        "0.25 (3)",
+        "0.6 (5)",
+        "4",
+        "3.0m · 90°",
+        "4.24m",
+        "2.47m",
+        "96×68 / 136×48",
+        "피해 + 기절 0.3",
+        "노란빛 3단계, 가장자리 전기",
+        "192×128 (4)"
+      ]
+    },
+    {
+      "index": 6,
+      "cells": [
+        "2F오크 로드보스",
+        "번개 ★",
+        "0.8 (9)",
+        "0.3 (4)",
+        "0.6 (5)",
+        "4",
+        "4.5m · 100°",
+        "6.89m",
+        "3.19m",
+        "144×110 / 221×72",
+        "피해 + 기절 0.4",
+        "+ 몸 주변 오라",
+        "288×192 (6)"
+      ]
+    },
+    {
+      "index": 7,
+      "cells": [
+        "3F자이언트 골렘 기사엘리트",
+        "검 베기",
+        "0.8 (6)",
+        "0.3 (3)",
+        "0.8 (6)",
+        "2.5",
+        "2.5m · 120°",
+        "4.33m",
+        "1.44m",
+        "80×69 / 139×40",
+        "피해, 슈퍼아머",
+        "검 끝 반짝",
+        "96×96 (3)"
+      ]
+    },
+    {
+      "index": 8,
+      "cells": [
+        "3F자이언트 골렘 기사엘리트",
+        "패링 ★ (가드 중 피격 시)",
+        "즉시",
+        "0.4 (6)",
+        "0.4 (3)",
+        "가드 7",
+        "2.5m · 120°",
+        "4.33m",
+        "1.44m",
+        "80×69 / 139×40",
+        "피해 + 기절 1.0",
+        "방패가 하얗게 번쩍",
+        "176×88 (7)"
+      ]
+    },
+    {
+      "index": 9,
+      "cells": [
+        "최종타락한 영웅 아서",
+        "검 2연타",
+        "0.5 (4)",
+        "0.3 간격 ×2",
+        "0.6 (5)",
+        "2",
+        "2.2m · 120°",
+        "3.81m",
+        "1.61m",
+        "70×61 / 122×35",
+        "피해",
+        "칼날 금빛",
+        "96×96 (3)"
+      ]
+    },
+    {
+      "index": 10,
+      "cells": [
+        "1-3F슬라임 3종",
+        "돌진",
+        "0.6 (5)",
+        "≤0.8초 3.5m",
+        "0.6 (5)",
+        "2.5",
+        "직선 3.5 × 1.0m",
+        "112×16 / 32×56",
+        "피해 (녹색 자국, 보라 독)",
+        "납작해지며 2번 밝아짐",
+        "먼지 16×8"
+      ]
+    },
+    {
+      "index": 11,
+      "cells": [
+        "3F골렘 기사",
+        "창 찌르기",
+        "0.7 (6)",
+        "0.25 (2)",
+        "0.7 (6)",
+        "2",
+        "직선 2.2 × 0.6m",
+        "70×10 / 19×35",
+        "피해, 슈퍼아머",
+        "균열이 파랗게",
+        "섬광 80×24 (3)"
+      ]
+    },
+    {
+      "index": 12,
+      "cells": [
+        "1F늑대 우두머리",
+        "돌진 ★",
+        "0.8 (9)",
+        "0.6초 7m",
+        "0.4+0.6",
+        "6",
+        "직선 7 × 1.6m",
+        "224×26 / 51×112",
+        "피해",
+        "붉은 눈, 흙 차기",
+        "잔상(색조)"
+      ]
+    },
+    {
+      "index": 13,
+      "cells": [
+        "1F늑대",
+        "도약",
+        "0.6 (5)",
+        "공중 0.5 (4)",
+        "0.6 (5)",
+        "4",
+        "1.8~4.5m, 착지 r0.8m",
+        "착지 51×26",
+        "피해",
+        "웅크림 + 파란 눈",
+        "먼지 64×32 (5)"
+      ]
+    },
+    {
+      "index": 14,
+      "cells": [
+        "1F늑대 우두머리",
+        "도약 ×3",
+        "매번 0.5 (4)",
+        "공중 0.5, 사이 0.3",
+        "0.8 (6)",
+        "7",
+        "착지 r1.6m",
+        "102×51",
+        "피해",
+        "착지 원",
+        "충격파 128×64 (5)"
+      ]
+    },
+    {
+      "index": 15,
+      "cells": [
+        "1F고블린 궁수",
+        "화살",
+        "0.75 (6)",
+        "0.25 (2)",
+        "2.5",
+        "1발 · 9m/s · 6m",
+        "0.5m",
+        "피해",
+        "16×8, 꽂힘 4, 튕김 3"
+      ]
+    },
+    {
+      "index": 16,
+      "cells": [
+        "2F오크 궁수",
+        "3방향 화살",
+        "0.9 (7)",
+        "0.25 (2)",
+        "3",
+        "3발 ±30° · 10m/s · 7m",
+        "0.75m",
+        "피해",
+        "24×8"
+      ]
+    },
+    {
+      "index": 17,
+      "cells": [
+        "3F골렘 궁수",
+        "10연발 ★",
+        "0.8 (6)",
+        "0.15 간격 ×10",
+        "5",
+        "10발 · 12m/s · 8m",
+        "0.5m",
+        "피해",
+        "볼트 16×8, 섬광 8×8"
+      ]
+    },
+    {
+      "index": 18,
+      "cells": [
+        "1F늑대 우두머리",
+        "참격 3갈래",
+        "0.6 (5)",
+        "0.3 (3)",
+        "5",
+        "3발 ±25° · 9m/s · 9m",
+        "폭 1.5m",
+        "피해",
+        "초승달 48×48 (반복 4)"
+      ]
+    },
+    {
+      "index": 19,
+      "cells": [
+        "2F오크 주술사",
+        "파이어볼",
+        "0.7 (6)",
+        "0.25 (2)",
+        "3",
+        "1발 · 7m/s · 8m",
+        "0.5m / 폭발 r0.6m",
+        "피해 + 화상 3초",
+        "16×16, 폭발 48×48 (5)"
+      ]
+    },
+    {
+      "index": 20,
+      "cells": [
+        "2F오크 로드",
+        "파이어볼 ★",
+        "0.8 (9)",
+        "0.3 (4)",
+        "4",
+        "1발(2페이즈 2) · 7m/s · 10m",
+        "0.8m / 폭발 r1.0m",
+        "피해 + 화상 3초",
+        "32×32, 폭발 80×80 (7)"
+      ]
+    },
+    {
+      "index": 21,
+      "cells": [
+        "2F오크 주술사",
+        "물 공 (포물선)",
+        "0.8 (6)",
+        "던지기 0.3 + 비행 0.8",
+        "6",
+        "목표 지점",
+        "착지 r1.5m",
+        "피해 + 둔화 장판",
+        "16×16, 물 튀김 112×56"
+      ]
+    },
+    {
+      "index": 22,
+      "cells": [
+        "2F오크 로드",
+        "물 공 ★",
+        "0.8 (9)",
+        "0.3 + 비행 0.9",
+        "4",
+        "목표 지점",
+        "착지 r2.2m",
+        "피해 + 둔화 장판",
+        "32×32, 물 튀김 160×80 (7)"
+      ]
+    },
+    {
+      "index": 23,
+      "cells": [
+        "3F던전 코어",
+        "에너지 볼",
+        "충전 0.5 (4)",
+        "산탄 12 / 연사 8 / 혼합",
+        "3",
+        "6m/s",
+        "0.4m",
+        "피해",
+        "16×16, 터짐 4"
+      ]
+    },
+    {
+      "index": 24,
+      "cells": [
+        "최종타락한 영웅 아서",
+        "이기어검 ★",
+        "소환 0.8 (10)",
+        "6자루 공전(r1.5m, ≤5초) → 감지 6m에서 한 번에 발사",
+        "12",
+        "7m/s · 느린 유도",
+        "0.5 × 1.5m",
+        "피해, 맞거나 벽 → 사라짐",
+        "검 16×48 (E 한 장 + 회전), 궤적 4"
+      ]
+    },
+    {
+      "index": 25,
+      "cells": [
+        "2F오크 로드",
+        "지팡이 휘두르기",
+        "0.6 (5)",
+        "0.25 (2)",
+        "0.7 (6)",
+        "2",
+        "원 r2.5m",
+        "160×80",
+        "피해",
+        "해골 눈 반짝",
+        "160×80"
+      ]
+    },
+    {
+      "index": 26,
+      "cells": [
+        "최종타락한 영웅 아서",
+        "검기 소환",
+        "0.5 (4)",
+        "3회(2페이즈 5), 각 0.6초 뒤",
+        "0.6 (5)",
+        "6",
+        "원 r1.2m",
+        "77×38",
+        "피해",
+        "금빛 자국이 먼저",
+        "96×48 (5)"
+      ]
+    },
+    {
+      "index": 27,
+      "cells": [
+        "최종타락한 영웅 아서",
+        "광역 기절 ★",
+        "1.0 (12) + 멈춤 0.3",
+        "즉시",
+        "0.8 (6)",
+        "12",
+        "원 r3.5m",
+        "224×112",
+        "기절 1.0 피해 없음",
+        "대검을 머리 위로",
+        "240×120 (6)"
+      ]
+    },
+    {
+      "index": 28,
+      "cells": [
+        "최종타락한 영웅 아서",
+        "검의 비 ★",
+        "검이 1.2초 (14) 떠 있음",
+        "낙하 0.2",
+        "0.8 (6)",
+        "14",
+        "＋자, 팔 6m × 폭 1.2m, 32자루",
+        "팔 192×19 / 38×96",
+        "피해",
+        "떠 있는 검 자체",
+        "검 16×48, 착지 32×24"
+      ]
+    },
+    {
+      "index": 29,
+      "cells": [
+        "3F던전 코어",
+        "낙석",
+        "그림자 1.2",
+        "낙하",
+        "0.5",
+        "9",
+        "6개, 원 r1.0m",
+        "64×32",
+        "피해, 2개는 벽",
+        "그림자가 커짐",
+        "돌 32×32, 벽 32×40"
+      ]
+    },
+    {
+      "index": 30,
+      "cells": [
+        "2F오크 주술사",
+        "토네이도",
+        "0.8 / 0.3 / 0.6 / 8",
+        "피해 r1.5m · 끌림 3.5m",
+        "96×48 / 224×112",
+        "3초, 2.5m/s 전진",
+        "0.5초마다 피해 + 끌어당김",
+        "104×128 (4 / 6+6 / 4)"
+      ]
+    },
+    {
+      "index": 31,
+      "cells": [
+        "2F오크 로드",
+        "토네이도 ★",
+        "0.8 (9) / — / — / 4",
+        "피해 r2.5m · 끌림 5m",
+        "160×80 / 320×160",
+        "4초",
+        "0.5초마다 피해 + 끌어당김",
+        "176×208 (5 / 8+8 / 5)"
+      ]
+    },
+    {
+      "index": 32,
+      "cells": [
+        "2F오크 로드",
+        "저주 장판",
+        "0.6 + 장판 전조 1.0 / 8",
+        "3곳(2페이즈 5), r1.5m",
+        "96×48",
+        "5초",
+        "0.5초마다 피해 + 스태미나 감소",
+        "112×56 (4 / 6 / 4)"
+      ]
+    },
+    {
+      "index": 33,
+      "cells": [
+        "2F오크 로드",
+        "토템 소환 ★",
+        "1.0 (12) / 0.3 / 0.7 / 15",
+        "방 삼각형 위치 3곳",
+        "토템 24×48",
+        "부술 때까지",
+        "1페이즈 1개 · 2페이즈 3개 켜짐. 물리 공격 / 마법 공격 / 마법 방어 약화",
+        "꺼짐 / 켜짐 4 / 파괴 5 × 3색"
+      ]
+    },
+    {
+      "index": 34,
+      "cells": [
+        "2F녹색 슬라임",
+        "산성 자국",
+        "이동 중 0.1초마다",
+        "r0.6m",
+        "38×19",
+        "2초",
+        "위에 있는 동안 피해",
+        "데칼 (+거품 32×16)"
+      ]
+    },
+    {
+      "index": 35,
+      "cells": [
+        "3F보라 슬라임",
+        "독 장판",
+        "이동 중",
+        "r0.6m",
+        "38×19",
+        "3초",
+        "피해 + 독 게이지 2초 → 중독 4초",
+        "데칼, 공용 중독"
+      ]
+    },
+    {
+      "index": 36,
+      "cells": [
+        "3F던전 코어",
+        "낙석 벽",
+        "낙석 때 2개",
+        "1 × 1.25m",
+        "32×40",
+        "부서질 때까지",
+        "양쪽 투사체·레이저 차단",
+        "멀쩡 / 금 감 / 부서짐 6"
+      ]
+    },
+    {
+      "index": 37,
+      "cells": [
+        "최종타락한 영웅 아서",
+        "난무 ★",
+        "0.4 (5)",
+        "2.0초, 0.25초마다",
+        "0.6 (5)",
+        "8",
+        "주변 원 r2.5m",
+        "다단 피해",
+        "빠른 회전 시작",
+        "고리 176×88"
+      ]
+    },
+    {
+      "index": 38,
+      "cells": [
+        "3F던전 코어",
+        "회전 레이저 ★",
+        "조준 고정 1.0 (12)",
+        "3초, 초당 30°",
+        "0.6",
+        "10",
+        "직선 15 × 0.8m (480×13px)",
+        "지속 피해, 회전 방향 무작위 1회",
+        "가는 조준선 깜빡임",
+        "충전 5, 빔 타일 32×32 (반복 4), 끝 4"
+      ]
+    },
+    {
+      "index": 39,
+      "cells": [
+        "1F늑대 우두머리",
+        "포효 ★",
+        "0.5 (6)",
+        "1.2 (14)",
+        "0.5 (4)",
+        "15",
+        "늑대 2마리 소환(2페이즈 4), 반경 8m 아군 이동·공격 속도 증가",
+        "고리 128×64, 공용 버프"
+      ]
+    },
+    {
+      "index": 40,
+      "cells": [
+        "2F오크 로드",
+        "실드 강화 ★",
+        "0.6 (7)",
+        "1.0 (12)",
+        "0.4 (3)",
+        "20",
+        "실드 = 최대 HP 25%. 실드 동안 공격력 +30%, 쿨 −30%. 깨지면 해제",
+        "오라 112×128, 공용 실드"
+      ]
+    },
+    {
+      "index": 41,
+      "cells": [
+        "3F던전 코어",
+        "소환",
+        "1.0 (8)",
+        "0.5",
+        "0.5",
+        "15",
+        "1페이즈 일반 4 + 엘리트 1, 2페이즈 엘리트 2. 코어가 죽으면 같이 사망",
+        "마법진 64×32 (8)"
+      ]
+    },
+    {
+      "index": 42,
+      "cells": [
+        "3F던전 코어",
+        "반사 보호막 ★",
+        "0.6 (7)",
+        "4초 유지",
+        "0.4",
+        "18",
+        "받는 피해 −50%, 받은 피해의 30% 반사",
+        "192×224, 섬광 32×32"
+      ]
+    },
+    {
+      "index": 43,
+      "cells": [
+        "3F자이언트 골렘 기사",
+        "가드 ★",
+        "들기 0.3 (4)",
+        "≤1.5초 (4 반복)",
+        "0.4 (3)",
+        "7",
+        "이동 불가, 피해 무시, 맞으면 패링(A)",
+        "막기 불꽃 32×32"
+      ]
+    },
+    {
+      "index": 44,
+      "cells": [
+        "최종타락한 영웅 아서",
+        "순보",
+        "사라짐 0.3 (4)",
+        "나타남 0.3 (4)",
+        "5",
+        "플레이어 6m 안 무작위 위치로 순간이동",
+        "나타날 자리에 그림자 0.2초 먼저",
+        "잔상 64×80"
+      ]
+    },
+    {
+      "index": 45,
+      "cells": [
+        "최종타락한 영웅 아서",
+        "그림자 손길 (끌어당기기)",
+        "0.6 (5)",
+        "0.5 (4)",
+        "9",
+        "반경 7m 안의 플레이어를 아서 앞 1.5m로 당김 피해 없음",
+        "손의 검은 빛 + 플레이어를 붙잡는 그림자 손",
+        "그림자 연결 32×16 타일 + 손아귀(칸 미정)"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "T01_GoblinWarrior",
+      "owner_id": "GoblinWarrior",
+      "skill": "베기",
+      "source_table_row": 1,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "단검 젖힘 → 몸·팔·단검 통합 베기 → 반동/회복",
+      "telegraph": "단검 끝 반짝 + 부채꼴 머티리얼",
+      "active_art": "단검 베기 궤적48×48(3)",
+      "contact_or_persistence": "맞은 접점의 공용 불꽃",
+      "finish": "궤적 잔상 종료/대기 복귀",
+      "asset_ids": [
+        "GoblinSlash",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T02_Wolf",
+      "owner_id": "Wolf",
+      "skill": "물기 · 본체 표현 변경",
+      "source_table_row": 2,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "고개·가슴 들어 열린 턱 전조 → 어깨/목과 함께 대각 아래로 물기 → 턱닫기/앞다리 체중받기 → 닫힌입 복귀",
+      "telegraph": "열린 턱과 들어 올린 머리의 본체 전조, 별도 판정 전조 시스템 유지",
+      "active_art": "기본앞발할퀴기24장1300ms + WolfClaw5장170ms/Attack10~14/1.5m100도",
+      "contact_or_persistence": "접점 피격 불꽃",
+      "finish": "입을 닫고 기본 정확복귀",
+      "asset_ids": [
+        "WolfClaw"
+      ],
+      "optional_asset_ids": [],
+      "visual_override_date": "2026-11-13",
+      "runtime_values_changed": false
+    },
+    {
+      "id": "T03_WolfLeader",
+      "owner_id": "WolfLeader",
+      "skill": "할퀴기 3연타 + 전진 0.8m씩",
+      "source_table_row": 3,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "준비 → 왼쪽/오른쪽/마무리 3타와 각 전진 → 회복",
+      "telegraph": "하얀 발톱 + 부채꼴",
+      "active_art": "112×112, 타격별3프레임의 다른 흐름",
+      "contact_or_persistence": "각 타격 접점; 출혈은 패시브 표 참고",
+      "finish": "마지막 궤적/전진 종료",
+      "asset_ids": [
+        "WolfLeaderClaw",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T04_OrcWarrior",
+      "owner_id": "OrcWarrior",
+      "skill": "2연타 + 전진 0.5m씩",
+      "source_table_row": 4,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "머리 위 내려치기 → 옆 휘두르기, 각 전진 → 회복",
+      "telegraph": "도끼날 반짝 + 부채꼴",
+      "active_art": "도끼 궤적64×64 2종, 각3",
+      "contact_or_persistence": "타격별 접점 피격",
+      "finish": "두 궤적의 끝/회복",
+      "asset_ids": [
+        "OrcAxeCombo",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T05_OrcShaman",
+      "owner_id": "OrcShaman",
+      "skill": "번개",
+      "source_table_row": 5,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이 들기 → 번개 방출 → 회복",
+      "telegraph": "노란빛3단계 + 가장자리 전기",
+      "active_art": "부채꼴 번개192×128(4)",
+      "contact_or_persistence": "잔상 전기; 기절 공용FX",
+      "finish": "잔상/지팡이 빛/오라 해제",
+      "asset_ids": [
+        "ShamanLightning",
+        "ElementCharge",
+        "LightningEdgePreview",
+        "ReuseTelegraph",
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T06_OrcLord",
+      "owner_id": "OrcLord",
+      "skill": "번개 ★",
+      "source_table_row": 6,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이 들기 → 번개 방출 → 회복",
+      "telegraph": "노란빛3단계 + 가장자리 전기 + 몸 오라",
+      "active_art": "부채꼴 번개288×192(6)",
+      "contact_or_persistence": "잔상 전기; 기절 공용FX",
+      "finish": "잔상/지팡이 빛/오라 해제",
+      "asset_ids": [
+        "LordLightning",
+        "ElementCharge",
+        "LightningEdgePreview",
+        "ReuseTelegraph",
+        "ReuseStatus",
+        "LordCastAura",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T07_GiantGolemKnight",
+      "owner_id": "GiantGolemKnight",
+      "skill": "검 베기",
+      "source_table_row": 7,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "큰 검 들어 올림 → 내려베기 → 회복",
+      "telegraph": "검끝 반짝 + 부채꼴; 슈퍼아머 머티리얼",
+      "active_art": "거대검 궤적96×96(3)",
+      "contact_or_persistence": "공용 피격/돌 파편 접점",
+      "finish": "궤적 종료/아머 빛 해제",
+      "asset_ids": [
+        "GiantSlash",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "ReuseMaterial",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T08_GiantGolemKnight",
+      "owner_id": "GiantGolemKnight",
+      "skill": "패링 ★ (가드 중 피격 시)",
+      "source_table_row": 8,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "가드 피격 → 방패로 치는 반격 → 회복",
+      "telegraph": "성공 접점 방패 하얀 번쩍; 새 선딜 없음",
+      "active_art": "패링 충격파176×88(7)",
+      "contact_or_persistence": "막기 불꽃32×32 + 기존 기절FX",
+      "finish": "방패/충격파 회복",
+      "asset_ids": [
+        "GiantParry",
+        "GiantBlock",
+        "ReuseMaterial",
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T09_Arthur",
+      "owner_id": "Arthur",
+      "skill": "검 2연타",
+      "source_table_row": 9,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "검 들기 → 서로 다른 두 베기 → 회복",
+      "telegraph": "칼날 금빛 + 부채꼴",
+      "active_art": "아서 베기96×96, 1타/2타 각3",
+      "contact_or_persistence": "타격별 피격 불꽃",
+      "finish": "궤적/금빛 해제",
+      "asset_ids": [
+        "ArthurSlash",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T10_BlueSlime",
+      "owner_id": "BlueSlime",
+      "skill": "돌진",
+      "source_table_row": 10,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "납작하게 눌림 → 앞으로 늘어난 돌진 루프 → 멈춤/회복",
+      "telegraph": "젤 표면이 두 번 밝아짐 + 직선",
+      "active_art": "통합 몸 변형 + 작은 먼지16×8",
+      "contact_or_persistence": "녹색/보라는 각 장판 항목 참조; 파랑은 장판 없음",
+      "finish": "먼지 종료/원형 몸 복귀",
+      "asset_ids": [
+        "Dust",
+        "ReuseTelegraph",
+        "ReuseMaterial"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T10_GreenSlime",
+      "owner_id": "GreenSlime",
+      "skill": "돌진",
+      "source_table_row": 10,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "납작하게 눌림 → 앞으로 늘어난 돌진 루프 → 멈춤/회복",
+      "telegraph": "젤 표면이 두 번 밝아짐 + 직선",
+      "active_art": "통합 몸 변형 + 작은 먼지16×8",
+      "contact_or_persistence": "녹색/보라는 각 장판 항목 참조; 파랑은 장판 없음",
+      "finish": "먼지 종료/원형 몸 복귀",
+      "asset_ids": [
+        "Dust",
+        "ReuseTelegraph",
+        "ReuseMaterial",
+        "ReuseGround"
+      ],
+      "optional_asset_ids": [
+        "GreenFoam"
+      ]
+    },
+    {
+      "id": "T10_PurpleSlime",
+      "owner_id": "PurpleSlime",
+      "skill": "돌진",
+      "source_table_row": 10,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "납작하게 눌림 → 앞으로 늘어난 돌진 루프 → 멈춤/회복",
+      "telegraph": "젤 표면이 두 번 밝아짐 + 직선",
+      "active_art": "통합 몸 변형 + 작은 먼지16×8",
+      "contact_or_persistence": "녹색/보라는 각 장판 항목 참조; 파랑은 장판 없음",
+      "finish": "먼지 종료/원형 몸 복귀",
+      "asset_ids": [
+        "Dust",
+        "ReuseTelegraph",
+        "ReuseMaterial",
+        "ReuseGround",
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": [
+        "PurpleFoam"
+      ]
+    },
+    {
+      "id": "T11_GolemKnight",
+      "owner_id": "GolemKnight",
+      "skill": "창 찌르기",
+      "source_table_row": 11,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "창을 뒤로 → 창·팔·몸 함께 전진 → 회수",
+      "telegraph": "푸른 균열 + 창끝 + 직선",
+      "active_art": "찌르기 섬광80×24(3)",
+      "contact_or_persistence": "접점 피격; 공격 중 슈퍼아머",
+      "finish": "섬광/균열 강조 해제",
+      "asset_ids": [
+        "GolemThrust",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "ReuseMaterial",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T12_WolfLeader",
+      "owner_id": "WolfLeader",
+      "skill": "돌진 ★",
+      "source_table_row": 12,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "더 낮게 웅크림/뒷발 흙 차기 → 돌진 → 급정지/회복",
+      "telegraph": "붉은 눈 + 긴 직선 + 흙",
+      "active_art": "기존 몸 프레임의 색조 잔상",
+      "contact_or_persistence": "발밑 먼지; 기존 돌진 접촉 피격",
+      "finish": "잔상과 흙 종료",
+      "asset_ids": [
+        "Dust",
+        "EnemyGlint",
+        "ReuseMaterial",
+        "ReuseTelegraph",
+        "HitSpark",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T13_Wolf",
+      "owner_id": "Wolf",
+      "skill": "도약",
+      "source_table_row": 13,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "웅크림 → 박차기 → 공중 앞발들기/대각아래 할퀴기1회 → 앞발우선 착지 → 뒷발/체중받기 → 복귀",
+      "telegraph": "낮은 웅크림과 공중 높은 앞발, 기존6회색/눈 유지; 착지원 별도",
+      "active_art": "도약공중물기24장1570ms + WolfBite8장390ms/Leap10~17 + 착지먼지17~21",
+      "contact_or_persistence": "아트참고 타격14/앞발착지17; 실제판정 미변경",
+      "finish": "정확 기본복귀",
+      "asset_ids": [
+        "WolfBite",
+        "WolfLand"
+      ],
+      "optional_asset_ids": [],
+      "visual_override_date": "2026-11-13",
+      "runtime_values_changed": false
+    },
+    {
+      "id": "T14_WolfLeader",
+      "owner_id": "WolfLeader",
+      "skill": "도약 ×3",
+      "source_table_row": 14,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "웅크림/공중/착지를 기존3회 연결 → 회복",
+      "telegraph": "매번 착지 원",
+      "active_art": "공중 본체 + 착지 충격파128×64(5)",
+      "contact_or_persistence": "각 착지 접점/먼지",
+      "finish": "마지막 착지 뒤 회복",
+      "asset_ids": [
+        "WolfLeaderLand",
+        "ReuseTelegraph",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T15_GoblinArcher",
+      "owner_id": "GoblinArcher",
+      "skill": "화살",
+      "source_table_row": 15,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "시위 끝까지 당김 → 놓음 → 활/팔 회복",
+      "telegraph": "화살촉 반짝 + 조준선",
+      "active_art": "화살16×8 본체 비행1~2",
+      "contact_or_persistence": "꽂힘4 / 벽 종료3",
+      "finish": "빗나감은 기존 사거리/수명 종료",
+      "asset_ids": [
+        "GoblinArrow",
+        "EnemyGlint",
+        "ReuseTelegraph"
+      ],
+      "optional_asset_ids": [
+        "ArrowTrail",
+        "ExpiryFade"
+      ]
+    },
+    {
+      "id": "T16_OrcArcher",
+      "owner_id": "OrcArcher",
+      "skill": "3방향 화살",
+      "source_table_row": 16,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "큰 활 당김 → 3발 발사 → 회복",
+      "telegraph": "화살촉 반짝 + 조준선",
+      "active_art": "화살24×8 한 종류를3각도 사용",
+      "contact_or_persistence": "오크 화살 꽂힘/벽 종료",
+      "finish": "잔상/비행 종료",
+      "asset_ids": [
+        "OrcArrow",
+        "OrcArrowContacts",
+        "EnemyGlint",
+        "ReuseTelegraph"
+      ],
+      "optional_asset_ids": [
+        "ArrowTrail",
+        "ExpiryFade"
+      ]
+    },
+    {
+      "id": "T17_GolemArcher",
+      "owner_id": "GolemArcher",
+      "skill": "10연발 ★",
+      "source_table_row": 17,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "석궁 조준 → 반동 발사10회 → 장전/회복",
+      "telegraph": "석궁 파란 충전 + 볼트 빛 + 조준선",
+      "active_art": "동일 볼트16×8 + 발사 섬광8×8(2)",
+      "contact_or_persistence": "볼트/벽 명중 파쇄",
+      "finish": "섬광/잔상 해제",
+      "asset_ids": [
+        "GolemBolt",
+        "CrossbowFlash",
+        "BoltContacts",
+        "EnemyGlint",
+        "ReuseMaterial",
+        "ReuseTelegraph"
+      ],
+      "optional_asset_ids": [
+        "BoltTrail",
+        "ExpiryFade"
+      ]
+    },
+    {
+      "id": "T18_WolfLeader",
+      "owner_id": "WolfLeader",
+      "skill": "참격 3갈래",
+      "source_table_row": 18,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "앞발 준비 → 발톱 휘둘러 발사 → 회복",
+      "telegraph": "하얀 발톱 +3갈래 직선",
+      "active_art": "흰 초승달48×48, 생성2/비행4",
+      "contact_or_persistence": "반투명 꼬리/접촉",
+      "finish": "흩어짐3",
+      "asset_ids": [
+        "WolfCrescent",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T19_OrcShaman",
+      "owner_id": "OrcShaman",
+      "skill": "파이어볼",
+      "source_table_row": 19,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이 시전 준비 → 방출 → 회복",
+      "telegraph": "주황 지팡이 빛 + 직선",
+      "active_art": "불 공16×16(4) + 불씨 꼬리",
+      "contact_or_persistence": "폭발48×48(5); 화상은 공용",
+      "finish": "충돌 폭발/꼬리 소멸",
+      "asset_ids": [
+        "ShamanFireball",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": [
+        "ExpiryFade"
+      ]
+    },
+    {
+      "id": "T20_OrcLord",
+      "owner_id": "OrcLord",
+      "skill": "파이어볼 ★",
+      "source_table_row": 20,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이 시전 준비 → 방출 → 회복",
+      "telegraph": "주황 지팡이 빛 + 직선 + 로드 오라",
+      "active_art": "불 공32×32(4) + 불씨 꼬리",
+      "contact_or_persistence": "폭발80×80(7); 화상은 공용",
+      "finish": "충돌 폭발/꼬리 소멸",
+      "asset_ids": [
+        "LordFireball",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "ReuseStatus",
+        "LordCastAura",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": [
+        "ExpiryFade"
+      ]
+    },
+    {
+      "id": "T21_OrcShaman",
+      "owner_id": "OrcShaman",
+      "skill": "물 공 (포물선)",
+      "source_table_row": 21,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "물 공 투척 준비 → 팔/몸 함께 던짐 → 회복",
+      "telegraph": "지팡이 물빛 + 착지 원",
+      "active_art": "포물선 물 공16×16",
+      "contact_or_persistence": "물튀김112×56(5) → 둔화 장판/공용 둔화",
+      "finish": "기존 수명에 장판 종료; 물결도 같이 해제",
+      "asset_ids": [
+        "ShamanWaterOrb",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "ReuseGround",
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": [
+        "WaterRipple"
+      ]
+    },
+    {
+      "id": "T22_OrcLord",
+      "owner_id": "OrcLord",
+      "skill": "물 공 ★",
+      "source_table_row": 22,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "물 공 투척 준비 → 팔/몸 함께 던짐 → 회복",
+      "telegraph": "지팡이 물빛 + 착지 원 + 로드 오라",
+      "active_art": "포물선 물 공32×32",
+      "contact_or_persistence": "물튀김160×80(7) → 둔화 장판/공용 둔화",
+      "finish": "기존 수명에 장판 종료; 물결도 같이 해제",
+      "asset_ids": [
+        "LordWaterOrb",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "ReuseGround",
+        "ReuseStatus",
+        "LordCastAura",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": [
+        "WaterRipple"
+      ]
+    },
+    {
+      "id": "T23_DungeonCore",
+      "owner_id": "DungeonCore",
+      "skill": "에너지 볼",
+      "source_table_row": 23,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "독립 수정 본체 충전/맥동 → 방출 → 밝기 회복",
+      "telegraph": "수정 밝아짐; 기존4프레임 충전",
+      "active_art": "에너지 볼16×16, 동일 그림으로 산탄/연사/혼합",
+      "contact_or_persistence": "맥동 비행/접촉 터짐4",
+      "finish": "터짐/꼬리 종료",
+      "asset_ids": [
+        "CoreEnergyOrb",
+        "ReuseMaterial"
+      ],
+      "optional_asset_ids": [
+        "ExpiryFade"
+      ]
+    },
+    {
+      "id": "T24_Arthur",
+      "owner_id": "Arthur",
+      "skill": "이기어검 ★",
+      "source_table_row": 24,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "소환 자세 → 주변 검 유지/발사 → 회복",
+      "telegraph": "공전하는 검 자체; 발사0.2초 전 검끝 섬광",
+      "active_art": "동일 소환검6자루/공전빛/진행방향 궤적",
+      "contact_or_persistence": "명중/벽/기존 수명 끝 파쇄",
+      "finish": "검 파편/궤적 사라짐",
+      "asset_ids": [
+        "ArthurSwordBody",
+        "ArthurSwordTrail",
+        "ArthurSwordShatter",
+        "ArthurSwordLaunchGlint",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T25_OrcLord",
+      "owner_id": "OrcLord",
+      "skill": "지팡이 휘두르기",
+      "source_table_row": 25,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이 젖힘 → 원형 휘두름 → 회복",
+      "telegraph": "해골 눈 반짝 + 기존 주변 원",
+      "active_art": "휘두름 궤적160×80",
+      "contact_or_persistence": "접점 피격 불꽃",
+      "finish": "지팡이/궤적 회복",
+      "asset_ids": [
+        "LordStaffSweep",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T26_Arthur",
+      "owner_id": "Arthur",
+      "skill": "검기 소환",
+      "source_table_row": 26,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "검을 들어 목표 가리킴 → 시전 → 회복",
+      "telegraph": "목표의 희미한 금빛 베기 자국 + 원",
+      "active_art": "목표 바닥 검기96×48(5)",
+      "contact_or_persistence": "위치마다 기존 지연 뒤 발동; 같은 그림 재사용",
+      "finish": "잔상3/전조 자국 종료",
+      "asset_ids": [
+        "ArthurGroundPreview",
+        "ArthurGroundAura",
+        "ReuseTelegraph",
+        "HitSpark"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T27_Arthur",
+      "owner_id": "Arthur",
+      "skill": "광역 기절 ★",
+      "source_table_row": 27,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "대검 머리 위 → 내려꽂는 발동 자세 → 회복",
+      "telegraph": "칼날 금빛 커짐 + 큰 원; 기존 멈춤",
+      "active_art": "기절 충격파240×120(6)",
+      "contact_or_persistence": "확장 최고 프레임에 기존 기절, 피해 없음",
+      "finish": "충격파 끝3/충전 해제",
+      "asset_ids": [
+        "ArthurStunCharge",
+        "ArthurStunWave",
+        "ReuseTelegraph",
+        "ReuseStatus",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T28_Arthur",
+      "owner_id": "Arthur",
+      "skill": "검의 비 ★",
+      "source_table_row": 28,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "손을 하늘로 → 공중 검 유지 → 동시 낙하 → 회복",
+      "telegraph": "떠 있는32자루 검 자체; ＋자 바닥 경고 없음",
+      "active_art": "동일 수직 검16×48: 떠오름3/빛4/낙하2",
+      "contact_or_persistence": "검 착지32×24/꽂힘5; 전체 낙하 타이밍 유지",
+      "finish": "꽂힌 검 소멸3",
+      "asset_ids": [
+        "ArthurSwordBody",
+        "ArthurRainImpact",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": [
+        "ArthurRainShadow"
+      ]
+    },
+    {
+      "id": "T29_DungeonCore",
+      "owner_id": "DungeonCore",
+      "skill": "낙석",
+      "source_table_row": 29,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "독립 수정 맥동 → 낙석 방출 표현 → 밝기 회복",
+      "telegraph": "바닥 그림자64×32가 기존1.2초 동안 커짐(6)",
+      "active_art": "낙하 돌32×32(3),6개가 같은 부품 사용",
+      "contact_or_persistence": "착지 먼지48×24(5); 기존2개는 벽32×40로 연결",
+      "finish": "그림자/먼지 종료, 남는 벽은 정상/균열/파괴6",
+      "asset_ids": [
+        "CoreRockShadow",
+        "CoreRock",
+        "CoreRockLand",
+        "CoreWall",
+        "StoneHit",
+        "ReuseMaterial"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T30_OrcShaman",
+      "owner_id": "OrcShaman",
+      "skill": "토네이도",
+      "source_table_row": 30,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이 들기 → 바람 방출 → 회복",
+      "telegraph": "연두 속성빛 + 방향 전조",
+      "active_art": "전진하는 토네이도104×128(4/6+6/4)",
+      "contact_or_persistence": "끌림 바닥224×112 + 내부 회전/잔해",
+      "finish": "토네이도 풀림/끌림 바닥 종료",
+      "asset_ids": [
+        "ShamanTornado",
+        "ShamanPullFloor",
+        "ElementCharge",
+        "ReuseTelegraph"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T31_OrcLord",
+      "owner_id": "OrcLord",
+      "skill": "토네이도 ★",
+      "source_table_row": 31,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이 들기 → 바람 방출 → 회복",
+      "telegraph": "연두 속성빛 + 방향 전조 + 로드 오라",
+      "active_art": "전진하는 토네이도176×208(5/8+8/5)",
+      "contact_or_persistence": "끌림 바닥320×160 + 내부 회전/잔해",
+      "finish": "토네이도 풀림/끌림 바닥 종료",
+      "asset_ids": [
+        "LordTornado",
+        "LordPullFloor",
+        "ElementCharge",
+        "ReuseTelegraph",
+        "LordCastAura",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T32_OrcLord",
+      "owner_id": "OrcLord",
+      "skill": "저주 장판",
+      "source_table_row": 32,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이 높이 → 저주 시전 → 회복",
+      "telegraph": "시전자 발밑 문양 + 목표 저주 원",
+      "active_art": "저주 문양/연기112×56 생성4",
+      "contact_or_persistence": "반복6/기존 피해+스태미나 감소 공용FX",
+      "finish": "기존 마지막0.5초 깜빡임/소멸4",
+      "asset_ids": [
+        "LordCastRune",
+        "CurseZone",
+        "EnemyGlint",
+        "ReuseTelegraph",
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T33_OrcLord",
+      "owner_id": "OrcLord",
+      "skill": "토템 소환 ★",
+      "source_table_row": 33,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이 높이 → 땅 치기 → 회복",
+      "telegraph": "발밑 문양/해골 눈 + 토템 자리 빛기둥",
+      "active_art": "토템24×48 ×3종의 구별되는 문양/색",
+      "contact_or_persistence": "꺼짐1/켜짐4, 약화 표시는 기존 효과에만 연결",
+      "finish": "파괴5/빛기둥 종료",
+      "asset_ids": [
+        "Totems",
+        "TotemSummonColumn",
+        "LordCastRune",
+        "EnemyGlint",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": [
+        "TotemActivate"
+      ]
+    },
+    {
+      "id": "T34_GreenSlime",
+      "owner_id": "GreenSlime",
+      "skill": "산성 자국",
+      "source_table_row": 34,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "기존 이동/돌진 몸 사용; 별도 시전 자세 없음",
+      "telegraph": "산성 자국의 생성 상태로 보임",
+      "active_art": "기존 바닥 데칼",
+      "contact_or_persistence": "녹색 산성 자국/선택 거품32×16(4)",
+      "finish": "기존 장판 종료/거품 함께 해제",
+      "asset_ids": [
+        "ReuseGround"
+      ],
+      "optional_asset_ids": [
+        "GreenFoam"
+      ]
+    },
+    {
+      "id": "T35_PurpleSlime",
+      "owner_id": "PurpleSlime",
+      "skill": "독 장판",
+      "source_table_row": 35,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "기존 이동/돌진 몸 사용; 별도 시전 자세 없음",
+      "telegraph": "독 장판 생성 상태",
+      "active_art": "기존 보라 데칼",
+      "contact_or_persistence": "중독 성립 때 공용 dotPoison; 선택 보라 거품",
+      "finish": "기존 장판 종료/상태는 기존 지속시간",
+      "asset_ids": [
+        "ReuseGround",
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": [
+        "PurpleFoam"
+      ]
+    },
+    {
+      "id": "T36_DungeonCore",
+      "owner_id": "DungeonCore",
+      "skill": "낙석 벽",
+      "source_table_row": 36,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "별도 시전 동작 없음; 낙석 착지 결과물",
+      "telegraph": "낙석 그림자 단계 공유",
+      "active_art": "남는 벽32×40 정상 상태",
+      "contact_or_persistence": "금 감/공용 돌 파편 피격",
+      "finish": "벽 파괴6/파편 사라짐",
+      "asset_ids": [
+        "CoreRockShadow",
+        "CoreRock",
+        "CoreWall",
+        "StoneHit"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T37_Arthur",
+      "owner_id": "Arthur",
+      "skill": "난무 ★",
+      "source_table_row": 37,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "회전 준비 → 몸·팔·검 통합 회전 루프 → 감속/회복",
+      "telegraph": "빠른 회전 시작 + 기존 원 전조",
+      "active_art": "난무 고리176×88(6반복)",
+      "contact_or_persistence": "다단 타격 타이밍에 몸/고리 맞춤",
+      "finish": "고리 풀림/회전 회복",
+      "asset_ids": [
+        "ArthurFlurry",
+        "ReuseTelegraph",
+        "HitSpark",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T38_DungeonCore",
+      "owner_id": "DungeonCore",
+      "skill": "회전 레이저 ★",
+      "source_table_row": 38,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "수정 밝아짐 → 유지 → 밝기 회복; 몸을 조준 방향으로 돌리지 않음",
+      "telegraph": "가는 조준선 깜빡임/고정 + 충전32×32(5)",
+      "active_art": "시작/중간/끝32×32 빔 타일4반복",
+      "contact_or_persistence": "가장자리 불꽃 + 실제 충돌 끝 접촉 불꽃",
+      "finish": "빔이 가늘어져 종료4/접촉 불꽃 같이 종료",
+      "asset_ids": [
+        "CoreLaser",
+        "CoreLaserEdge",
+        "CoreLaserContact",
+        "ReuseTelegraph",
+        "ReuseMaterial",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T39_WolfLeader",
+      "owner_id": "WolfLeader",
+      "skill": "포효 ★",
+      "source_table_row": 39,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "가슴 부풀림 → 포효 → 회복",
+      "telegraph": "본체 포효 자세; 피해 바닥 원 없음",
+      "active_art": "포효 고리128×64(8)",
+      "contact_or_persistence": "공용 버프 + 기존 늑대의 등장 그림/등장FX",
+      "finish": "고리 종료/소환 늑대는 기존 수명",
+      "asset_ids": [
+        "WolfRoar",
+        "ReuseStatus",
+        "SpawnMana",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T40_OrcLord",
+      "owner_id": "OrcLord",
+      "skill": "실드 강화 ★",
+      "source_table_row": 40,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "지팡이/몸으로 초록 기운 모음 → 실드 획득 → 회복",
+      "telegraph": "모여드는 초록 기운; 피해 바닥 전조 없음",
+      "active_art": "강화 오라112×128 + 공용 shieldSpawn",
+      "contact_or_persistence": "shieldLoop/기존 강화 유지",
+      "finish": "shieldBreak/오라 함께 해제",
+      "asset_ids": [
+        "LordShieldAura",
+        "ReuseStatus",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T41_DungeonCore",
+      "owner_id": "DungeonCore",
+      "skill": "소환",
+      "source_table_row": 41,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "수정 맥동/밝기 → 소환 → 회복",
+      "telegraph": "소환 위치 마법진64×32 생성",
+      "active_art": "마법진8 + 기존 몬스터 본체 등장",
+      "contact_or_persistence": "등장 마력 S/M/L; 소환용 신규 몬스터 디자인 없음",
+      "finish": "마법진 종료; 코어 사망 시 소환체 기존 사망 정리",
+      "asset_ids": [
+        "CoreSummon",
+        "SpawnMana",
+        "ReuseMaterial"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T42_DungeonCore",
+      "owner_id": "DungeonCore",
+      "skill": "반사 보호막 ★",
+      "source_table_row": 42,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "본체의 기존 수정 맥동/회복",
+      "telegraph": "희미한 육각 전조, 생성5 앞부분 사용",
+      "active_art": "육각 보호막192×224 생성/반복6",
+      "contact_or_persistence": "반사 섬광32×32; 새로운 반사탄 없음",
+      "finish": "보호막 깨짐6/소멸",
+      "asset_ids": [
+        "CoreShieldPreview",
+        "CoreReflectShield",
+        "CoreReflectFlash",
+        "BossWarningAura"
+      ],
+      "optional_asset_ids": [
+        "CoreShieldRipple"
+      ]
+    },
+    {
+      "id": "T43_GiantGolemKnight",
+      "owner_id": "GiantGolemKnight",
+      "skill": "가드 ★",
+      "source_table_row": 43,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "방패 들기 → 유지루프 → 내리기",
+      "telegraph": "방패 문양 빛; 피해 전조 없음",
+      "active_art": "방패/몸 통합 가드",
+      "contact_or_persistence": "실제 막힘 때 불꽃32×32/흰 번쩍 → 패링 항목",
+      "finish": "방패 내리기/가드 빛 종료",
+      "asset_ids": [
+        "GiantBlock",
+        "ReuseMaterial"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T44_Arthur",
+      "owner_id": "Arthur",
+      "skill": "순보",
+      "source_table_row": 44,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "통합 본체 사라짐 → 등장 자세 → 회복",
+      "telegraph": "도착 위치 그림자 기존0.2초 먼저",
+      "active_art": "검은 연기 잔상64×80(4)",
+      "contact_or_persistence": "새112×128 본체와 합성 검수; 작은FX에 몸을 억지로 자르지 않음",
+      "finish": "출발 연기/도착 그림자 종료",
+      "asset_ids": [
+        "ArthurTeleportShadow",
+        "ArthurTeleport"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "T45_Arthur",
+      "owner_id": "Arthur",
+      "skill": "그림자 손길 (끌어당기기)",
+      "source_table_row": 45,
+      "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
+      "body_motion": "손 앞으로 뻗기 → 손/몸으로 당기는 제스처 → 회복",
+      "telegraph": "손의 검은 빛 + 플레이어를 향하는 그림자 손",
+      "active_art": "연결 그림자32×16 타일 + 손아귀(칸 미정)",
+      "contact_or_persistence": "손가락 펼침/붙잡음; 기존 한 번에 당김·피해 없음",
+      "finish": "손아귀 풀림/그림자 흩어짐; 추가 속박 없음",
+      "asset_ids": [
+        "ArthurHandGlow",
+        "ArthurPull",
+        "ArthurShadowHand",
+        "ReuseTelegraph"
+      ],
+      "optional_asset_ids": [
+        "ArthurPullAnchor"
+      ]
+    },
+    {
+      "id": "OrcShaman_WaterZone",
+      "owner_id": "OrcShaman",
+      "skill": "물 공 뒤 둔화 장판(연계 상태)",
+      "source_table_row": null,
+      "source_ref": "guide7-0 E 둔화 장판",
+      "body_motion": "물 투척 본체 모션 공유",
+      "telegraph": "물 공 착지원 공유",
+      "active_art": "기존 장판 머티리얼",
+      "contact_or_persistence": "물결 선택/공용 둔화, 장판 자체 추가 피해 없음",
+      "finish": "기존 수명에 종료",
+      "asset_ids": [
+        "ReuseGround",
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": [
+        "WaterRipple"
+      ]
+    },
+    {
+      "id": "OrcLord_WaterZone",
+      "owner_id": "OrcLord",
+      "skill": "물 공 뒤 둔화 장판(연계 상태)",
+      "source_table_row": null,
+      "source_ref": "guide7-0 E 둔화 장판",
+      "body_motion": "물 투척 본체 모션 공유",
+      "telegraph": "물 공 착지원 공유",
+      "active_art": "기존 장판 머티리얼",
+      "contact_or_persistence": "물결 선택/공용 둔화, 장판 자체 추가 피해 없음",
+      "finish": "기존 수명에 종료",
+      "asset_ids": [
+        "ReuseGround",
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": [
+        "WaterRipple"
+      ]
+    },
+    {
+      "id": "WolfLeader_Bleed",
+      "owner_id": "WolfLeader",
+      "skill": "출혈 패시브",
+      "source_table_row": null,
+      "source_ref": "guide7-0 I /7-1 출혈",
+      "body_motion": "공격 본체/접점 공유",
+      "telegraph": "추가 시전/전조 없음",
+      "active_art": "성립 시 기존 dotPhysical",
+      "contact_or_persistence": "기존 출혈 지속 FX",
+      "finish": "기존 상태 종료",
+      "asset_ids": [
+        "ReuseStatus"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "Arthur_ReflectPassive",
+      "owner_id": "Arthur",
+      "skill": "피해 무시·반사 패시브",
+      "source_table_row": null,
+      "source_ref": "guide7-0 I /3장 Reflect",
+      "body_motion": "기존 Reflect 자세/반사 반응",
+      "telegraph": "별도 시전 전조 없음",
+      "active_art": "금빛 반사 섬광32×32(4)",
+      "contact_or_persistence": "기존 반사 결과 피드백; 반사탄 없음",
+      "finish": "섬광 종료",
+      "asset_ids": [
+        "ArthurReflect"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "GolemKnight_SuperArmor",
+      "owner_id": "GolemKnight",
+      "skill": "공격 중 슈퍼아머",
+      "source_table_row": null,
+      "source_ref": "guide7-0 I",
+      "body_motion": "기존 공격 본체 공유",
+      "telegraph": "기존 균열/외곽 강조",
+      "active_art": "보라 외곽빛 머티리얼",
+      "contact_or_persistence": "별도 복제 몸/새방패 그림 없음",
+      "finish": "공격 종료 때 기존 아머 표시 해제",
+      "asset_ids": [
+        "ReuseMaterial"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "GiantGolemKnight_SuperArmor",
+      "owner_id": "GiantGolemKnight",
+      "skill": "공격 중 슈퍼아머",
+      "source_table_row": null,
+      "source_ref": "guide7-0 I",
+      "body_motion": "기존 공격 본체 공유",
+      "telegraph": "기존 균열/외곽 강조",
+      "active_art": "보라 외곽빛 머티리얼",
+      "contact_or_persistence": "별도 복제 몸/새방패 그림 없음",
+      "finish": "공격 종료 때 기존 아머 표시 해제",
+      "asset_ids": [
+        "ReuseMaterial"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "DungeonCore_DeathBurst",
+      "owner_id": "DungeonCore",
+      "skill": "사망 폭발(피해 있음)",
+      "source_table_row": null,
+      "source_ref": "guide7-0 I /3장 코어 레이어",
+      "body_motion": "수정 균열/붉은 깜빡임/붕괴",
+      "telegraph": "붉은 점멸 전조",
+      "active_art": "폭발224×224(14)",
+      "contact_or_persistence": "파편/마력 흩어짐, 소환체 기존 사망 그림",
+      "finish": "폭발/파편 종료",
+      "asset_ids": [
+        "CoreDeathBurst",
+        "DeathMana",
+        "ReuseMaterial"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "DungeonCore_Phase2",
+      "owner_id": "DungeonCore",
+      "skill": "2페이즈 전환(그로기 없음)",
+      "source_table_row": null,
+      "source_ref": "guide3장 /7-0 I /현행기획",
+      "body_motion": "독립 수정 균열/진해짐/맥동 변화",
+      "telegraph": "기존 페이즈 밝기 변화",
+      "active_art": "수정 본체 레이어의 균열/색 변화; 공용 페이즈 고리는 필요 시 선택",
+      "contact_or_persistence": "고리3개/제단/본체의 앞뒤 가림 유지",
+      "finish": "전환 후 새 대기; 그로기 별 사용 안 함",
+      "asset_ids": [
+        "ReuseMaterial"
+      ],
+      "optional_asset_ids": [
+        "PhasePulse"
+      ]
+    },
+    {
+      "id": "WolfLeader_Groggy",
+      "owner_id": "WolfLeader",
+      "skill": "그로기 진입/유지/회복",
+      "source_table_row": null,
+      "source_ref": "guide7-1 공통모션",
+      "body_motion": "본체 숙임/휘청 → 루프 → 일어남",
+      "telegraph": "기존 그로기 발생 시점",
+      "active_art": "공용 그로기 별32×16",
+      "contact_or_persistence": "확정 본체 프레임4/8/4",
+      "finish": "별 종료/본체 회복",
+      "asset_ids": [
+        "GroggyStar"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "WolfLeader_Phase2",
+      "owner_id": "WolfLeader",
+      "skill": "2페이즈 전환",
+      "source_table_row": null,
+      "source_ref": "guide3장 /7-0 I /7-1 공통모션",
+      "body_motion": "털이 곤두서고 기존 눈빛 강조",
+      "telegraph": "기존 그로기 뒤 전환",
+      "active_art": "공용 페이즈 고리128×64(6)",
+      "contact_or_persistence": "전환 전후 본체 변화/강화 대기",
+      "finish": "한 번 전환 후 루프 이어짐",
+      "asset_ids": [
+        "PhasePulse"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "OrcLord_Groggy",
+      "owner_id": "OrcLord",
+      "skill": "그로기 진입/유지/회복",
+      "source_table_row": null,
+      "source_ref": "guide7-1 공통모션",
+      "body_motion": "본체 숙임/휘청 → 루프 → 일어남",
+      "telegraph": "기존 그로기 발생 시점",
+      "active_art": "공용 그로기 별32×16",
+      "contact_or_persistence": "확정 본체 프레임4/8/4",
+      "finish": "별 종료/본체 회복",
+      "asset_ids": [
+        "GroggyStar"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "OrcLord_Phase2",
+      "owner_id": "OrcLord",
+      "skill": "2페이즈 전환",
+      "source_table_row": null,
+      "source_ref": "guide3장 /7-0 I /7-1 공통모션",
+      "body_motion": "지팡이/몸 마력 강화",
+      "telegraph": "기존 그로기 뒤 전환",
+      "active_art": "공용 페이즈 고리128×64(6)",
+      "contact_or_persistence": "전환 전후 본체 변화/강화 대기",
+      "finish": "한 번 전환 후 루프 이어짐",
+      "asset_ids": [
+        "PhasePulse"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "Arthur_Groggy",
+      "owner_id": "Arthur",
+      "skill": "그로기 진입/유지/회복",
+      "source_table_row": null,
+      "source_ref": "guide7-1 공통모션",
+      "body_motion": "본체 숙임/휘청 → 루프 → 일어남",
+      "telegraph": "기존 그로기 발생 시점",
+      "active_art": "공용 그로기 별32×16",
+      "contact_or_persistence": "확정 본체 프레임4/8/4",
+      "finish": "별 종료/본체 회복",
+      "asset_ids": [
+        "GroggyStar"
+      ],
+      "optional_asset_ids": []
+    },
+    {
+      "id": "Arthur_Phase2",
+      "owner_id": "Arthur",
+      "skill": "2페이즈 전환",
+      "source_table_row": null,
+      "source_ref": "guide3장 /7-0 I /7-1 공통모션",
+      "body_motion": "후광이 타오르는 자세",
+      "telegraph": "기존 그로기 뒤 전환",
+      "active_art": "공용 페이즈 고리128×64(6) + 후광64×32(6)",
+      "contact_or_persistence": "전환 전후 본체 변화/강화 대기",
+      "finish": "한 번 전환 후 루프 이어짐",
+      "asset_ids": [
+        "PhasePulse",
+        "ArthurPhaseHalo"
+      ],
+      "optional_asset_ids": []
+    }
+  ],
+  "counts": {
+    "source_table_rows": 45,
+    "per_enemy_active_or_linked_entries": 47,
+    "supplementary_visual_events": 14,
+    "total_entries": 61,
+    "enemy_types": 16,
+    "catalogue_asset_groups": 92,
+    "added_catalogue_components": 15
+  },
+  "added_catalogue_ids": [
+    "ArthurHandGlow",
+    "ArthurShadowHand",
+    "ArthurGroundPreview",
+    "ArthurTeleportShadow",
+    "ArthurSwordLaunchGlint",
+    "ArthurStunCharge",
+    "TotemSummonColumn",
+    "LordCastRune",
+    "LordCastAura",
+    "BossWarningAura",
+    "LightningEdgePreview",
+    "CoreLaserEdge",
+    "CoreShieldPreview",
+    "ArthurRainShadow",
+    "CoreRockShadow"
+  ],
+  "common_animation_requirements": [
+    "Idle/Move use approved four-direction base",
+    "Each skill: integrated body/arms/weapon windup, max-action, recovery poses",
+    "Hit 4 directions, shared hit flash/particles",
+    "Death uses existing dedicated one-direction production rule; body collapse + shared death mana",
+    "Spawn/appearance uses approved enemy body + shared spawn mana; no new enemy designs",
+    "Fixed core: Main_MoveY crystal, static shards/rings/altar, directionless; layer occlusion respected"
+  ],
+  "gameplay_modified": false,
+  "images_created": 0,
+  "character_art_summaries": [
+    {
+      "owner_id": "BlueSlime",
+      "name": "파란 슬라임",
+      "summary": "돌진 몸 변형·표면 반짝임·먼지"
+    },
+    {
+      "owner_id": "GoblinWarrior",
+      "name": "고블린 전사",
+      "summary": "단검 통합 베기·단검끝 전조·짧은 궤적"
+    },
+    {
+      "owner_id": "GoblinArcher",
+      "name": "고블린 궁수",
+      "summary": "활 당김/발사·화살·꽂힘/벽 종료"
+    },
+    {
+      "owner_id": "Wolf",
+      "name": "늑대",
+      "summary": "할퀴기·세 줄 발톱·도약/착지 먼지"
+    },
+    {
+      "owner_id": "WolfLeader",
+      "name": "늑대 우두머리",
+      "summary": "발톱3타·돌진·3회 도약·3갈래 참격·포효/소환·출혈·그로기/페이즈"
+    },
+    {
+      "owner_id": "GreenSlime",
+      "name": "녹색 슬라임",
+      "summary": "돌진 몸·산성 자국·선택 거품"
+    },
+    {
+      "owner_id": "OrcWarrior",
+      "name": "오크 전사",
+      "summary": "도끼 내려치기/횡베기2타·서로 다른 궤적"
+    },
+    {
+      "owner_id": "OrcArcher",
+      "name": "오크 궁수",
+      "summary": "큰 활 당김/발사·3방향 동일 화살·충돌/종료"
+    },
+    {
+      "owner_id": "OrcShaman",
+      "name": "오크 주술사",
+      "summary": "불/물/바람/번개 시전·폭발/물튀김·둔화 장판·토네이도/끌림 바닥"
+    },
+    {
+      "owner_id": "OrcLord",
+      "name": "오크 로드",
+      "summary": "지팡이 휘두름·로드 전용4속성·저주·3종 토템/빛기둥·실드/오라·그로기/페이즈"
+    },
+    {
+      "owner_id": "PurpleSlime",
+      "name": "보라 슬라임",
+      "summary": "돌진 몸·독 장판·중독 공용FX·선택 거품"
+    },
+    {
+      "owner_id": "GolemKnight",
+      "name": "골렘 기사",
+      "summary": "통합 창 찌르기·푸른 균열·찌르기 섬광·슈퍼아머"
+    },
+    {
+      "owner_id": "GolemArcher",
+      "name": "골렘 궁수",
+      "summary": "석궁 조준/반동/장전·볼트·발사 섬광·파쇄"
+    },
+    {
+      "owner_id": "GiantGolemKnight",
+      "name": "자이언트 골렘 기사",
+      "summary": "검 베기·가드 들기/유지/내리기·막기 불꽃·방패 반격/충격파·슈퍼아머"
+    },
+    {
+      "owner_id": "DungeonCore",
+      "name": "던전 코어",
+      "summary": "수정 충전·에너지 볼·레이저 부품/접촉·낙석 그림자/돌/먼지/벽·소환진·보호막·사망 폭발/페이즈"
+    },
+    {
+      "owner_id": "Arthur",
+      "name": "타락한 영웅 아서",
+      "summary": "대검2타·검기 자국/발동·난무·순보·그림자 손길·기절파·검의 비/착지·이기어검·반사·그로기/페이즈"
+    }
+  ],
+  "normal_wolf_visual_override": "2026-11-13 일반늑대 기본공격 현재: 할퀴기 대신 물기1회. Wolf/Attack R/L각24장·1180ms,64×48/기존6회색. 보스 BiteCombo 첫 물기의 고개·가슴 들어 전조→목/어깨 함께 대각 아래로 내려물기→턱닫기/앞다리 체중받기→닫힌입 복귀를 참고. 새 전체 핵심그림/native검토→새 전체 중간그림/native검토 후PNG/ASE/GIF 저장. 원본 기본/Move/Hit·보스/타적 보존. 실제 사거리/피해/판정·월드이동/엔진 수치 미변경, 사용자 동작검수 대기. 현재 Attack/README·Current_Manifest와Production의 실제 Keyposes_Prompt/Bite_Prompt·Convert_Bite/Export_Bite 우선.",
+  "produced_GoblinSlash": {
+    "manifest": "ArtSource/Characters/Enemies/Ch1/GoblinWarrior/Effects/GoblinSlash/GoblinSlash_Manifest.json",
+    "canvas": [
+      48,
+      48
+    ],
+    "key_poses": 3,
+    "frames_per_direction": 8,
+    "directions": [
+      "E",
+      "W"
+    ],
+    "total_ms": 250,
+    "guide_range_m": 1.0,
+    "half_angle_deg": 50,
+    "runtime_connected": false,
+    "requested_range_cm": 100,
+    "area_fill": false
+  },
+  "produced_Wolf_FX": {
+    "WolfClaw": {
+      "asset": "WolfClaw",
+      "canvas": [
+        64,
+        64
+      ],
+      "pivot_E": [
+        5,
+        32
+      ],
+      "pivot_W": [
+        58,
+        32
+      ],
+      "source_action": "Attack",
+      "source_frames": [
+        10,
+        14
+      ],
+      "contact_frame": 2,
+      "source_contact_frame": 12,
+      "guide_range_m": 1.5,
+      "radius_px": 48,
+      "pixels_per_m": 32,
+      "full_angle_deg": 100,
+      "half_angle_deg": 50,
+      "floor_y_scale": 0.5,
+      "art_origin": "actor foot pivot, not nose or paw",
+      "palette": [
+        "#77798D",
+        "#C0BDC4",
+        "#DED7D6",
+        "#F6F0E1"
+      ],
+      "claw_count": 3,
+      "motion": "Approved three bowed claw traces normalized to foot-origin1.5m/100deg guide. Independent horizontal-plane texture is in WorldPlane; screen texture is Y0.5 preview, not for naive sprite yaw.",
+      "frames_per_direction": 5,
+      "frame_ms": [
+        30,
+        30,
+        30,
+        40,
+        40
+      ],
+      "total_ms": 170,
+      "directions": [
+        "E",
+        "W"
+      ],
+      "user_review": "pending",
+      "runtime_connected": false,
+      "game_import_or_play": false
+    },
+    "WolfBite": {
+      "id": "WolfBite",
+      "canvas": [
+        32,
+        32
+      ],
+      "directions": [
+        "E",
+        "W"
+      ],
+      "pivot_E": [
+        4,
+        16
+      ],
+      "pivot_W": [
+        27,
+        16
+      ],
+      "frame_ms": [
+        80,
+        70,
+        50,
+        40,
+        30,
+        40,
+        40,
+        40
+      ],
+      "source_action": "Leap",
+      "source_frames": [
+        10,
+        17
+      ],
+      "contact_frame": 4,
+      "source_contact_frame": 14,
+      "palette": [
+        "#77798D",
+        "#C0BDC4",
+        "#DED7D6",
+        "#F6F0E1"
+      ],
+      "review_minimum_body_gap_px": 5,
+      "motion": "Short canine jaw bands follow the airborne bite: open10-13/snap14/fade15-17. Kept separate from body; no claw effect on leap.",
+      "total_ms": 390,
+      "key_art": "../../Production/Bite_Key_Art.png",
+      "prompt": "../Production/Bite_Key_Art_Prompt.txt",
+      "native_revision_instruction": "../../Production/Latest_Revision_KO.md",
+      "native_method": "Prior generated style study; current explicit native editing: newly authored fang silhouettes, larger detached claw curves, 10% dust footprint. Keys reviewed before native intermediates; no character pixels changed.",
+      "date": "2026-11-13",
+      "status": "user_review_pending",
+      "frames_per_direction": 8,
+      "source_key_art": "../Production/Bite_Key_Art.png",
+      "game_import_or_play": false,
+      "range_semantics": "Cosmetic FX only. No damage range, world movement, camera/PPU or runtime rule changes.",
+      "checks": {
+        "native_size_and_four_nearby_colours": true,
+        "ase_pixels_and_frame_ms_match": true,
+        "gif_ms": 300,
+        "exact_three_separate_diagonal_claws": null,
+        "land_center_empty_and_guide_footprint": null
+      },
+      "user_review": "pending",
+      "runtime_connected": false,
+      "asset": "WolfBite"
+    },
+    "WolfLand": {
+      "id": "WolfLand",
+      "canvas": [
+        64,
+        32
+      ],
+      "directions": [
+        "none"
+      ],
+      "pivot": [
+        32,
+        16
+      ],
+      "frame_ms": [
+        40,
+        60,
+        70,
+        60,
+        60
+      ],
+      "source_action": "Leap",
+      "source_frames": [
+        17,
+        21
+      ],
+      "source_contact_frame": 17,
+      "contact_frame": 0,
+      "palette": [
+        "#5A5147",
+        "#827665",
+        "#B3A48B",
+        "#D8CDB9"
+      ],
+      "guide_radius_m": 0.8,
+      "pixels_per_m": 32,
+      "floor_y_scale": 0.5,
+      "visual_size_scale": 1.1,
+      "visual_limit_radius_px": 28.16,
+      "motion": "Low ground contact -> six outward dust puffs -> sparse settling/fade. Visual dust footprint only enlarged about 10%; open center, no solid damage disk or magic wave. Does not change 0.8m gameplay guide.",
+      "total_ms": 290,
+      "key_art": "../../Production/Land_Key_Art.png",
+      "prompt": "../Production/Land_Key_Art_Prompt.txt",
+      "native_revision_instruction": "../../Production/Latest_Revision_KO.md",
+      "native_method": "Prior generated style study; current explicit native editing: newly authored fang silhouettes, larger detached claw curves, 10% dust footprint. Keys reviewed before native intermediates; no character pixels changed.",
+      "date": "2026-11-13",
+      "status": "user_review_pending",
+      "frames_per_direction": 5,
+      "source_key_art": "../Production/Land_Key_Art.png",
+      "game_import_or_play": false,
+      "range_semantics": "Cosmetic FX only. No damage range, world movement, camera/PPU or runtime rule changes.",
+      "checks": {
+        "native_size_and_four_nearby_colours": true,
+        "ase_pixels_and_frame_ms_match": true,
+        "gif_ms": 290,
+        "exact_three_separate_diagonal_claws": null,
+        "land_center_empty_and_guide_footprint": true
+      }
+    }
+  },
+  "Wolf_FX_current_shape_revision": "2026-11-13 늑대FX 추가정정: 발톱초승달3호를약35%키우고본체와최소5px분리(R검토위치71,6)/W정확반전. 물기는첨부0c72b0da의짧은삼각송곳니가붙은위턱·아래턱띠로새native제작,낱개긴이빨/가는꺾쇠선폐기·입앞5px빈공간/맞물림후제자리감쇠. 착지먼지는사용자조금만지시에따라약10%확대(표시외곽약56×28);0.8m게임가이드미변경. FX캔버스32×32/64×64/64×32·8장300/5장200/5장290ms/원본모션시간·동기유지. 검토용합성만128×80로확대,본체64×48/기존PNG는그대로. 이번새이미지생성없음·수정가능native로핵심→중간→본체합성검토후PNG/ASE/GIF갱신. 현재Effects/Production/Latest_Revision_KO·Native_Config·Build_FX/Export_FX가과거생성Prompt보다우선. 사용자검수대기·실제게임미연결.",
+  "produced_GoblinBladeTrail": {
+    "asset": "GoblinBladeTrail",
+    "canvas": [
+      32,
+      32
+    ],
+    "directions": [
+      "E",
+      "W"
+    ],
+    "pivot_E": [
+      16,
+      30
+    ],
+    "pivot_W": [
+      15,
+      30
+    ],
+    "frames_per_direction": 8,
+    "frame_ms": [
+      60,
+      50,
+      40,
+      30,
+      20,
+      20,
+      20,
+      10
+    ],
+    "total_ms": 250,
+    "attack_frames": [
+      6,
+      13
+    ],
+    "palette": [
+      "#6B706C",
+      "#A6A7A0",
+      "#D6D8CF",
+      "#F2F0DD"
+    ],
+    "source_blade_poses": "../../Attack/Production/Authored_Poses.json",
+    "max_tip_residual_px": 4,
+    "composite_layer": "behind character, above existing GoblinSlash",
+    "method": "Native hand-authored blade afterimage using exact existing blade base/tip data; reviewed keys then native intermediates. Original range slash and character PNGs stay untouched.",
+    "game_import_or_play": false,
+    "user_review": "pending",
+    "source_path_base": "asset folder"
+  },
+  "weapon_FX_refinement_current": "2026-11-13 검날잔상추가/발톱소폭축소: 고블린전사기존GoblinSlash48×48/EW8장250ms원본을그대로보존하고별도GoblinBladeTrail32×32/EW8장250ms추가. 기존Attack6~13의실제blade_start/tip에붙는최대4px잔류/같은4금속회색,범위검기위·본체뒤레이어.본체PNG/1250ms·100cm가이드불변.늑대WolfClaw는직전크기의약85%(원래곡선1.35→1.15배),대각3호/몸앞최소5px분리/64×64·5장200ms유지.늑대물기·착지/타적원본보존.새이미지생성없이native핵심→중간→합성검토,독립PNG/ASE·GIF/통합화면갱신.실제게임판정/사거리/이동·엔진미변경,사용자검수대기.",
+  "WolfClaw_current_revision": "2026-11-13 늑대발톱각도미세조정: 현재낮게눕힌평행3곡선을중심(30,29)기준E반시계8도회전하여시작부분을조금위로올림/W정확반전.크기·본체합성위치52,29/2D최소2px빈공간·64×64/5장200ms·Leap12~16동기유지. 수정용native핵심→중간→합성검토후PNG/ASE/GIF·통합화면갱신. 본체/물기·착지/고블린2FX·타아트/게임판정·거리/엔진불변,사용자검수대기.",
+  "Wolf_combat_current": "2026-11-13 늑대동작교체/범위·가로평면확정: 기본Attack=앞발할퀴기24장1300ms,Leap=공중물기24장1570ms.원래전조280ms·64×48/6색/RL반전유지.기본Claw는승인전신자세재사용,도약8~16은새전체핵심/중간그림→native검토,나머지이륙/착지보존.발톱FX는Attack10~14/170ms/접촉12,물기FX는Leap10~17/390ms/접촉14,착지17~21/290ms유지.고블린반지름1m·늑대150cm(1.5m),둘다전체100도/발중심32px/m범위정렬.사용자가가로평면선택: 세로미압축WorldPlane 원본을분리제공하여바닥XY평면에서공격방향따라회전;기존Y0.5그림은검토용. 게임판정/피해/이동·엔진미변경·실제연결/플레이미실시. 현재Wolf/Production/CombatActions/Current_Instructions_KO/Build_Combat_Actions/Build_Combat_FX가과거프롬프트보다우선,사용자검수대기.",
+  "horizontal_plane_rotation_instructions": "ArtSource/Characters/Enemies/Ch1/Wolf/Production/CombatActions/Current_Instructions_KO.md"
+}

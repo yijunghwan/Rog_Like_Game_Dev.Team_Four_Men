@@ -1,0 +1,155 @@
+"""Build R/L sprite sheets + timing json for enemy animations (run with normal Python + Pillow).
+
+Reads ArtSource frame PNGs and Current_Manifest.json, writes Saved/EnemyAnimImport/<Enemy>/.
+Rows: 0 = R, 1 = L (single-direction actions such as Death: one row). Columns: frame index. Each cell is the manifest canvas (32x32).
+Nothing under ArtSource or Content is modified.
+"""
+from pathlib import Path
+import json
+import sys
+from PIL import Image
+
+sys.stdout.reconfigure(encoding='utf-8')
+P = Path(__file__).resolve().parents[2]
+SRC = P / 'ArtSource/Characters/Enemies/Ch1'
+OUT = P / 'Saved/EnemyAnimImport'
+
+# enemy -> action -> (source folder, file pattern with {d} and {i}, idle direction map, or 'single' = one row, no direction)
+ENEMIES = {
+    'GoblinWarrior': {
+        'Idle': ('Directions', 'GoblinWarrior_Idle_{d}.png', None),
+        'Move': ('Move', 'GoblinWarrior_Move_{d}_{i:02}.png', None),
+        'Attack': ('Attack', 'GoblinWarrior_Attack_{d}_{i:02}.png', None),
+        'Hit': ('Hit', 'GoblinWarrior_Hit_{d}_{i:02}.png', None),
+        'Death': ('DeathFall', 'GoblinWarrior_DeathFall_{i:02}.png', 'single'),
+    },
+    'GoblinArcher': {
+        'Idle': ('Directions', 'GoblinArcher_Idle_{d}.png', None),
+        'Move': ('Move', 'GoblinArcher_Move_{d}_{i:02}.png', None),
+        'Attack': ('Attack', 'GoblinArcher_Attack_{d}_{i:02}.png', None),
+        'Hit': ('Hit', 'GoblinArcher_Hit_{d}_{i:02}.png', None),
+        'Death': ('DeathFall', 'GoblinArcher_DeathFall_{i:02}.png', 'single'),
+    },
+    'BlueSlime': {
+        'Idle': ('Directions', 'BlueSlime_Idle_{d}.png', {'R': 'E', 'L': 'W'}),
+        'Move': ('Move', 'BlueSlime_Move_{d}_{i:02}.png', None),
+        'Attack': ('Charge', 'BlueSlime_Charge_{d}_{i:02}.png', None),
+        'Hit': ('Hit', 'BlueSlime_Hit_{d}_{i:02}.png', None),
+        'Death': ('DeathFall', 'BlueSlime_DeathFall_{i:02}.png', 'single'),
+    },
+    'Wolf': {
+        'Idle': ('Directions', 'Wolf_Idle_{d}.png', None),
+        'Move': ('Move', 'Wolf_Move_{d}_{i:02}.png', None),
+        'Attack': ('Attack', 'Wolf_Attack_{d}_{i:02}.png', None),
+        'Leap': ('Leap', 'Wolf_Leap_{d}_{i:02}.png', None),
+        'Hit': ('Hit', 'Wolf_Hit_{d}_{i:02}.png', None),
+        'Death': ('DeathFall', 'Wolf_DeathFall_{d}_{i:02}.png', None),
+    },
+}
+
+# playback speed baked into the flipbook (fps x speed). Death: 1.5x -> about 0.67 s (slime 0.76 s)
+SPEED = {'Death': 1.5}
+SPEED_OVERRIDE = {('Wolf', 'Death'): 1.0}   # wolf DeathFall is already drawn at 700 ms
+
+
+def frame_list(manifest_dir, count_default):
+    path = manifest_dir / 'Current_Manifest.json'
+    if not path.exists():
+        return [1000] * count_default, [16, 30]
+    m = json.loads(path.read_text(encoding='utf-8'))
+    pivot = m.get('pivot', [16, 30])
+    n = m.get('frames_per_direction', m.get('frames', count_default))
+    ms = m.get('frame_ms', 1000)
+    if isinstance(ms, list):
+        assert len(ms) == n, f'{path}: frame_ms {len(ms)} != {n}'
+        return ms, pivot
+    return [ms] * n, pivot
+
+
+report = {}
+for enemy, actions in ENEMIES.items():
+    out_dir = OUT / enemy
+    out_dir.mkdir(parents=True, exist_ok=True)
+    report[enemy] = {}
+    for action, (folder, pattern, dirmap) in actions.items():
+        src_dir = SRC / enemy / folder
+        if action == 'Idle':
+            ms, pivot = [1000], frame_list(src_dir, 1)[1]
+        else:
+            ms, pivot = frame_list(src_dir, 1)
+        n = len(ms)
+        single = dirmap == 'single'
+        rows = [''] if single else ['R', 'L']
+        cells = {}
+        for row, d in enumerate(rows):
+            for i in range(n):
+                name = pattern.format(i=i) if single else pattern.format(d=(dirmap or {}).get(d, d), i=i)
+                im = Image.open(src_dir / name).convert('RGBA')
+                cells[row, i] = im
+        w, h = cells[0, 0].size
+        assert all(im.size == (w, h) for im in cells.values()), f'{enemy} {action}: size mismatch'
+        sheet = Image.new('RGBA', (w * n, h * len(rows)), (0, 0, 0, 0))
+        for (row, i), im in cells.items():
+            sheet.paste(im, (i * w, row * h))
+        sheet_path = out_dir / f'T_{enemy}_{action}.png'
+        sheet.save(sheet_path)
+        for ms_value in ms:
+            assert ms_value % 10 == 0, f'{enemy} {action}: {ms_value}ms not multiple of 10'
+        report[enemy][action] = {'sheet': sheet_path.name, 'cell': [w, h], 'frames': n,
+                                 'frame_ms': ms, 'pivot': pivot, 'rows': rows,
+                                 'loop': action in ('Idle', 'Move'),
+                                 'speed': SPEED_OVERRIDE.get((enemy, action), SPEED.get(action, 1.0))}
+        print(f'{enemy:14} {action:7} {n:2} frames  {sum(ms):5} ms  x{SPEED_OVERRIDE.get((enemy, action), SPEED.get(action, 1.0))}  -> {sheet_path.name}')
+
+# ---------------------------------------------------------------- attack FX (separate flipbooks, <Enemy>/FX)
+# pivot = the body sprite pivot expressed in FX pixels, so an FX placed at the body sprite transform lands exactly
+# where the art review composite put it. Per-frame pivots when the FX follows the head (WolfBite).
+def mirror(pivots, width):
+    return [[width - 1 - x, y] for x, y in pivots]
+
+
+def body_pivot_from_composite(positions, body_at, body_pivot):
+    return [[body_at[0] + body_pivot[0] - x, body_at[1] + body_pivot[1] - y] for x, y in positions]
+
+
+bite_pos = [(77, 10), (78, 16), (78, 22), (78, 28), (78, 32), (78, 32), (78, 32), (78, 28)]
+bite_R = body_pivot_from_composite(bite_pos, (16, 12), (32, 46))
+claw_R = body_pivot_from_composite([(52, 29)] * 5, (16, 12), (32, 46))
+FX = {
+    'GoblinWarrior': {
+        'GoblinSlash': ('Effects/GoblinSlash', 'GoblinSlash_{d}_{i:02}.png', [[5, 24]] * 8, [[42, 24]] * 8),
+        'GoblinBladeTrail': ('Effects/GoblinBladeTrail', 'GoblinBladeTrail_{d}_{i:02}.png', [[16, 30]] * 8, [[15, 30]] * 8),
+    },
+    'Wolf': {
+        'WolfBite': ('Effects/WolfBite', 'WolfBite_{d}_{i:02}.png', bite_R, mirror(bite_R, 32)),
+        'WolfClaw': ('Effects/WolfClaw', 'WolfClaw_{d}_{i:02}.png', claw_R, mirror(claw_R, 64)),
+        'WolfLand': ('Effects/WolfLand', 'WolfLand_{i:02}.png', [[32, 16]] * 5, None),
+    },
+}
+for enemy, items in FX.items():
+    out_dir = OUT / enemy
+    for name, (folder, pattern, piv_r, piv_l) in items.items():
+        src_dir = SRC / enemy / folder
+        m = json.loads((src_dir / f'{name}_Manifest.json').read_text(encoding='utf-8'))
+        ms = m['frame_ms']
+        n = len(ms)
+        single = piv_l is None
+        rows = [''] if single else ['R', 'L']
+        cells = {}
+        for row, d in enumerate(rows):
+            for i in range(n):
+                fname = pattern.format(i=i) if single else pattern.format(d='EW'[row], i=i)
+                cells[row, i] = Image.open(src_dir / fname).convert('RGBA')
+        w, h = cells[0, 0].size
+        sheet = Image.new('RGBA', (w * n, h * len(rows)), (0, 0, 0, 0))
+        for (row, i), im in cells.items():
+            sheet.paste(im, (i * w, row * h))
+        sheet.save(out_dir / f'T_{name}.png')
+        assert all(v % 10 == 0 for v in ms)
+        report[enemy][name] = {'kind': 'fx', 'sheet': f'T_{name}.png', 'cell': [w, h], 'frames': n, 'frame_ms': ms,
+                               'rows': rows, 'pivots': [piv_r] if single else [piv_r, piv_l], 'pivot': piv_r[0],
+                               'loop': False, 'speed': 1.0}
+        print(f'{enemy:14} FX {name:16} {n:2} frames {sum(ms):5} ms  pivots R {piv_r[0]}..')
+
+(OUT / 'EnemyAnimImport.json').write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding='utf-8')
+print('written', OUT / 'EnemyAnimImport.json')

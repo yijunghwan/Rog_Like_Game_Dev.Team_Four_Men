@@ -868,6 +868,41 @@ N5 ARActionComponent.RegisterActionHitbox
     HitboxActor ← [Set ActiveTelegraph].Output_Get
 ```
 
+## ShowFanLineTelegraph
+
+### ShowFanLineTelegraph
+
+붙여넣기: 2026-11-10 (카테고리 Telegraph). 여러 갈래 직선 전조. 각도 = (Index − (Count−1)/2) × AngleStep.
+
+```text
+N1 ENTRY ShowFanLineTelegraph
+    입력: Attack:struct, Length:real, Width:real, Count:int, AngleStep:real
+    → N2
+N2 Branch
+    Condition ← Break S_EnemyAttack(Attack).bShowTelegraph
+    true → N3
+N3 ForLoop
+    FirstIndex ← 0
+    LastIndex ← Subtract_IntInt(A=Count, B=1)
+    LoopBody → N4
+N4 SpawnActorFromClass   (붙여넣을 당시 ErrorType=1 표시)
+    Class ← BP_EnemyTelegraphLine_C
+    SpawnTransform ← MakeTransform(Location=GetFloorLocation(Offset=2.0), Rotation=0,0,0, Scale=1,1,1)
+    Length ← [ENTRY].Length
+    Width ← [ENTRY].Width
+    Duration ← Scaled(Second=Break S_EnemyAttack(Attack).WindupSeconds)
+    AimTarget ← (비움 — 조준 추적 없음, 줄마다 따라가면 한 줄로 겹치기 때문)
+    Facing ← RotateAngleAxis(InVect=AttackDirection, AngleDeg=Multiply(Subtract(Conv_IntToDouble(Index), Divide_DoubleDouble(Conv_IntToDouble(Count−1), 2.0)), AngleStep), Axis=0,0,1)
+    → N5
+N5 TrackEnemyEffect(Source=Self, Effect=[N4].ReturnValue)
+    → N6
+N6 Set ActiveTelegraph ← [N4].ReturnValue
+    → N7
+N7 ActionComp.RegisterActionHitbox(Handle=CurrentAttackHandle, HitboxActor=ActiveTelegraph)
+```
+
+- 2026-11-10 수정 완료: AimTarget 연결 해제, (Count−1)/2를 실수 나눗셈으로 변경(짝수 갈래도 대칭).
+
 ## ShowSectorTelegraph
 
 ### ShowSectorTelegraph
@@ -932,11 +967,11 @@ N3 RETURN
 
 ### SpawnMeleeHitbox
 
-붙여넣기: 2026-10-11 22:13
+붙여넣기: 2026-11-09 (0.6.2 기준 확인) — 입력 Attack, Lifetime, **StunDuration**. Spawn 바로 뒤 `ARMapBlueprintLibrary.TrackEnemyEffect(Source=Self, Effect=히트박스)`가 추가됨(맵 0.6.x). Spawn의 StunDuration ← 입구 StunDuration 연결 정상. 이하 N2~ 는 10-11본 기준.
 
 ```text
 N1 ENTRY SpawnMeleeHitbox
-    입력: Attack:struct, Lifetime:real
+    입력: Attack:struct, Lifetime:real, StunDuration:real
     → N2
 N2 SpawnActorFromClass
     Class ← BP_EnemyHitbox_C
