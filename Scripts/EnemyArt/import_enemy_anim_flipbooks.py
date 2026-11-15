@@ -15,7 +15,7 @@ import unreal as u
 
 P = Path(u.Paths.project_dir()).resolve()
 SRC = P / 'Saved/EnemyAnimImport'
-ROOT = '/Game/Game/Art/Characters/Enemies/Ch1'
+ROOT = '/Game/Game/Art/Characters/Enemies'   # + /<chapter>/<enemy> (chapter from the json, default Ch1)
 E = u.EditorAssetLibrary
 T = u.AssetToolsHelpers.get_asset_tools()
 MAT = u.load_asset('/Paper2D/MaskedUnlitSpriteMaterial')
@@ -69,7 +69,7 @@ def sprite(folder, name, tex, uv, size, pivot):
 
 data = json.loads((SRC / 'EnemyAnimImport.json').read_text(encoding='utf-8'))
 for enemy, actions in data.items():
-    base = f'{ROOT}/{enemy}'
+    base = f"{ROOT}/{next(iter(actions.values())).get('chapter', 'Ch1')}/{enemy}"
     for action, info in actions.items():
         if ONLY and not ({action, enemy, f'{enemy}:{action}'} & ONLY):   # Action, Enemy or Enemy:Action
             continue
