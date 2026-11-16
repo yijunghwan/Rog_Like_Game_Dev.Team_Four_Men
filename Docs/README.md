@@ -1,5 +1,7 @@
 # 문서 안내
 
+0.6.3 로컬 구현: [무기 리워크·전투 표시·임시 효과음](Content/Weapons/WEAPON_REWORK_063_KO.md) · [한국어 설정 가이드](Guides/아이템제작/무기_리워크_전투표시_효과음_설정.html) · [계획·검사 항목](Plans/0.6.3_무기리워크_피격표시_사운드_패치계획.md). 1스킬 충전 제거·마나20/30+스태미나1, 적 측 피해 숫자와 허수아비, v22 효과·임시 사운드를 연결했다. 배포 버전과 최종 검증 상태는 루트 VERSION·작업 기록을 따른다.
+
 현재0.6.0: [패치노트](History/PATCH_NOTES_0_6_0_KO.md) · [다음 작업](Plans/POST_0_6_0_WORK_KO.md) · [획득 기반](Guides/맵환경/ACQUISITION_CORE_GUIDE_KO.md) · [UI 편집](Guides/맵환경/RUN_UI_AUTHORING_GUIDE_KO.md) · [월드 상자](Guides/맵환경/월드_보상상자_제작안내.html) · [실제 구현/검증](Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md). 아래 날짜·미커밋/공유 표기는 제작 당시 이력이며0.6.0 패치노트를 우선한다.
 
 무기 최신 안내: [현재 적용 기준·목차](Content/Weapons/README.md) · [칼리번3단계](Content/Weapons/CALIBURN_FAMILY_KO.md) · [Blueprint 사용법](Content/Weapons/EXCALIBUR_BLUEPRINT_USAGE_KO.md) · [0.5.0 이후 로컬 패치](History/PATCH_NOTES_LOCAL_0_5_0_1_KO.md). 2026-10-30 현재 계승/반동은 모두10 Player초다. 과거 설계와 검증 이력은 현재 규칙과 구분한다.
@@ -29,6 +31,7 @@ Docs/
 - 이미지·애니메이션 제작 전 필독 · [프로젝트 기본 아트 제작 방식](Guides/common/ART_PRODUCTION_WORKFLOW_KO.md).
 - 실제 제작·노드 사용법: [HTML 가이드 메인](Guides/가이드%20메인%20페이지.html).
 - NPC 상품·대사·서비스 제작: [HTML](Guides/맵환경/상점_진화_성소_대사_제작안내.html) · [AI/개발자용 MD](Guides/맵환경/NPC_SERVICE_GUIDE_KO.md). 실제 연결·검사 결과는 구현 진행 기록을 따른다.
+- 카메라: [방 경계 박스 배치·플레이어 공통 휠 확대/축소](Guides/맵환경/카메라_경계와_휠확대축소.html). 방에는 위치·크기만 배치하고 줌 수치는 플레이어 CameraFollowComponent에서 설정한다. 기존 BP는 자동 수정하지 않는다.
 - 획득·NPC·UI 개발 중: [실제 구현 진행](Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md), [실행 설계](Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_PLAN_KO.html), [공용 거래 사용](Guides/맵환경/ACQUISITION_CORE_GUIDE_KO.md), [런 UI 편집](Guides/맵환경/RUN_UI_AUTHORING_GUIDE_KO.md). 실제 월드 상자/NPC 서비스와 UI 기본 연결의 완료 범위를 구분한다.
 - 플레이어 디자인 작업: [Docs/Content/Player](Content/Player/README.md).
 - 플레이어 몸체 모션: [제작 현황·남은 애니메이션](Content/Player/PLAYER_ANIMATION_STATUS_KO.md), [구르기 이벤트 안내](Content/Player/PLAYER_ROLL_EVENTS_KO.md), [구르기 HTML 노드 가이드](Guides/공통/기본조작_키배치_참고서.html#roll-animation-events).

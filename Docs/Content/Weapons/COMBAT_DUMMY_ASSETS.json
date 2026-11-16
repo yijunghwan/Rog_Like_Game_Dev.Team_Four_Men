@@ -1,0 +1,54 @@
+{
+  "sourceBundle": "디자인_시안/디자인_허수아비/허수아비_시안_v01",
+  "pixelSize": [
+    32,
+    48
+  ],
+  "pivot": [
+    16,
+    46
+  ],
+  "pixelsPerUnrealUnit": 0.32,
+  "textures": [
+    {
+      "file": "assets/scarecrow_idle_32x48.png",
+      "sha256": "5aae7feb5cbf73687ecc2e16cf67f50c3c64bdcb8748debfc1213765a200b789",
+      "asset": "/Game/Game/Tests/Assets/Scarecrow/Textures/T_Scarecrow_Idle.T_Scarecrow_Idle"
+    },
+    {
+      "file": "assets/scarecrow_hit_strip_256x48.png",
+      "sha256": "e7cfe187e3df8b7f8ed9eba33f74d8c26c01c220bacc162362541ff6c6855aa6",
+      "asset": "/Game/Game/Tests/Assets/Scarecrow/Textures/T_Scarecrow_Hit.T_Scarecrow_Hit"
+    }
+  ],
+  "runtimeAssets": [
+    "/Game/Game/Tests/Assets/Scarecrow/Textures/T_Scarecrow_Idle.T_Scarecrow_Idle",
+    "/Game/Game/Tests/Assets/Scarecrow/Textures/T_Scarecrow_Hit.T_Scarecrow_Hit",
+    "/Game/Game/Tests/Assets/Scarecrow/Sprites/S_Scarecrow_Idle.S_Scarecrow_Idle",
+    "/Game/Game/Tests/Assets/Scarecrow/Flipbooks/FB_Scarecrow_Idle.FB_Scarecrow_Idle",
+    "/Game/Game/Tests/Assets/Scarecrow/Sprites/S_Scarecrow_Hit_00.S_Scarecrow_Hit_00",
+    "/Game/Game/Tests/Assets/Scarecrow/Sprites/S_Scarecrow_Hit_01.S_Scarecrow_Hit_01",
+    "/Game/Game/Tests/Assets/Scarecrow/Sprites/S_Scarecrow_Hit_02.S_Scarecrow_Hit_02",
+    "/Game/Game/Tests/Assets/Scarecrow/Sprites/S_Scarecrow_Hit_03.S_Scarecrow_Hit_03",
+    "/Game/Game/Tests/Assets/Scarecrow/Sprites/S_Scarecrow_Hit_04.S_Scarecrow_Hit_04",
+    "/Game/Game/Tests/Assets/Scarecrow/Sprites/S_Scarecrow_Hit_05.S_Scarecrow_Hit_05",
+    "/Game/Game/Tests/Assets/Scarecrow/Sprites/S_Scarecrow_Hit_06.S_Scarecrow_Hit_06",
+    "/Game/Game/Tests/Assets/Scarecrow/Sprites/S_Scarecrow_Hit_07.S_Scarecrow_Hit_07",
+    "/Game/Game/Tests/Assets/Scarecrow/Flipbooks/FB_Scarecrow_Hit.FB_Scarecrow_Hit",
+    "/Game/Game/Tests/Blueprints/BP_CombatTestDummy.BP_CombatTestDummy"
+  ],
+  "hitFrameRuns": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    45,
+    50,
+    1
+  ],
+  "hitFramesPerSecond": 1000,
+  "hitDurationSeconds": 0.22100000083446503,
+  "characterBP": "/Game/Game/Tests/Blueprints/BP_CombatTestDummy",
+  "sourceArtworkModified": false
+}

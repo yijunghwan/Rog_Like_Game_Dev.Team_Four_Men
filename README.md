@@ -1,6 +1,8 @@
 # Action_RogueLike — Team Four Men
 
-현재 작업 버전: **0.6.2** · [버전 파일](VERSION) · [0.6.2 패치노트](Docs/History/PATCH_NOTES_0_6_2_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 작업 버전: **0.7.0** · [버전 파일](VERSION) · [0.7.0 패치노트](Docs/History/PATCH_NOTES_0_7_0_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+
+0.7.0은 카메라 경계·휠 줌·데드존, 엑스칼리버 계열의 마나 기반 검술 리워크, 새 검풍·피격·계승 연출과 효과음, 적 측 피해 숫자·허수아비 시험 콘텐츠를 포함합니다. 콘텐츠는 기존 공용·무기·테스트 폴더로 통합했습니다. 시험 맵은 `/Game/Game/Tests/Maps/L_CombatPresentation`, 본편 던전은 `/Game/Game/Maps/Main/LevelTestXY`입니다. C++가 변경되어 Editor 빌드 후 실행해야 합니다. 작업 브랜치 공유본이며 Shipping·최종 패키징 검증과 구분합니다. 아래0.6.2 설명은 이전 이력입니다.
 
 0.6.2는 시설 전용 방·배치, 일반방5종 무작위 배정, 가시 애니메이션·절벽 아트 연결과 유물132종의 기능 이름을 포함합니다. 절벽은 바닥 높이로 표시하고 외벽·맵 외부만 높은 가림을 유지합니다. 기본 고정 시드는1이며 패키징은 미검증입니다. 아래0.6.1 설명은 이전 이력입니다.
 
