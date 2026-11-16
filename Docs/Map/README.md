@@ -1,5 +1,7 @@
 # 맵 기능 인수인계
 
+방별 레벨 제작과 기존 제작 도구 통합 논의는 동료와 상의할 때까지 보류 중이다. [방 제작 방식 개선 인수인계](ROOM_LEVEL_AUTHORING_HANDOFF_KO.md)에 재개할 때 필요한 구조와 검증 범위를 정리했다.
+
 ## 현재 0.4.1 — 구현과 제작 안내
 
 층·방 DA, 웨이브/추가 소환, 보상·재방문·문 잠금과 계층 이동을 구현했다. [0.4.1 패치노트](../History/PATCH_NOTES_0_4_1_KO.md), [콘텐츠 제작 HTML](../Guides/맵환경/층_방_소환_제작가이드.html), [현재 폴더·이동 수정 기록](0.4.0/GAME_MAPS_LAYOUT_KO.md)을 먼저 확인한다. 실행 레벨은 **`/Game/Game/Maps/Main/LevelTestXY`**다.

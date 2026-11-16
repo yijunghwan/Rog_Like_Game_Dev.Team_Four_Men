@@ -15,6 +15,8 @@ UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coor
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARMovementControlComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
+#include "Foundation/Components/ARCameraFollowComponent.h"
+#include "Camera/ARCameraBoundsComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
@@ -210,6 +212,8 @@ void UARMapRuntimeComponent::StageRoom()
 	}
 	if (bFloorChange) { Records.Empty(); CurrentLayout = PendingLayout; Variants = PendingVariants; LastSafeCoord = FIntPoint::ZeroValue; Deliveries.Empty(); }
 	CurrentFloor = PendingFloor; FloorNumber = PendingFloorNumber; CurrentContext = PendingContext; CurrentHost = Host;
+	if (auto* Follow = Player->FindComponentByClass<UARCameraFollowComponent>())
+		Follow->SetCameraBounds(Host->GetOwner()->FindComponentByClass<UARCameraBoundsComponent>());
 	Records.Add(CurrentContext.RoomKey.ToName(),PendingRecord); Candidate = nullptr;
 	if (!PendingRecord.Definition->bUseCombat) Records.FindChecked(CurrentContext.RoomKey.ToName()).bCleared = true;
 	if (Records.FindChecked(CurrentContext.RoomKey.ToName()).bCleared && !CurrentContext.RoomKey.bCheckpoint) LastSafeCoord = CurrentContext.RoomKey.Coord;

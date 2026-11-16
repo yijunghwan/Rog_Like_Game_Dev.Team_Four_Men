@@ -15,6 +15,8 @@ class ACTION_ROGUELIKE_API AARPlayerController : public APlayerController
 public:
 	AARPlayerController();
 	virtual void BeginPlay() override;
+	virtual void SetupInputComponent() override;
+	virtual void UpdateCameraManager(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void OnRep_Pawn() override;
@@ -33,6 +35,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="AR|UI") TSoftClassPtr<UARResourceHUDWidget> ResourceHUDClass;
 
 private:
+	void HandleCameraZoom(float WheelDelta);
 	void RefreshResourceHUD();
 	UPROPERTY(Transient) TObjectPtr<UARResourceHUDWidget> ResourceHUD;
 };

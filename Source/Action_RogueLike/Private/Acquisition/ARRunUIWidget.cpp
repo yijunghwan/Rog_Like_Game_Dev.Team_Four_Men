@@ -24,6 +24,7 @@
 #include "Foundation/Items/ARItemDefinition.h"
 #include "InputCoreTypes.h"
 #include "UObject/StrongObjectPtr.h"
+#include "Presentation/ARCombatPresentation.h"
 
 void UARRunUIActionBinding::Invoke() { if (Screen.IsValid()) Screen->Dispatch(Action,Id,Revision); }
 void UARRunUIWidget::BuildDefaultLayout(UWidgetTree* T,UARRunUIStyle* Theme)
@@ -334,6 +335,7 @@ void UARRunUIWidget::Dispatch(EARRunUIAction Action,FGuid Id,int32 Revision)
 {
 	TStrongObjectPtr<UARRunUIWidget> KeepAlive(this);
 	if (!Connection || !Connection->Player()) return;
+	UARCombatPresentationLibrary::PlayWeaponCue(Connection->Player(),TEXT("UI.Click"));
 	if (Facility && !bInventory && DispatchFacility(Action,Id,Revision)) return;
 	if (DiscardItem.IsValid() && Action!=EARRunUIAction::Cancel && Action!=EARRunUIAction::ConfirmDiscard && Action!=EARRunUIAction::Close) return;
 	switch (Action)
