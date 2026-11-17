@@ -95,6 +95,8 @@ else:
         else:
             template = TOOLS.duplicate_asset(path.rsplit('/', 1)[1], path.rsplit('/', 1)[0], tilemap)
         assert template, name
+        template.set_editor_property('map_width',width)
+        template.set_editor_property('map_height',height)
         assert (template.map_width, template.map_height) == (width, height), name
         template.set_editor_property('pixels_per_unreal_unit', tilemap.get_editor_property('pixels_per_unreal_unit'))
         template.set_editor_property('tile_width', tilemap.get_editor_property('tile_width'))

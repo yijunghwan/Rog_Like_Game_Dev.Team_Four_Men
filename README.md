@@ -1,6 +1,8 @@
 # Action_RogueLike — Team Four Men
 
-현재 작업 버전: **0.7.0** · [버전 파일](VERSION) · [0.7.0 패치노트](Docs/History/PATCH_NOTES_0_7_0_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 작업 버전: **0.7.1** · [버전 파일](VERSION) · [0.7.1 패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+
+0.7.1은 0.7.0 기반에 현재 맵 크기·모서리/중앙 문, 시설3종 RefStyle 패널, 기둥·가시 배치, 특수방 문 테마와 N002의 적 사망 후 참조 보수를 반영합니다. 기둥방 전용75cm 충돌 보정과 캐릭터 재질/정렬 관리자는 제거했습니다. Editor/Game 빌드는 성공했으며 카메라 Lifecycle 자동검사1건 실패와 공통 발 기준 충돌 미적용을 [패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md)에 구분했습니다. 원본 아트·백업·패키지는 포함하지 않습니다.
 
 0.7.0은 카메라 경계·휠 줌·데드존, 엑스칼리버 계열의 마나 기반 검술 리워크, 새 검풍·피격·계승 연출과 효과음, 적 측 피해 숫자·허수아비 시험 콘텐츠를 포함합니다. 콘텐츠는 기존 공용·무기·테스트 폴더로 통합했습니다. 시험 맵은 `/Game/Game/Tests/Maps/L_CombatPresentation`, 본편 던전은 `/Game/Game/Maps/Main/LevelTestXY`입니다. C++가 변경되어 Editor 빌드 후 실행해야 합니다. 작업 브랜치 공유본이며 Shipping·최종 패키징 검증과 구분합니다. 아래0.6.2 설명은 이전 이력입니다.
 

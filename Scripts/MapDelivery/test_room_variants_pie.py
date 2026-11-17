@@ -20,7 +20,7 @@ evidence = dict(rooms=[], collisions=[], captures=[], minimaps=[])
 
 
 def record_result(result):
-    if not result.get('success') and 'runtime' in h.state:
+    if not result.get('success') and 'runtime' in h.state and u.SystemLibrary.is_valid(h.state['runtime']):
         runtime = h.state['runtime']
         host = runtime.get_current_host().get_owner()
         evidence['failure_location'] = dict(context=str(runtime.get_context()),
@@ -82,7 +82,7 @@ def suite():
         h.ck((data.map_width, data.map_height) == (width, height), '실제 방 크기 ' + name)
         if family == 'Corner':
             for direction in room_data[name]['doors']:
-                h.ck(door_half_widths(room_data[name], direction) == (2,2), '문 양옆 두 칸 대칭 ' + name + str(direction))
+                h.ck(door_half_widths(room_data[name], direction) == (3,3), '문 양옆 세 칸 대칭 ' + name + str(direction))
         check_door_neighbors(tilemap, room_data[name], name)
         expected = tiles(room_data[name])
         art=cliff_art_cells(room_data[name])
@@ -119,7 +119,7 @@ def suite():
         previous_width = camera.get_editor_property('ortho_width')
         capture_point = (width // 2, height // 2) if family in ['Cliff', 'Spikes'] else room_data[name]['reward']
         player.set_actor_location(location(tilemap, capture_point, previous_position.z), False, True)
-        camera.set_editor_property('ortho_width', 3400)
+        camera.set_editor_property('ortho_width', max(height*100+300,(width*100+300)*16/9))
         yield .35
         h.shot('RoomVariant_' + family)
         yield .2
@@ -147,18 +147,24 @@ def suite():
             player.set_actor_location(previous_position, False, True)
 
         if family == 'Cliff':
-            start = location(tilemap, (3, 5), player.get_actor_location().z)
-            end = location(tilemap, (15, 5), player.get_actor_location().z)
+            px,py,_,_=room_data[name]['pillars'][0]
+            start = location(tilemap, (px-2,py+1), player.get_actor_location().z)
+            end = location(tilemap, (px+4,py+1), player.get_actor_location().z)
             path = u.NavigationSystemV1.find_path_to_location_synchronously(world, start, end, player)
-            h.ck(path is not None and path.is_valid() and not path.is_partial(), '절벽 양쪽을 잇는 실제 적 길찾기')
-            h.ck(len(path.path_points) > 2, '절벽을 가로지르지 않고 다리·외곽길로 우회')
+            h.ck(path is not None and path.is_valid() and not path.is_partial(), '기둥 양쪽을 잇는 실제 적 길찾기')
+            h.ck(len(path.path_points) > 2, '기둥을 가로지르지 않고 우회')
+            for x,y,_,_ in room_data[name]['pillars']:
+                raised=u.ARMapRuntimeTestLibrary.read_template_tile(occlusion_map,x+16,y+16,0)
+                h.ck(raised.get_editor_property('tile_set')==u.load_asset(ROOT+'/TS_VariantDungeonOcclusion') and raised.get_editor_property('packed_tile_index') in range(4),'기둥 아래는 투명 바닥 가림 타일 · 기둥은 별도 표시')
+            pillar_class=u.load_class(None,ROOT+'/Art/Pillars/BP_SquarePillar.BP_SquarePillar_C')
+            h.ck(len([a for a in u.GameplayStatics.get_all_actors_of_class(world,pillar_class) if not a.get_editor_property('hidden')])==8,'전용 타일 기둥8개 배치')
 
         if family == 'Spikes':
             trap_class = u.load_class(None, ROOT + '/BP_FloorSpikes.BP_FloorSpikes_C')
             traps = u.GameplayStatics.get_all_actors_of_class(world, trap_class)
-            h.ck(len(traps) == 2, '방 배치에서 가시 2개 생성')
+            h.ck(len(traps) == len(room_data[name]['hazards']) == 6, '방 배치에서 가시 6묶음 생성')
             trap = traps[0]
-            h.ck(trap.get_editor_property('WarningPlate').get_world_location().z > tilemap.get_world_location().z, '가시 예고판이 바닥 위에 표시됨')
+            h.ck(trap.get_editor_property('WarningPlate').get_editor_property('static_mesh') is None, '철판·전조판 표시 없음')
             h.ck(trap.get_editor_property('MapActive'), '방 진입 후 가시 활성')
             previous = trap.get_editor_property('CycleTime')
             before_time = u.GameplayStatics.get_time_seconds(world)
@@ -228,13 +234,13 @@ def suite():
                 dx,dy = [(0,1),(0,-1),(1,0),(-1,0)][direction]
                 cx,cy = x+dx*2,y+dy*2
                 tx,ty = (1,0) if direction < 2 else (0,1)
-                for offset in [-2,-1,0,1,2]:
+                for offset in range(-3,4):
                     start = location(tilemap, (cx,cy), saved_location.z)
                     end = location(tilemap, (cx+tx*offset,cy+ty*offset), saved_location.z)
                     player.get_component_by_class(u.CharacterMovementComponent).stop_movement_immediately()
                     player.set_actor_location(start,False,True)
                     player.set_actor_location(end,True,False)
-                    h.ck((player.get_actor_location()-end).length() < .1, '넓힌 통로 다섯 칸 실제 이동 ' + name+str((direction,offset)))
+                    h.ck((player.get_actor_location()-end).length() < .1, '통로 일곱 칸 실제 이동 ' + name+str((direction,offset)))
         for index, point in enumerate(room['spawn'], 1):
             marker = next(marker for marker in props.get_components_by_class(u.ARMapSpawnPointComponent)
                           if str(marker.marker_id) == 'Goblin_' + str(index).zfill(2))
@@ -253,12 +259,13 @@ def suite():
             player.set_actor_location(end, True, False)
             h.ck((player.get_actor_location() - end).length() > 35, '실제 캡슐로 벽·빈 공간 통과 차단 ' + name)
         if name == 'Cliff_0':
-            for start_cell, end_cell in [((4,5),(6,5)), ((9,8),(9,5)), ((9,8),(9,11))]:
+            for x,y,_,_ in room['pillars']:
+                start_cell,end_cell=(x-2,y+1),(x+1,y+1)
                 start = location(tilemap, start_cell, saved_location.z)
                 end = location(tilemap, end_cell, saved_location.z)
                 player.set_actor_location(start, False, True)
                 player.set_actor_location(end, True, False)
-                h.ck((player.get_actor_location() - end).length() > 60, '절벽 내부 진입 차단')
+                h.ck((player.get_actor_location() - end).length() > 60, '기둥 내부 진입 차단')
         evidence['collisions'].append(name)
         props.destroy_actor()
         host.destroy_actor()
