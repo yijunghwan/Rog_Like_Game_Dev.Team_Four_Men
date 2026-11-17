@@ -23,29 +23,31 @@ def rotate(room):
 
 
 def layouts():
+    # World X/Y; screen dimensions are 33m by 19m, including one-cell walls.
     straight = dict(
-        family='Straight', label='일자 회랑', size=(17, 9),
-        floor=rectangle(1, 3, 15, 3) | rectangle(4, 1, 3, 6) | rectangle(10, 2, 3, 6),
-        doors={2: (0, 5), 3: (16, 5)},
-        spawn=[(5, 2), (8, 4), (11, 6), (14, 4)], reward=(8, 4),
+        family='Straight', label='일자 회랑', size=(19,33),
+        floor=rectangle(1,13,17,7) | rectangle(4,5,6,23) | rectangle(11,8,4,18),
+        doors={2:(0,16),3:(18,16)},
+        spawn=[(6,8),(6,24),(13,11),(13,23)], reward=(9,16),
     )
-    # The north and east ports deliberately differ from the old wall centres.
     corner = dict(
-        family='Corner', label='ㄴ자 폐허', size=(15, 15),
-        floor=rectangle(2, 1, 5, 11) | rectangle(2, 9, 12, 5),
-        doors={0: (4, 0), 3: (14, 11)},
-        spawn=[(4, 5), (5, 10), (9, 11), (12, 10)], reward=(5, 10),
+        family='Corner', label='ㄴ자 폐허', size=(19,33),
+        floor=rectangle(3,1,7,29) | rectangle(3,25,15,7),
+        doors={0:(6,0),3:(18,28)},
+        spawn=[(6,7),(6,17),(7,28),(15,28)], reward=(7,27),
     )
     cliff = dict(
-        family='Cliff', label='절벽 다리방', size=(19, 17),
-        floor=rectangle(1, 1, 17, 15) - rectangle(5, 4, 9, 3) - rectangle(5, 10, 9, 3),
-        doors={0: (9, 0), 1: (9, 16), 2: (0, 8), 3: (18, 8)},
-        spawn=[(3, 4), (3, 12), (15, 4), (15, 12)], reward=(3, 8),
+        # Screen-space columns4/11/19/26 and rows4/12, with a5m central cross.
+        family='Cliff', label='석조 기둥방', size=(19,33),
+        floor=rectangle(1,1,17,31) - set().union(*(rectangle(x,y,3,3) for x in [4,12] for y in [4,11,19,26])),
+        pillars=[(x,y,3,3) for x in [4,12] for y in [4,11,19,26]],
+        doors={0:(9,0),1:(9,32),2:(0,16),3:(18,16)},
+        spawn=[(4,8),(4,24),(14,8),(14,24)], reward=(9,16),
     )
     spikes = dict(
-        family='Spikes', label='바닥 가시방', size=(15, 15),
-        floor=rectangle(1, 1, 13, 13), doors={0: (7, 0), 1: (7, 14)},
-        spawn=[], reward=(7, 7), hazards=[(7, 4), (7, 10)], hazard_axis=0,
+        family='Spikes', label='바닥 가시방', size=(19,33),
+        floor=rectangle(1,1,17,31), doors={0:(9,0),1:(9,32)},
+        spawn=[], reward=(9,16), hazards=[(9,y) for y in [6,10,14,18,22,26]], hazard_axis=0,
     )
     result = {}
     for family, source, rotations in [('Straight', straight, 2), ('Corner', corner, 4),
@@ -53,7 +55,19 @@ def layouts():
         room = source
         for rotation in range(rotations):
             result[f'{family}_{rotation}'] = {**room, 'rotation': rotation}
-            room = rotate(room)
+            if family=='Corner':
+                # Reflect the interior instead of rotating the whole wide room.
+                transform = (lambda p:(18-p[0],p[1])) if rotation%2==0 else (lambda p:(p[0],32-p[1]))
+                directions = {0:0,1:1,2:3,3:2} if rotation%2==0 else {0:1,1:0,2:2,3:3}
+                room={**room,'floor':{transform(p) for p in room['floor']},
+                      'doors':{directions[d]:transform(p) for d,p in room['doors'].items()},
+                      'spawn':[transform(p) for p in room['spawn']],'reward':transform(room['reward'])}
+            elif family=='Straight':
+                room={**room,'floor':rectangle(6,1,7,31)|rectangle(3,7,13,6)|rectangle(3,21,13,6),
+                      'doors':{0:(9,0),1:(9,32)},'spawn':[(4,8),(14,8),(4,24),(14,24)],'reward':(9,16)}
+            elif family=='Spikes':
+                room={**room,'doors':{2:(0,16),3:(18,16)},
+                      'hazards':[(14,6),(14,20),(9,9),(9,23),(4,12),(4,26)],'hazard_axis':1}
     return result
 
 
@@ -79,7 +93,9 @@ def tiles(room):
     result = []
     for y in range(height):
         for x in range(width):
-            if (x, y) in floor:
+            pillar = next((p for p in room.get('pillars',[]) if p[0]<=x<p[0]+p[2] and p[1]<=y<p[1]+p[3]),None)
+            if (x, y) in floor or pillar:
+                # Pillar art and pawn/navigation blockers are separate placements.
                 result.append((x * 3 + y) % 4)
             else:
                 result.append(border_tile(room['floor'], x, y))
@@ -107,9 +123,8 @@ def entrance_anchors(room):
 
 
 def cliff_art_cells(room):
-    if room['family']!='Cliff':
-        return {}
-    return {(5+x,top+y):y*9+x for top in (4,10) for y in range(3) for x in range(9)}
+    # Legacy helper retained for verification callers; pillars use wall tiles.
+    return {}
 
 
 def door_half_widths(room, direction):
@@ -176,13 +191,14 @@ def validate():
         assert all(point in room['floor'] for point in room['spawn'] + [room['reward']]), name
         assert len(tiles(room)) == width * height, name
         cells = tiles(room)
+        rendered_floor=room['floor'] | set().union(*(rectangle(*p) for p in room.get('pillars',[])))
         anchors = entrance_anchors(room)
         assert anchors[0][0] == anchors[1][0] and anchors[2][1] == anchors[3][1], (name,'skewed minimap axes')
         assert all(anchors[d] == point for d,point in room['doors'].items()), (name,'real doorway moved')
         for y in range(height):
             for x in range(width):
                 index = cells[y * width + x]
-                if (x, y) in walkable:
+                if (x, y) in walkable or (x,y) in rendered_floor:
                     assert 0 <= index <= 3, (name, x, y, 'floor overwritten')
                 elif any((x + dx, y + dy) in room['floor'] for dx in [-1, 0, 1] for dy in [-1, 0, 1]):
                     assert index in [4, 5, 6, 7, 20, 21, 22, 23, 24, 25, 26, 27], (name, x, y, 'border gap')
@@ -202,8 +218,27 @@ def validate():
         for direction, (x, y) in room['doors'].items():
             assert [y == 0, y == height - 1, x == 0, x == width - 1][direction], name
             if room['family'] == 'Corner':
-                assert door_half_widths(room, direction) == (2,2), (name, direction, 'off-centre door')
-    assert all((9, y) not in rooms['Cliff_0']['floor'] for y in [4, 5, 6, 10, 11, 12])
+                assert door_half_widths(room, direction) == (3,3), (name, direction, 'off-centre door')
+    assert all(room['size']==(19,33) for room in rooms.values())
+    for name in ['Spikes_0','Spikes_1']:
+        room=rooms[name]
+        hazard_cells=[]
+        for x,y in room['hazards']:
+            hazard_cells.extend((x+i,y) if room['hazard_axis']==0 else (x,y+i) for i in range(-5,6))
+        assert len(room['hazards'])==6 and len(set(hazard_cells))==66, name
+        assert set(hazard_cells)<=room['floor'] and room['reward'] not in hazard_cells, name
+        safe=(room['floor']|set(room['doors'].values()))-set(hazard_cells)
+        visited={next(iter(room['doors'].values()))};pending=deque(visited)
+        while pending:
+            x,y=pending.popleft()
+            for point in [(x-1,y),(x+1,y),(x,y-1),(x,y+1)]:
+                if point in safe and point not in visited:
+                    visited.add(point);pending.append(point)
+        assert set(room['doors'].values())|{room['reward']}<=visited, name
+    pillar_room=rooms['Cliff_0']
+    assert len(pillar_room['pillars'])==8
+    assert all((x,y) in pillar_room['floor'] for x in range(7,12) for y in range(1,32))
+    assert all((x,y) in pillar_room['floor'] for x in range(1,18) for y in range(14,19))
     print('PASS 9 room orientations, connected floors, door borders, safe spawn/reward positions')
 
 
