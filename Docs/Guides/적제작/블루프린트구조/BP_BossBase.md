@@ -3,6 +3,8 @@
 > 보스 공통 부모(부모 = BP_EnemyBase). 2026-11-10 사용자 붙여넣기 기준. 경로 `/Game/Game/Objects/Characters/Enemies/Blueprints/Base/BP_BossBase`.
 > 변수: bPhase2, Phase2HpRatio(0.6), Phase2GroggyTime(2.0 임시), GroggyFlipbook, SavedFlipbook, GroggyTimer, SummonedActors. 함수: OnPhase2Start(비움, 자식 오버라이드), RegisterSummon, KillSummons.
 
+> **2026-11-16 현재:** 4보스 CDO `bPhase2 = true`, `Phase2HpRatio 0` → Evt_HealthChanged 조건이 성립하지 않아 EnterPhase2·전환 그로기·OnPhase2Start(늑대 포효)가 실행되지 않음(페이즈 없음). 스킬 선택 = FindUsableAttack 오버라이드(오래 안 쓴 것 우선), 잠금 = SkillLocks 1.5, OnAttackRelease 앞 GridStrike/BulletStrike(엑셀 패턴 시트, 현재 지정 없음). 수치·규칙 전체는 Docs/Content/Enemies/Art/ENEMY_SKILL_TABLE.html.
+
 ## EventGraph
 
 ### Event BeginPlay
@@ -58,6 +60,79 @@ N2 IsValid(SavedFlipbook)
     Is Not Valid → N3
 N3 OnPhase2Start
 ```
+
+### Event On Groggy Gauge Depleted (2026-11-14 Claude, setup_boss_groggy.py)
+
+```text
+N1 Event On Groggy Gauge Depleted   (C++는 알림만, 자동 기절 없음)
+    → N2
+N2 Branch  Condition ← IsDead(GetHealthComponent())
+    true → (없음)
+    false → N3
+N3 Branch  Condition ← K2_IsTimerActiveHandle(GroggyTimer)   (2페이즈 그로기 중)
+    true → GetStaggerComponent().ResetGroggyGauge(-1)
+    false → N4
+N4 ApplyCrowdControl(Target=Self, Stun, Duration=GroggyStunTime, bAffectedByTenacity=false)
+    → N5
+N5 K2_SetTimerDelegate(Evt_EndGaugeGroggy, Time=GroggyStunTime) → Set GaugeGroggyTimer
+```
+
+### Evt_EndGaugeGroggy
+
+```text
+N1 Evt_EndGaugeGroggy → GetStaggerComponent().ResetGroggyGauge(-1)   (가득 채우고 잠금 해제)
+```
+
+디테일: StaggerComponent `Use Groggy Gauge` = true(CDO). 게이지 값은 자식 보스 BaseStats(MaxGroggy·GroggyRecoveryDelay·GroggyRecoveryPerSecond).
+
+### 스킬 사용 제한 (2026-11-14 Claude, setup_boss_skill_gate.py)
+
+```text
+변수: SkillIds(Name[]), SkillFirstDelays(Real[]), SkillLocks(Real[])  — 같은 순서의 병렬 배열, 없는 공격 = 기본(제한 없음)
+      CombatWatchTimer(TimerHandle), LockUntil(Real)
+
+PushAttackReady(Id, Cooldown, ReadyAt)
+    T = ReadyAt − Cooldown
+    Branch( NOT Map_Find(LastAttackTimes, Id).found OR T > 찾은 값 ) → Map_Add(LastAttackTimes, Id, T)
+    (FindUsableAttack은 Now − LastAttackTimes[Id] >= Cooldown일 때 사용 → ReadyAt부터 사용 가능)
+
+Event BeginPlay … Bind OnHealthChanged → K2_SetTimerDelegate(Evt_WatchCombat, 0.25, Looping) → Set CombatWatchTimer
+Evt_WatchCombat → IsValid(TargetActor) → ClearAndInvalidateTimer(CombatWatchTimer)
+    → ForEach Attacks: i = Find(SkillIds, AttackId) ≥ 0 → PushAttackReady(AttackId, Cooldown, Now + SkillFirstDelays[i])
+
+OnAttackCleanup (오버라이드, 후딜 끝·취소 때 호출)
+    Parent → IsValidIndex(Attacks, CurrentAttackIndex) → i = Find(SkillIds, 끝난 AttackId) ≥ 0
+    → LockUntil = Now + SkillLocks[i] → ForEach Attacks(스킬만) PushAttackReady(AttackId, Cooldown, LockUntil)
+```
+
+## 사용자 제작 패턴 (2026-11-15 Claude, setup_boss_grid_strike.py / setup_boss_bullet_strike.py)
+
+값은 엑셀 `패턴`·`탄막` 시트 → balance_to_json.py → apply_enemy_balance.py로 각 보스 CDO에 들어감(BP에서 직접 고치지 말 것).
+
+```
+GridStrike (Attack) → bUsed
+    Array_Clear(GridPickList) → ForEach GridSkills: == Attack.AttackId → Array_Add(GridPickList, i)
+    → 비었으면 Return false
+    → 첫 사용이면 GridCenter = GetFloorLocation, bGridCenterSet = true
+    → 무작위 i: Cells = GridCells[i] (81글자) → ForLoop 0..80: d = 글자 숫자 > 0
+        → SpawnActor BP_BossTelegraph(상자, 칸 크기 = GridHalf×2/9, Duration = GridWarn[i] + (d−1)×GridBeat[i])
+        → SpawnActor BP_CoreBlast(같은 칸 중심, Radius = 칸×0.62, Attack) → TrackSpawnedEffect
+    → Return true
+
+BulletStrike (Attack) → bUsed
+    Array_Clear(BulletPatPickList) → ForEach BulletPatSkills: == AttackId → Add → 비었으면 Return false
+    → BulletPatPickId = BulletPatIds[무작위 줄]
+    → ForEach 줄(BulletPatIds == PickId): ForLoop r < BulletPatRepeat
+        → SpawnActor BP_BossBulletWave(Boss = self, Attack, Count, StartAngle = Start + r×Rotate, Spread, Speed, bAim,
+          Delay = Time + r×Gap, MaxDistance = BulletPatRange) → TrackSpawnedEffect
+    → Return true
+
+BP_BossBulletWave: BeginPlay → SetTimer(Evt_Fire, max(Delay, 0.01))
+    Evt_Fire → IsValid(Boss) → 기준 방향 = bAim이면 플레이어 쪽(수평) 아니면 +X
+    → ForLoop k < Count: 각도 = Spread ≥ 359.9면 Start + k×360/Count, 아니면 Start − Spread/2 + Spread×k/(Count−1)
+    → SpawnActor BP_EnemyProjectile(보스 바닥 + Height, Facing, Speed, MaxDistance, Source = Boss, Attack) → DestroyActor
+```
+각 보스 OnAttackRelease: ClearWindupTelegraph → GridStrike → BulletStrike → Branch(OR) → 거짓일 때만 원래 스킬 분기.
 
 ## SummonAround (SummonClass: BP_EnemyBase Class, Count: int, Radius: double)
 

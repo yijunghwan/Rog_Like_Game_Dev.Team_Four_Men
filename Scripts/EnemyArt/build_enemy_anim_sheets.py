@@ -12,6 +12,7 @@ from PIL import Image
 sys.stdout.reconfigure(encoding='utf-8')
 P = Path(__file__).resolve().parents[2]
 SRC = P / 'ArtSource/Characters/Enemies/Ch1'
+SRC_ROOT = P / 'ArtSource/Characters/Enemies'
 OUT = P / 'Saved/EnemyAnimImport'
 
 # enemy -> action -> (source folder, file pattern with {d} and {i}, idle direction map, or 'single' = one row, no direction)
@@ -45,7 +46,34 @@ ENEMIES = {
         'Hit': ('Hit', 'Wolf_Hit_{d}_{i:02}.png', None),
         'Death': ('DeathFall', 'Wolf_DeathFall_{d}_{i:02}.png', None),
     },
+    # boss (2026-11-15, user '늑대 보스 이미지로'): 160x128, feet pivot (80,126); no Hit / Death art yet
+    'WolfLeader': {
+        'Idle': ('Directions', 'WolfLeader_Idle_{d}.png', {'R': 'E', 'L': 'W'}),
+        'Move': ('Move', 'WolfLeader_Move_{d}_{i:02}.png', None),
+        'Run': ('Run', 'WolfLeader_Run_{d}_{i:02}.png', None),
+        'BiteCombo': ('BiteCombo', 'WolfLeader_BiteCombo_{d}_{i:02}.png', None),
+        'ClawCombo': ('ClawCombo', 'WolfLeader_ClawCombo_{d}_{i:02}.png', None),
+        'SlashCast': ('SlashCast', 'WolfLeader_SlashCast_{d}_{i:02}.png', None),
+        'Leap': ('Leap', 'WolfLeader_Leap_{d}_{i:02}.png', None),
+        'LeapP2': ('Leap/Phase2', 'WolfLeader_LeapP2_{d}_{i:02}.png', None),
+        'Roar': ('Roar', 'WolfLeader_Roar_{d}_{i:02}.png', None),
+    },
 }
+PIVOT_DEFAULT = {'WolfLeader': [80, 126]}   # manifests without a pivot (Run, Directions)
+CHAPTER = {}   # enemy -> chapter folder (default Ch1)
+
+# other chapters, idle + walk only for now (2026-11-15, user '다른 몬스터도 기본 상태로 이미지 일단 씌워줘', '걷기랑')
+for _e, _ch, _idle_map, _piv in (('GreenSlime', 'Ch2', {'R': 'E', 'L': 'W'}, [16, 30]), ('OrcWarrior', 'Ch2', None, [24, 62]),
+                                 ('OrcArcher', 'Ch2', None, [24, 62]), ('OrcShaman', 'Ch2', None, [24, 62]),
+                                 ('OrcLord', 'Ch2', None, [48, 126]), ('GolemKnight', 'Ch3', None, [24, 62]),
+                                 ('GolemArcher', 'Ch3', None, [32, 62]), ('GiantGolemKnight', 'Ch3', None, [40, 110]),
+                                 ('PurpleSlime', 'Ch3', {'R': 'E', 'L': 'W'}, [16, 30]), ('Arthur', 'Final', None, [40, 94])):
+    ENEMIES[_e] = {'Idle': ('Directions', _e + '_Idle_{d}.png', _idle_map), 'Move': ('Move', _e + '_Move_{d}_{i:02}.png', None)}
+    CHAPTER[_e] = _ch
+    PIVOT_DEFAULT[_e] = _piv
+ENEMIES['DungeonCore'] = {'Idle': ('Idle', 'DungeonCore_Idle_{i:02}.png', 'single')}   # floats, no walk; one direction
+CHAPTER['DungeonCore'] = 'Ch3'
+PIVOT_DEFAULT['DungeonCore'] = [80, 222]
 
 # playback speed baked into the flipbook (fps x speed). Death: 1.5x -> about 0.67 s (slime 0.76 s)
 SPEED = {'Death': 1.5}
@@ -72,11 +100,14 @@ for enemy, actions in ENEMIES.items():
     out_dir.mkdir(parents=True, exist_ok=True)
     report[enemy] = {}
     for action, (folder, pattern, dirmap) in actions.items():
-        src_dir = SRC / enemy / folder
-        if action == 'Idle':
+        src_dir = SRC_ROOT / CHAPTER.get(enemy, 'Ch1') / enemy / folder
+        if action == 'Idle' and dirmap != 'single':
             ms, pivot = [1000], frame_list(src_dir, 1)[1]
         else:
             ms, pivot = frame_list(src_dir, 1)
+        if enemy in PIVOT_DEFAULT and not json.loads((src_dir / 'Current_Manifest.json').read_text(encoding='utf-8')
+                                                     if (src_dir / 'Current_Manifest.json').exists() else '{}').get('pivot'):
+            pivot = PIVOT_DEFAULT[enemy]
         n = len(ms)
         single = dirmap == 'single'
         rows = [''] if single else ['R', 'L']
@@ -97,8 +128,9 @@ for enemy, actions in ENEMIES.items():
             assert ms_value % 10 == 0, f'{enemy} {action}: {ms_value}ms not multiple of 10'
         report[enemy][action] = {'sheet': sheet_path.name, 'cell': [w, h], 'frames': n,
                                  'frame_ms': ms, 'pivot': pivot, 'rows': rows,
-                                 'loop': action in ('Idle', 'Move'),
-                                 'speed': SPEED_OVERRIDE.get((enemy, action), SPEED.get(action, 1.0))}
+                                 'loop': action in ('Idle', 'Move', 'Run'),
+                                 'speed': SPEED_OVERRIDE.get((enemy, action), SPEED.get(action, 1.0)),
+                                 'chapter': CHAPTER.get(enemy, 'Ch1')}
         print(f'{enemy:14} {action:7} {n:2} frames  {sum(ms):5} ms  x{SPEED_OVERRIDE.get((enemy, action), SPEED.get(action, 1.0))}  -> {sheet_path.name}')
 
 # ---------------------------------------------------------------- attack FX (separate flipbooks, <Enemy>/FX)
