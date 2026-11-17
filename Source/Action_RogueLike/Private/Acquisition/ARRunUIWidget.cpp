@@ -1,4 +1,5 @@
 #include "Acquisition/ARRunUIWidget.h"
+#include "ARRunStatSourceText.h"
 #include "Acquisition/ARRunUIComponent.h"
 #include "Acquisition/ARRunUIStyle.h"
 #include "Acquisition/ARRunPlayerPreview.h"
@@ -114,9 +115,15 @@ void UARRunUIWidget::NativeTick(const FGeometry& G,float Delta)
 		for (const auto& Pair:VitalLabels)
 		{
 			const auto& V=Pair.Key==EARStatType::MaxHealth?Snapshot.Health:Pair.Key==EARStatType::MaxMana?Snapshot.Mana:Snapshot.Stamina;
-			if (Pair.Value) Pair.Value->SetText(FText::FromString(FString::Printf(TEXT("%.0f / %.0f"),V.Current,V.Maximum)));
+			const FText Value=FText::FromString(FString::Printf(TEXT("%.0f / %.0f"),V.Current,V.Maximum));
+			if (Pair.Value && !Pair.Value->GetText().EqualTo(Value)) Pair.Value->SetText(Value);
 		}
 	}
+ if(UsesDesigner()&&bInventory&&SelectedStat.IsSet())
+ {
+  InventoryDetailElapsed+=Delta;
+  if(InventoryDetailElapsed>=.2f){InventoryDetailElapsed=0;if(RefreshDesignerStatDetail())PrepareInventoryLayout();}
+ }
 }
 UTextBlock* UARRunUIWidget::Text(UPanelWidget* Parent,const FText& Value,int32 FontSize)
 {
@@ -136,6 +143,8 @@ FText UARRunUIWidget::StatInfo(EARStatType Type,bool bFull) const
 }
 void UARRunUIWidget::Bind(UButton* B,EARRunUIAction Action,FGuid Id,int32 Revision)
 {
+	for(const auto& Existing:Bindings)if(Existing && Existing->Button==B)
+	{Existing->Action=Action;Existing->Id=Id;Existing->Revision=Revision;return;}
 	auto* Binding=NewObject<UARRunUIActionBinding>(this); Binding->Screen=this; Binding->Button=B; Binding->Action=Action; Binding->Id=Id; Binding->Revision=Revision;
 	Bindings.Add(Binding); B->OnClicked.AddDynamic(Binding,&UARRunUIActionBinding::Invoke);
  if (UsesDesigner()) return;
@@ -216,8 +225,8 @@ void UARRunUIWidget::RefreshInventory()
 			Label(WidgetTree,Style,Left,{7,6},{277,24},N?*N:V->DisplayName,Style?Style->TitleSize:14,ETextJustify::Left,NAME_None,true);
 			auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(); ScrollStyle(Scroll,Style); Place(Left,Scroll,{7,40},{277,172});
 			auto* Content=WidgetTree->ConstructWidget<UVerticalBox>(); Scroll->AddChild(Content);
-			Rich(Content,StatInfo(Type,true));
-			Rich(Content,FText::FromString(FString::Printf(TEXT("<강조>현재 수치 %.2f</>\n\n기본 %.2f\n고정 증가 %.2f\n합산 증가 %.2f%%\n최종 배율 %.3f"),V->Breakdown.FinalValue,V->Breakdown.BaseValue,V->Breakdown.FlatTotal,V->Breakdown.AdditivePercentTotal,V->Breakdown.MultiplicativeProduct)));
+			Rich(Content,FText::FromString(StatInfo(Type,true).ToString()+ARRunStatSourceText(P,Type)));
+			Rich(Content,FText::FromString(FString::Printf(TEXT("<강조>현재 수치 %.2f</>"),V->Breakdown.FinalValue)));
 			ActionAt(Left,{7,220},{110,22},FText::FromString(TEXT("이전 상태 · Esc")),EARRunUIAction::Character);
 		}
 	}
@@ -267,7 +276,7 @@ void UARRunUIWidget::RefreshInventory()
 			auto* ValueLabel=Label(WidgetTree,Style,Row,{155,2},{106,RowHeight-4},FText::FromString(Value),Style?Style->StatSize:10,ETextJustify::Right);
 			NameLabel->SetVisibility(ESlateVisibility::HitTestInvisible); ValueLabel->SetVisibility(ESlateVisibility::HitTestInvisible);
 			if (Type==EARStatType::MaxHealth || Type==EARStatType::MaxMana || Type==EARStatType::MaxStamina) VitalLabels.Add(Type,ValueLabel);
-			UARRunTooltip::Attach(Hit,Style,FText::FromString(Name.ToString()+TEXT("\n")+StatInfo(Type,false).ToString()+FString::Printf(TEXT("\n\n기본 %.2f · 고정 증가 %.2f\n합산 증가 %.2f%% · 최종 배율 %.3f\n최종 %.2f\n좌클릭 · 자세한 설명"),V->Breakdown.BaseValue,V->Breakdown.FlatTotal,V->Breakdown.AdditivePercentTotal,V->Breakdown.MultiplicativeProduct,V->Breakdown.FinalValue)));
+			UARRunTooltip::Attach(Hit,Style,FText::FromString(Name.ToString()+TEXT("\n")+StatInfo(Type,false).ToString()));
 		}
 	}
 	const auto Items=L->GetLoadoutInventory();
@@ -342,10 +351,12 @@ void UARRunUIWidget::Dispatch(EARRunUIAction Action,FGuid Id,int32 Revision)
 	{
 	case EARRunUIAction::Close: Back(); break;
 	case EARRunUIAction::Inventory: ToggleInventory(); break;
-	case EARRunUIAction::Character: SelectedItem.Invalidate(); SelectedStat.Reset(); bDirty=true; break;
-	case EARRunUIAction::SelectItem: SelectedItem=Id; SelectedStat.Reset(); bDirty=true; break;
+	case EARRunUIAction::Character: if(SelectedItem.IsValid()||SelectedStat.IsSet()){SelectedItem.Invalidate();SelectedStat.Reset();bDirty=true;} break;
+	case EARRunUIAction::SelectItem: if(SelectedItem!=Id||SelectedStat.IsSet()){SelectedItem=Id;SelectedStat.Reset();bDirty=true;} break;
 	case EARRunUIAction::SelectStat:
-		if (Revision>=0 && Revision<static_cast<int32>(EARStatType::Count)) { SelectedStat=static_cast<EARStatType>(Revision); SelectedItem.Invalidate(); bDirty=true; } break;
+		if (Revision>=0 && Revision<static_cast<int32>(EARStatType::Count) && (!SelectedStat.IsSet()||static_cast<int32>(SelectedStat.GetValue())!=Revision)) { SelectedStat=static_cast<EARStatType>(Revision); SelectedItem.Invalidate(); bDirty=true; } break;
+ case EARRunUIAction::SelectStatGroup:
+  if(Revision>=-2 && Revision<9 && (Revision!=SelectedStatGroup||SelectedStat.IsSet()||SelectedItem.IsValid())){SelectedStatGroup=Revision;SelectedStat.Reset();SelectedItem.Invalidate();bDirty=true;}break;
 	case EARRunUIAction::ChooseReward:
 		if (Reward) { const auto R=Reward->Choose(Reward->GetSession().SessionId,Id,Revision); ShowResult(R); if (R.IsSuccess()) Connection->ForceClose(); } break;
 	case EARRunUIAction::RerollReward:
@@ -368,6 +379,8 @@ void UARRunUIWidget::Back()
 	if (DiscardItem.IsValid()) { DiscardItem.Invalidate(); bDirty=true; return; }
 	if (SelectedStat.IsSet()) { SelectedStat.Reset(); bDirty=true; return; }
 	if (SelectedItem.IsValid()) { SelectedItem.Invalidate(); bDirty=true; return; }
+ if(bInventory && SelectedStatGroup>=0){SelectedStatGroup=-2;bDirty=true;return;}
+ if(bInventory && SelectedStatGroup==-2){SelectedStatGroup=-1;bDirty=true;return;}
 	if (Facility && BackFacility()) return;
 	if (bInventory && Reward) { bInventory=false; Message=FText::GetEmpty(); bDirty=true; return; }
 	CloseByUser();

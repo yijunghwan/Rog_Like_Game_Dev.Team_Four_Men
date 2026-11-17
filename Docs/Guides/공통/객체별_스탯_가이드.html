@@ -82,7 +82,8 @@ const stats = [
 ['ManaRecoveryPerSecond','초당 MP 회복량','자원·플레이어','MP/초','Mana Component가 매 프레임 자동 재생하는 양입니다.','기본 0. 스태미나와 달리 별도의 MP 회복 지연 스탯은 없습니다.'],
 ['MaxConsumableSlots','최대 소모품 슬롯 수','자원·플레이어','정수','Consumable Component가 관리하는 슬롯의 최대 개수입니다.','최종값은 0 이상으로 제한하고 내림합니다. 소모품 슬롯은 무기·액티브 유물 슬롯과 다릅니다.'],
 ['CooldownReduction','스킬 쿨다운 감소율','자원·플레이어','%','Loadout이 스킬을 시작할 때 DA의 Apply Cooldown Reduction이 켜진 스킬에 반영합니다(기본 켜짐).','기준 쿨타임을 공속 옵션에 따라 계산한 뒤, 켜짐이면 × (1 − 감소율/100), 꺼짐이면 배수 1. 마지막에 최소 쿨타임 보장. 초기 상한 40%. 진행 중 쿨다운·일반 타이머·구르기 자체 쿨다운을 자동 재계산하지 않습니다. 수동 쿨다운 조작은 별개입니다.'],
-['Money','돈','자원·플레이어','float 수치','플레이어 전용 콘텐츠 잔액입니다. 자동 수입·소비·가격 계산·돈 HUD는 없습니다.','기본0. 일반 Apply Stat Modifier의 Permanent Flat으로 기록 없이 기본 잔액을 증감합니다. 기본 잔액 부족 차감은 실패. 적·환경 미지원, 자동 세이브 없음. 저장 번호47.']
+['Money','돈','자원·플레이어','float 수치','플레이어 전용 콘텐츠 잔액입니다. 자동 수입·소비·가격 계산·돈 HUD는 없습니다.','기본0. 일반 Apply Stat Modifier의 Permanent Flat으로 기록 없이 기본 잔액을 증감합니다. 기본 잔액 부족 차감은 실패. 적·환경 미지원, 자동 세이브 없음. 저장 번호47.'],
+['MaxPassiveRelicCount','최대 패시브 유물 수','자원·플레이어','정수','보유할 수 있는 패시브 유물의 최대 개수입니다.','플레이어 기본3. 최종값 최소0·소수점 내림, 7개 초과 가능. 감소해도 기존 유물은 유지하고 새 획득만 차단합니다. 일반 Apply Stat Modifier 지원. 층 변경 완료 이벤트를 받는 BP_RoomManager의 패시브칸_층변경처리에서 Permanent Flat으로 +N(기본2). 첫 층·같은 층 중복 알림·중간방은 증가하지 않습니다. 저장 번호54.']
 ];
 const defaults={MaxHealth:100,MoveSpeed:600,AttackSpeed:100,CriticalDamage:150,MaxStamina:100,StaminaRecoveryPerSecond:20,StaminaRecoveryDelay:1,RollStaminaCost:20,RollDistance:350,RollEvasionDuration:0.25,MaxMana:100,MaxConsumableSlots:3};
 const contentKeys=new Set(['RecoveryPower','AttackSpeed','Range','Luck','Money']);

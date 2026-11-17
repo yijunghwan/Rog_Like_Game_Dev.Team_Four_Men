@@ -181,7 +181,6 @@ FARRunMapView UARRunUIComponent::GetMiniMap() const
 }
 void UARRunUIComponent::FloorChanged(int32 Number,UARMapFloorDefinition* Floor)
 {
-	if (Player()) Player()->GetAcquisitionComponent()->ApplyFloorCapacity(Number);
 	ForceClose(); OnRefresh.Broadcast();
 }
 TArray<FGuid> UARRunUIComponent::GetPassiveOrder()
