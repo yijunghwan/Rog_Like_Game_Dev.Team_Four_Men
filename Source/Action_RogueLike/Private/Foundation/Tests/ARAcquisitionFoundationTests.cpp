@@ -65,7 +65,7 @@ bool FARPassiveCapacityTest::RunTest(const FString& Parameters)
 {
 	using namespace ARAcquisitionTests;
 	FScope S; auto* P = S.Player; auto* L = P->GetLoadoutComponent();
-	TestEqual(TEXT("Legacy player defaults to unlimited"), P->GetMaxPassiveRelicCount(), -1);
+	TestEqual(TEXT("Player defaults to three passive slots"), P->GetMaxPassiveRelicCount(), 3);
 	TestFalse(TEXT("Invalid capacity rejected"), P->SetMaxPassiveRelicCount(-2));
 	TestTrue(TEXT("Limit can exceed seven"), P->SetMaxPassiveRelicCount(12));
 	for (int32 I = 0; I < 12; ++I) TestNotNull(TEXT("Acquire up to configured limit"), Acquire(P, Definition(I + 1)));
@@ -77,8 +77,22 @@ bool FARPassiveCapacityTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Lowering does not destroy owned relics"), L->GetPassiveRelicCount(), 20);
 	TestEqual(TEXT("Lowered limit blocks new acquisitions"), L->BeginLoadoutAcquisition(Definition(21)).Status.Result, EARRequestResult::SlotFull);
 	TestNotNull(TEXT("Active slots are independent"), Acquire(P, Definition(22, ARGameplayTags::Item_Type_ActiveRelic)));
-	P->SetMaxPassiveRelicCount(-1);
-	TestNotNull(TEXT("Explicit unlimited retains legacy behavior"), Acquire(P, Definition(23)));
+	TestFalse(TEXT("Negative legacy sentinel is no longer a stat capacity"), P->SetMaxPassiveRelicCount(-1));
+	FARStatModifierSpec Bonus; Bonus.StatType=EARStatType::MaxPassiveRelicCount; Bonus.Value=30; Bonus.Duration=-1;
+	bool bCapacityBonusSuccess=false;
+	const auto Handle=P->GetStatsComponent()->AddStatModifier(Bonus,bCapacityBonusSuccess);
+	TestTrue(TEXT("Capacity supports ordinary stat modifiers"),bCapacityBonusSuccess);
+	TestEqual(TEXT("Normal stat modifier expands capacity"),P->GetMaxPassiveRelicCount(),33);
+	TestNotNull(TEXT("Expanded stat permits another passive"), Acquire(P, Definition(23)));
+	P->GetStatsComponent()->RemoveStatModifier(Handle);
+	TestEqual(TEXT("Removing capacity bonus preserves owned passives"),L->GetPassiveRelicCount(),21);
+	TestEqual(TEXT("Capacity returns to the base stat"),P->GetMaxPassiveRelicCount(),3);
+	P->GetStatsComponent()->ApplyPermanentFlat(EARStatType::MaxPassiveRelicCount,2);
+	TestEqual(TEXT("Permanent flat advances base capacity"),P->GetMaxPassiveRelicCount(),5);
+	P->GetStatsComponent()->SetBaseStat(EARStatType::MaxPassiveRelicCount,7.9f);
+	TestEqual(TEXT("Capacity floors fractional values"),P->GetMaxPassiveRelicCount(),7);
+	P->GetStatsComponent()->SetBaseStat(EARStatType::MaxPassiveRelicCount,-2);
+	TestEqual(TEXT("Negative capacity clamps to zero"),P->GetMaxPassiveRelicCount(),0);
 	return true;
 }
 

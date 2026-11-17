@@ -43,12 +43,6 @@ FARAcquisitionResult UARAcquisitionComponent::Finish(FGuid Id, const FString& Ke
 	if (R.IsSuccess() && R.Message.IsEmpty()) R.Message = FText::FromString(TEXT("처리가 완료되었습니다."));
 	Receipts.Add(Id, FReceipt{Key,R}); LastResult = R; OnAcquisitionFinished.Broadcast(R); return R;
 }
-bool UARAcquisitionComponent::ApplyFloorCapacity(int32 Floor)
-{
-	if (!bUseFloorCapacities || Floor < 1 || !FloorCapacities.IsValidIndex(Floor-1) || !Player()) return false;
-	return Player()->SetMaxPassiveRelicCount(FloorCapacities[Floor-1]);
-}
-
 FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedReward& Reward, int32 Price, FGuid RequestId)
 {
 	const auto& Spec = Reward.Stat.Modifier;

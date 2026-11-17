@@ -32,9 +32,6 @@ public:
 	UFUNCTION(BlueprintPure, Category="획득|조회", meta=(DisplayName="현재 보유 골드")) double GetMoney() const;
 	UFUNCTION(BlueprintPure, Category="획득|조회", meta=(DisplayName="거래 처리 중")) bool IsProcessing() const { return bProcessing; }
 	UFUNCTION(BlueprintPure, Category="획득|조회", meta=(DisplayName="최근 거래 결과")) FARAcquisitionResult GetLastResult() const { return LastResult; }
-	UFUNCTION(BlueprintCallable, Category="유물|보유 한도", meta=(DisplayName="층별 패시브 한도 적용")) bool ApplyFloorCapacity(UPARAM(DisplayName="현재 층") int32 Floor);
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="유물|보유 한도", meta=(DisplayName="층별 한도 사용")) bool bUseFloorCapacities = false;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="유물|보유 한도", meta=(DisplayName="층별 최대 패시브 수", EditCondition="bUseFloorCapacities", ToolTip="첫 항목이1층입니다. 미설정 층은 현재 값을 유지합니다.7개 초과도 지원합니다.")) TArray<int32> FloorCapacities = {3,5,7};
 	UPROPERTY(BlueprintAssignable, Category="획득|이벤트", meta=(DisplayName="거래 처리 완료")) FARAcquisitionFinished OnAcquisitionFinished;
 private:
 	struct FReceipt { FString Key; FARAcquisitionResult Result; };
