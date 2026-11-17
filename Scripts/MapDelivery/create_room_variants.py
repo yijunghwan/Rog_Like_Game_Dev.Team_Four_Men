@@ -106,7 +106,7 @@ def tidy(bp):
                   PaintVariantTerrain='방 바닥·벽·빈 공간 그리기', DrawVariantDoor='연결 방향의 문 타일',
                   AdvanceSpikes='게임 시간에 따른 3초 주기', UpdateSpikes='예고 → 활성 피해 → 휴식',
                   PresentSpikePhase='같은 게임 시간으로 가시 11칸 표시', PresentSpikeTile='한 칸의 방향·프레임 고정',
-                  PaintCliffArt='9×3m 절벽 두 곳의 도트 배치')
+                  PaintCliffArt='이전 절벽 아트 호환 함수 · 기둥은 벽 타일 사용')
     for graph in B.list_graphs(bp):
         editor = u.BlueprintGraphEditor.get_graph_editor(graph)
         for comment in list(editor.list_comment_nodes()):
@@ -354,7 +354,7 @@ if MODE == 'Trap':
         cone.set_visibility(False)
         visual = component(bp, 'SpikeVisual'+str(index), u.PaperFlipbookComponent)
         visual.set_editor_property('relative_location', u.Vector(index*100-500,0,4))
-        visual.set_flipbook(u.load_asset(ROOT+'/Art/TrapCliff/FB_FloorSpikes_Cycle'))
+        visual.set_flipbook(u.load_asset(ROOT+'/Art/Spikes3x3/FB_FloorSpikes_Cycle'))
         visual.set_looping(False)
         visual.stop()
         visual.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
@@ -458,7 +458,7 @@ if MODE == 'Trap':
 if MODE == 'Rooms':
     validate()
     for name, room in layouts().items():
-        if '-CliffArtOnly' in COMMAND and room['family']!='Cliff':
+        if ('-CliffArtOnly' in COMMAND or '-PillarsOnly' in COMMAND) and room['family']!='Cliff':
             continue
         bp = child(ROOT + '/BP_Room_' + name, B.generated_class(u.load_asset(BASE)))
         default = u.get_default_object(B.generated_class(bp))
@@ -473,31 +473,25 @@ if MODE == 'Rooms':
             default.set_editor_property(key, value)
         finish(bp)
         if room['family']=='Cliff':
-            if not B.find_graph(bp,'PaintCliffArt'):
-                declare(bp,'PaintCliffArt')
-            compile_bp(bp)
-            graph=Graph(bp,'PaintCliffArt')
-            index,completed=loop(graph,54)
-            art_index=graph.math('Percent_IntInt',A=index,B=27)
-            x=graph.math('Add_IntInt',A=5,B=graph.math('Percent_IntInt',A=art_index,B=9))
-            row=graph.math('Divide_IntInt',A=art_index,B=9)
-            y=graph.math('Add_IntInt',A=graph.math('Add_IntInt',A=4,B=row),B=graph.math('Multiply_IntInt',A=6,B=graph.math('Divide_IntInt',A=index,B=27)))
-            tile=V(graph.call('/Script/Paper2D.TileMapBlueprintLibrary.MakeTile',TileIndex=art_index,TileSet=u.load_asset(ROOT+'/Art/TrapCliff/TS_Cliff32')))
-            graph.engine('PaperTileMapComponent.SetTile',self=graph.get('TileMap'),X=x,Y=y,Layer=0,NewValue=tile)
-            graph.at(completed)
-            graph.engine('PaperTileMapComponent.RebuildCollision',self=graph.get('TileMap'))
-            graph.call('/Game/Game/Maps/Rooms/BP_RoomBase_XY.BP_RoomBase_XY_C.UpdateRoomOcclusion')
-            graph.result()
-            graph=override(bp,'GenerateRoomTiles',True)
-            graph.own('PaintCliffArt')
-            graph.result()
+            # Remove the old pit painter; the inherited terrain pass draws pillars.
+            for obsolete in ['GenerateRoomTiles','PaintCliffArt']:
+                old=B.find_graph(bp,obsolete)
+                if old:B.remove_graph(bp,old)
             finish(bp)
         if '-CliffArtOnly' in COMMAND:
             continue
         layout = child(ROOT + '/BP_Layout_' + name, u.ARMapLayoutActor)
+        # A smaller rectangle list must not leave old blocking components active.
+        for handle in SUB.k2_gather_subobject_data_for_blueprint(layout):
+            data=SUBLIB.get_data(handle)
+            if str(SUBLIB.get_variable_name(data)).startswith('BlockedArea'):
+                old=SUBLIB.get_object_for_blueprint(data,layout)
+                old.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+                old.set_editor_property('can_ever_affect_navigation',False)
         for index, (x0, y0, x1, y1) in enumerate(blocked_rectangles(room)):
             blocker = component(layout, 'BlockedArea' + str(index).zfill(2), u.BoxComponent)
-            blocker.set_editor_property('relative_location', u.Vector(*world_point(room, ((x0 + x1 - 1) / 2, (y0 + y1 - 1) / 2), 200)))
+            origin = u.Vector(*world_point(room, ((x0 + x1 - 1) / 2, (y0 + y1 - 1) / 2), 200))
+            blocker.set_editor_property('relative_location', origin)
             blocker.set_editor_property('box_extent', u.Vector((x1 - x0) * 50, (y1 - y0) * 50, 250))
             blocker.set_collision_enabled(u.CollisionEnabled.QUERY_AND_PHYSICS)
             blocker.set_collision_response_to_all_channels(u.CollisionResponseType.ECR_IGNORE)
@@ -521,7 +515,7 @@ if MODE == 'Rooms':
                 placement.set_editor_property('actor_class', hazard_class)
                 placement.set_editor_property('role', u.ARMapActorRole.ENVIRONMENT)
                 placement.set_editor_property('relative_location', u.Vector(*world_point(room, point, 0)))
-                placement.set_editor_property('relative_rotation', u.Rotator(0, 90 * room['hazard_axis'], 0))
+                placement.set_editor_property('relative_rotation', u.Rotator(pitch=0, yaw=90 * room['hazard_axis'], roll=0))
         finish(layout)
         path = ROOT + '/DA_Room_' + name
         source = '/Game/Game/Maps/Data/Rooms/DA_Room_' + ('Trap' if room['family'] == 'Spikes' else 'Normal') + '_01'

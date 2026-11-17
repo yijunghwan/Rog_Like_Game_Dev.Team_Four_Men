@@ -1,5 +1,10 @@
 # 유물 콘텐츠 구현·검증
 
+## N002 사망 대상 참조 수정 — 2026-11-14
+
+저장된 N002 BP와 `create_effect_relic_batch.py`에서 처치 후 Actor 위치 조회를 사망 전 스냅샷으로 전환했다. 반경·벽 판정·연출 중심이 같은 저장 위치를 사용하며 효과 수치는 유지한다. 패치/재로딩 도구는 `fix_relic_n002_snapshot.py`(`--apply`만 저장), 실제 회귀 시험은 `test_relic_n002_snapshot_pie.py`다. 새 프로세스 컴파일·카탈로그 및 임시 PIE96개 성공, N002 외6685개 게임/Source/Config 파일 보존. [진단·검증 상세](../../Docs/Content/Relics/N002_DEAD_TARGET_DIAGNOSIS_KO.md).
+
+
 상세 참고서: [구현 유물 132종 HTML](../../Docs/Guides/아이템제작/구현유물_132종_상세설명.html). 132종 효과·예외·비용·쿨다운·연결 연출·에셋 경로·직접 시험과12세트24단계를 설명한다. 기존 가이드 메인 페이지의 아이템 목록에서도 연다. 번호/이름/내용 검색·티어/타입/세트 필터·전체 펼치기·인쇄를 지원한다.
 
 문서 생성은 `generate_relic_content_guide.py`, 저장 DA/BP에서 읽은 문서용 데이터는 `relic_guide_snapshot.json`이다. 변경 뒤 Unreal Python commandlet로 생성기의 `--snapshot`을 실행하고 일반 Python으로 HTML을 생성한다. `--check`는 포함 수·구조·현행 파일 SHA·생성 결과를 검증한다. snapshot은 에셋을 저장/컴파일하지 않는다. ArtSource 원본 이미지/프레임은 문서에 넣지 않는다.

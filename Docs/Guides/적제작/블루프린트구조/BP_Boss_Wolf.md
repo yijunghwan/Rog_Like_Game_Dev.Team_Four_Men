@@ -3,6 +3,20 @@
 > 늑대 우두머리(1층 보스, 부모 = BP_BossBase). 경로 `/Game/Game/Objects/Characters/Enemies/Blueprints/Ch1/BP_Boss_Wolf`.
 > 2026-11-10 사용자 붙여넣기 기준으로 함수별 기록. 투사체 `BP_WolfSlash`(부모 BP_EnemyProjectile, 경로 `Blueprints/Base/BP_WolfSlash`, 충돌 구체만 크게 = 폭 1.5m 목표).
 
+
+## 2026-11-16 현재 구조 요약 (아래 함수별 기록은 11-10 붙여넣기 기준이라 이 요약이 우선)
+
+| 공격 | 선딜(OnAttackWindupStart) | 발동(OnAttackRelease) | 반복·연결 |
+|---|---|---|---|
+| Bite (기본) | WolfSkillAnim → 부채꼴 전조 | StartCombo(ComboHitsP2 5) + 전진 | — |
+| Dash | Run 그림 → 조준선 | StartDash(Pawn 충돌 무시) → Evt_DashSlash 타이머 | StopDash → 멈춤 DashPause + 조준선 → 다음 돌진(DashChainCount 4), 끝 → Evt_ArmChainEnd → Evt_ChainEnd |
+| Leap | LeapP2 그림 → PrepareLeap 착지 원 | StartLeap | LandLeap → 고리 시작(Evt_LeapRing) → LeapRepeatsP2 3까지 Evt_LeapAgain/Prep/Go |
+| GroundSlam | ClawCombo 그림 → 원 전조(SlamHitRadius) | CastGroundSlam → SlamCenter → Evt_GroundSlam | 원 피해 + FireShockwave ×ShockwaveCount, SlamHits 2 |
+| Roar | Roar 그림 | Branch(Roar) → CastRoar(버프 + SummonAround) | — |
+| (패시브) | — | Evt_Bleed: RandomBoolWithWeight(BleedChance) | — |
+
+ClawFrenzy·CastClawFrenzy·Evt_Frenzy는 그래프에 남아 있지만 공격 목록에 없어 쓰이지 않는다. 그로기 취소 목록: Evt_GroundSlam, Evt_Frenzy, Evt_LeapAgain/Prep/Go, Evt_LeapRing, Evt_DashSlash.
+
 ## FireSlash (Attack, AngleOffset)
 
 `BP_EnemyBase.FireProjectile` 복사본. 생성 클래스만 `BP_WolfSlash`로 바꾸고, Facing을 AngleOffset만큼 Z축 회전.
