@@ -26,14 +26,14 @@ import unreal as u  # noqa: E402
 bb.TAG[0] = '[GroggyCancel]'
 P = Path(u.Paths.project_dir()).resolve()
 CANCEL = {
-    'Ch1/BP_Boss_Wolf': ['Evt_GroundSlam', 'Evt_Frenzy', 'Evt_LeapAgain', 'Evt_LeapPrep', 'Evt_LeapGo'],
+    'Ch1/BP_Boss_Wolf': ['Evt_GroundSlam', 'Evt_Frenzy', 'Evt_LeapAgain', 'Evt_LeapPrep', 'Evt_LeapGo', 'Evt_LeapRing', 'Evt_DashSlash'],
     'Ch2/BP_Boss_OrkLord': ['Evt_FireVolley', 'Evt_LightningAgain', 'Evt_LightningPrep', 'Evt_LightningStrike',
                             'Evt_EarthAgain', 'Evt_EarthPrep', 'Evt_EarthStrike'],
     'Ch3/BP_Boss_DungeonCore': ['Evt_ConcRing', 'Evt_SpiralShot', 'Evt_ZoneWave', 'Evt_ZoneHit', 'Evt_ConvergeWave', 'Evt_RadialWave',
                                 'Evt_OrbAgain', 'Evt_OrbFire'],
     'Final/BP_Boss_Arthur': ['Evt_AfterImage', 'Evt_Backstab', 'Evt_CrescentVolley', 'Evt_FeatherAim', 'Evt_FeatherFire',
                              'Evt_RainWave', 'Evt_FlurryBurst', 'Evt_FlurryLunge', 'Evt_FlurryHit', 'Evt_SlashLine',
-                             'Evt_SpikeStart', 'Evt_SpikeMark', 'Evt_SpikeHit', 'Evt_SlashRound', 'Evt_BackstabAgain'],
+                             'Evt_SpikeStart', 'Evt_SpikeMark', 'Evt_SpikeHit', 'Evt_SlashRound', 'Evt_BackstabAgain', 'Evt_BlinkSlashHit'],
 }
 bk = P / ('Saved/GroggyCancelBackup_' + time.strftime('%Y%m%d_%H%M%S'))
 bk.mkdir(parents=True, exist_ok=True)

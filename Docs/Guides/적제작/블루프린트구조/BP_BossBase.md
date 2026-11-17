@@ -3,6 +3,8 @@
 > 보스 공통 부모(부모 = BP_EnemyBase). 2026-11-10 사용자 붙여넣기 기준. 경로 `/Game/Game/Objects/Characters/Enemies/Blueprints/Base/BP_BossBase`.
 > 변수: bPhase2, Phase2HpRatio(0.6), Phase2GroggyTime(2.0 임시), GroggyFlipbook, SavedFlipbook, GroggyTimer, SummonedActors. 함수: OnPhase2Start(비움, 자식 오버라이드), RegisterSummon, KillSummons.
 
+> **2026-11-16 현재:** 4보스 CDO `bPhase2 = true`, `Phase2HpRatio 0` → Evt_HealthChanged 조건이 성립하지 않아 EnterPhase2·전환 그로기·OnPhase2Start(늑대 포효)가 실행되지 않음(페이즈 없음). 스킬 선택 = FindUsableAttack 오버라이드(오래 안 쓴 것 우선), 잠금 = SkillLocks 1.5, OnAttackRelease 앞 GridStrike/BulletStrike(엑셀 패턴 시트, 현재 지정 없음). 수치·규칙 전체는 Docs/Content/Enemies/Art/ENEMY_SKILL_TABLE.html.
+
 ## EventGraph
 
 ### Event BeginPlay
