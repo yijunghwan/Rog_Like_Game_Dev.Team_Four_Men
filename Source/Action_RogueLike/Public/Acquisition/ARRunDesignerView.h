@@ -21,4 +21,5 @@ namespace ARRunDesigner
  ACTION_ROGUELIKE_API void Text(UUserWidget* View,FName Name,const FText& Value);
  ACTION_ROGUELIKE_API void Image(UUserWidget* View,FName Name,UTexture2D* Texture);
  ACTION_ROGUELIKE_API void Show(UUserWidget* View,FName Name,bool bShow);
+ ACTION_ROGUELIKE_API void LeadingIcon(UUserWidget* View,FName Label,FName Icon);
 }

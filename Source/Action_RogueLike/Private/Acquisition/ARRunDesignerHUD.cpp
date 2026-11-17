@@ -9,6 +9,11 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/ProgressBar.h"
 #include "Components/Image.h"
+#include "Components/TextBlock.h"
+#include "EnhancedPlayerInput.h"
+#include "EnhancedActionKeyMapping.h"
+#include "GameFramework/PlayerController.h"
+#include "UObject/UnrealType.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Core/ARGameplayTags.h"
@@ -32,39 +37,112 @@ void UARRunHUDWidget::RefreshDesignerHUD()
 {
  using namespace ARRunDesigner;auto* P=Cast<AARPlayerCharacter>(GetOwningPlayerPawn());if(!P||!P->GetUIManagerComponent())return;
  SetRenderOpacity(P->GetUIManagerComponent()->IsScreenOpen()?0:1);const auto Data=P->GetUIManagerComponent()->GetHUDSnapshot();auto* UI=P->FindComponentByClass<UARRunUIComponent>();DesignerLiveCells.Reset();
- Text(this,TEXT("RunFloor"),DesignerHUDText(FString::Printf(TEXT("%d층 · 골드"),UI?UI->GetFloorNumber():0)));Text(this,TEXT("RunMoney"),FText::AsNumber(FMath::RoundToInt64(P->GetAcquisitionComponent()->GetMoney())));
+ const bool Compact=Find(this,TEXT("CompactBackdrop"))!=nullptr;
+ if(Compact)
+ {
+  const FARHUDResourceValue Resources[]={Data.Health,Data.Mana,Data.Stamina};
+  const TCHAR* Prefix[]={TEXT("Health"),TEXT("Mana"),TEXT("Stamina")};
+  for(int32 I=0;I<3;++I)
+  {
+   const float Width=FMath::Clamp(Resources[I].Maximum*.01f*Style->ResourceReferenceWidth,Style->ResourceMinimumWidth,FMath::Max(Style->ResourceMinimumWidth,Style->ResourceMaximumWidth));
+   // Only the width depends on stats. Keep the author's Designer position and height.
+   auto Rect=[&](const TCHAR* S,FVector2D,FVector2D Size){if(auto* W=Find(this,FName(*(FString(Prefix[I])+S))))if(auto* Slot=Cast<UCanvasPanelSlot>(W->Slot))Slot->SetSize({Size.X,Slot->GetSize().Y});};
+   const float Y=12+I*18;Rect(TEXT("Frame"),{32,Y},{Width+2,11});Rect(TEXT("Track"),{33,Y+1},{Width,9});Rect(TEXT("Layers"),{33,Y+1},{Width,9});Rect(TEXT("Value"),{33,Y-1},{Width,12});
+  }
+ }
+ Text(this,TEXT("RunFloor"),DesignerHUDText(FString::Printf(TEXT("%d층"),UI?UI->GetFloorNumber():0)));Text(this,TEXT("RunMoney"),FText::AsNumber(FMath::RoundToInt64(P->GetAcquisitionComponent()->GetMoney())));
  const FARHUDResourceValue Values[]={Data.Health,Data.Mana,Data.Stamina};const TCHAR* Names[]={TEXT("HealthValue"),TEXT("ManaValue"),TEXT("StaminaValue")};for(int32 I=0;I<3;++I)Text(this,Names[I],DesignerHUDText(FString::Printf(TEXT("%.0f/%.0f"),Values[I].Current,Values[I].Maximum)));Text(this,TEXT("ShieldValue"),DesignerHUDText(Data.Shield>0?FString::Printf(TEXT("+%.0f"),Data.Shield):FString()));
- TArray<FARRegisteredSkillUIData> Main,Resource;for(const auto& S:Data.Skills){const auto* D=S.SourceDefinition.Get();if(S.InputTag==ARGameplayTags::Input_Skill_Primary||(D&&D->RunHUDHiddenSkills.Contains(S.SkillId)))continue;(D&&D->RunHUDResourceSkills.Contains(S.SkillId)?Resource:Main).Add(S);}
+ TArray<FARRegisteredSkillUIData> Main,Resource;for(const auto& S:Data.Skills){const auto* D=S.SourceDefinition.Get();if(S.InputTag==ARGameplayTags::Input_Skill_Primary||(D&&D->RunHUDHiddenSkills.Contains(S.SkillId)))continue;(!Compact&&D&&D->RunHUDResourceSkills.Contains(S.SkillId)?Resource:Main).Add(S);}
  Main.StableSort([](const auto& A,const auto& B){if((A.ActiveRelicSlot>0)!=(B.ActiveRelicSlot>0))return A.ActiveRelicSlot==0;return A.ActiveRelicSlot!=B.ActiveRelicSlot?A.ActiveRelicSlot<B.ActiveRelicSlot:A.HUDSortOrder<B.HUDSortOrder;});
- TMap<FName,UUserWidget*> SkillViews; TArray<FString> MainOrder,ResourceOrder,CounterOrder,PopupOrder,EffectOrder;
+ TMap<FName,UUserWidget*> SkillViews; TArray<FString> MainOrder,ActiveOrder,ResourceOrder,CounterOrder,PopupOrder,EffectOrder;
+ int32 WeaponIndex=0,ActiveIndex=0;
  for(bool R:{false,true})for(const auto& S:R?Resource:Main)
  {
-  const FString CellId=TEXT("skill:")+S.RegisteredHandle.Id.ToString();(R?ResourceOrder:MainOrder).Add(CellId);
-  auto* V=DesignerCell(CellId,R?TEXT("hud.resource.skill"):TEXT("hud.skill"),R?TEXT("ResourceSkillStrip"):TEXT("SkillStrip"));if(!V)continue;
+  const FString CellId=TEXT("skill:")+S.RegisteredHandle.Id.ToString();const bool Active=Compact&&S.ActiveRelicSlot>0; (R?ResourceOrder:Active?ActiveOrder:MainOrder).Add(CellId);
+  auto* V=DesignerCell(CellId,Compact?TEXT("compact.skill"):R?TEXT("hud.resource.skill"):TEXT("hud.skill"),R?TEXT("ResourceSkillStrip"):Active?TEXT("ActiveSkillStrip"):TEXT("SkillStrip"));if(!V)continue;
   FString Input=S.ActiveRelicSlot?(S.ActiveRelicSlot==1?TEXT("E"):TEXT("R")):S.InputTag.GetTagName().ToString();int32 Dot;if(Input.FindLastChar('.',Dot))Input=Input.Mid(Dot+1);if(Input==TEXT("MouseRight"))Input=TEXT("RMB");
   Image(V,TEXT("Icon"),S.Icon.LoadSynchronous());Text(V,TEXT("Input"),DesignerHUDText(Input));Text(V,TEXT("Cooldown"),DesignerHUDText(S.CooldownRemaining>0?DesignerHUDSeconds(S.CooldownRemaining):FString()));Show(V,TEXT("CooldownMask"),S.CooldownRemaining>0);Show(V,TEXT("Charges"),false);Show(V,TEXT("Recharge"),false);SkillViews.Add(S.SkillId,V);
+  if(Compact)
+  {
+   FName InputArt;
+   const FString InputName=S.InputTag.GetTagName().ToString();
+   FKey PhysicalKey;
+   // The shared Shift tag does not identify a side. Read the existing reflected
+   // binding and actual active mappings without changing player/input systems.
+   if(const auto* Property=FindFProperty<FArrayProperty>(P->GetClass(),TEXT("SkillInputBindings")))
+   if(const auto* Bindings=Property->ContainerPtrToValuePtr<TArray<FARSkillInputBinding>>(P))
+   if(const auto* Binding=Bindings->FindByPredicate([&](const auto& B){return B.InputTag==S.InputTag;}))
+   if(auto* PC=GetOwningPlayer())if(auto* Enhanced=Cast<UEnhancedPlayerInput>(PC->PlayerInput))
+    for(const auto& Mapping:Enhanced->GetEnhancedActionMappingsView())if(Mapping.Action==Binding->InputAction){PhysicalKey=Mapping.Key;break;}
+   if(PhysicalKey==EKeys::LeftMouseButton||InputName.EndsWith(TEXT("MouseLeft")))InputArt=TEXT("input.mouse.left");
+   else if(PhysicalKey==EKeys::RightMouseButton||InputName.EndsWith(TEXT("MouseRight")))InputArt=TEXT("input.mouse.right");
+   else if(PhysicalKey==EKeys::LeftShift||InputName.EndsWith(TEXT("LeftShift")))InputArt=TEXT("input.shift.left");
+   else if(PhysicalKey==EKeys::RightShift||InputName.EndsWith(TEXT("RightShift")))InputArt=TEXT("input.shift.right");
+   auto* Glyph=Style->Images.FindRef(InputArt).Get();Image(V,TEXT("InputIcon"),Glyph);
+   Show(V,TEXT("Input"),Glyph==nullptr);
+   const bool Shift=InputArt==TEXT("input.shift.left")||InputArt==TEXT("input.shift.right");
+   Text(V,TEXT("ShiftSide"),DesignerHUDText(InputArt==TEXT("input.shift.right")?TEXT("R"):TEXT("L")));
+   Show(V,TEXT("ShiftSide"),Shift);
+   if(auto* Side=Cast<UTextBlock>(Find(V,TEXT("ShiftSide"))))if(auto* KeyLabel=Cast<UTextBlock>(Find(V,TEXT("Input"))))
+   {Side->SetFont(KeyLabel->GetFont());Side->SetColorAndOpacity(KeyLabel->GetColorAndOpacity());}
+   if(!R)DesignerHUDPosition(V,{24.f*(Active?ActiveIndex++:WeaponIndex++),0},{20,29});
+   if(auto* Icon=Cast<UImage>(Find(V,TEXT("Icon")))){Icon->SetIsEnabled(S.CooldownRemaining<=0);Icon->SetColorAndOpacity(S.CooldownRemaining>0?FLinearColor(.55f,.55f,.55f,1):FLinearColor::White);}
+   if(auto* Mask=Cast<UProgressBar>(Find(V,TEXT("CooldownMask")))){Mask->SetBarFillType(EProgressBarFillType::BottomToTop);Mask->SetPercent(S.CooldownTotal>0?S.CooldownRemaining/S.CooldownTotal:0);}
+  }
   FString Cost;if(S.ResourceCost.Mana>0)Cost=FString::Printf(TEXT("마나 %.0f"),S.ResourceCost.Mana);if(S.ResourceCost.Stamina>0)Cost+=(Cost.IsEmpty()?FString():TEXT(" · "))+FString::Printf(TEXT("스태미나 %.0f"),S.ResourceCost.Stamina);
   UARRunTooltip::Attach(V,Style,DesignerHUDText(S.DisplayName.ToString()+TEXT("\n")+Cost+TEXT("\n")+S.Description.ToString()));
  }
- const auto* Definition=Data.bHasEquippedWeapon?Data.EquippedWeapon.Definition.Get():nullptr;int32 Counters=0,Popups=0;
+ const auto* Definition=Data.bHasEquippedWeapon?Data.EquippedWeapon.Definition.Get():nullptr;int32 Counters=0,Popups=0;FString CompactResources;
  if(Definition)for(const auto& S:Data.EquippedWeapon.UIStates)
  {
   const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& X){return X.StateId==S.StateId;});if(!D||D->Placement==EARItemUIStatePlacement::Details||(D->bHUDHideWhenZero&&S.CurrentValue<=0))continue;
   auto* Skill=SkillViews.FindRef(D->HUDSkillId);const float Ratio=S.MaximumValue>0?S.CurrentValue/S.MaximumValue:0;
   if(!D->bHUDTimeSeconds&&!D->HUDSkillId.IsNone()&&S.MaximumValue>0&&S.MaximumValue<=6&&Skill)
   {Show(Skill,TEXT("Charges"),true);for(int32 I=0;I<6;++I){auto N=FName(*FString::Printf(TEXT("Charge%d"),I));Show(Skill,N,I<FMath::RoundToInt(S.MaximumValue));if(auto* Dot=Cast<UImage>(Find(Skill,N)))Dot->SetColorAndOpacity(I<S.CurrentValue?FLinearColor(FColor(227,201,133)):FLinearColor(FColor(72,75,80)));}continue;}
-  if(D->HUDLine==0&&D->bHUDTimeSeconds&&!D->HUDSkillId.IsNone()&&Skill){Show(Skill,TEXT("Recharge"),S.CurrentValue>0);DesignerHUDProgress(Skill,TEXT("Recharge"),1-Ratio);continue;}
+  if(D->HUDLine==0&&D->bHUDTimeSeconds&&!D->HUDSkillId.IsNone()&&Skill){Show(Skill,TEXT("Recharge"),S.CurrentValue>0);DesignerHUDProgress(Skill,TEXT("Recharge"),Compact?Ratio:1-Ratio);if(Compact)if(auto* Timer=Cast<UProgressBar>(Find(Skill,TEXT("Recharge"))))Timer->SetBarFillType(EProgressBarFillType::BottomToTop);continue;}
   const bool Popup=D->HUDLine==2;if(Popup&&S.CurrentValue<=0)continue;if(!Popup&&D->HUDLine>1)continue;
   const FString CellId=TEXT("state:")+Data.EquippedWeapon.InstanceId.ToString()+S.StateId.ToString();(Popup?PopupOrder:CounterOrder).Add(CellId);
   auto* V=DesignerCell(CellId,Popup?TEXT("hud.popup"):TEXT("hud.counter"),Popup?TEXT("WeaponStateHost"):TEXT("StateCounters"));if(!V)continue;
   const FString Value=D->bHUDTimeSeconds?DesignerHUDSeconds(S.CurrentValue)+TEXT("s"):Popup&&S.MaximumValue>0?FString::Printf(TEXT("%.0f%%"),100*Ratio):S.MaximumValue>0?FString::Printf(TEXT("%.0f/%.0f"),S.CurrentValue,S.MaximumValue):FString::Printf(TEXT("%.0f"),S.CurrentValue);
+  if(Compact&&!Popup)CompactResources+=TEXT("\n")+D->DisplayName.ToString()+TEXT(" ")+Value;
   Text(V,TEXT("Name"),D->HUDShortLabel.IsEmpty()?D->DisplayName:D->HUDShortLabel);Text(V,TEXT("Value"),DesignerHUDText(Value));Image(V,TEXT("Icon"),D->Icon.LoadSynchronous());DesignerHUDProgress(V,TEXT("Progress"),Ratio);UARRunTooltip::Attach(V,Style,D->DisplayName);Popup?++Popups:++Counters;
  }
  Show(this,TEXT("WeaponBackdrop"),!Main.IsEmpty()||!Resource.IsEmpty()||Counters>0);Show(this,TEXT("WeaponStateHost"),Popups>0);Show(this,TEXT("CountersRow"),Counters>0||!Resource.IsEmpty());Show(this,TEXT("SkillStrip"),!Main.IsEmpty());Show(this,TEXT("StateCounters"),Counters>0);Show(this,TEXT("ResourceSkillStrip"),!Resource.IsEmpty());
- struct FEffect{FString Id;FText Name;TSoftObjectPtr<UTexture2D> Icon;int32 Count;float Time;bool Permanent;};TArray<FEffect> Effects;
- for(const auto& E:Data.StatEffects)Effects.Add({TEXT("stat:")+E.SourceId.ToString(),E.DisplayName,E.Icon,E.StackCount,E.LongestRemainingTime,E.bHasPermanent});for(const auto& E:Data.StatusEffects)if(E.Definition)Effects.Add({TEXT("status:")+E.Handle.Id.ToString(),E.Definition->DisplayName,E.Definition->Icon,1,E.RemainingTime,false});
- const int32 Limit=Effects.Num()>10?9:10;for(int32 I=0;I<FMath::Min(Limit,Effects.Num());++I){const auto& E=Effects[I];EffectOrder.Add(E.Id);auto* V=DesignerCell(E.Id,TEXT("hud.effect"),TEXT("RunEffectIcons"));Image(V,TEXT("Icon"),E.Icon.LoadSynchronous());Text(V,TEXT("Fallback"),DesignerHUDText(E.Icon.IsNull()?E.Name.ToString().Left(1):FString()));Text(V,TEXT("Count"),FText::AsNumber(E.Count));Text(V,TEXT("Time"),DesignerHUDText(E.Permanent?TEXT("∞"):DesignerHUDSeconds(E.Time)+TEXT("s")));UARRunTooltip::Attach(V,Style,E.Name);}
- if(Effects.Num()>Limit){EffectOrder.Add(TEXT("effect.overflow"));auto* V=DesignerCell(TEXT("effect.overflow"),TEXT("hud.effect"),TEXT("RunEffectIcons"));Text(V,TEXT("Fallback"),DesignerHUDText(FString::Printf(TEXT("+%d"),Effects.Num()-Limit)));FString All;for(int32 I=Limit;I<Effects.Num();++I)All+=Effects[I].Name.ToString()+TEXT("\n");UARRunTooltip::Attach(V,Style,DesignerHUDText(All));}
+ if(Compact)
+ {
+  Show(this,TEXT("CountersRow"),false);
+  if(!CompactResources.IsEmpty())for(const auto& S:Main)if(S.ActiveRelicSlot==0)if(auto* Cell=SkillViews.FindRef(S.SkillId))UARRunTooltip::Attach(Cell,Style,DesignerHUDText(S.DisplayName.ToString()+FString::Printf(TEXT("\n마나 %.0f · 스태미나 %.0f\n"),S.ResourceCost.Mana,S.ResourceCost.Stamina)+S.Description.ToString()+TEXT("\n전용 자원")+CompactResources));
+  Show(this,TEXT("ActiveSkillStrip"),ActiveIndex>0);Show(this,TEXT("SkillStrip"),WeaponIndex>0);
+  const bool HasSkills=WeaponIndex+ActiveIndex>0;Show(this,TEXT("CompactBackdrop"),HasSkills);Show(this,TEXT("CompactDivider"),HasSkills);
+  FString Composition=Data.bHasEquippedWeapon?Data.EquippedWeapon.InstanceId.ToString():TEXT("none");for(const auto& S:Main)Composition+=S.RegisteredHandle.Id.ToString();for(const auto& S:Resource)Composition+=S.RegisteredHandle.Id.ToString();
+  if(Composition!=CompactComposition)
+  {
+   CompactComposition=Composition;
+   auto At=[&](FName Name,FVector2D Fallback){auto* W=Find(this,Name);const auto* Slot=Cast<UCanvasPanelSlot>(W?W->Slot:nullptr);return Slot?Slot->GetPosition():Fallback;};
+   const auto WeaponAt=At(TEXT("SkillStrip"),{12,68}),RelicAt=At(TEXT("ActiveSkillStrip"),{12,105});
+   const auto First=WeaponIndex?WeaponAt:RelicAt;
+   float Left=First.X,Top=First.Y,Bottom=Top+32,Right=Left+FMath::Max(1,WeaponIndex?WeaponIndex:ActiveIndex)*24-8;
+   if(ActiveIndex){Left=FMath::Min(Left,RelicAt.X);Top=FMath::Min(Top,RelicAt.Y);Bottom=FMath::Max(Bottom,RelicAt.Y+32);Right=FMath::Max(Right,RelicAt.X+ActiveIndex*24-8);}
+   const float Divider=Right+15;
+   DesignerHUDPosition(Find(this,TEXT("CompactDivider")),{Divider,Top-1},{1,FMath::Max(32.f,Bottom-Top-1)});
+   DesignerHUDPosition(Find(this,TEXT("RunEffectIcons")),HasSkills?FVector2D(Divider+9,Top):WeaponAt,{106,62});
+   DesignerHUDPosition(Find(this,TEXT("CompactBackdrop")),{Left-8,Top-8},{Right-Left+16,Bottom-Top+16});
+  }
+ }
+ struct FEffect{FString Id;FText Name;TSoftObjectPtr<UTexture2D> Icon;int32 Count;float Time;bool Permanent;bool Debuff=false;};TArray<FEffect> Effects;
+ for(const auto& E:Data.StatEffects)Effects.Add({FString::Printf(TEXT("stat:%d:%d:"),static_cast<int32>(E.Category),static_cast<int32>(E.Display))+E.SourceId.ToString(),E.DisplayName,E.Icon,E.StackCount,E.LongestRemainingTime,E.bHasPermanent,E.Display==EARStatEffectDisplay::Debuff});for(const auto& E:Data.StatusEffects)if(E.Definition)Effects.Add({TEXT("status:")+E.Handle.Id.ToString(),E.Definition->DisplayName,E.Definition->Icon,1,E.RemainingTime,false,true});
+ const int32 MaxEffects=Compact?6:10;const int32 Limit=Effects.Num()>MaxEffects?MaxEffects-1:MaxEffects;
+ for(int32 I=0;I<FMath::Min(Limit,Effects.Num());++I)
+ {
+  const auto& E=Effects[I];EffectOrder.Add(E.Id);auto* V=DesignerCell(E.Id,Compact?TEXT("compact.effect"):TEXT("hud.effect"),TEXT("RunEffectIcons"));Image(V,TEXT("Icon"),E.Icon.LoadSynchronous());Text(V,TEXT("Fallback"),DesignerHUDText(E.Icon.IsNull()?E.Name.ToString().Left(1):FString()));Text(V,TEXT("Count"),DesignerHUDText(FString::FromInt(E.Count)));Text(V,TEXT("Time"),DesignerHUDText(E.Permanent?TEXT("∞"):DesignerHUDSeconds(E.Time)+TEXT("s")));UARRunTooltip::Attach(V,Style,E.Name);
+  if(Compact)
+  {
+   DesignerHUDPosition(V,{36.f*(I%3),32.f*(I/3)},{34,30});float& Peak=EffectDurationPeaks.FindOrAdd(E.Id);Peak=FMath::Max(Peak,E.Time);
+   if(auto* Timer=Cast<UProgressBar>(Find(V,TEXT("Remaining")))){Timer->SetBarFillType(EProgressBarFillType::BottomToTop);Timer->SetFillColorAndOpacity(E.Debuff?FLinearColor(.24f,.025f,.022f,.95f):FLinearColor(.025f,.18f,.055f,.95f));Timer->SetPercent(E.Permanent?1:Peak>0?E.Time/Peak:0);}
+  }
+ }
+ if(Effects.Num()>Limit){EffectOrder.Add(TEXT("effect.overflow"));auto* V=DesignerCell(TEXT("effect.overflow"),Compact?TEXT("compact.effect"):TEXT("hud.effect"),TEXT("RunEffectIcons"));if(Compact)DesignerHUDPosition(V,{36.f*(Limit%3),32.f*(Limit/3)},{34,30});Text(V,TEXT("Fallback"),DesignerHUDText(FString::Printf(TEXT("+%d"),Effects.Num()-Limit)));Text(V,TEXT("Count"),FText::GetEmpty());Text(V,TEXT("Time"),FText::GetEmpty());FString All;for(int32 I=Limit;I<Effects.Num();++I)All+=Effects[I].Name.ToString()+TEXT("\n");UARRunTooltip::Attach(V,Style,DesignerHUDText(All));}
+ for(auto It=EffectDurationPeaks.CreateIterator();It;++It)if(!Effects.ContainsByPredicate([&](const auto& E){return E.Id==It.Key();}))It.RemoveCurrent();
  // Geometry here represents discovered graph coordinates. The node/edge artwork remains in WBP.
  if(UI)if(auto* Map=Cast<UCanvasPanel>(Find(this,TEXT("MapNodes"))))
  {
@@ -83,6 +161,27 @@ void UARRunHUDWidget::RefreshDesignerHUD()
   for(const auto& K:Keys)if(auto* Cell=DesignerCells.FindRef(K).Get())Wanted.Add(Cell);
   if(Panel->GetAllChildren()!=Wanted){Panel->ClearChildren();for(auto* Cell:Wanted)Fill(Panel,Cell);}
  };
- Order(TEXT("SkillStrip"),MainOrder);Order(TEXT("ResourceSkillStrip"),ResourceOrder);Order(TEXT("StateCounters"),CounterOrder);Order(TEXT("WeaponStateHost"),PopupOrder);Order(TEXT("RunEffectIcons"),EffectOrder);
+ if(!Compact){Order(TEXT("SkillStrip"),MainOrder);Order(TEXT("RunEffectIcons"),EffectOrder);}Order(TEXT("ResourceSkillStrip"),ResourceOrder);Order(TEXT("StateCounters"),CounterOrder);Order(TEXT("WeaponStateHost"),PopupOrder);
  ForceLayoutPrepass();
+ auto* Money=Cast<UTextBlock>(Find(this,TEXT("RunMoney")));
+ auto* Gold=Find(this,TEXT("RunGoldIcon"));
+ auto* Floor=Find(this,TEXT("RunFloor"));
+ auto* MoneySlot=Cast<UCanvasPanelSlot>(Money?Money->Slot:nullptr);
+ auto* GoldSlot=Cast<UCanvasPanelSlot>(Gold?Gold->Slot:nullptr);
+ auto* FloorSlot=Cast<UCanvasPanelSlot>(Floor?Floor->Slot:nullptr);
+ if(MoneySlot&&GoldSlot&&FloorSlot)
+ {
+  // Centre the complete icon + gap + current digits under the authored floor area.
+  // Keep the author's vertical positions and icon size; only amount width varies.
+  const float AmountWidth=FMath::CeilToFloat(Money->GetDesiredSize().X);
+  const FVector2D IconSize=GoldSlot->GetSize(),AmountSize=MoneySlot->GetSize();
+  const float Left=FloorSlot->GetPosition().X+(FloorSlot->GetSize().X-IconSize.X-3-AmountWidth)*.5f;
+  Money->SetJustification(ETextJustify::Left);
+  MoneySlot->SetAnchors(FloorSlot->GetAnchors());
+  GoldSlot->SetAnchors(FloorSlot->GetAnchors());
+  MoneySlot->SetPosition({Left+IconSize.X+3,MoneySlot->GetPosition().Y});
+  MoneySlot->SetSize({AmountWidth,AmountSize.Y});
+  GoldSlot->SetPosition({Left,MoneySlot->GetPosition().Y+(AmountSize.Y-IconSize.Y)*.5f});
+ }
+ else LeadingIcon(this,TEXT("RunMoney"),TEXT("RunGoldIcon"));
 }

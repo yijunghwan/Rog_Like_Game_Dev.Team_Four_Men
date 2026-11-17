@@ -42,6 +42,9 @@ class ACTION_ROGUELIKE_API UARRunUIStyle : public UDataAsset
 {
 	GENERATED_BODY()
 public:
+ UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="HUD 자원", meta=(DisplayName="최대치 100 기준 바 길이",ClampMin="24",ClampMax="160")) float ResourceReferenceWidth=60;
+ UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="HUD 자원", meta=(DisplayName="자원 바 최소 길이",ClampMin="24",ClampMax="160")) float ResourceMinimumWidth=48;
+ UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="HUD 자원", meta=(DisplayName="자원 바 최대 길이",ClampMin="48",ClampMax="240")) float ResourceMaximumWidth=160;
  UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="위젯 디자인", meta=(DisplayName="Designer 화면 사용")) bool bUseDesignerViews=false;
  UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="위젯 디자인", meta=(DisplayName="화면과 반복 부품",ToolTip="위젯 BP의 Designer에서 위치·폰트·여백을 편집합니다. 실행 중 배치를 다시 생성하지 않습니다.")) TMap<FName,TSoftClassPtr<UUserWidget>> DesignerParts;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="도트 글꼴")) TObjectPtr<UFont> Font;
@@ -69,6 +72,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="플레이어 미리보기", meta=(DisplayName="대기 초당 프레임", ClampMin="1")) float PlayerIdleFPS=12;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="색상", meta=(DisplayName="보조 글자색")) FLinearColor DimColor=FLinearColor(FColor(160,166,169));
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="스탯 표시", meta=(DisplayName="스탯 한국어 이름")) TMap<EARStatType,FText> StatNames;
+ UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="스탯 표시", meta=(DisplayName="16픽셀 능력치 아이콘")) TMap<EARStatType,TObjectPtr<UTexture2D>> StatIcons;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="색상", meta=(DisplayName="기본 글자색")) FLinearColor TextColor=FLinearColor(0.86f,0.83f,0.72f,1);
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="색상", meta=(DisplayName="강조 글자색")) FLinearColor AccentColor=FLinearColor(0.91f,0.71f,0.37f,1);
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="커서",meta=(DisplayName="맞춤 도트 커서 사용")) bool bUsePixelCursors=false;
