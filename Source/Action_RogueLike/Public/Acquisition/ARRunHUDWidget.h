@@ -21,6 +21,8 @@ protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& Geometry,float DeltaTime) override;
 private:
+ FString CompactComposition;
+ TMap<FString,float> EffectDurationPeaks;
  void RefreshDesignerHUD();
  UPROPERTY(Transient) TMap<FString,TObjectPtr<UUserWidget>> DesignerCells;
  TSet<FString> DesignerLiveCells;

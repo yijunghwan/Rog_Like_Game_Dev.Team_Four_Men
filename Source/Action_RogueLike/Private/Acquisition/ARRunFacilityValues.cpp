@@ -98,7 +98,8 @@ bool UARRunUIWidget::RefreshFacilityValues()
 	CloseFacilityTooltip();
 	auto* Player=Connection->Player(); const auto Record=Facility->GetRecord(); const auto& Settings=Facility->Settings;
 	const auto Items=Player->GetLoadoutComponent()->GetLoadoutInventory();
-	SetFacilityText(TEXT("Money"),FText::FromString(FString::Printf(TEXT("보유 골드 %s"),*FText::AsNumber(FMath::FloorToInt64(Player->GetAcquisitionComponent()->GetMoney())).ToString())));
+	SetFacilityText(TEXT("Money"),FText::FromString(FString::Printf(TEXT("보유 %s"),*FText::AsNumber(FMath::FloorToInt64(Player->GetAcquisitionComponent()->GetMoney())).ToString())));
+ if(UsesDesigner())ARRunDesigner::LeadingIcon(DesignerPage,TEXT("Money"),TEXT("FacilityGoldIcon"));
 	const auto Result=Facility->GetLastResult();
 	const bool Failure=!Message.IsEmpty() && (!Result.IsSuccess() || !Result.Message.EqualTo(Message));
 	SetFacilityText(TEXT("Dialogue"),Failure?Message:Facility->GetLine().IsEmpty()?Message:Facility->GetLine());

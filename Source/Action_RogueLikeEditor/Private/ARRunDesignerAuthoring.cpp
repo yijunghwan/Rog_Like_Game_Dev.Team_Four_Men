@@ -101,3 +101,50 @@ bool UARRunUIAuthoringLibrary::BuildDesignerView(const FString& Path,const FStri
 
 TArray<UWidget*> UARRunUIAuthoringLibrary::VisualChildren(UWidget* Widget)
 {if(auto* Panel=Cast<UPanelWidget>(Widget))return Panel->GetAllChildren();if(auto* View=Cast<UUserWidget>(Widget);View&&View->WidgetTree&&View->WidgetTree->RootWidget)return {View->WidgetTree->RootWidget};return {};}
+
+bool UARRunUIAuthoringLibrary::PatchDesignerView(const FString& Path,const FString& Specification)
+{
+ using namespace ARDesignerAuthoring;
+ if(!Path.StartsWith(TEXT("/Game/Game/UI/")))return false;
+ J Spec;if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Specification),Spec))return false;
+ auto* BP=LoadObject<UWidgetBlueprint>(nullptr,*(Path+TEXT(".")+FPackageName::GetShortName(Path)));
+ if(!BP||!BP->WidgetTree)return false;
+ auto* Theme=LoadObject<UARRunUIStyle>(nullptr,TEXT("/Game/Game/UI/Styles/DA_RunUIStyle.DA_RunUIStyle"));
+ const TArray<TSharedPtr<FJsonValue>>* Updates;
+ // Validate every required target before touching the saved Designer tree.
+ if(Spec->TryGetArrayField(TEXT("update"),Updates))for(const auto& Entry:*Updates)
+  if(!BP->WidgetTree->FindWidget(FName(*S(Entry->AsObject(),TEXT("name")))))return false;
+ BP->Modify();BP->WidgetTree->Modify();
+ if(Spec->TryGetArrayField(TEXT("update"),Updates))for(const auto& Entry:*Updates)
+ {
+  J O=Entry->AsObject();auto* W=BP->WidgetTree->FindWidget(FName(*S(O,TEXT("name"))));W->Modify();
+  if(auto* Slot=Cast<UCanvasPanelSlot>(W->Slot)){auto R=A(O,TEXT("rect"));if(R.Num()==4){Slot->SetPosition({R[0],R[1]});Slot->SetSize({R[2],R[3]});}}
+  if(O->HasField(TEXT("opacity")))W->SetRenderOpacity(N(O,TEXT("opacity")));
+  if(auto* T=Cast<UTextBlock>(W))
+  {
+   if(O->HasField(TEXT("text")))T->SetText(FText::FromString(S(O,TEXT("text"))));
+   if(O->HasField(TEXT("font"))&&Theme)T->SetFont(Theme->TextFont(N(O,TEXT("font"))));
+   if(O->HasField(TEXT("align")))T->SetJustification(S(O,TEXT("align"))==TEXT("right")?ETextJustify::Right:S(O,TEXT("align"))==TEXT("center")?ETextJustify::Center:ETextJustify::Left);
+   if(O->HasField(TEXT("color"))||O->HasField(TEXT("color_srgb")))T->SetColorAndOpacity(Color(O,TEXT("color"),FLinearColor::White));
+  }
+  if(auto* R=Cast<UARRunRichText>(W);R&&O->HasField(TEXT("font"))&&Theme){FTextBlockStyle D=R->GetCurrentDefaultTextStyle();D.SetFont(Theme->TextFont(N(O,TEXT("font"))));R->SetDefaultTextStyle(D);}
+  if(auto* I=Cast<UImage>(W))
+  {
+   if(O->HasField(TEXT("brush"))&&Theme)I->SetBrush(Theme->Brush(FName(*S(O,TEXT("brush"))),B(O,TEXT("slice"))));
+   if(O->HasField(TEXT("color"))||O->HasField(TEXT("color_srgb")))I->SetColorAndOpacity(Color(O,TEXT("color"),FLinearColor::White));
+  }
+ }
+ const TArray<TSharedPtr<FJsonValue>>* Adds;
+ if(Spec->TryGetArrayField(TEXT("add"),Adds))for(const auto& Entry:*Adds)
+ {
+  J O=Entry->AsObject();J Child=O->GetObjectField(TEXT("node"));
+  if(BP->WidgetTree->FindWidget(FName(*S(Child,TEXT("name")))))continue;
+  auto* Host=Cast<UPanelWidget>(BP->WidgetTree->FindWidget(FName(*S(O,TEXT("parent")))));if(!Host)return false;
+  auto* W=Node(BP->WidgetTree,Child,Theme);if(!W)return false;auto* Slot=Host->AddChild(W);
+  if(auto* C=Cast<UCanvasPanelSlot>(Slot)){auto R=A(Child,TEXT("rect"));if(R.Num()==4){C->SetPosition({R[0],R[1]});C->SetSize({R[2],R[3]});}auto Anchors=A(Child,TEXT("anchors"));if(Anchors.Num()==4)C->SetAnchors(FAnchors(Anchors[0],Anchors[1],Anchors[2],Anchors[3]));C->SetZOrder(N(Child,TEXT("z")));}
+  BP->OnVariableAdded(W->GetFName());
+ }
+ FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP);FKismetEditorUtilities::CompileBlueprint(BP);if(BP->Status==BS_Error)return false;
+ BP->MarkPackageDirty();FSavePackageArgs Args;Args.TopLevelFlags=RF_Public|RF_Standalone;
+ return UPackage::SavePackage(BP->GetPackage(),BP,*FPackageName::LongPackageNameToFilename(Path,FPackageName::GetAssetPackageExtension()),Args);
+}

@@ -17,7 +17,7 @@ class UARRunRichText;
 
 UENUM()
 enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat,
-	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem };
+	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup };
 
 /** Carries a stable item/card key rather than relying on the current widget index. */
 UCLASS()
@@ -64,6 +64,13 @@ private:
  void RefreshDesigner();
  void RefreshDesignerFacility();
  void RefreshDesignerInventory();
+ UUserWidget* InventoryPart(FName CacheKey,FName PartKey);
+ bool RefreshDesignerStatDetail();
+ void PrepareInventoryLayout();
+ UPROPERTY(Transient) TMap<FName,TObjectPtr<UUserWidget>> InventoryParts;
+ TMap<FName,FText> InventoryTexts;
+ FString InventoryEquipmentKey;
+ float InventoryDetailElapsed=0;
  void RefreshDesignerReward();
  UUserWidget* DesignerPart(FName Key,UPanelWidget* Host);
  void DesignerBind(UUserWidget* View,FName Name,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true);
@@ -96,6 +103,8 @@ private:
 	UPROPERTY(Transient) TMap<EARStatType,TObjectPtr<UTextBlock>> VitalLabels;
 	FGuid SelectedItem,DiscardItem;
 	TOptional<EARStatType> SelectedStat;
+ // -1: primary stats, -2: additional category picker, >=0: selected category.
+ int32 SelectedStatGroup=-1;
 	bool bInventory=true;
 	bool bDirty=true;
 	void Refresh();

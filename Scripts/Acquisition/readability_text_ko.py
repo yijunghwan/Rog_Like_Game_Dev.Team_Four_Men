@@ -53,6 +53,7 @@ STAT_COPY={
 'MaxMana':('보유할 수 있는 마나의 최대량입니다.','최대량이 늘어도 증가분이 즉시 회복되지는 않습니다.'),
 'ManaRecoveryPerSecond':('초당 자동 회복하는 마나의 양입니다.','스태미나와 달리 별도의 마나 회복 지연 수치는 없습니다.'),
 'MaxConsumableSlots':('보유할 수 있는 소모품 칸의 최대 개수입니다.','소수점 이하는 버립니다. 무기·액티브·패시브 유물 칸과는 별개입니다.'),
+'MaxPassiveRelicCount':('보유할 수 있는 패시브 유물의 최대 개수입니다.','소수점 이하는 버리고 최소 0입니다. 한도가 줄어도 기존 유물은 유지되며 신규 획득만 제한됩니다. 기본값과 스탯 보정으로 조절합니다.'),
 'CooldownReduction':('쿨타임 감소가 적용되는 기술의 대기시간을 줄입니다.','기본 상한은 40%입니다. 이미 시작한 쿨타임이나 구르기 자체의 대기시간을 자동으로 줄이지는 않습니다.'),
 'Money':('상점과 NPC 서비스 등에 사용할 수 있는 골드입니다.','보상을 받거나 거래할 때 변합니다. 사용할 수 있는 금액 안에서 결제하며 가격과 지급량은 각 보상·서비스에 따라 다릅니다.')
 }
@@ -115,3 +116,45 @@ SKILL_COPY={
 'SwordThrow':'보유한 마법검을 투척합니다. 현재 보유 수는 무기의 전용 자원 옆에서 확인할 수 있습니다.',
 'Inheritance':'시전 중 검을 들어 올려 계승합니다.10초 동안 슈퍼아머와 상태이상 면역을 얻고, 최초 성공 시 검술을 완충합니다.\n계승 중 재시전하면 원탁을 펼칩니다. 정상 종료 뒤10초 동안 받는 피해가100% 증가합니다.'
 }
+
+# UI revision 20261117: player-facing detail, without stat calculation internals.
+STAT_COPY.update({
+'MaxHealth':('보유할 수 있는 체력의 최대량입니다.','체력이 모두 소진되면 사망합니다. 최대 체력 증가분이 바로 회복되는 것은 아닙니다.'),
+'RecoveryPower':('회복 기술의 회복 효과를 높입니다.','회복력의 반영 여부는 각 기술에 따라 다릅니다. 체력 자동 회복을 추가하지는 않습니다.'),
+'PhysicalDefense':('받는 물리 피해를 줄입니다.','물리 공격과 물리 지속 피해에 적용됩니다. 공허 피해에는 적용되지 않습니다.'),
+'FireDefense':('받는 화염 피해를 줄입니다.','화염 속성의 공격과 지속 피해에 적용됩니다.'),
+'MagicDefense':('받는 마법 피해를 줄입니다.','마법 속성의 공격과 지속 피해에 적용됩니다.'),
+'AttackPower':('공격력을 사용하는 공격과 기술의 위력을 높입니다.','해당 기술이 공격력을 사용할 때 적용됩니다.'),
+'SpellPower':('주문력을 사용하는 공격과 기술의 위력을 높입니다.','해당 기술이 주문력을 사용할 때 적용됩니다.'),
+'StaggerPower':('공격이 주는 경직 피해를 높입니다.','경직 효과가 있는 공격에 적용됩니다.'),
+'AttackSpeed':('공격 동작과 공격 간격의 속도를 높입니다.','기술마다 적용 방식이 다를 수 있습니다.'),
+'MoveSpeed':('일반 이동 속도를 높입니다.','구르기의 이동 속도는 별도 능력치를 사용합니다.'),
+'Range':('사거리를 사용하는 기술의 범위에 영향을 줍니다.','실제 반영 방식은 무기와 기술에 따라 다릅니다.'),
+'CriticalChance':('치명타가 발생할 확률입니다.','치명타가 가능한 공격과 기술에 적용됩니다.'),
+'CriticalDamage':('치명타가 발생했을 때의 피해 비율입니다.','치명타가 발생한 공격과 기술에 적용됩니다.'),
+'DefensePenetration':('공격할 때 적의 속성 방어력을 일정 비율 무시합니다.','적의 피해 감소 효과 자체를 무시하지는 않습니다.'),
+'Absorption':('흡수가 가능한 공격으로 체력을 회복합니다.','공격으로 준 피해와 흡수 수치에 따라 회복량이 달라집니다.'),
+'MaxMana':('보유할 수 있는 마나의 최대량입니다.','마나를 사용하는 기술의 자원입니다.'),
+'ManaRecoveryPerSecond':('매초 자동으로 회복하는 마나의 양입니다.','최대 마나까지 회복합니다.'),
+'MaxStamina':('보유할 수 있는 스태미나의 최대량입니다.','구르기와 스태미나를 사용하는 기술의 자원입니다.'),
+'StaminaRecoveryPerSecond':('매초 자동으로 회복하는 스태미나의 양입니다.','회복 지연이 끝난 뒤 최대 스태미나까지 회복합니다.'),
+'StaminaRecoveryDelay':('스태미나를 소비한 뒤 회복이 시작되기까지의 시간입니다.','스태미나를 다시 소비하면 회복 대기를 다시 시작합니다.'),
+'RollStaminaCost':('구르기 한 번에 필요한 스태미나입니다.','필요한 스태미나가 부족하면 구르기를 시작할 수 없습니다.'),
+'RollDistance':('구르기의 목표 이동 거리입니다.','벽과 장애물에 따라 실제 이동 거리는 달라질 수 있습니다.'),
+'RollSpeed':('구르기 중 이동하는 속도입니다.','일반 이동 속도와 별도로 적용됩니다.'),
+'RollEvasionDuration':('구르기를 시작한 뒤 확정 회피가 유지되는 시간입니다.','해당 회피를 무시하는 공격에는 적용되지 않습니다.'),
+'Evasion':('회피 가능한 공격을 피할 확률입니다.','확정 적중이나 지속 피해에는 일반 회피가 적용되지 않습니다.'),
+'Tenacity':('강인함이 적용되는 상태이상의 지속시간을 줄입니다.','강인함의 영향을 받는 상태이상에 적용됩니다.'),
+'StaggerResistance':('피격 경직에 버티는 수치입니다.','공격의 경직 효과와 함께 적용됩니다.'),
+'CooldownReduction':('적용 대상 기술의 재사용 대기시간을 줄입니다.','쿨타임 감소가 적용되는 기술에만 반영됩니다.'),
+'Luck':('행운을 사용하는 보상 추첨과 리롤권에 영향을 줍니다.','보상과 추첨의 설정에 따라 적용됩니다.'),
+'MaxConsumableSlots':('보유할 수 있는 소모품 칸의 수입니다.','소모품의 소지 한도를 표시합니다.'),
+'MaxPassiveRelicCount':('보유할 수 있는 패시브 유물의 수입니다.','능력치 보정과 층별 증가가 반영된 소지 한도입니다.'),
+'Money':('현재 보유한 골드입니다.','상점과 NPC 서비스 등에 사용할 수 있습니다.'),
+})
+for _key in ['OverallDamageAmplification','DirectDamageAmplification','DamageOverTimeAmplification','PhysicalDamageAmplification','FireDamageAmplification','MagicDamageAmplification']:
+    STAT_COPY[_key]=(STAT_COPY[_key][0],'해당 피해 종류에 적용됩니다.')
+for _key in ['OverallDamageReduction','DirectDamageReduction','DamageOverTimeReduction','PhysicalDamageReduction','FireDamageReduction','MagicDamageReduction']:
+    STAT_COPY[_key]=(STAT_COPY[_key][0],'해당 피해 종류에 적용되며 공허 피해에는 적용되지 않습니다.')
+for _key in ['OverallDamageTakenIncrease','DirectDamageTakenIncrease','DamageOverTimeTakenIncrease','PhysicalDamageTakenIncrease','FireDamageTakenIncrease','MagicDamageTakenIncrease']:
+    STAT_COPY[_key]=(STAT_COPY[_key][0],'<주의>받는 피해가 증가하는 불리한 능력치입니다.</>')
