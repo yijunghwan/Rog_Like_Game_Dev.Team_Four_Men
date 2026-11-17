@@ -5,6 +5,10 @@
 #include "Foundation/UI/ARResourceHUDWidget.h"
 #include "Acquisition/ARRunUIComponent.h"
 #include "Acquisition/ARRunHUDWidget.h"
+#include "Components/InputComponent.h"
+#include "Foundation/Components/ARCameraFollowComponent.h"
+#include "InputCoreTypes.h"
+#include "Camera/PlayerCameraManager.h"
 
 AARPlayerController::AARPlayerController()
 {
@@ -12,6 +16,29 @@ AARPlayerController::AARPlayerController()
 	bEnableClickEvents = false;
 	bEnableMouseOverEvents = false;
 	ResourceHUDClass = TSoftClassPtr<UARResourceHUDWidget>(FSoftObjectPath(TEXT("/Game/Game/Tests/UI/WBP_TestResourceHUD.WBP_TestResourceHUD_C")));
+}
+
+void AARPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+	if (InputComponent) InputComponent->BindAxisKey(EKeys::MouseWheelAxis, this, &AARPlayerController::HandleCameraZoom);
+}
+
+void AARPlayerController::HandleCameraZoom(float WheelDelta)
+{
+	if (!FMath::IsNearlyZero(WheelDelta))
+		if (auto* Follow = GetPawn() ? GetPawn()->FindComponentByClass<UARCameraFollowComponent>() : nullptr) Follow->AddZoomInput(WheelDelta);
+}
+
+void AARPlayerController::UpdateCameraManager(float DeltaSeconds)
+{
+	Super::UpdateCameraManager(DeltaSeconds);
+	if (PlayerCameraManager && GetPawn() && GetViewTarget() == GetPawn())
+		if (const auto* Follow = GetPawn()->FindComponentByClass<UARCameraFollowComponent>())
+		{
+			FMinimalViewInfo View = PlayerCameraManager->GetCameraCacheView();
+			if (Follow->CorrectBoundedView(View)) PlayerCameraManager->FillCameraCache(View);
+		}
 }
 
 void AARPlayerController::BeginPlay()

@@ -17,6 +17,17 @@
 #include "InputKeyEventArgs.h"
 #include "UObject/GarbageCollection.h"
 #include "PaperTileMap.h"
+#include "Camera/ARCameraBoundsComponent.h"
+
+UARCameraBoundsComponent* UARMapRuntimeTestLibrary::CreateCameraBoundsProbe(AActor* Room)
+{
+	if (!IsValid(Room) || !Room->GetWorld() || Room->GetWorld()->WorldType != EWorldType::PIE) return nullptr;
+	auto* Bounds = NewObject<UARCameraBoundsComponent>(Room,NAME_None,RF_Transient);
+	Room->AddInstanceComponent(Bounds);
+	Bounds->SetupAttachment(Room->GetRootComponent());
+	Bounds->RegisterComponent();
+	return Bounds;
+}
 
 FPaperTileInfo UARMapRuntimeTestLibrary::ReadTemplateTile(UPaperTileMap* Map,int32 X,int32 Y,int32 Layer)
 {

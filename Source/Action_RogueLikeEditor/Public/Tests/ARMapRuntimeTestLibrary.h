@@ -11,6 +11,7 @@ struct FARCombatDamageResult;
 class UARMapEncounterComponent;
 class UARMapRuntimeComponent;
 class UPaperTileMap;
+class UARCameraBoundsComponent;
 
 USTRUCT(BlueprintType)
 struct FMapProbeResult
@@ -60,6 +61,7 @@ class ACTION_ROGUELIKEEDITOR_API UARMapRuntimeTestLibrary : public UBlueprintFun
 	GENERATED_BODY()
 public:
 	UFUNCTION(BlueprintCallable, Category="맵|검증") static FPaperTileInfo ReadTemplateTile(UPaperTileMap* Map,int32 X,int32 Y,int32 Layer);
+	UFUNCTION(BlueprintCallable, Category="맵|검증") static UARCameraBoundsComponent* CreateCameraBoundsProbe(AActor* Room);
 	UFUNCTION(BlueprintCallable, Category="맵|검증") static bool WriteTemplateTile(UPaperTileMap* Map,int32 X,int32 Y,int32 Layer,FPaperTileInfo Tile);
 	UFUNCTION(BlueprintCallable, Category="맵|검증") static UARMapFloorDefinition* MakeContractFloor();
 	UFUNCTION(BlueprintCallable, Category="맵|검증") static UARMapSpawnPattern* MakeChildPattern(bool bImmediateDeath = false);

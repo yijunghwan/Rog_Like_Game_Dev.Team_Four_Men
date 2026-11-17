@@ -1,0 +1,898 @@
+{
+  "revision": "0.6.3 local",
+  "audio": [
+    {
+      "id": "P01-1",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P01_1",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P01_1.wav",
+      "sha256": "2574275e9e606294e19bc0b1007bef4cd0e3ef0d3269afd8531e3981d9479968",
+      "loop": false,
+      "temporary": true,
+      "volume": 0.16,
+      "minimumInterval": 0.2,
+      "pitch": 1.0
+    },
+    {
+      "id": "P01-2",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P01_1",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P01_1.wav",
+      "sha256": "2574275e9e606294e19bc0b1007bef4cd0e3ef0d3269afd8531e3981d9479968",
+      "loop": false,
+      "temporary": true,
+      "unusedImportedAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P01_2",
+      "note": "DA alternates pitch only; previous synthetic P01-2 is not played.",
+      "volume": 0.16,
+      "minimumInterval": 0.2,
+      "pitch": 0.97
+    },
+    {
+      "id": "P01-3",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P01_3",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P01_3.wav",
+      "sha256": "f4c1a19467c64f62d408301feba26e67e916962f46c660c90802b578cbf6a825",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "P02",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P02",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P02.wav",
+      "sha256": "fc9cec64372aac6b95b1f74b2c3118f4fbe1c971cfaba529d07902f1c20cea91",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "P03-1",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P03_1",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P03_1.wav",
+      "sha256": "9629621971f344e5aa81961de3cbb8c30244d40abd6292c327c5c87a4dc6a2fa",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "P03-2",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P03_2",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P03_2.wav",
+      "sha256": "1a40f3e19ed93d2438e51bcc58be4c0bc05f11fe209b5e604dcd0a7aa7146fb3",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "P04",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P04",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P04.wav",
+      "sha256": "099d17c840b39e5aa64a840d788acf7c0fb08fea38181c1256ce06c0360a0218",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "P05",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P05",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P05.wav",
+      "sha256": "43c9fc378913d4161eae82b3b26d1be644a2d04229475cdbf1fceb740089848e",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "P06",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P06",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P06.wav",
+      "sha256": "c5074af6a2377007b5151c2d080b10d29853f0c154cece248180358f46f54b9b",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "P07",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P07",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P07.wav",
+      "sha256": "3231ea28551732d209e4e82601b341b25ea3add614ee6e9d96c7b47075146ab9",
+      "loop": false,
+      "temporary": true,
+      "playWhenPaused": true
+    },
+    {
+      "id": "P08",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P08",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P08.wav",
+      "sha256": "f12faf842f04fe63bd68d6a6e116ff4c6a42073d5142e9a7f0d9ce28be7b709a",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "P09",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P09",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P09.wav",
+      "sha256": "1d8e3b258c7f183a9fd544f4324074a3f8e4be150fff62c762fc5346078ccc6a",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "P11",
+      "runtimeAsset": "/Game/Game/Art/Characters/Player/Audio/SFX_P11",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_P11.wav",
+      "sha256": "55e5b82e2e94a0f0a4e8c17db93b39ba71094530074e043a20ced482bc64b4f1",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W01-1",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W01_1",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W01_1.wav",
+      "sha256": "88d172edc991d376fedeedd04fcf0632723b2413a0c95cdaca17a4bb5e9fc68e",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W01-2",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W01_2",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W01_2.wav",
+      "sha256": "dab7e8079f284d4e6472ed2a21cceaa040869bcef6a5ee75e5094b8bde93e6fb",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W02",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W02",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W02.wav",
+      "sha256": "4786c1e6a631ec021f3a953acf394a03e8fc19b96ff1207c52c47bd528df71ea",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W15",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W15",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W15.wav",
+      "sha256": "408727691b596095bd47f75eab3a08cead0c38b4258da31972a038e2f3e7e2e3",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W04",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W04",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W04.wav",
+      "sha256": "4b67b5050d4d818c038ecbfad887923feaa281875813c16c14eb8e8267956bbf",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W05a",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W05a",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W05a.wav",
+      "sha256": "aa36f4b5bbaed4f8a9ecc5699ffb5792f4967e42a4e0fe1c71bd796fdbb8fff9",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W05b",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W05b",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W05b.wav",
+      "sha256": "0e2691918db4162498eb8e3ad221d820f8f3720d1bed5efe9762b43f30714e40",
+      "loop": true,
+      "temporary": true
+    },
+    {
+      "id": "W06",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W06",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W06.wav",
+      "sha256": "4fcad7ce5213145f4f65a426423316074c435357015fbcdde03b46e4d858b3e9",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W07a",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W07a",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W07a.wav",
+      "sha256": "070dcf50ac8a1c72a174b1a525ce2433eaa8b3952abdff23e9c4d8bc45276a95",
+      "loop": false,
+      "temporary": true,
+      "retainHandle": true
+    },
+    {
+      "id": "W07b",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W07b",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W07b.wav",
+      "sha256": "f14f5fd58cf684b1e14446d69e479765f38910ac006a7fe318b649fabbec70a2",
+      "loop": false,
+      "temporary": true,
+      "retainHandle": true
+    },
+    {
+      "id": "W08",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W08",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W08.wav",
+      "sha256": "a1e4df3756b96389b1ed2bb8242b94fb0311e7136b2e4b087f8991bda7ffb7be",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W09a",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W09a",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W09a.wav",
+      "sha256": "af8b292d74e8875d6c44c3c90a88bfff54845bd22d472c5cfd98328c9f2b1abf",
+      "loop": false,
+      "temporary": true,
+      "retainHandle": true
+    },
+    {
+      "id": "W09b",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W09b",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W09b.wav",
+      "sha256": "9d3ddf22c0f49662b244d364a5e24da6e962c1451c2c8ca732f3f7b0a0365b9f",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W10c",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W10c",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W10c.wav",
+      "sha256": "7e184cec343c0752c43946e697fd0783ec69907b764f8e2b194188bbb995dc52",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W10a",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W10a",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W10a.wav",
+      "sha256": "a1bb851956e65c0bc7cef8e03c9689e7419b18c105b1e3cd8834b6d5fe901e3b",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W11a",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W11a",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W11a.wav",
+      "sha256": "730b3578bd8d58e7e7deb4c3526d4759df1cfd17637eea3e75afeec3a4f39c1c",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W11b",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W11b",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W11b.wav",
+      "sha256": "b77d19164a3be07a8037a7543ff3f9cbbb4ef862ce01047836354780e659d18d",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W14",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W14",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W14.wav",
+      "sha256": "41827024cc4e47d1ef48e620927e367a50a5ac6fdfe64ecfe76b430311ebf438",
+      "loop": true,
+      "temporary": true
+    },
+    {
+      "id": "W12a",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W12a",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W12a.wav",
+      "sha256": "f0c383f819a6bc13c957a473b65ed8f434927a490ecf62d09b367bae70671237",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W12b-1",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W12b_1",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W12b_1.wav",
+      "sha256": "d632d7ceac052a0712c63191da61d1958c3e3707581699cd99f89a12b928f697",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W12b-2",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W12b_2",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W12b_2.wav",
+      "sha256": "d3c0b8354cb54df4c76ff35a6e2f6cf3fcab3cd606ac878f078b4ea991d100f2",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W12b-3",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W12b_3",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W12b_3.wav",
+      "sha256": "31f131d56b261c8f14ed48ab03768875af42be3f845e3423a933c6687e68675f",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W12c",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W12c",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W12c.wav",
+      "sha256": "01cf3570d821e6a46348b9ec215f03732d33a518ab8742d1595ed48bdcdf772b",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "W13",
+      "runtimeAsset": "/Game/Game/Objects/Items/Weapons/Excalibur/Audio/SFX_W13",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_W13.wav",
+      "sha256": "b5a3ce5434fe1cbf5b9e1eae695ef7b12de0ce1378cc0d63595559df9a57d88a",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "R01a",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_R01a",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Currency\\SFX_R01a.wav",
+      "sha256": "ab15b82f8b6d50052cf78933bf680376b990498132762f4b1c46d8ff7f07e61e",
+      "loop": false,
+      "temporary": true,
+      "playWhenPaused": true
+    },
+    {
+      "id": "R01b",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_R01b",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Currency\\SFX_R01b.wav",
+      "sha256": "19f21586d794b86dab36fc28ba70496bab87034bfe55499d3d09667ff7478ec3",
+      "loop": false,
+      "temporary": true,
+      "playWhenPaused": true
+    },
+    {
+      "id": "R01c",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_R01c",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Currency\\SFX_R01c.wav",
+      "sha256": "55d7f3b4a83a60e13e3c7695831144d8b74b5c76a59f7ff88b02d42ef122cebc",
+      "loop": false,
+      "temporary": true,
+      "playWhenPaused": true
+    },
+    {
+      "id": "R02",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_R02",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Rewards\\SFX_R02.wav",
+      "sha256": "1548b4923fcef0c47299607e7ac11d36ffc896fee4c2306d1ebf204f0411a141",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "R03",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_R03",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Rewards\\SFX_R03.wav",
+      "sha256": "712de5a0a14d4d59af1924e15cd93890b2c7119c4d95de8bb3873527569413bf",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "R04",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_R04",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Rewards\\SFX_R04.wav",
+      "sha256": "ef378833b361596c823297fb2636a074075047ca14bfe70217a45c4814833064",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "R05",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_R05",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Rewards\\SFX_R05.wav",
+      "sha256": "77c8d4b05b690f867d02bdded565ff4670aa6909682510118bda6ce65e7e0486",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "R06",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_R06",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Currency\\SFX_R06.wav",
+      "sha256": "49afdf817600a96f34e1263191a9359a301914265dd965ecdfe7d37812a91029",
+      "loop": false,
+      "temporary": true,
+      "playWhenPaused": true
+    },
+    {
+      "id": "O01",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O01",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_O01.wav",
+      "sha256": "2eb0daf57f8dd4ca7949b97cfa6884a080650e7a617fae7d31ce240b45792f1e",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "O02",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O02",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_O02.wav",
+      "sha256": "d1f63fa9798be7aba92294ddcb67f86de7f9a1d0c9e5b38fc2a35b130f154512",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "O03",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O03",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_O03.wav",
+      "sha256": "474fa71fdb0c1e7d5875f677240f32e9ec78f905634c1341bb7edbf55f0a604b",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "O04",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O04",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Player\\SFX_O04.wav",
+      "sha256": "00ecade10b2101dc67673d75e63b8e716ed92ef5ed4f335a60e2e5d4188dad6d",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "O05",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O05",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_O05.wav",
+      "sha256": "12cc27d4efa13b8dedbe20e3515a80d8fb7c724b1005d82ad18586e57e69cb3f",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "O06",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O06",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Rewards\\SFX_O06.wav",
+      "sha256": "b11a72b48323f2f437a1a2eb5255d6110d1dfd5a79c12c36c7719859cd9bf255",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "O07",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O07",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_O07.wav",
+      "sha256": "5eb77e806675021f29ea68703e5b0c096ac01a614c6a69ea8d6aab22e4f2b257",
+      "loop": false,
+      "temporary": true,
+      "playWhenPaused": true
+    },
+    {
+      "id": "O08",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O08",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_O08.wav",
+      "sha256": "66187f79bfd35183e2a3bb2802b5a450a62ddc8c61866daa9215eaec7134e02c",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "O09-1",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O09_1",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_O09_1.wav",
+      "sha256": "9f59816ac2f5703c8d6acdf1735be296ff68a38362a2ce7242936a12114bcde9",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "O09-2",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O09_2",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_O09_2.wav",
+      "sha256": "cb17b72a276ac6bbae39c3f686c160deeb14161de7330b5d183356f5059dcd88",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "O09-3",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_O09_3",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Weapon\\SFX_O09_3.wav",
+      "sha256": "12d4b8bc5f3a0fcf8f033dcbc9e33e77e6a99b93a542763e433512310dc18c56",
+      "loop": false,
+      "temporary": true
+    },
+    {
+      "id": "R07",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_R07",
+      "source": "0.6.3_개발용_임시사운드\\01_Game_WAV\\Rewards\\SFX_R07.wav",
+      "sha256": "0408e4df41e3d1ed0360ac0559fdf62224bca23bbb3cabb14a0c15059b0268e4",
+      "loop": false,
+      "temporary": true,
+      "playWhenPaused": true
+    },
+    {
+      "id": "UI.Click",
+      "runtimeAsset": "/Game/Game/Art/Shared/Audio/SFX_UI_Click",
+      "source": "../디자인_시안/디자인_소리 시안/UI/버튼/기본_클릭/turning_pages-subtle-ui-button-click-606324.mp3",
+      "sha256": "fc5f53c7c94fe5e0b4fc921fbeca1883898ed05a327069ce7a7404bedcc3ada3",
+      "loop": false,
+      "temporary": true,
+      "playWhenPaused": true
+    }
+  ],
+  "winds": [
+    {
+      "id": "A",
+      "pattern": 1,
+      "sheet": "A.png",
+      "frames": 24,
+      "cell": [
+        136,
+        159
+      ],
+      "pivot": [
+        52,
+        81
+      ],
+      "sourceFirst": 0.16666666666666666,
+      "generationSeconds": 0.31333333333333335,
+      "fps": 30,
+      "sourceBounds": [
+        108,
+        79,
+        244,
+        238
+      ],
+      "sha256": "dbe9bb57f6b2498a35abd8b252a1479bf621b1336f665fa0cce42541d8793d81"
+    },
+    {
+      "id": "AA",
+      "pattern": 2,
+      "sheet": "AA.png",
+      "frames": 24,
+      "cell": [
+        136,
+        159
+      ],
+      "pivot": [
+        52,
+        83
+      ],
+      "sourceFirst": 0.16666666666666666,
+      "generationSeconds": 0.31333333333333335,
+      "fps": 30,
+      "sourceBounds": [
+        108,
+        77,
+        244,
+        236
+      ],
+      "sha256": "72076f5f581b11206b7667ec2e434a18de64dca37f4240f4d2f460aa0f3be1a7"
+    },
+    {
+      "id": "AAA",
+      "pattern": 3,
+      "sheet": "AAA.png",
+      "frames": 21,
+      "cell": [
+        168,
+        63
+      ],
+      "pivot": [
+        28,
+        39
+      ],
+      "sourceFirst": 0.7,
+      "generationSeconds": 0.2,
+      "fps": 30,
+      "sourceBounds": [
+        132,
+        121,
+        300,
+        184
+      ],
+      "sha256": "d6a8f5120957c20c5588bb3224b14248b283c630d1dc999ec37b9f8d76baef0b"
+    },
+    {
+      "id": "1S",
+      "pattern": 11,
+      "sheet": "1S.png",
+      "frames": 28,
+      "cell": [
+        179,
+        51
+      ],
+      "pivot": [
+        19,
+        26
+      ],
+      "sourceFirst": 0.7,
+      "generationSeconds": 0.2,
+      "fps": 30,
+      "sourceBounds": [
+        97,
+        134,
+        276,
+        185
+      ],
+      "sha256": "d2ac2d51ddc2276e30860504ae1bfc3913e08c0adb77c18e8144cb7bd3e03519"
+    },
+    {
+      "id": "A1S",
+      "pattern": 12,
+      "sheet": "A1S.png",
+      "frames": 32,
+      "cell": [
+        120,
+        160
+      ],
+      "pivot": [
+        26,
+        82
+      ],
+      "sourceFirst": 0.2,
+      "generationSeconds": 0.36499999999999994,
+      "fps": 30,
+      "sourceBounds": [
+        127,
+        78,
+        247,
+        238
+      ],
+      "sha256": "21ae9306b496f819a7109a627ba0c691c4253a17fe95a6112866f06c3d7acd3d"
+    },
+    {
+      "id": "AA1S",
+      "pattern": 13,
+      "sheet": "AA1S.png",
+      "frames": 30,
+      "cell": [
+        170,
+        160
+      ],
+      "pivot": [
+        89.5,
+        83
+      ],
+      "sourceFirst": 0.2,
+      "generationSeconds": 0.3,
+      "fps": 30,
+      "sourceBounds": [
+        98,
+        77,
+        268,
+        237
+      ],
+      "sha256": "ab80164b7d66081991eda98ab8e69ca6cdefae1dabf49199e12a8f09c37ff3cc"
+    }
+  ],
+  "phases": [
+    {
+      "id": "Plant",
+      "clip": "AAA1S",
+      "life": 0.46,
+      "key": "Primary.14",
+      "anchor": "Origin",
+      "frames": 14,
+      "cell": [
+        90,
+        51
+      ],
+      "pivot": [
+        40,
+        31
+      ],
+      "sheet": "Plant.png",
+      "sha256": "d6ef716dc347cb66e0331ce9977766eab37f37c26ae3d005396211579550cbfa"
+    },
+    {
+      "id": "Eruption",
+      "clip": "AAA1S",
+      "life": 0.5,
+      "key": "Second.14",
+      "anchor": "Origin",
+      "screen": true,
+      "frames": 15,
+      "cell": [
+        96,
+        62
+      ],
+      "pivot": [
+        46,
+        39
+      ],
+      "sheet": "Eruption.png",
+      "sha256": "f3408b8c98dbb64647aea1c4a957c8b39ad51ad569cf6dc3ef316f91f6900abc"
+    },
+    {
+      "id": "TorchBurst",
+      "clip": "2S_nocharge",
+      "life": 0.7,
+      "key": "TorchNormal.21",
+      "anchor": "Player",
+      "frames": 21,
+      "cell": [
+        234,
+        235
+      ],
+      "pivot": [
+        116,
+        116
+      ],
+      "sheet": "TorchBurst.png",
+      "sha256": "407233e47f1bceee515406ceab22a9bb427e852e3837a8e706db0a6ffab78c06"
+    },
+    {
+      "id": "TorchFull",
+      "clip": "2S_full",
+      "life": 0.8,
+      "key": "TorchFull.21",
+      "anchor": "Player",
+      "frames": 24,
+      "cell": [
+        282,
+        339
+      ],
+      "pivot": [
+        103,
+        179
+      ],
+      "sheet": "TorchFull.png",
+      "sha256": "69f0dab30d56b5948c703c1997e627d79eeb3f9c7c1922eab7f7731344625bc0"
+    },
+    {
+      "id": "Knight0",
+      "clip": "3S_recast",
+      "life": 0.48,
+      "key": "Knight.0",
+      "anchor": "RoundCenter",
+      "index": 0,
+      "frames": 15,
+      "cell": [
+        91,
+        25
+      ],
+      "pivot": [
+        46,
+        10
+      ],
+      "sheet": "Knight0.png",
+      "sha256": "10d892fe01f25c02b0dc481ae9ef9dae367074a517fdde93ea204410fa94c86b"
+    },
+    {
+      "id": "Knight1",
+      "clip": "3S_recast",
+      "life": 0.48,
+      "key": "Knight.1",
+      "anchor": "RoundCenter",
+      "index": 1,
+      "frames": 15,
+      "cell": [
+        91,
+        25
+      ],
+      "pivot": [
+        46,
+        10
+      ],
+      "sheet": "Knight1.png",
+      "sha256": "fb2382ba9e3b0f33f1123fc5a1645c35b616b0d2d263ae9796805018d5c896c0"
+    },
+    {
+      "id": "Knight2",
+      "clip": "3S_recast",
+      "life": 0.48,
+      "key": "Knight.2",
+      "anchor": "RoundCenter",
+      "index": 2,
+      "frames": 15,
+      "cell": [
+        91,
+        25
+      ],
+      "pivot": [
+        46,
+        10
+      ],
+      "sheet": "Knight2.png",
+      "sha256": "529cfbc49d5c63a185eb1d4d90001f3c02176ef3c3628c5d93449ca1d73609ba"
+    },
+    {
+      "id": "King",
+      "clip": "3S_recast",
+      "life": 1.08,
+      "key": "King.0",
+      "anchor": "RoundCenter",
+      "screen": true,
+      "frames": 33,
+      "cell": [
+        266,
+        179
+      ],
+      "pivot": [
+        132,
+        89
+      ],
+      "sheet": "King.png",
+      "sha256": "5812d88f334064a2b6a3ca84fb6c86b6612814346178cad570fb4b94e50826c6"
+    },
+    {
+      "id": "Crown",
+      "clip": "3S",
+      "life": 3,
+      "key": "Initialize.31",
+      "anchor": "Player",
+      "follow": true,
+      "screen": true,
+      "frames": 90,
+      "cell": [
+        127,
+        93
+      ],
+      "pivot": [
+        62,
+        45
+      ],
+      "sheet": "Crown.png",
+      "sha256": "b9fe06bdaac09337930377d885d021cdc9706fa044a8781f35a67e3cf7c2a573"
+    }
+  ],
+  "sourceBundle": "개발용_에셋/0.6.3",
+  "notes": [
+    "Approved v22 render functions; originals unchanged.",
+    "Generated sheet SHA256 describes the import source, not serialized uasset.",
+    "Runtime assets are sufficient for game execution; original HTML/JS/ArtSource is not required.",
+    "Registered audio slots and connected events are listed separately in WEAPON_REWORK_063_KO.md."
+  ],
+  "feedbackRevision": "2026-11-16 legacy wind/direction/audio feedback",
+  "torchFullImpactSlowMotion": {
+    "pattern": 22,
+    "seconds": 0.09,
+    "rate": 0.03,
+    "condition": "Applied positive damage only; once per execution; no extension; audio unchanged",
+    "settings": "/Game/Game/Foundation/Data/DA_CombatPresentation"
+  },
+  "footstepsEnabled": false,
+  "cutHitRotation": {
+    "relativeTo": "committed attack direction",
+    "styleDefaults": {
+      "silver": 0,
+      "gold": 0,
+      "royal_cut": 90
+    },
+    "patternOverrides": {
+      "1": 0,
+      "2": 0,
+      "3": 90,
+      "11": 90,
+      "12": 0,
+      "13": 0,
+      "42": 90,
+      "60": 90
+    },
+    "randomDeviationDegrees": 30,
+    "note": "Only configured cut styles rotate; plant/burst/king keep original orientation. New profile defaults, existing uasset unchanged."
+  },
+  "manaCameraPhaseFollowup": {
+    "date": "2026-11-16",
+    "basicManaOncePerExecution": [
+      4,
+      4,
+      8
+    ],
+    "knightManaByCombo": [
+      15,
+      25,
+      25,
+      35
+    ],
+    "stamina": 1,
+    "torchCurrentManaFraction": 0.5,
+    "torchMaximumSpend": 50,
+    "torchShieldMaxHealthFraction": 0.15,
+    "torchBuffMoveSpeedIncrease": 0.2,
+    "torchPotency": "F=0.5+0.5*clamp(consumed/maxSpend,0,1)",
+    "phaseOnlyRoll": -90,
+    "screenAlignedAdded": [
+      "primary.14",
+      "torchNormal.21"
+    ],
+    "gameplayChecks": 325,
+    "visualChecks": 24,
+    "evidence": "Saved/ManaCameraPhasePatch_20261116",
+    "packagingRepeated": false
+  },
+  "royalXFollowup": {
+    "date": "2026-11-16",
+    "root": "/Game/Game/Objects/Items/Weapons/Excalibur/Effects/RoyalX",
+    "source": "approved v22",
+    "sprites": 445,
+    "atlases": 14,
+    "flipbooks": 1,
+    "knightStageStarts": [
+      1.3,
+      2.0,
+      2.7
+    ],
+    "initialCastLegacyRingPreserved": true,
+    "recastDecorSeconds": 1.3,
+    "kingImpactSeconds": 0.14,
+    "kingImpactRate": 0.03,
+    "kingShakeSeconds": 0.22,
+    "kingShakeCentimeters": 6,
+    "torchFullSeconds": 0.09,
+    "impactTiming": "glyph setup and request/apply in same game frame; flush after actors",
+    "evidence": "Saved/XPresentationPatch_20261116",
+    "checks": 78,
+    "measuredSeconds": [
+      0.09399999998277053,
+      0.14100000000325963
+    ],
+    "packagingRepeated": false
+  }
+}
