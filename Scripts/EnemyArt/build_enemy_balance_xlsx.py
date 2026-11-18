@@ -126,13 +126,16 @@ SKILL = {  # (bp, AttackId) -> (스킬 이름, 설명)
     ('Ch3/BP_Boss_DungeonCore', 'ZoneBlast'): ('구역 폭발', '원을 이은 줄 폭발: 모양 무작위·밀어붙이기·안전지대·좁혀오기·X/십자 진행'),
     ('Ch3/BP_Boss_DungeonCore', 'Converge'): ('수렴 레이저', '플레이어 주변 여러 방향에서 모이는 레이저'),
 }
-RUNTIME = {'Caster', 'DashSlashLeft', 'RingIndex', 'OrbIndex', 'DashRemaining', 'SlamIndex', 'FrenzyIndex', 'bHomeSet', 'HomeFloorZ', 'FireVolleyIndex', 'CurseEndTime',
+RUNTIME = {'NextContactTime', 'BlinkIndex', 'Caster', 'DashSlashLeft', 'RingIndex', 'OrbIndex', 'DashRemaining', 'SlamIndex', 'FrenzyIndex', 'bHomeSet', 'HomeFloorZ', 'FireVolleyIndex', 'CurseEndTime',
            'ComboIndex', 'ComboRemaining', 'ComboLast', 'EarthIndex', 'LeapIndex', 'ScatterOffset', 'LightningIndex', 'SlashRound', 'BackstabIndex', 'ZoneVariant', 'RainVariant', 'TotemKind', 'bZoneApplied', 'GlobalPick', 'ConcIndex', 'SpiralShot', 'RadialOffset',
            'WaveIndex', 'AliveCount', 'bWaveActive', 'bDepleted', 'AfterImageIndex', 'CrescentIndex',
            'FeatherVolleyIndex', 'FeatherRingOffset', 'RainPick', 'RainWave', 'RainPattern', 'RainOrient', 'RainSafeX', 'RainSafeY', 'SpikeIndex', 'SpikeHitIndex', 'ZonePattern',
            'ZoneWave', 'ZoneOrient', 'ZoneSafeI', 'ZoneSafeJ', 'ConvergeWave', 'FlurryBurst', 'FlurryHit', 'SlashIndex',
            'FireHeight', 'EarthHeight', 'BulletHeight', 'CrescentHeight'}
 DESC = {
+    'BallContactRadius': '에너지 볼 접촉 피해 반지름', 'BallContactInterval': '에너지 볼 접촉 피해 간격 (초)',
+    'RainLinger': '검의 비 원이 터진 뒤 남는 시간 (초, 0.5초마다 피해)', 'DropLinger': '내리꽂히는 레이저가 남는 시간 (초, 0.5초마다 피해)',
+    'BlinkSlashCount': '아서 기본 순간이동 베기 횟수', 'BlinkSlashGap': '순간이동 베기 다음까지 (초)',
     'EnergyBallSpeed': '에너지 볼 속도', 'EnergyBallCount': '에너지 볼 수', 'EnergyBallSpread': '에너지 볼 사이 각도 (°)',
     'BallLife': '에너지 볼 폭발까지 (초)', 'BallWarn': '에너지 볼 폭발 전조 (초, 이때 멈춤)', 'BallRadius': '에너지 볼 폭발 반지름', 'BallTurnRate': '에너지 볼 방향 전환 빠르기',
     'ArthurSlashTele': '아서 기본 베기 순간이동 뒤 부채꼴 전조 (초)', 'SpikeArmCount': '검 솟구침 + 팔마다 원 수', 'SpikeArmStep': '검 솟구침 원 간격',

@@ -107,7 +107,7 @@ A = [
     row(1, '고블린 전사', '', ['베기', tw(G_, 'Slash'), '#즉시', tr(G_, 'Slash'), cd(G_, 'Slash'), *sector(G_, 'Slash'), coef(G_, 'Slash'), '단검 끝 반짝', '#48×48 (3)']),
     row(1, '늑대', '엘리트', ['물기', tw(WF, 'Slash'), '#즉시', tr(WF, 'Slash'), cd(WF, 'Slash'), *sector(WF, 'Slash'), coef(WF, 'Slash'), '부채꼴 전조', '#물기 32×32 (8)']),
     row(1, '늑대 우두머리', '보스', [f'물기 {n(v(W, "ComboHitsP2"))}연타 + 전진({ms(v(W, "ComboLungeSpeed"))} × {n(v(W, "ComboLungeTime"))}초)', tw(W, 'Bite'), '#연타',
-                                  tr(W, 'Bite'), cd(W, 'Bite'), *sector(W, 'Bite'), coef(W, 'Bite') + f' (+출혈 {n(v(W, "BleedChance") * 100)}%)', '부채꼴 전조', '#—']),
+                                  tr(W, 'Bite'), cd(W, 'Bite'), *sector(W, 'Bite'), coef(W, 'Bite'), '부채꼴 전조', '#—']),
     row(2, '오크 전사', '', [f'연타 + 전진({ms(v(OK, "ComboLungeSpeed"))} × {n(v(OK, "ComboLungeTime"))}초)', tw(OK, 'Combo'), '#연타', tr(OK, 'Combo'), cd(OK, 'Combo'),
                           *sector(OK, 'Combo'), coef(OK, 'Combo'), '도끼날 반짝', '#64×64 (3)']),
     row(2, '오크 주술사', '엘리트', ['번개', tw(SH, 'Lightning'), '#즉시', tr(SH, 'Lightning'), cd(SH, 'Lightning'), *sector(SH, 'Lightning'),
@@ -118,7 +118,7 @@ A = [
                                   *sector(GG, 'Slash'), coef(GG, 'Slash'), '검 끝 반짝', '#96×96 (3)']),
     row(3, '자이언트 골렘 기사', '엘리트', [f'가드 → 패링{star}', tw(GG, 'Guard'), '#가드 중 피격 시', tr(GG, 'Guard'), cd(GG, 'Guard'), *sector(GG, 'Slash'),
                                   f'반격 + {cc("기절 " + n(v(GG, "ParryStunDuration")))}', '방패가 하얗게 번쩍', '#176×88 (7)']),
-    row(4, '타락한 영웅 아서', '보스', [f'기본 베기 = 순간이동 베기: 플레이어 등 뒤 {m(v(AR, "BackstabDistance"))}로 순간이동 → 베기 + 잔상 {n(v(AR, "AfterImageHits"))}타'
+    row(4, '타락한 영웅 아서', '보스', [f'기본 베기 = 순간이동 베기 ×{n(v(AR, "BlinkSlashCount"))}({n(v(AR, "BlinkSlashGap"))}초 간격): 플레이어 등 뒤 {m(v(AR, "BackstabDistance"))}로 순간이동 → 베기 + 잔상 {n(v(AR, "AfterImageHits"))}타'
                                    f'({n(v(AR, "AfterImageInterval"))}초)', tw(AR, 'Slash') + ' (전조 없음)', f'#순간이동 → 부채꼴 전조 {n(v(AR, "ArthurSlashTele"))}초 → 판정', tr(AR, 'Slash'), cd(AR, 'Slash'),
                                    *sector(AR, 'Slash', reach), coef(AR, 'Slash') + f' (사용 거리 ≤{m(a(AR, "Slash", "MaxRange"))})', '순간이동 뒤 부채꼴 전조', '#96×96 (3)']),
     row(4, '타락한 영웅 아서', '보스', [f'순보 기습{star} ×{n(v(AR, "BackstabCount"))}: 등 뒤 {m(v(AR, "BackstabDistance"))}로 순간이동',
@@ -145,7 +145,7 @@ B = [
                                   f'#{ms(v(W, "DashSpeed"))}, 최대 {m(v(W, "DashDistance"))}(≤{n(v(W, "DashMaxSeconds"))}초), 사이 멈춤 {n(v(W, "DashPause"))} + 조준선',
                                   f'#연쇄 끝 {n(v(W, "WolfChainRest"))} 휴식', cd(W, 'Dash'),
                                   f'#직선, 판정 반지름 {m(v(W, "DashHitRadius"))}, 조준선 폭 {m(v(W, "DashAimWidth"))}', '#—',
-                                  coef(W, 'Dash') + f' (+출혈 {n(v(W, "BleedChance") * 100)}%), 플레이어 몸을 통과', '돌진 방향 조준선', '#잔상(색조)']),
+                                  coef(W, 'Dash') + ' + 확정 출혈, 플레이어 몸을 통과', '돌진 방향 조준선', '#잔상(색조)']),
     row(1, '늑대 우두머리', '보스', [f'도약 ×{n(v(W, "LeapRepeatsP2"))}{star} + 퍼지는 고리', tw(W, 'Leap'),
                                   f'#최대 {m(a(W, "Leap", "MaxRange"))}, 체공 {n(v(W, "LeapDuration"))}, 사이 {n(v(W, "LeapRepeatGap"))} + 전조 {n(v(W, "LeapRepeatWarn"))}',
                                   f'#연쇄 끝 {n(v(W, "WolfChainRest"))} 휴식', cd(W, 'Leap'),
@@ -192,7 +192,7 @@ C = [
                                    f'#{n(v(AR, "CrescentCount"))}개({n(v(AR, "CrescentSpread"))}°) × {n(v(AR, "CrescentShots"))}연발({n(v(AR, "CrescentInterval"))}초) · {ms(v(AR, "CrescentSpeed"))} · {m(v(AR, "CrescentDistance"))}',
                                    f'#직사각 전조 폭 {m(v(AR, "CrescentTeleWidth"))}', coef(AR, 'Crescent'), '#초승달 48×48']),
     row(4, '타락한 영웅 아서', '보스', ['에너지 볼', tw(AR, 'EnergyBall'), tr(AR, 'EnergyBall'), cd(AR, 'EnergyBall'),
-                                   f'#{n(v(AR, "EnergyBallCount"))}발 · {ms(v(AR, "EnergyBallSpeed"))}로 플레이어를 따라감(방향 전환 {n(v('Final/BP_ArthurEnergyBall', "BallTurnRate"))}), 플레이어·벽 통과, {n(v('Final/BP_ArthurEnergyBall', "BallLife"))}초 뒤 폭발',
+                                   f'#{n(v(AR, "EnergyBallCount"))}발 · {ms(v(AR, "EnergyBallSpeed"))}로 플레이어를 따라감(방향 전환 {n(v('Final/BP_ArthurEnergyBall', "BallTurnRate"))}), 닿으면 피해(r{m(v('Final/BP_ArthurEnergyBall', "BallContactRadius"))}, {n(v('Final/BP_ArthurEnergyBall', "BallContactInterval"))}초마다)·벽 통과, {n(v('Final/BP_ArthurEnergyBall', "BallLife"))}초 뒤 폭발',
                                    f'#폭발 r{m(v('Final/BP_ArthurEnergyBall', "BallRadius"))}, 폭발 {n(v('Final/BP_ArthurEnergyBall', "BallWarn"))}초 전 멈춤 + 원 전조', coef(AR, 'EnergyBall'), '#—']),
     row(4, '타락한 영웅 아서', '보스', [f'이기어검{star}', tw(AR, 'Feathers'), tr(AR, 'Feathers'), cd(AR, 'Feathers'),
                                    f'#{n(v(AR, "FeatherCount"))}자루(r{m(v(AR, "FeatherRingRadius"))} 떠 있음, {n(v(AR, "FeatherWarn"))}초) × {n(v(AR, "FeatherVolleys"))}회({n(v(AR, "FeatherVolleyInterval"))}초) · 발사 순간 조준 · {ms(v(AR, "FeatherSpeed"))} · {m(v(AR, "FeatherDistance"))}',
@@ -205,14 +205,12 @@ D_ = [
     row(2, '오크 로드', '보스', [f'번개{star} ×{n(v(OL, "LightningRepeats"))}', tw(OL, 'Lightning'), f'#사이 {n(v(OL, "LightningRepeatGap"))} + 전조 {n(v(OL, "LightningRepeatWarn"))}',
                               tr(OL, 'Lightning'), cd(OL, 'Lightning'), f'#{n(v(OL, "LightningCount"))}곳 고루, 원 r{m(v(OL, "LightningRadius"))}', '#—',
                               coef(OL, 'Lightning') + f' + {cc("기절 " + n(v(OL, "LightningStun")))}', '원 전조', '#—']),
-    row(3, '던전 코어', '보스', ['내리꽂히는 레이저', tw(CO, 'DropLasers'), '#즉시', tr(CO, 'DropLasers'), cd(CO, 'DropLasers'), f'#{n(v(CO, "DropCount"))}곳, 원 r{m(v(CO, "DropRadius"))}',
-                              '#—', coef(CO, 'DropLasers'), '원 전조', '#—']),
     row(3, '던전 코어', '보스', [f'구역 폭발{star}', tw(CO, 'ZoneBlast'), f'#{n(v(CO, "ZoneWaves"))}회({n(v(CO, "ZoneWaveInterval"))}초), 원 경고 {n(v(CO, "ZoneWarn"))}',
                               tr(CO, 'ZoneBlast'), cd(CO, 'ZoneBlast'), f'#원(r{m(v(CO, "ZoneRadius"))})을 이은 줄, 회차마다 무작위 모양 / 밀어붙이기 / 안전지대 / 좁혀오기',
                               '#—', coef(CO, 'ZoneBlast'), '원 전조', '#—']),
-    row(4, '타락한 영웅 아서', '보스', [f'검의 비{star}', tw(AR, 'SwordRain'), f'#{n(v(AR, "RainWaves"))}회({n(v(AR, "RainWaveInterval"))}초), 경고 {n(v(AR, "RainWarn"))} → 판정 {n(v(AR, "RainActive"))}',
-                                   tr(AR, 'SwordRain'), cd(AR, 'SwordRain'), f'#줄 {n(v(AR, "RainLaneCount"))}개 × 폭 {m(v(AR, "RainLaneWidth"))}, 회차마다 무작위 모양 / 밀어붙이기 / 안전지대 / 좁혀오기',
-                                   '#—', f'피해 ×{n(v(AR, "RainCoef"))}', '줄 전조', '#검 16×48, 착지 32×24']),
+    row(4, '타락한 영웅 아서', '보스', [f'검의 비{star} (코어 구역 폭발 방식)', tw(AR, 'SwordRain'), f'#{n(v(AR, "ZoneWaves"))}회({n(v(AR, "ZoneWaveInterval"))}초), 원 경고 {n(v(AR, "ZoneWarn"))} → 터진 뒤 {n(v(AR, "RainLinger"))}초 남음(0.5초마다 피해)',
+                                   tr(AR, 'SwordRain'), cd(AR, 'SwordRain'), f'#원(r{m(v(AR, "ZoneRadius"))})을 이은 줄 {n(v(AR, "ZoneGrid"))}칸, 회차마다 무작위 모양 / 밀어붙이기 / 안전지대 / 좁혀오기 / X·+ 진행',
+                                   '#—', coef(AR, 'SwordRain'), '원 전조 → 남는 주황 원', '#검 16×48, 착지 32×24']),
     row(4, '타락한 영웅 아서', '보스', [f'난도질 ×{n(v(AR, "SlashRounds"))}', tw(AR, 'SlashStorm'),
                                    f'#{n(v(AR, "SlashRounds"))}회({n(v(AR, "SlashRoundGap"))}초), 줄 {n(v(AR, "SlashStagger"))}초 간격, 마지막 뒤 {n(v(AR, "SlashFinalWarn"))} → 판정 {n(v(AR, "SlashActive"))}',
                                    tr(AR, 'SlashStorm'), cd(AR, 'SlashStorm'), f'#{n(v(AR, "SlashLines"))}줄 × 길이 {m(v(AR, "SlashLength"))} × 폭 {m(v(AR, "SlashWidth"))}, 무작위 방향',
@@ -252,9 +250,6 @@ Fh = [
     row(3, '던전 코어', '보스', [f'회전 레이저{star}', tw(CO, 'Lasers') + f' + 경고 {n(v(CO, "LaserWarn"))}', f'#{n(v(CO, "LaserActive"))}초, 초당 {n(v(CO, "LaserRotateSpeed"))}°',
                               tr(CO, 'Lasers'), cd(CO, 'Lasers'), f'#{n(v(CO, "LaserCount"))}줄 × 길이 {m(v(CO, "LaserLength"))} × 폭 {m(v(CO, "LaserWidth"))}',
                               f'마법 피해 ×{n(v(CO, "LaserCoef"))} 지속', '가는 조준선', '#충전 5, 빔 타일 32×32 (반복 4), 끝 4']),
-    row(3, '던전 코어', '보스', ['가로지르는 레이저', tw(CO, 'LineLasers') + f' + 경고 {n(v(CO, "LineLaserWarn"))}', f'#판정 {n(v(CO, "LineLaserActive"))}', tr(CO, 'LineLasers'),
-                              cd(CO, 'LineLasers'), f'#{n(v(CO, "LineLaserCount"))}줄 × 길이 {m(v(CO, "LineLaserLength"))} × 폭 {m(v(CO, "LineLaserWidth"))}, 무작위 위치',
-                              f'마법 피해 ×{n(v(CO, "LaserCoef"))}', '줄 전조', '#빔 타일 재사용']),
     row(3, '던전 코어', '보스', ['수렴 레이저', tw(CO, 'Converge') + f' + 경고 {n(v(CO, "ConvergeWarn"))}',
                               f'#판정 {n(v(CO, "ConvergeActive"))}, {n(v(CO, "ConvergeWaves"))}회({n(v(CO, "ConvergeInterval"))}초)', tr(CO, 'Converge'), cd(CO, 'Converge'),
                               f'#{n(v(CO, "ConvergeCount"))}줄, 플레이어 주변 {m(v(CO, "ConvergeDist"))}에서 모임, 폭 {m(v(CO, "ConvergeWidth"))}', coef(CO, 'Converge'), '줄 전조',
@@ -279,8 +274,8 @@ st = D['stats']
 gro = ' / '.join(f'{nm} {n(st[bp]["MAX_GROGGY"])}' for nm, bp in (('늑대', W), ('오크 로드', OL), ('아서', AR)))
 locks = sorted({x for bp in (W, OL, CO, AR) for x in D['gates'].get(bp, {}).get('SkillLocks', [])})
 I_rows = [
-    row(1, '늑대 우두머리', '보스', [f'모든 공격 적중 시 {n(v(W, "BleedChance") * 100)}% 확률로 출혈 ({n(v(W, "BleedDuration"))}초, {n(v(W, "BleedInterval"))}초마다 공격력 ×{n(v(W, "BleedCoef"))})', '공용 출혈 VFX']),
-    row(4, '타락한 영웅 아서', '보스', [f'피격 시 {n(v(AR, "ReflectChance") * 100)}% 확률로 피해 무시 + 아서 공격력 ×{n(v(AR, "ReflectRatio"))} 반사', '#금빛 섬광 32×32']),
+    row(1, '늑대 우두머리', '보스', [f'돌진에 맞으면 확정 출혈 ({n(v(W, "BleedDuration"))}초, {n(v(W, "BleedInterval"))}초마다 공격력 ×{n(v(W, "BleedCoef"))})', '공용 출혈 VFX']),
+    row(4, '타락한 영웅 아서', '보스', [f'피격 시 {n(v(AR, "ReflectChance") * 100)}% 확률로 피해 무시(반사 없음)', '#금빛 섬광 32×32']),
     row(3, '골렘 기사 · 자이언트', '', ['공격 중 경직되지 않음 (기절은 걸림)', '보라 외곽 빛 (머티리얼)']),
     row('1 2 3 4', '페이즈', '', ['페이즈 없음: 4보스 모두 처음부터 2페이즈 상태로 시작(체력에 따른 전환·전환 그로기 없음)', '—']),
     row('1 2 3 4', '그로기', '', [f'게이지 = {gro} (받은 실제 피해만큼 감소). 0이 되면 {n(v(W, "GroggyStunTime"))}초 그로기, 진행 중인 반복 패턴 취소. 마지막 피격 '
@@ -297,7 +292,7 @@ I_rows = [
     row('1 2 3 4', '상태 이상', '', ['화상 · 출혈 · 중독 · 둔화 · 기절 · 스태미나 감소 · 버프', '유물 공용 VFX 재사용']),
 ]
 removed = ('이전 판(2026-11-01 기획)에서 빠진 것: 늑대 우두머리 할퀴기 3연타·참격 3갈래·발톱 난타 / 오크 로드 지팡이 휘두르기·실드 강화 / '
-           '던전 코어 에너지 볼·낙석·낙석 벽·반사 보호막·15초 쿨 소환 / 아서 검 2연타·검기 소환·무작위 순보. 이 표는 build_enemy_skill_table.py가 게임 값으로 만듭니다.')
+           '던전 코어 에너지 볼·낙석·낙석 벽·반사 보호막·15초 쿨 소환·내리꽂히는/가로지르는 레이저(2026-11-18 삭제) / 아서 검 2연타·검기 소환·무작위 순보. 이 표는 build_enemy_skill_table.py가 게임 값으로 만듭니다.')
 body = (table('A', '근접 부채꼴', '판정 = 몬스터 중심의 원(반지름 = 사거리) 중 부채꼴 안. 현 = 바깥 끝 폭(2·r·sin 반각). 몸 밖 = 반지름 − 피격 반지름. 화면 px = 바닥에 그린 부채꼴(오른쪽 볼 때 / 아래 볼 때). 시간은 초, 괄호 = 8fps 프레임.',
               ['몬스터', '스킬', '전조', '발동', '후딜', '쿨', '반지름 · 전체 각', '현', '몸 밖', '화면 px (→ / ↓)', '효과', '전조 표시', 'FX'], A)
         + '\n' + table('B', '직선 · 돌진 · 도약', '', ['몬스터', '스킬', '전조', '발동', '후딜', '쿨', '판정', '화면 px (→ / ↓)', '효과', '전조 표시', 'FX'], B)

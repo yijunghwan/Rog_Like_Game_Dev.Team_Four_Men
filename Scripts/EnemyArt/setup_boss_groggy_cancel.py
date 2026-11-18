@@ -33,7 +33,7 @@ CANCEL = {
                                 'Evt_OrbAgain', 'Evt_OrbFire'],
     'Final/BP_Boss_Arthur': ['Evt_AfterImage', 'Evt_Backstab', 'Evt_CrescentVolley', 'Evt_FeatherAim', 'Evt_FeatherFire',
                              'Evt_RainWave', 'Evt_FlurryBurst', 'Evt_FlurryLunge', 'Evt_FlurryHit', 'Evt_SlashLine',
-                             'Evt_SpikeStart', 'Evt_SpikeMark', 'Evt_SpikeHit', 'Evt_SlashRound', 'Evt_BackstabAgain', 'Evt_BlinkSlashHit'],
+                             'Evt_SpikeStart', 'Evt_SpikeMark', 'Evt_SpikeHit', 'Evt_SlashRound', 'Evt_BackstabAgain', 'Evt_BlinkSlashHit', 'Evt_BlinkSlashAgain', 'Evt_ZoneWave'],
 }
 bk = P / ('Saved/GroggyCancelBackup_' + time.strftime('%Y%m%d_%H%M%S'))
 bk.mkdir(parents=True, exist_ok=True)

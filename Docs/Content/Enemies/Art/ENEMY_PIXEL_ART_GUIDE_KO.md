@@ -1,3 +1,11 @@
+2026-11-17 방패기사/오크전사 내려베기 추가: 방패기사 GiantGolemKnight는 현재60px·80×112/8색/성문방패를 유지한 Attack R/L44장2200ms(올림700/위전조280/가속베기280/무게잔류240/회수700), 검팔/상체/무릎/방패팔 균형을 연결한다. 오크전사 OrcWarrior는 현재48×64/12색/원본 도끼/양손하단파지·얼굴/발접지 유지, 기존 횡베기왕복2타를 단일 위→아래 Attack R/L40장1900ms(600/240/260/200/600)로 교체한다. 현재 재현은 각 Attack/Production/Build_Heavy_Slash.py 및 Build_Downstroke.py. 별도검기/게임규칙/BP·기본/걷기/가드/막힘/타아트 미변경, 사용자 동작 검수 대기.
+
+2026-11-17 일반 기사 검 공격: GolemKnight 현재48×64/8색 기본 원본에서 Attack R/L40장1900ms(들기600/위전조240/가속 대각 내려베기260/무게잔류200/느린회수600) 제작. 검/그립·원래팔 질감과 몸통/무릎 반응 연결, 얼굴/투구·발접지/시작끝 기본 보존. 기존 창찌르기 요구는 이번 그림에 적용하지 않는다. 현재 Attack/README_KO·Production/Build_Heavy_Slash.py 우선. 별도검기/게임규칙/BP·기본/걷기/방패기사·타아트 미변경, 사용자 동작 검수 대기.
+
+2026-11-17 방패 막기 제작: 현재60px GiantGolemKnight 원본 부품 기반 Guard R/L26장1500ms(들기300/검토유지800/내리기400), 별도 GuardHit R/L12장420ms(방패/팔/상체/검 버팀→유지복귀).80×112/발피벗40,110·8색·성문방패/검/투구/발접지 유지. 유지08~15반복 가능, GuardHit시작끝=Guard08. 실제 유지최대1.5초는 기존 문서 참고이며 게임규칙/넉백/패링반격·불꽃/충격파는 미변경/미제작. 현재 Guard/README_KO·Production/Build_Guard.py 우선, 통합HTML로 확인. 기본/걷기/타아트 보존, 사용자 동작 검수 대기.
+
+2026-11-17 방패 기사 상대크기: GiantGolemKnight는 일반 GolemKnight보다 살짝 크게. 현재 일반 기사 높이54px, 방패 기사 기본 높이60px(약11% 큼). 방패 기본R/L·걷기6장R/L에 동일5/6배율을 적용하고80×112캔버스·발피벗(40,110)·원본8색·걷기시간을 유지한다. 게임 월드스케일은 변경하지 않는다. 현재 제작 기준은 ArtSource/Characters/Enemies/Ch3/GiantGolemKnight/Production/SizeAdjustment/README_KO.md와 Resize_To_Knight_Scale.py다.
+
 2026-11-14 가로할퀴기모양정정: 사용자뜻은가로평면배치만이아니라발톱선자체가검기처럼넓은수평베기로보이는것. 늑대WolfClaw를몸앞가로로훑는낮고긴3개리본곡선으로새native작성. 대각상하3선시안대체,세줄분리/1.5m·전체100도/발원점/64×64·5장170ms·Attack10~14동기유지. WorldPlane96파생원본도같은수평모양으로갱신. 본체모션/도약물기·착지/고블린2FX/게임·엔진은그대로. 현재Build_Combat_FX의horizontal_claw와WolfClaw Manifest horizontal_sweep=true가모양기준,사용자검수대기.
 
 2026-11-13 늑대동작교체/범위·가로평면확정: 기본Attack=앞발할퀴기24장1300ms,Leap=공중물기24장1570ms.원래전조280ms·64×48/6색/RL반전유지.기본Claw는승인전신자세재사용,도약8~16은새전체핵심/중간그림→native검토,나머지이륙/착지보존.발톱FX는Attack10~14/170ms/접촉12,물기FX는Leap10~17/390ms/접촉14,착지17~21/290ms유지.고블린반지름1m·늑대150cm(1.5m),둘다전체100도/발중심32px/m범위정렬.사용자가가로평면선택: 세로미압축WorldPlane 원본을분리제공하여바닥XY평면에서공격방향따라회전;기존Y0.5그림은검토용. 게임판정/피해/이동·엔진미변경·실제연결/플레이미실시. 현재Wolf/Production/CombatActions/Current_Instructions_KO/Build_Combat_Actions/Build_Combat_FX가과거프롬프트보다우선,사용자검수대기.

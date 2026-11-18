@@ -71,6 +71,15 @@ for _e, _ch, _idle_map, _piv in (('GreenSlime', 'Ch2', {'R': 'E', 'L': 'W'}, [16
     ENEMIES[_e] = {'Idle': ('Directions', _e + '_Idle_{d}.png', _idle_map), 'Move': ('Move', _e + '_Move_{d}_{i:02}.png', None)}
     CHAPTER[_e] = _ch
     PIVOT_DEFAULT[_e] = _piv
+# attack / hit / cast / guard bodies (2026-11-18, user '새로 뽑은 이미지랑 기존 것 애니메이션·이펙트를 공격 설정 시간에 맞춰 적용')
+for _e, _acts in (('GreenSlime', {'Attack': 'Charge', 'Hit': 'Hit'}), ('PurpleSlime', {'Attack': 'Charge', 'Hit': 'Hit'}),
+                  ('OrcWarrior', {'Attack': 'Attack'}), ('OrcArcher', {'Attack': 'Attack'}),
+                  ('GolemKnight', {'Attack': 'Attack'}), ('GolemArcher', {'Attack': 'Attack'}),
+                  ('GiantGolemKnight', {'Attack': 'Attack', 'Guard': 'Guard', 'GuardHit': 'GuardHit'})):
+    for _a, _folder in _acts.items():
+        ENEMIES[_e][_a] = (_folder, _e + '_' + _folder + '_{d}_{i:02}.png', None)
+for _el in ('Fire', 'Water', 'Wind', 'Lightning'):   # shaman: one cast per element (smoke colour)
+    ENEMIES['OrcShaman']['Cast' + _el] = ('Cast/' + _el, 'OrcShaman_Cast_' + _el + '_{d}_{i:02}.png', None)
 ENEMIES['DungeonCore'] = {'Idle': ('Idle', 'DungeonCore_Idle_{i:02}.png', 'single')}   # floats, no walk; one direction
 CHAPTER['DungeonCore'] = 'Ch3'
 PIVOT_DEFAULT['DungeonCore'] = [80, 222]
