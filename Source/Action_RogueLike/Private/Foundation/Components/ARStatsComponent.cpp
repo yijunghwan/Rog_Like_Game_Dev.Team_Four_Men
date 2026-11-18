@@ -645,7 +645,8 @@ float UARStatsComponent::ApplySafetyRules(EARStatType StatType, float Value) con
 	case EARStatType::Tenacity: return FMath::Clamp(Value, 0.0f, FMath::Min(MaxTenacity, 100.0f));
 	case EARStatType::GroggyDamageResistance: return FMath::Clamp(Value, 0.0f, 100.0f);
 	case EARStatType::CooldownReduction: return FMath::Clamp(Value, 0.0f, FMath::Min(MaxCooldownReduction, 100.0f));
-	case EARStatType::MaxConsumableSlots: return FMath::FloorToFloat(FMath::Max(0.0f, Value));
+	case EARStatType::MaxConsumableSlots:
+	case EARStatType::MaxPassiveRelicCount: return FMath::FloorToFloat(FMath::Max(0.0f, Value));
 	default: return Value;
 	}
 }

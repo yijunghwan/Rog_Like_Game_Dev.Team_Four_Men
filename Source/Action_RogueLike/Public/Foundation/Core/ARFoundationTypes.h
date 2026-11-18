@@ -111,7 +111,9 @@ enum class EARStatType : uint8
 	CooldownReduction,
 	/** Player-only content value. No automatic income, spending, UI, or persistence. */
 	Money = 47,
-	Count = 54 UMETA(Hidden)
+	/** Append new persisted IDs; existing Blueprint/DA enum values must stay unchanged. */
+	MaxPassiveRelicCount = 54 UMETA(DisplayName="최대 패시브 유물 수"),
+	Count = 55 UMETA(Hidden)
 };
 
 UENUM(BlueprintType)

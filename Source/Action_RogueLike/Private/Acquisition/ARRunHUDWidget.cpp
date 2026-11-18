@@ -148,7 +148,7 @@ void UARRunHUDWidget::NativeTick(const FGeometry& G,float Delta)
 	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(this,G,true,true);
 	const auto View=ARRunUILayout::CameraRect(this,G).GetSize(); const bool Narrow=View.X/FMath::Max(1.,View.Y)<1.6;
 	if (bNarrow!=Narrow) { bNarrow=Narrow; if (!GetWidgetFromName(TEXT("BottomStack"))) ApplyResponsiveLayout(); RefreshDelay=0; }
-	RefreshDelay-=Delta; if (RefreshDelay<=0) { RefreshDelay=.1f; RefreshRuntimeData(); }
+	RefreshDelay-=Delta; if (RefreshDelay<=0) { RefreshDelay=GetWidgetFromName(TEXT("CompactBackdrop"))?1.f/30:.1f; RefreshRuntimeData(); }
 }
 void UARRunHUDWidget::RefreshRuntimeData()
 {

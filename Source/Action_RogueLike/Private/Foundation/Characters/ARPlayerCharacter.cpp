@@ -28,6 +28,7 @@ AARPlayerCharacter::AARPlayerCharacter()
 	PrimaryActorTick.bCanEverTick = true;
 	CombatTeam = EARCombatTeam::Player;
 	GetStatsComponent()->BaseStats.Add(EARStatType::Money, 0.0f);
+	GetStatsComponent()->BaseStats.Add(EARStatType::MaxPassiveRelicCount, 3.0f);
 	StaminaComponent = CreateDefaultSubobject<UARStaminaComponent>(TEXT("StaminaComponent"));
 	ManaComponent = CreateDefaultSubobject<UARManaComponent>(TEXT("ManaComponent"));
 	LoadoutComponent = CreateDefaultSubobject<UARLoadoutComponent>(TEXT("LoadoutComponent"));
@@ -47,20 +48,28 @@ AARPlayerCharacter::AARPlayerCharacter()
 	CameraFollowComponent = CreateDefaultSubobject<UARCameraFollowComponent>(TEXT("CameraFollowComponent"));
 }
 
+int32 AARPlayerCharacter::GetMaxPassiveRelicCount() const
+{
+	return FMath::FloorToInt(FMath::Clamp(double(GetStatsComponent()->GetFinalStat(EARStatType::MaxPassiveRelicCount)), 0.0, double(MAX_int32)));
+}
+
 bool AARPlayerCharacter::SetMaxPassiveRelicCount(int32 NewMaximum)
 {
-	if (NewMaximum < -1) return false;
-	if (MaxPassiveRelicCount != NewMaximum)
-	{
-		MaxPassiveRelicCount = NewMaximum;
-		OnPassiveRelicCapacityChanged.Broadcast(NewMaximum);
-	}
+	if (NewMaximum < 0 || !GetStatsComponent()) return false;
+	GetStatsComponent()->SetBaseStat(EARStatType::MaxPassiveRelicCount, float(NewMaximum));
 	return true;
+}
+
+void AARPlayerCharacter::HandlePassiveCapacityStatChanged(AActor* Target, EARStatType StatType, float OldValue, float NewValue)
+{
+	if (Target == this && StatType == EARStatType::MaxPassiveRelicCount)
+		OnPassiveRelicCapacityChanged.Broadcast(GetMaxPassiveRelicCount());
 }
 
 void AARPlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	GetStatsComponent()->OnFinalStatChanged.AddDynamic(this, &AARPlayerCharacter::HandlePassiveCapacityStatChanged);
 	if (UARTimeSubsystem* Time = GetWorld()->GetSubsystem<UARTimeSubsystem>()) Time->RegisterPlayer(this);
 	GetActionComponent()->OnActionEnded.AddDynamic(this, &AARPlayerCharacter::HandleRollActionEnded);
 	GetActionComponent()->OnActionCancelled.AddDynamic(this, &AARPlayerCharacter::HandleRollActionCancelled);
@@ -73,6 +82,7 @@ void AARPlayerCharacter::BeginPlay()
 void AARPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	bRollEndingPlay = true;
+	GetStatsComponent()->OnFinalStatChanged.RemoveDynamic(this, &AARPlayerCharacter::HandlePassiveCapacityStatChanged);
 	AnnouncedRollHandles.Reset();
 	PressedSkillInputs.Reset(); // Loadout teardown owns action cancellation; do not emit new input callbacks during destruction.
 	FinishRoll(true);

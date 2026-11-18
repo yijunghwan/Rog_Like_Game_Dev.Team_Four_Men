@@ -63,15 +63,14 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
-	/** -1 preserves legacy unlimited loadouts. This is a balance setting, not a stat enum ID. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="유물|보유 한도", meta=(DisplayName="최대 패시브 유물 수", ClampMin="-1", ToolTip="-1은 제한 없음, 0은 신규 획득 불가입니다. 7개를 초과해 설정할 수 있습니다. 낮춰도 기존 유물을 자동 제거하지 않습니다."))
-	int32 MaxPassiveRelicCount = -1;
+	/** Compatibility accessors. The authoritative value is now the normal capacity stat. */
 	UFUNCTION(BlueprintPure, Category="유물|보유 한도", meta=(DisplayName="최대 패시브 유물 수 조회"))
-	int32 GetMaxPassiveRelicCount() const { return MaxPassiveRelicCount; }
-	UFUNCTION(BlueprintCallable, Category="유물|보유 한도", meta=(DisplayName="최대 패시브 유물 수 설정", ToolTip="-1 이상만 허용합니다. 보유 수보다 낮추면 기존 유물은 유지하고 신규 획득만 차단합니다."))
+	int32 GetMaxPassiveRelicCount() const;
+	UFUNCTION(BlueprintCallable, Category="유물|보유 한도", meta=(DisplayName="최대 패시브 유물 수 설정", DeprecatedFunction, DeprecationMessage="기본값은 Stats Component에서, 증감은 Apply Stat Modifier의 최대 패시브 유물 수 항목으로 설정하세요."))
 	bool SetMaxPassiveRelicCount(UPARAM(DisplayName="최대 보유 수") int32 NewMaximum);
 	UPROPERTY(BlueprintAssignable, Category="유물|보유 한도", meta=(DisplayName="패시브 유물 한도 변경"))
 	FARPassiveRelicCapacityChangedSignature OnPassiveRelicCapacityChanged;
+	UFUNCTION() void HandlePassiveCapacityStatChanged(AActor* Target, EARStatType StatType, float OldValue, float NewValue);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Roll") bool TryStartRoll(bool bForceMouseDirection = false);
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetRollCooldownRemaining() const;

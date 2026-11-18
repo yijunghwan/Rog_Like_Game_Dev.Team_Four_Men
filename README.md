@@ -1,16 +1,20 @@
 # Action_RogueLike — Team Four Men
 
-현재 작업 버전: **0.7.0** · [버전 파일](VERSION) · [0.7.0 패치노트](Docs/History/PATCH_NOTES_0_7_0_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+보스 테스트맵: `/Game/Game/Tests/Maps/L_BossCrossTest` · [실행·수정 안내](Docs/Map/BOSS_CROSS_TEST_KO.md). 기존 전투 시험 맵 `L_CombatPresentation`에는 바닥 높이로 인한 이동 불가 문제가 남아 있으며, 상세 진단은 [작업 기록](Docs/History/작업_기록_검증.md)을 확인한다.
+
+현재 작업 버전: **0.7.1** · [버전 파일](VERSION) · [0.7.1 패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+
+0.7.1은 0.7.0의 카메라·무기·전투 연출을 유지하면서 HUD/인벤토리 개편, 패시브 유물칸 스탯화, 맵·시설·문 보수와 4보스/일반 적의 후속 변경을 통합합니다. 주요 12개/세부 9분류 능력치, 클릭 출처 표시와 연타 정렬 보수를 포함합니다. 현재 개발 공유 브랜치는 `update`입니다. 기능별 빌드/검사 성공 기록과 카메라 Lifecycle 실패 1건·보스 공격력 테스트값·전체 플레이/패키징 미검증을 [0.7.1 전후 비교와 패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md)에 구분했습니다. 원본 아트·백업·패키지는 포함하지 않습니다.
 
 0.7.0은 카메라 경계·휠 줌·데드존, 엑스칼리버 계열의 마나 기반 검술 리워크, 새 검풍·피격·계승 연출과 효과음, 적 측 피해 숫자·허수아비 시험 콘텐츠를 포함합니다. 콘텐츠는 기존 공용·무기·테스트 폴더로 통합했습니다. 시험 맵은 `/Game/Game/Tests/Maps/L_CombatPresentation`, 본편 던전은 `/Game/Game/Maps/Main/LevelTestXY`입니다. C++가 변경되어 Editor 빌드 후 실행해야 합니다. 작업 브랜치 공유본이며 Shipping·최종 패키징 검증과 구분합니다. 아래0.6.2 설명은 이전 이력입니다.
 
 0.6.2는 시설 전용 방·배치, 일반방5종 무작위 배정, 가시 애니메이션·절벽 아트 연결과 유물132종의 기능 이름을 포함합니다. 절벽은 바닥 높이로 표시하고 외벽·맵 외부만 높은 가림을 유지합니다. 기본 고정 시드는1이며 패키징은 미검증입니다. 아래0.6.1 설명은 이전 이력입니다.
 
-0.6.0 이후 UI를 UMG 위젯 BP30개로 전환해 Designer에서 직접 편집할 수 있게 했습니다. 세트 효과의 장착 개수·활성 단계 표시, 전투/메뉴 도트 커서와 클릭 연출을 추가하고 NPC 화면 갱신 시 순간 글자 이동·본문 누락 및 툴팁을 수정했습니다. 현재 브랜치는 `codex/acquisition-npc-ui`입니다. [Designer 편집 HTML](Docs/Guides/공통/위젯_디자이너_편집안내.html) · [AI/개발자용 MD](Docs/Guides/공통/UI_DESIGNER_EDITING_KO.md) · [현재 구현/검증](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
+0.6.0 이후 UI를 UMG 위젯 BP30개로 전환해 Designer에서 직접 편집할 수 있게 했습니다. 세트 효과의 장착 개수·활성 단계 표시, 전투/메뉴 도트 커서와 클릭 연출을 추가하고 NPC 화면 갱신 시 순간 글자 이동·본문 누락 및 툴팁을 수정했습니다. 해당 UI 전환 당시 작업 브랜치는 `codex/acquisition-npc-ui`였습니다. [Designer 편집 HTML](Docs/Guides/공통/위젯_디자이너_편집안내.html) · [AI/개발자용 MD](Docs/Guides/공통/UI_DESIGNER_EDITING_KO.md) · [현재 구현/검증](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
 
 가이드 폴더·HTML 이름을 한글화했습니다. [가이드 메인](Docs/Guides/가이드%20메인%20페이지.html)에서 탐색하고, [문법 안내](Docs/Guides/공통/아이템설명_대사_문법안내.html)에서 입력 원문과 실제 인게임 표시를 함께 확인할 수 있습니다.
 
-새 C++가 포함되어 있으므로 받은 뒤 에디터를 종료하고 정식 Editor 빌드 후 실행합니다. 기본 테스트 맵은 `Test_Level2`, 새 맵은 `/Game/Game/Maps/Main/LevelTestXY`입니다. 카메라 경계와 새 적중 이펙트는 이번 패치에 포함되지 않습니다. 아래 이전 버전 설명은 당시 이력이며 현재 상태는0.6.1 패치노트를 우선합니다.
+새 C++가 포함되어 있으므로 받은 뒤 에디터를 종료하고 정식 Editor 빌드 후 실행합니다. 본편 실행 레벨은 `/Game/Game/Maps/Main/LevelTestXY`입니다. 카메라 경계·새 적중 연출은 0.7.0부터 포함됐으며, 아래 이전 버전 설명보다 현재 0.7.1 패치노트를 우선합니다.
 
 ## 이전 통합·제작 이력
 

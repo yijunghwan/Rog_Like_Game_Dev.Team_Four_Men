@@ -33,4 +33,11 @@ void Fill(UPanelWidget* Host,UWidget* Child)
 void Text(UUserWidget* V,FName N,const FText& Value) { if (auto* T=Cast<UTextBlock>(Find(V,N)); T && !T->GetText().EqualTo(Value)) T->SetText(Value); }
 void Image(UUserWidget* V,FName N,UTexture2D* Texture) { if (auto* I=Cast<UImage>(Find(V,N))) { if (I->GetBrush().GetResourceObject()!=Texture) I->SetBrushFromTexture(Texture,true); if(Texture && (I->GetBrush().ImageSize.X<=0 || I->GetBrush().ImageSize.Y<=0)){auto Brush=I->GetBrush();Brush.ImageSize=FVector2D(Texture->GetSizeX(),Texture->GetSizeY());I->SetBrush(Brush);} I->SetVisibility(Texture?ESlateVisibility::HitTestInvisible:ESlateVisibility::Hidden); } }
 void Show(UUserWidget* V,FName N,bool bShow) { if (auto* W=Find(V,N)) W->SetVisibility(bShow?ESlateVisibility::Visible:ESlateVisibility::Collapsed); }
+void LeadingIcon(UUserWidget* V,FName Label,FName Icon)
+{
+ auto* T=Cast<UTextBlock>(Find(V,Label));auto* I=Find(V,Icon);auto* TS=Cast<UCanvasPanelSlot>(T?T->Slot:nullptr);auto* IS=Cast<UCanvasPanelSlot>(I?I->Slot:nullptr);
+ if(!TS||!IS)return;
+ V->ForceLayoutPrepass();const auto P=TS->GetPosition();const auto Size=TS->GetSize();const float X=P.X+Size.X-T->GetDesiredSize().X;
+ IS->SetAnchors(TS->GetAnchors());IS->SetPosition({X-IS->GetSize().X-3,P.Y+(Size.Y-IS->GetSize().Y)*.5});
+}
 }

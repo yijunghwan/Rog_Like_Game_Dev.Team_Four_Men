@@ -160,8 +160,8 @@ MONEY 골드'''
         for key,value in [('enabled',True),('style',style),('root_class',roots['WBP_RunUIRoot']),('hud_class',roots['WBP_RunHUD'])]:
             connection.set_editor_property(key,value)
         acquisition=default.get_component_by_class(unreal.ARAcquisitionComponent);assert acquisition
-        acquisition.set_editor_property('use_floor_capacities',True)
-        assert default.set_max_passive_relic_count(3)
+        # Capacity is authored in the player's normal Base Stats. Never reset a
+        # designer's saved capacity or layer a second C++ floor table over it.
     inventory=default.get_editor_property('inventory_action')
     if not inventory:
         inventory=unreal.load_asset('/Game/Game/Tests/Player/Basic_Input/IA_Inventory');assert inventory

@@ -61,12 +61,14 @@ STAT_META = [
     ("스태미나 회복 대기시간", "플레이어", "마지막 소비 후 회복 시작까지의 초."),
     ("구르기 스태미나 소모량", "플레이어", "구르기/대시 한 번에 소비하는 스태미나."),
     ("구르기 거리", "플레이어", "구르기/대시의 목표 이동 거리(uu)."),
+    ("구르기 속도", "플레이어", "구르기의 이동 속도(cm/플레이어 시간 초). 플레이어가 구르기 속도 스탯 사용을 켠 경우 거리와 함께 시간을 계산한다."),
     ("구르기 회피 보장 시간", "플레이어", "구르기 시작 후 회피를 보장하는 시간(초)."),
     ("최대 MP", "플레이어", "MP의 최대량."),
     ("초당 MP 회복량", "플레이어", "초당 재생되는 MP."),
     ("최대 소모품 슬롯 수", "플레이어", "보유할 수 있는 소모품 슬롯 개수. 최종값은 내림."),
     ("쿨다운 감소율", "플레이어", "스킬 재사용 대기시간 감소율(%). 캐릭터별 상한과 스킬 최소 쿨다운을 따른다."),
     ("돈", "플레이어", "플레이어 전용 콘텐츠 수치, 기본 0. Permanent Flat으로 기본 잔액 직접 증감, 부족 차감 실패. 자동 수입/상점/UI/세이브 없음. 적·환경은 미지원."),
+    ("최대 패시브 유물 수", "플레이어", "플레이어 기본 3. 일반 스탯 보정 지원, 최종 최소 0·소수점 내림. 감소해도 보유 유물은 유지하고 신규 획득만 제한한다. 층당 증가량은 BP에서 결정한다."),
 ]
 
 PURPOSE = {
@@ -613,6 +615,9 @@ def stat_rows() -> list[tuple[str, str, str, str, str]]:
     assert len(names) == len(STAT_META), (len(names), len(STAT_META))
     stats_cpp = (ROOT / "Source/Action_RogueLike/Private/Foundation/Components/ARStatsComponent.cpp").read_text(encoding="utf-8")
     defaults = dict(re.findall(r"BaseStats\.Add\(EARStatType::(\w+),\s*([\d.]+)f?\)", stats_cpp))
+    # Player-only authored defaults are not present in the generic Stats ctor.
+    player_cpp = (ROOT / "Source/Action_RogueLike/Private/Foundation/Characters/ARPlayerCharacter.cpp").read_text(encoding="utf-8")
+    defaults.update(dict(re.findall(r"BaseStats\.Add\(EARStatType::(\w+),\s*([\d.]+)f?\)", player_cpp)))
     return [(name, ko, category, desc, defaults.get(name, "0")) for name, (ko, category, desc) in zip(names, STAT_META)]
 
 def tag(text: str) -> str:
