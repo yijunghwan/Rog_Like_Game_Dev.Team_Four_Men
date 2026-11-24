@@ -56,9 +56,9 @@ struct ACTION_ROGUELIKE_API FARStatModifierSpec
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Stat", meta=(DisplayName="증가분만큼 HP 회복", EditCondition="!bStackOnly && StatType == EARStatType::MaxHealth", EditConditionHides))
 	bool bRecoverMaxHealthIncrease = true;
 
-	/** Applies to this entry when used as an item's default stat modifier. */
-	UPROPERTY(EditAnywhere, Category="Stat", meta=(DisplayName="획득 시 증가분만큼 HP 회복", EditCondition="!bStackOnly && StatType == EARStatType::MaxHealth", EditConditionHides, ToolTip="아이템 DA의 기본 스탯에서 사용합니다. 획득으로 실제 늘어난 최대 체력만큼 현재 HP를 회복합니다."))
-	bool bRecoverMaxHealthOnItemAcquisition = false;
+	/** Applies to this entry when used as an item's default stat modifier. Default on (0.7.1.3 follow-up). */
+	UPROPERTY(EditAnywhere, Category="Stat", meta=(DisplayName="획득 시 증가분만큼 HP 회복", EditCondition="!bStackOnly && StatType == EARStatType::MaxHealth", EditConditionHides, ToolTip="아이템 DA의 기본 스탯에서 사용합니다. 기본 켬. 획득으로 실제 늘어난 최대 체력만큼 현재 HP를 회복합니다(회복력 배율 제외). 버린 뒤 다시 획득하면 다시 회복합니다. 최대 체력만 올리려면 끕니다."))
+	bool bRecoverMaxHealthOnItemAcquisition = true;
 };
 
 USTRUCT(BlueprintType)

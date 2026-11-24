@@ -153,12 +153,12 @@ bool FARItemAcquisitionHealthRecoveryTest::RunTest(const FString& Parameters)
 	FARStatModifierSpec Flat;
 	Flat.StatType = EARStatType::MaxHealth;
 	Flat.Value = 20.0f;
-	TestFalse(TEXT("Existing DA default is unchecked"), Flat.bRecoverMaxHealthOnItemAcquisition);
+	TestTrue(TEXT("Item DA default is checked (0.7.1.3 follow-up)"), Flat.bRecoverMaxHealthOnItemAcquisition);
+	FARStatModifierSpec Checked = Flat;
+	Flat.bRecoverMaxHealthOnItemAcquisition = false;
 	FARStatModifierSpec Percent = Flat;
 	Percent.Operation = EARStatModifierOperation::AdditivePercent;
 	Percent.Value = 50.0f;
-	FARStatModifierSpec Checked = Flat;
-	Checked.bRecoverMaxHealthOnItemAcquisition = true;
 	auto* PickupRelic = MakeRelic(9101);
 	PickupRelic->DefaultStatModifiers = {Checked, Percent};
 	auto* Pickup = Scope.Spawn<AARLoadoutItemPickup>();
@@ -185,6 +185,99 @@ bool FARItemAcquisitionHealthRecoveryTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Transaction grants checked increase exactly once"), Health->GetCurrentHealth(), 90.0f);
 	TestTrue(TEXT("Duplicate request returns the committed result"), Acquisition->ExecuteReward(Reward, 5, Request).IsSuccess());
 	TestEqual(TEXT("Duplicate request does not heal again"), Health->GetCurrentHealth(), 90.0f);
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARItemAcquisitionDefaultRecoveryTest, "AR.Foundation.Stats.ItemAcquisitionDefaultRecovery",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARItemAcquisitionDefaultRecoveryTest::RunTest(const FString& Parameters)
+{
+	using namespace ARPermanentStatTests;
+	// Rows that never saved the field (e.g. N045) follow the default (on). Dropping and picking up again recovers again.
+	FWorldScope Scope;
+	auto* Player = Scope.Spawn<AARPlayerCharacter>();
+	auto* Health = Player->GetHealthComponent();
+	auto* Loadout = Player->GetLoadoutComponent();
+	FARCombatDamageResult Damage;
+	Damage.Outcome = EARDamageOutcome::Applied;
+	Damage.FinalDamage = Damage.HealthDamage = 30;
+	TestTrue(TEXT("Injure the player to 70/100"), Health->ApplyResolvedDamage(Damage));
+	FARStatModifierSpec DefaultRow;
+	DefaultRow.StatType = EARStatType::MaxHealth;
+	DefaultRow.Value = 15.0f;
+	TestTrue(TEXT("Default-constructed row is checked"), DefaultRow.bRecoverMaxHealthOnItemAcquisition);
+	auto* Relic = NewObject<UARItemDefinition>();
+	Relic->ItemId = 9104;
+	Relic->ItemTypeTag = ARGameplayTags::Item_Type_PassiveRelic;
+	Relic->RuntimeBehaviorClass = UARLoadoutItemInstance::StaticClass();
+	Relic->DefaultStatModifiers = {DefaultRow};
+	auto* Pickup = Scope.Spawn<AARLoadoutItemPickup>();
+	Pickup->AssignItemDefinition(Relic);
+	TestTrue(TEXT("Default-row relic pickup commits"), Pickup->Interact_Implementation(Player).IsSuccess());
+	TestEqual(TEXT("70/100 -> maximum 115"), Health->GetMaxHealth(), 115.0f);
+	TestEqual(TEXT("70/100 -> current 85"), Health->GetCurrentHealth(), 85.0f);
+	FGuid Instance;
+	for (const FARLoadoutItemSnapshot& Item : Loadout->GetLoadoutInventory()) if (Item.Definition == Relic) Instance = Item.InstanceId;
+	FARLoadoutDropRequest Drop; FARRequestStatus DropStatus;
+	TestTrue(TEXT("Relic can be dropped"), Instance.IsValid() && Loadout->DiscardLoadoutItem(Instance, Drop, DropStatus));
+	TestEqual(TEXT("Drop lowers maximum to 100"), Health->GetMaxHealth(), 100.0f);
+	Damage.FinalDamage = Damage.HealthDamage = 20;
+	TestTrue(TEXT("Injure again to 65/100"), Health->ApplyResolvedDamage(Damage));
+	auto* Again = Scope.Spawn<AARLoadoutItemPickup>();
+	Again->AssignItemDefinition(Relic);
+	TestTrue(TEXT("Re-acquisition commits"), Again->Interact_Implementation(Player).IsSuccess());
+	TestEqual(TEXT("Re-acquisition recovers again (allowed): 65/100 -> 80/115"), Health->GetCurrentHealth(), 80.0f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARMaxHealthRewardExactIncreaseTest, "AR.Foundation.Stats.MaxHealthRewardExactIncrease",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARMaxHealthRewardExactIncreaseTest::RunTest(const FString& Parameters)
+{
+	using namespace ARPermanentStatTests;
+	// Regression for "max HP +3 reward lowered 200 to 199": a PermanentFlat +3 reward raises the base exactly by 3,
+	// with or without an Excalibur-like owned Flat +100 row, at base 100 and 500.
+	struct FCase { const TCHAR* Name; float Base; float OwnedFlat; float OwnedPercent; float Expected; };
+	const FCase Cases[] = {
+		{TEXT("No weapon, base 100"), 100.0f, 0.0f, 0.0f, 103.0f},
+		{TEXT("Excalibur-like Flat +100, base 100"), 100.0f, 100.0f, 0.0f, 203.0f},
+		{TEXT("No weapon, base 500"), 500.0f, 0.0f, 0.0f, 503.0f},
+		{TEXT("Additive +50%, base 100"), 100.0f, 0.0f, 50.0f, 154.5f},
+	};
+	for (const FCase& Case : Cases)
+	{
+		FWorldScope Scope;
+		auto* Player = Scope.Spawn<AARPlayerCharacter>();
+		auto* Health = Player->GetHealthComponent();
+		auto* Stats = Player->GetStatsComponent();
+		Stats->SetBaseStat(EARStatType::MaxHealth, Case.Base);
+		auto AddOwned = [&](EARStatModifierOperation Operation, float Value)
+		{
+			FARStatModifierSpec Spec;
+			Spec.StatType = EARStatType::MaxHealth;
+			Spec.Operation = Operation;
+			Spec.Value = Value;
+			bool bApplied = false;
+			Stats->AddStatModifier(Spec, bApplied);
+			TestTrue(FString::Printf(TEXT("%s: owned modifier applied"), Case.Name), bApplied);
+		};
+		if (Case.OwnedFlat != 0.0f) AddOwned(EARStatModifierOperation::Flat, Case.OwnedFlat);
+		if (Case.OwnedPercent != 0.0f) AddOwned(EARStatModifierOperation::AdditivePercent, Case.OwnedPercent);
+		Health->RestoreHealthWithCause(0.0f, FARSourceInfo(), EARHealthRestoreCause::FullRestore);
+		const float Before = Health->GetMaxHealth();
+
+		FARResolvedReward Reward;
+		Reward.Kind = EARRewardKind::Stat;
+		Reward.Stat.RewardId = TEXT("Example_Health");
+		Reward.Stat.Modifier = Permanent(EARStatType::MaxHealth, 3.0f);
+		TestTrue(FString::Printf(TEXT("%s: reward commits"), Case.Name),
+			Player->GetAcquisitionComponent()->ExecuteReward(Reward, 0, FGuid::NewGuid()).IsSuccess());
+		TestEqual(FString::Printf(TEXT("%s: maximum %.1f -> %.1f"), Case.Name, Before, Case.Expected), Health->GetMaxHealth(), Case.Expected);
+		TestTrue(FString::Printf(TEXT("%s: maximum never decreases"), Case.Name), Health->GetMaxHealth() > Before);
+		TestEqual(FString::Printf(TEXT("%s: base raised by exactly 3"), Case.Name), Stats->GetBaseStat(EARStatType::MaxHealth), Case.Base + 3.0f);
+		TestEqual(FString::Printf(TEXT("%s: current HP recovers the increase"), Case.Name), Health->GetCurrentHealth(), Case.Expected);
+	}
 	return true;
 }
 

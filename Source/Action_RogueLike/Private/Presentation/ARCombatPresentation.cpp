@@ -295,7 +295,7 @@ void UARPlayerFeedbackComponent::BeginPlay()
     if (auto* Health=GetOwner()->FindComponentByClass<UARHealthComponent>())
     {
         Health->OnDamageApplied.AddUniqueDynamic(this,&UARPlayerFeedbackComponent::Received);
-        Health->OnHealthChanged.AddUniqueDynamic(this,&UARPlayerFeedbackComponent::HealthChanged);
+        Health->OnHealthRestored.AddUniqueDynamic(this,&UARPlayerFeedbackComponent::HealthRestored);
         Health->OnShieldChanged.AddUniqueDynamic(this,&UARPlayerFeedbackComponent::ShieldChanged);
         Health->OnDeath.AddUniqueDynamic(this,&UARPlayerFeedbackComponent::Died);
     }
@@ -314,7 +314,7 @@ void UARPlayerFeedbackComponent::EndPlay(const EEndPlayReason::Type Reason)
     if (auto* Health=GetOwner()->FindComponentByClass<UARHealthComponent>())
     {
         Health->OnDamageApplied.RemoveDynamic(this,&UARPlayerFeedbackComponent::Received);
-        Health->OnHealthChanged.RemoveDynamic(this,&UARPlayerFeedbackComponent::HealthChanged);
+        Health->OnHealthRestored.RemoveDynamic(this,&UARPlayerFeedbackComponent::HealthRestored);
         Health->OnShieldChanged.RemoveDynamic(this,&UARPlayerFeedbackComponent::ShieldChanged);
         Health->OnDeath.RemoveDynamic(this,&UARPlayerFeedbackComponent::Died);
     }
@@ -335,8 +335,8 @@ void UARPlayerFeedbackComponent::Hit(AActor* Subject,const FARCombatDamageResult
 { if (Subject==GetOwner() && R.Outcome==EARDamageOutcome::Applied && R.FinalDamage>0) PlayCue(TEXT("P11")); }
 void UARPlayerFeedbackComponent::Evaded(AActor* Target,const FARCombatDamageResult& R)
 { if (Target==GetOwner()) PlayCue(TEXT("P09")); }
-void UARPlayerFeedbackComponent::HealthChanged(AActor* Target,float Current,float Max,float Delta,EARResourceChangeReason Reason)
-{ if (Delta>0 && Reason==EARResourceChangeReason::Restore) PlayCue(TEXT("P07")); }
+void UARPlayerFeedbackComponent::HealthRestored(AActor* Target,float Applied,const FARSourceInfo& Source,EARHealthRestoreCause Cause)
+{ if (Target==GetOwner() && Applied>0 && Cause!=EARHealthRestoreCause::Absorption) PlayCue(TEXT("P07")); }
 void UARPlayerFeedbackComponent::ShieldChanged(AActor* Target,float Current,float Delta,FARShieldHandle Handle,EARResourceChangeReason Reason)
 { if (Delta>0) PlayCue(TEXT("P04")); }
 void UARPlayerFeedbackComponent::Died(AActor* Target,const FARCombatDamageResult& R)

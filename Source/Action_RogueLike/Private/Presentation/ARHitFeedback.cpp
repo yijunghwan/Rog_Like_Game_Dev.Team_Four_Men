@@ -233,7 +233,10 @@ void UARCombatVignetteWidget::Pulse(bool bDamage,UARHitFeedbackProfile* Profile)
     if(!MID && Profile && Profile->VignetteMaterial)
     {MID=UMaterialInstanceDynamic::Create(Profile->VignetteMaterial,this);Brush.SetResourceObject(MID);Brush.DrawAs=ESlateBrushDrawType::Image;}
     if(!MID)return;
-    bRed=bDamage;Started=Now;Duration=bDamage?.2f:.26f;Alpha=bDamage?.42f:.3f;
+    const UARHitFeedbackProfile* Defaults=GetDefault<UARHitFeedbackProfile>();
+    const float Seconds=bDamage?(Profile?Profile->DamageVignetteSeconds:Defaults->DamageVignetteSeconds)
+        :(Profile?Profile->HealingVignetteSeconds:Defaults->HealingVignetteSeconds);
+    bRed=bDamage;Started=Now;Duration=FMath::Clamp(Seconds,.05f,3.f);Alpha=bDamage?.42f:.3f;
     MID->SetVectorParameterValue(TEXT("PulseColor"),bDamage?FLinearColor(.65f,.015f,.025f,1):FLinearColor(.04f,.5f,.12f,1));
     MID->SetScalarParameterValue(TEXT("PulseAlpha"),Alpha);
 }

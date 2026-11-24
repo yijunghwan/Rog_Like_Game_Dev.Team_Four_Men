@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "Foundation/Combat/ARDamageTypes.h"
+#include "Foundation/Components/ARHealthComponent.h"
 #include "Acquisition/ARAcquisitionTypes.h"
 #include "Map/ARMapTypes.h"
 #include "Presentation/ARHitFeedback.h"
@@ -232,7 +233,8 @@ private:
     UFUNCTION() void Received(AActor* Target,const FARCombatDamageResult& Result);
     UFUNCTION() void Hit(AActor* Subject,const FARCombatDamageResult& Result);
     UFUNCTION() void Evaded(AActor* Target,const FARCombatDamageResult& Result);
-    UFUNCTION() void HealthChanged(AActor* Target,float Current,float Max,float Delta,EARResourceChangeReason Reason);
+    /** P07 for actual HP recovery. Absorption (lifesteal) is excluded, matching the healing vignette. */
+    UFUNCTION() void HealthRestored(AActor* Target,float Applied,const FARSourceInfo& Source,EARHealthRestoreCause Cause);
     UFUNCTION() void ShieldChanged(AActor* Target,float Current,float Delta,FARShieldHandle Handle,EARResourceChangeReason Reason);
     UFUNCTION() void Died(AActor* Target,const FARCombatDamageResult& Result);
     UFUNCTION() void MoneyChanged(AActor* Target,EARStatType Stat,float Before,float After);

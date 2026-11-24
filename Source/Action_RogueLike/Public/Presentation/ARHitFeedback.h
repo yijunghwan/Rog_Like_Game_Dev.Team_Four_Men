@@ -28,6 +28,10 @@ public:
     UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="점멸") TObjectPtr<UMaterialInterface> MaskedFlash;
     UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="점멸") TObjectPtr<UMaterialInterface> TranslucentFlash;
     UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="비네트") TObjectPtr<UMaterialInterface> VignetteMaterial;
+    /** Real seconds until the red damage pulse fades to zero. Green is suppressed while red is active. */
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="비네트",meta=(DisplayName="피해 비네트 시간(실제 초)",ClampMin="0.05",ClampMax="3",ToolTip="빨간 피해 비네트가 사라지는 시간. 이 시간 동안 초록 회복 비네트는 표시하지 않습니다.")) float DamageVignetteSeconds=.3f;
+    /** Real seconds until the green healing pulse fades to zero. */
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="비네트",meta=(DisplayName="회복 비네트 시간(실제 초)",ClampMin="0.05",ClampMax="3",ToolTip="초록 회복 비네트가 사라지는 시간. 흡혈 회복은 표시하지 않습니다.")) float HealingVignetteSeconds=.6f;
     UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="숫자",meta=(ClampMin="0.1")) float CentimetersPerPixel=3.125f;
 };
 
