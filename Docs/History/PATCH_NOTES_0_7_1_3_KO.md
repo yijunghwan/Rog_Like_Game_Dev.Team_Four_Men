@@ -69,3 +69,15 @@ HUD 길이 계산1파일만 변경했고 기존0.7.1.3 회복 구현·저장 DA/
 - 검사 PIE 중 한 번은 에디터가 로그를 정상 종료(`Exiting`)한 뒤 프로세스 종료 코드 0xC0000005로 끝났다. 크래시 보고서는 생성되지 않았고 같은 검사 재실행 3회는 종료 코드 0이었다.
 - 근거: `Saved/Tools/20261125_followup*`, `20261125_patch_wood`(백업·결과), `20261125_inspect_followup*`. 검사 도구는 저장소 밖 `game_dev/제작툴/언리얼/패치/0.7.1.3_후속_회복표시/`.
 - Shipping 재패키징, 커밋·푸시는 하지 않았다.
+
+## 후속 · 평타 스태미나 비용 0
+
+2026-11-25. 사용자 결정으로 검 계열 세 무기의 평타 스태미나 비용을 없앴다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 평타 ST | `DA_SealedCaliburn`·`DA_Caliburn`·`DA_Excalibur`의 `Skill Definitions → BasicAttack → Resource Cost → Stamina` 1 → **0**. 마나 비용과 다른 스킬 비용은 그대로 |
+| 1S ST 확인 | 세 DA의 `KnightSwordsmanship` 비용 Stamina 0, 런타임 BP(`BP_SealedCaliburn_W`·`BP_Caliburn_W`·`BP_Excalibur_W`) CDO의 `검술스태미나소모량` 0. 런타임은 `TryConsumeResources`에 이 값을 넘기므로 1S는 ST를 쓰지 않는다 |
+
+- 창 없는 실행으로 백업 → 저장 → 변경 범위 검사(세 DA 외 변경 0) → 다시 읽기를 했다. 근거 `Saved/Tools/20261125_patch_basic_st/{result.json,backup/}`, 1S 확인 `Saved/Tools/20261125_swordsmanship_st/run.log`. 도구는 저장소 밖 `game_dev/제작툴/언리얼/패치/0.7.1.3_후속_회복표시/patch_basic_attack_stamina.py`.
+- 실제 PIE에서 평타 시 ST가 줄지 않는지는 확인하지 않았다. 빌드는 필요 없는 데이터 변경이다. 커밋·푸시 없음.
