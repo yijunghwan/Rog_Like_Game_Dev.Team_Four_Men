@@ -2,7 +2,13 @@
 
 보스 테스트맵: `/Game/Game/Tests/Maps/L_BossCrossTest` · [실행·수정 안내](Docs/Map/BOSS_CROSS_TEST_KO.md). 기존 전투 시험 맵 `L_CombatPresentation`에는 바닥 높이로 인한 이동 불가 문제가 남아 있으며, 상세 진단은 [작업 기록](Docs/History/작업_기록_검증.md)을 확인한다.
 
-현재 작업 버전: **0.7.1** · [버전 파일](VERSION) · [0.7.1 패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 작업 버전: **0.7.1.3 (로컬)** · [버전 파일](VERSION) · [0.7.1.3 패치노트](Docs/History/PATCH_NOTES_0_7_1_3_KO.md) · [0.7.1 패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md) · [남은 작업](Docs/Plans/YJH/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+
+로컬 0.7.1.3에서는 회복력이 HP 회복과 신규 보호막에 적용됩니다. 최대 HP 증가분 회복과 전투방 클리어 시 MP·ST 완충도 적용했습니다. Editor/Game Development 빌드와 본편 테스트 플레이를 확인했습니다.
+
+로컬 0.7.1.2는 보호막 HUD와 플레이어·적의 체크형 피격 컴포넌트, 피해/회복 가장자리 비네트를 반영합니다. 흡혈 회복 비네트는 제외합니다. Editor/Game Development 빌드·렌더링 PIE67항목·저장 에셋36항목과 실제 던전 화면/입력을 확인했습니다. [적용 결과](Docs/Plans/YJH/전투_HUD_피격연출_0_7_1_2_적용결과.md) · [디테일 설정·검사 도구](Docs/Guides/공통/전투_HUD_피격연출_설정.md). 커밋·푸시와 패키징은 하지 않았습니다.
+
+로컬 0.7.1.1은 엑스칼리버 계열의 마나·벼락·계승·보호막과 연출을 갱신합니다. [적용 결과·검증 범위](Docs/Plans/YJH/엑스칼리버_0_7_1_1_적용결과.md)와 [수치 설정](Docs/Content/Weapons/검/제작가이드/엑스칼리버_수치설정_가이드.md)을 확인합니다. 네 번째 숫자는 로컬 관리용이며 커밋·푸시·main/update 반영은 아직 하지 않았습니다.
 
 0.7.1은 0.7.0의 카메라·무기·전투 연출을 유지하면서 HUD/인벤토리 개편, 패시브 유물칸 스탯화, 맵·시설·문 보수와 4보스/일반 적의 후속 변경을 통합합니다. 주요 12개/세부 9분류 능력치, 클릭 출처 표시와 연타 정렬 보수를 포함합니다. 현재 개발 공유 브랜치는 `update`입니다. 기능별 빌드/검사 성공 기록과 카메라 Lifecycle 실패 1건·보스 공격력 테스트값·전체 플레이/패키징 미검증을 [0.7.1 전후 비교와 패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md)에 구분했습니다. 원본 아트·백업·패키지는 포함하지 않습니다.
 
@@ -10,7 +16,7 @@
 
 0.6.2는 시설 전용 방·배치, 일반방5종 무작위 배정, 가시 애니메이션·절벽 아트 연결과 유물132종의 기능 이름을 포함합니다. 절벽은 바닥 높이로 표시하고 외벽·맵 외부만 높은 가림을 유지합니다. 기본 고정 시드는1이며 패키징은 미검증입니다. 아래0.6.1 설명은 이전 이력입니다.
 
-0.6.0 이후 UI를 UMG 위젯 BP30개로 전환해 Designer에서 직접 편집할 수 있게 했습니다. 세트 효과의 장착 개수·활성 단계 표시, 전투/메뉴 도트 커서와 클릭 연출을 추가하고 NPC 화면 갱신 시 순간 글자 이동·본문 누락 및 툴팁을 수정했습니다. 해당 UI 전환 당시 작업 브랜치는 `codex/acquisition-npc-ui`였습니다. [Designer 편집 HTML](Docs/Guides/공통/위젯_디자이너_편집안내.html) · [AI/개발자용 MD](Docs/Guides/공통/UI_DESIGNER_EDITING_KO.md) · [현재 구현/검증](Docs/Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
+0.6.0 이후 UI를 UMG 위젯 BP30개로 전환해 Designer에서 직접 편집할 수 있게 했습니다. 세트 효과의 장착 개수·활성 단계 표시, 전투/메뉴 도트 커서와 클릭 연출을 추가하고 NPC 화면 갱신 시 순간 글자 이동·본문 누락 및 툴팁을 수정했습니다. 해당 UI 전환 당시 작업 브랜치는 `codex/acquisition-npc-ui`였습니다. [Designer 편집 HTML](Docs/Guides/공통/위젯_디자이너_편집안내.html) · [AI/개발자용 MD](Docs/Guides/공통/UI_DESIGNER_EDITING_KO.md) · [현재 구현/검증](Docs/Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
 
 가이드 폴더·HTML 이름을 한글화했습니다. [가이드 메인](Docs/Guides/가이드%20메인%20페이지.html)에서 탐색하고, [문법 안내](Docs/Guides/공통/아이템설명_대사_문법안내.html)에서 입력 원문과 실제 인게임 표시를 함께 확인할 수 있습니다.
 
@@ -30,7 +36,7 @@
 
 0.4.0에는 로컬 후속 **0.3.3.3**까지 포함했다. 별도 HTML 연출은 **0.3.3.0**으로 게임과 구분한다. 달리기·마우스 검 대기·효과 앞뒤는 [로컬 기록](LOCAL_PATCHES.md) 및 [표시 설정](Docs/Content/Player/PLAYER_LOCAL_0333_KO.md), 구르기·먼지 기본 연결은 [0.3.3.2 안내](Docs/Content/Player/PLAYER_LOCAL_0332_KO.md)를 따른다. 과거 문서의 버전은 제작 당시 이력이다.
 
-엑스칼리버 AAA·1S의 현재 로컬 아트는 [2026-10-25 확정32×32 검풍](Docs/Content/Weapons/EXCALIBUR_THRUST32_KO.md)이다. 플레이어 양옆을 감싸고 뒤끝이 열린1S/은백색 AAA, 전방200cm와 최신HTML·원본 묶음이 연결돼 있다. 0.3.3.1에서 중심·타이밍·A1S 첫타 수명을 보정했다. 세부는 로컬 패치 기록을 따른다.
+엑스칼리버 AAA·1S의 현재 로컬 아트는 [2026-10-25 확정32×32 검풍](Docs/Content/Weapons/연출기록/EXCALIBUR_THRUST32_KO.md)이다. 플레이어 양옆을 감싸고 뒤끝이 열린1S/은백색 AAA, 전방200cm와 최신HTML·원본 묶음이 연결돼 있다. 0.3.3.1에서 중심·타이밍·A1S 첫타 수명을 보정했다. 세부는 로컬 패치 기록을 따른다.
 
 
 팀 저장소: https://github.com/yijunghwan/Rog_Like_Game_Dev.Team_Four_Men
@@ -60,14 +66,14 @@ Unreal Engine 5.8 기반 싱글플레이 액션 로그라이크의 공통 개발
 - 평타3타/1S 검풍을 슬림하게 구분합니다. 평타는 가벼운 은백색,1S는 약간의 금빛·섬광이며 길이만 사거리를 따르고 두께는 실제 판정 폭과 분리합니다. 원탁 대검 폼멜 후광·귀환 잔상과 도트 탑뷰 그림자/필터도 보정했습니다.
 - 1스킬 사용 쿨다운은 실제 액션 선후딜 길이와 일치합니다. 충전 회복은 기존10초/CDR, 자동사출은7초이며 AAA 회전/2S 종료 후 새7초를 시작합니다. AAA1S는 검0개여도 사용 가능하고 검을 자동 지급하지 않습니다. 정식 명칭은 호숫가의 여인의 축복입니다.
 - 맵 시스템을 연결하고 현재 플레이어의 스폰·방 이동·시작 방향을 보정했습니다. **맵의 최종 도트 크기(cm/px)는 아직 지정하지 않았습니다.** 무기/플레이어와 맵의 배율 통일은 후속 작업입니다.
-- 사용자 요청대로 이번 최종 수정은 BP 컴파일·원탁 시간 복구·검풍 연결의 최소 검사만 수행합니다. 전체 회귀·GPU 재촬영·Shipping/패키징은 이번에 다시 수행하지 않습니다. [0.3.2 기록](Docs/Content/Weapons/EXCALIBUR_032_KO.md), [맵 안내](Docs/Map/README.md)를 참고하세요.
+- 사용자 요청대로 이번 최종 수정은 BP 컴파일·원탁 시간 복구·검풍 연결의 최소 검사만 수행합니다. 전체 회귀·GPU 재촬영·Shipping/패키징은 이번에 다시 수행하지 않습니다. [0.3.2 기록](Docs/Content/Weapons/패치이력/EXCALIBUR_032_KO.md), [맵 안내](Docs/Map/README.md)를 참고하세요.
 - `feature/map-integration`에서 공유하며 update 대상 PR과 이후 main 승인은 별도입니다. 독립 HTML·ArtSource·외부 제작 도구와 별도 개발자 테스트 변경은 이번 커밋에서 제외합니다.
 
 이전 0.3.1 패치: **엑스칼리버 VFX 버그 수정**
 
 - AA1S의 베기 검풍을 별도 연결하고 불필요한90도 회전을 제거했습니다. 후퇴 잔상은 실제 이동 위치를 샘플링한 월드 경로를 따라 남습니다. 취소하면 표시도 즉시 정리합니다.
 - 호숫가의 여인의 축복은 본체의 원본 룬 픽셀만 단계별 점등·점멸하며,4자루 완성 시 일회성 강조와 작은 푸른 도트 입자를 표시합니다. 피해·이동·비용·쿨타임·공통 시스템은 유지합니다.
-- 작업 기록과 검증은 [AA1S 검풍](Docs/Content/Weapons/EXCALIBUR_AA1S_WIND_FIX_KO.md), [방향](Docs/Content/Weapons/EXCALIBUR_AA1S_DIRECTION_FIX_KO.md), [후퇴 경로](Docs/Content/Weapons/EXCALIBUR_AA1S_RETREAT_PATH_KO.md), [룬 표현](Docs/Content/Weapons/EXCALIBUR_RUNE_PRESENTATION_KO.md)을 참고하세요. 독립 HTML은 별도 공유합니다.
+- 작업 기록과 검증은 [AA1S 검풍](Docs/Content/Weapons/연출기록/EXCALIBUR_AA1S_WIND_FIX_KO.md), [방향](Docs/Content/Weapons/연출기록/EXCALIBUR_AA1S_DIRECTION_FIX_KO.md), [후퇴 경로](Docs/Content/Weapons/연출기록/EXCALIBUR_AA1S_RETREAT_PATH_KO.md), [룬 표현](Docs/Content/Weapons/연출기록/EXCALIBUR_RUNE_PRESENTATION_KO.md)을 참고하세요. 독립 HTML은 별도 공유합니다.
 
 이전 0.3.0 콘텐츠: **엑스칼리버 · 도트 탑뷰 표현 · 자동 투척 일시정지**
 
@@ -75,7 +81,7 @@ Unreal Engine 5.8 기반 싱글플레이 액션 로그라이크의 공통 개발
 - 도트 탑뷰에 맞춰 시간 기반 안티앨리어싱·모션 블러·심도 흐림을 끄고 무기 노출을 안정화했습니다. 계승 테두리·원탁 12표식·기사별 꼬리·황금 잔상·거대검 후광과 AAA1S 장판 방향을 연결했습니다.
 - AAA1S 회전 공격·2S 차징 중 자동 투척의 남은 시간을 보존하고, 두 조건이 끝나면 재개합니다. 수동 Q와 충전·패시브·UI 반복 처리는 기존 규칙을 유지합니다.
 - 실제 저장 BP/PIE 검사: 자동 투척62 + 기존 회귀80 = 142체크 통과, 관련 BP6개 컴파일 통과. 표현 패치의 스킬33체크·저장 BP10개·연속 렌더 촬영은 별도 기록입니다. 이번 푸시 준비 중에는 게임을 다시 실행하지 않았습니다.
-- [바로 시험하기·인계](Docs/Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md), [도트 표현 검증](Docs/Content/Weapons/EXCALIBUR_PIXEL_PRESENTATION_KO.md), [자동 투척 규칙](Docs/Content/Weapons/EXCALIBUR_AUTO_THROW_PAUSE_KO.md)을 참고하세요. 사람의 최종 조작·전체 FPS·Shipping/패키징과 층별 궁극기 사용권 연동은 미검증 또는 후속 작업입니다.
+- [바로 시험하기·인계](Docs/Content/Weapons/제작가이드/EXCALIBUR_AGENT_HANDOFF_KO.md), [도트 표현 검증](Docs/Content/Weapons/연출기록/EXCALIBUR_PIXEL_PRESENTATION_KO.md), [자동 투척 규칙](Docs/Content/Weapons/패치이력/EXCALIBUR_AUTO_THROW_PAUSE_KO.md)을 참고하세요. 사람의 최종 조작·전체 FPS·Shipping/패키징과 층별 궁극기 사용권 연동은 미검증 또는 후속 작업입니다.
 - `feature/excalibur`의 update 대상 PR용 버전입니다. main/update 직접 반영·정식 릴리스 태그 생성은 하지 않습니다. 독립 HTML 설명서·갤러리·아트 원본·제작 도구는 별도 공유이며 Git에는 실행에 필요한 Content 에셋과 문서만 포함합니다.
 
 기반 0.2.1 패치: **객체 처리 안전성 및 사망·타격 정보 보강**

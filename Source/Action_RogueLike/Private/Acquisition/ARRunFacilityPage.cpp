@@ -209,9 +209,9 @@ void UARRunUIWidget::RefreshFacility()
             if (auto* Icon=Style->Images.Find(TEXT("service.heal"))) Picture(WidgetTree,Page,{80,162},{32,32},*Icon);
             if (auto* Icon=Style->Images.Find(TEXT("service.remove"))) Picture(WidgetTree,Page,{347,162},{32,32},*Icon);
         }
-        const float Healed=C.HealMode==EARHealthRestoreMode::Fixed?C.HealAmount:C.HealMode==EARHealthRestoreMode::MaximumPercent?HUD.Health.Maximum*C.HealAmount/100.f:(HUD.Health.Maximum-HUD.Health.Current)*C.HealAmount/100.f;
+        const float Healed=Facility->GetExpectedHealthRecovery();
         const FString Formula=C.HealMode==EARHealthRestoreMode::Fixed?TEXT("고정 체력 회복"):C.HealMode==EARHealthRestoreMode::MaximumPercent?FString::Printf(TEXT("최대 체력의 %.0f%%"),C.HealAmount):FString::Printf(TEXT("잃은 체력의 %.0f%%"),C.HealAmount);
-        Keep(TEXT("HealCopy"),Detail(Page,{121,158},{172,58},FText::FromString(FString::Printf(TEXT("체력 %.0f 회복\n%s\n마나·스태미나 완충"),FMath::Max(0.f,FMath::Min(Healed,HUD.Health.Maximum-HUD.Health.Current)),*Formula))));
+        Keep(TEXT("HealCopy"),Detail(Page,{121,158},{172,58},FText::FromString(FString::Printf(TEXT("체력 %.0f 회복\n%s\n마나·스태미나 완충"),Healed,*Formula))));
         Detail(Page,{388,158},{174,58},FText::FromString(TEXT("패시브 유물1개 제거\n대상을 직접 선택\n빈 슬롯을 확보합니다")));
         const FText HealLabel=FText::FromString(S.bUsed?TEXT("성소 이용 완료"):!Facility->NeedsHealing()?TEXT("회복이 필요하지 않습니다"):FString::Printf(TEXT("회복 · %d 골드"),C.HealPrice));
         Keep(TEXT("Heal"),ActionAt(Page,{78,230},{216,23},HealLabel,EARRunUIAction::FacilityHeal,{},0,!S.bUsed && Facility->NeedsHealing()));

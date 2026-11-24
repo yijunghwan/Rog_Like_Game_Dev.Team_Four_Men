@@ -51,6 +51,14 @@ struct ACTION_ROGUELIKE_API FARStatModifierSpec
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Guarantee", meta=(EditCondition="bGuaranteeEvasion || (!bStackOnly && Operation != EARStatModifierOperation::PermanentFlat && StatType == EARStatType::Evasion)", EditConditionHides, HideEditConditionToggle, ToolTip="Only valid for non-stack-only, non-permanent Evasion. Clear before switching modes."))
 	bool bGuaranteeEvasion = false;
+
+	/** Recover the actual maximum HP gained from a direct or timed increase. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Stat", meta=(DisplayName="증가분만큼 HP 회복", EditCondition="!bStackOnly && StatType == EARStatType::MaxHealth", EditConditionHides))
+	bool bRecoverMaxHealthIncrease = true;
+
+	/** Applies to this entry when used as an item's default stat modifier. */
+	UPROPERTY(EditAnywhere, Category="Stat", meta=(DisplayName="획득 시 증가분만큼 HP 회복", EditCondition="!bStackOnly && StatType == EARStatType::MaxHealth", EditConditionHides, ToolTip="아이템 DA의 기본 스탯에서 사용합니다. 획득으로 실제 늘어난 최대 체력만큼 현재 HP를 회복합니다."))
+	bool bRecoverMaxHealthOnItemAcquisition = false;
 };
 
 USTRUCT(BlueprintType)
@@ -143,7 +151,8 @@ public:
 	};
 
 	UFUNCTION(BlueprintCallable, Category="AR|Stats")
-	FARStatModifierHandle AddStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess);
+	FARStatModifierHandle AddStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess, bool bDirectApplication = false);
+	void QueueMaxHealthRecovery(float Amount, const FARSourceInfo& Source);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Stats")
 	bool RemoveStatModifier(FARStatModifierHandle Handle);
@@ -192,6 +201,7 @@ public:
 	bool HasGuaranteedEvasion() const;
 
 	void SetBaseStat(EARStatType StatType, float Value);
+	float GetItemAcquisitionHealthRecovery(float PreviousMaximum, TConstArrayView<FARStatModifierHandle> RecoveryModifiers) const;
 	/** No effect handle or source record. Negative Money balances and non-finite results are rejected atomically. */
 	bool ApplyPermanentFlat(EARStatType StatType, float Delta);
 
@@ -219,7 +229,8 @@ public:
 private:
 	void RecalculateAll();
 	void RecalculateStat(EARStatType StatType);
-	float CalculateGeneralStat(EARStatType StatType, FARStatBreakdown* OutBreakdown = nullptr) const;
+	float CalculateGeneralStat(EARStatType StatType, FARStatBreakdown* OutBreakdown = nullptr,
+		TConstArrayView<FARStatModifierHandle> ExcludedModifiers = {}) const;
 	float ApplySafetyRules(EARStatType StatType, float Value) const;
 	void BroadcastSourceChange(const FARSourceInfo& Source);
 	double GetNow() const;
@@ -230,9 +241,11 @@ private:
 	bool CanMutate() const;
 	struct FPendingNotification
 	{
-		bool bSource = false;
+		enum class EKind : uint8 { Stat, Source, MaxHealthRecovery };
+		EKind Kind = EKind::Stat;
 		EARStatType StatType = EARStatType::AttackPower;
 		float OldValue = 0.0f;
+		float RecoveryAmount = 0.0f;
 		FARSourceInfo Source;
 	};
 	TArray<FPendingNotification> PendingNotifications;

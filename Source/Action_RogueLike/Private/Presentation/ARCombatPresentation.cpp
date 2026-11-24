@@ -220,11 +220,16 @@ void AARCombatSpriteEffect::Tick(float DeltaSeconds)
 
 void UARDamageNumberComponent::BeginPlay()
 {
-    Super::BeginPlay();if (auto* Health=GetOwner()->FindComponentByClass<UARHealthComponent>())
+    Super::BeginPlay();
+    if (auto* Combat=GetWorld()->GetSubsystem<UARCombatSubsystem>())
+    { Combat->OnDamageEvaded.AddUniqueDynamic(this,&UARDamageNumberComponent::EvadedFeedback);Combat->OnDamageBlocked.AddUniqueDynamic(this,&UARDamageNumberComponent::BlockedFeedback); }
+    if (auto* Health=GetOwner()->FindComponentByClass<UARHealthComponent>())
         Health->OnDamageApplied.AddUniqueDynamic(this,&UARDamageNumberComponent::DamageApplied);
 }
 void UARDamageNumberComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if (auto* Combat=GetWorld()->GetSubsystem<UARCombatSubsystem>())
+    { Combat->OnDamageEvaded.RemoveDynamic(this,&UARDamageNumberComponent::EvadedFeedback);Combat->OnDamageBlocked.RemoveDynamic(this,&UARDamageNumberComponent::BlockedFeedback); }
     if (auto* Health=GetOwner()->FindComponentByClass<UARHealthComponent>())
         Health->OnDamageApplied.RemoveDynamic(this,&UARDamageNumberComponent::DamageApplied);
     // Numbers already emitted remain alive through the killing actor's destruction.
@@ -239,6 +244,8 @@ void UARDamageNumberComponent::DamageApplied(AActor* Target,const FARCombatDamag
         if (RecentHits.Num()>=64) RecentHits.RemoveAt(0);
         RecentHits.Add(Result.HitContext.HitId);
     }
+    Flash();
+    if (!bShowDamageNumbers) return;
     const FARCombatDamageResult Snapshot=Result;
     ActiveNumbers.RemoveAll([](const auto& A){return !A.IsValid();});
     if (ActiveNumbers.Num()>=FMath::Max(1,MaximumNumbers))

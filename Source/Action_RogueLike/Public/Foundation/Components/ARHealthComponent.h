@@ -8,6 +8,10 @@
 
 class UARStatsComponent;
 
+UENUM(BlueprintType)
+enum class EARHealthRestoreCause : uint8 { Regular, Absorption, MaxHealthIncrease, FullRestore };
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FARHealthRestoredSignature,AActor*,Target,float,Applied,const FARSourceInfo&,Source,EARHealthRestoreCause,Cause);
+
 USTRUCT(BlueprintType)
 struct ACTION_ROGUELIKE_API FARShieldSpec
 {
@@ -22,6 +26,10 @@ struct ACTION_ROGUELIKE_API FARShieldSpec
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Shield")
 	FARSourceInfo Source;
+
+	/** Replace timed shields from this source after validating the new shield. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Shield")
+	bool bReplaceTimedShieldsFromSameSource = false;
 };
 
 USTRUCT()
@@ -67,6 +75,13 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="AR|Health")
 	float RestoreHealth(float Amount, const FARSourceInfo& Source);
+
+	UFUNCTION(BlueprintCallable, Category="AR|Health")
+	float RestoreHealthWithCause(float Amount,const FARSourceInfo& Source,EARHealthRestoreCause Cause);
+
+	float PreviewHealthRestore(float BaseAmount, EARHealthRestoreCause Cause = EARHealthRestoreCause::Regular) const;
+
+	UPROPERTY(BlueprintAssignable, Category="AR|Health") FARHealthRestoredSignature OnHealthRestored;
 
 	UFUNCTION(BlueprintCallable, Category="AR|Health")
 	FARShieldHandle ApplyShield(const FARShieldSpec& Spec, bool& bSuccess);
@@ -115,6 +130,7 @@ private:
 	UFUNCTION()
 	void HandleFinalStatChanged(AActor* Target, EARStatType StatType, float OldValue, float NewValue);
 
+	float ScaleRecoveryAmount(float BaseAmount) const;
 	float ConsumeShieldLifo(float Amount);
 	void NotifyShieldChanged(float Before, float Delta, FARShieldHandle Handle, EARResourceChangeReason Reason);
 	void RefreshShieldTickState();

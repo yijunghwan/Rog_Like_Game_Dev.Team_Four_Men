@@ -62,7 +62,7 @@
 - 공용 표시·소리 설정: `/Game/Game/Foundation/Data/DA_CombatPresentation`
 - [무기·연출·소리 설정 HTML](../Guides/아이템제작/무기_리워크_전투표시_효과음_설정.html)
 - [카메라 설정 HTML](../Guides/맵환경/카메라_경계와_휠확대축소.html)
-- [개발자용 구현 기록](../Content/Weapons/WEAPON_REWORK_063_KO.md) · [허수아비](../Content/Weapons/COMBAT_DUMMY_KO.md) · [폴더 안내](../Content/Weapons/COMBAT_ASSET_LAYOUT_KO.md)
+- [개발자용 구현 기록](../Content/Weapons/현재기준/WEAPON_REWORK_063_KO.md) · [허수아비](../Content/Weapons/제작가이드/COMBAT_DUMMY_KO.md) · [폴더 안내](../Content/Weapons/제작가이드/COMBAT_ASSET_LAYOUT_KO.md)
 
 ## 검증과 남은 확인
 

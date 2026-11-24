@@ -47,7 +47,7 @@
 | 조작키 | [기본 조작](../Guides/공통/기본조작_키배치_참고서.html) |
 | 플레이어 외형·상태 표시 | [플레이어 디자인](../Content/Player/README.md); 실제 캐릭터 코드·에셋 변경은 별도 승인 범위 확인 |
 
-`Docs/Foundation`은 설계·계약과 과거 기록을 포함한다. 일부 문서의 '구현 전', 테스트 수, 완성도 등은 과거 상태다. 최신 구현 여부를 그 문구만으로 판단하지 않는다. 이전 `Docs/AGENT_HANDOFF_CURRENT.md`는 `Docs/Archive/Local`로 옮긴 로컬 과거 기록이며 팀 공유본에서 제외한다. [과거 문서 보관 안내](../Archive/README_KO.md)와 현재 상태인 [작업 기록·검증](../History/작업_기록_검증.md)을 구분한다. 개별 유물은 [유물 콘텐츠](../Content/Relics/README.md), 엑스칼리버는 [전용 인계](../Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md)를 추가로 읽는다. 엑스칼리버 외부 제작 도구는 Git clone에 포함되지 않는다.
+`Docs/Foundation`은 설계·계약과 과거 기록을 포함한다. 일부 문서의 '구현 전', 테스트 수, 완성도 등은 과거 상태다. 최신 구현 여부를 그 문구만으로 판단하지 않는다. 이전 `Docs/AGENT_HANDOFF_CURRENT.md`는 `Docs/Archive/Local`로 옮긴 로컬 과거 기록이며 팀 공유본에서 제외한다. [과거 문서 보관 안내](../Archive/README_KO.md)와 현재 상태인 [작업 기록·검증](../History/작업_기록_검증.md)을 구분한다. 개별 유물은 [유물 콘텐츠](../Content/Relics/README.md), 엑스칼리버는 [전용 인계](../Content/Weapons/제작가이드/EXCALIBUR_AGENT_HANDOFF_KO.md)를 추가로 읽는다. 엑스칼리버 외부 제작 도구는 Git clone에 포함되지 않는다.
 
 NPC 서비스 제작은 [한국어 HTML](../Guides/맵환경/상점_진화_성소_대사_제작안내.html)과 [AI·개발자용 MD](../Guides/맵환경/NPC_SERVICE_GUIDE_KO.md)를 추가로 읽는다. 신규 서비스/대사 컴포넌트와 기존 화면 경로를 구분하고 실제 완료 여부는 구현 진행 기록을 확인한다.
 

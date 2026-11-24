@@ -18,6 +18,7 @@ class ACTION_ROGUELIKEEDITOR_API UARRunUIAuthoringLibrary : public UBlueprintFun
 {
 	GENERATED_BODY()
 public:
+ UFUNCTION(BlueprintCallable, Category="런 UI 제작") static bool PatchShieldHUD();
  UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="Designer 지정 요소만 수정")) static bool PatchDesignerView(const FString& AssetPath,const FString& Specification);
  UFUNCTION(BlueprintPure, Category="런 UI 검사",meta=(DisplayName="중첩 위젯 포함 자식 조회")) static TArray<UWidget*> VisualChildren(UWidget* Widget);
  UFUNCTION(BlueprintCallable, Category="런 UI 제작", meta=(DisplayName="Designer 위젯 제작 명세 저장",ToolTip="에디터 제작 전용입니다. 기본값으로 기존 에셋은 보존합니다.")) static bool BuildDesignerView(const FString& AssetPath,const FString& ParentClassPath,const FString& Specification,bool bReplaceExisting=false);

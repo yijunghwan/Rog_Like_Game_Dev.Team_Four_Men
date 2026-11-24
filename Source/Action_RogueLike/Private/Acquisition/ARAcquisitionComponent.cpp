@@ -11,6 +11,19 @@
 #include "Foundation/Items/ARLoadoutItemInstance.h"
 #include "UObject/StrongObjectPtr.h"
 
+namespace
+{
+	float GetBaseHealing(const UARHealthComponent& Health, EARHealthRestoreMode Mode, float Amount)
+	{
+		switch (Mode)
+		{
+		case EARHealthRestoreMode::MaximumPercent: return (Amount / 100.0f) * Health.GetMaxHealth();
+		case EARHealthRestoreMode::MissingPercent: return (Amount / 100.0f) * (Health.GetMaxHealth() - Health.GetCurrentHealth());
+		default: return Amount;
+		}
+	}
+}
+
 UARAcquisitionComponent::UARAcquisitionComponent() { PrimaryComponentTick.bCanEverTick = false; }
 AARPlayerCharacter* UARAcquisitionComponent::Player() const { return Cast<AARPlayerCharacter>(GetOwner()); }
 double UARAcquisitionComponent::GetMoney() const
@@ -46,11 +59,11 @@ FARAcquisitionResult UARAcquisitionComponent::Finish(FGuid Id, const FString& Ke
 FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedReward& Reward, int32 Price, FGuid RequestId)
 {
 	const auto& Spec = Reward.Stat.Modifier;
-	const FString Key = FString::Printf(TEXT("Reward|%s|%d|%d|%s|%s|%d|%d|%d|%d|%.9g|%.9g|%d|%d|%d|%s"),
+	const FString Key = FString::Printf(TEXT("Reward|%s|%d|%d|%s|%s|%d|%d|%d|%d|%.9g|%.9g|%d|%d|%d|%d|%s"),
 		*Reward.CardId.ToString(), Reward.Revision, int32(Reward.Kind), *GetPathNameSafe(Reward.Relic),
 		*Reward.Stat.RewardId.ToString(), Reward.Gold, Price, int32(Spec.StatType), int32(Spec.Operation),
 		double(Spec.Value), double(Spec.Duration), int32(Spec.bStackOnly), int32(Spec.bGuaranteeInvulnerability),
-		int32(Spec.bGuaranteeEvasion), *Spec.StackGroupHandle.Id.ToString());
+		int32(Spec.bGuaranteeEvasion), int32(Spec.bRecoverMaxHealthIncrease), *Spec.StackGroupHandle.Id.ToString());
 	FARAcquisitionResult R; if (!Prepare(RequestId, Key, R)) return R;
 	TGuardValue<bool> Guard(bProcessing, true);
 	TStrongObjectPtr<AARPlayerCharacter> OwnerGuard(Player());
@@ -85,10 +98,14 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedRew
 		}
 		bool bApplied = Reward.Kind == EARRewardKind::Gold;
 		FARStatModifierHandle ModifierHandle;
+		float MaxHealthRecovery = 0.0f;
+		FARSourceInfo RecoverySource;
 		UARLoadoutItemInstance* Instance = nullptr;
 		if (Reward.Kind == EARRewardKind::Relic)
 		{
-			FARRequestStatus Status; Instance = L->CommitLoadoutAcquisition(Pending.Token, Status); bApplied = Instance != nullptr && Status.IsSuccess();
+			FARRequestStatus Status;
+			Instance = L->CommitLoadoutAcquisitionDeferred(Pending.Token, Status, MaxHealthRecovery);
+			bApplied = Instance != nullptr && Status.IsSuccess();
 		}
 		else if (Reward.Kind == EARRewardKind::Stat)
 		{
@@ -97,7 +114,14 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedRew
 			Applied.bAffectedByTenacity = false;
 			// Owned-item AddStatModifier deliberately rejects permanent base edits.
 			// Rewards use the public application path, whose success is independent of a handle.
+			const float OldMaximum = Stats->GetFinalStat(EARStatType::MaxHealth);
+			Applied.bRecoverMaxHealthIncrease = false;
 			ModifierHandle = UARStatsBlueprintLibrary::ApplyStatModifier(P, Applied, bApplied);
+			if (bApplied && Spec.bRecoverMaxHealthIncrease && !Spec.bStackOnly && Spec.StatType == EARStatType::MaxHealth)
+			{
+				MaxHealthRecovery = Stats->GetFinalStat(EARStatType::MaxHealth) - OldMaximum;
+				RecoverySource = Applied.Source;
+			}
 		}
 		TStrongObjectPtr<UARLoadoutItemInstance> GrantedPin(Instance);
 		if (!bApplied)
@@ -115,7 +139,13 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedRew
 			if (Price > 0) bUndone = Stats->ApplyPermanentFlat(EARStatType::Money, float(Price)) && bUndone;
 			R.bOutcomeKnown = bUndone;
 		}
-		else { R.Status.Result = EARRequestResult::Success; R.Reason = TEXT("Success"); }
+		else
+		{
+			R.Status.Result = EARRequestResult::Success;
+			R.Reason = TEXT("Success");
+			if (Instance) L->CompleteItemAcquisitionRecovery(Instance, MaxHealthRecovery);
+			else Stats->QueueMaxHealthRecovery(MaxHealthRecovery, RecoverySource);
+		}
 	}
 	return Finish(RequestId, Key, R);
 }
@@ -162,6 +192,13 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteEvolution(UARItemDefinition
 	return Finish(RequestId, Key, R);
 }
 
+float UARAcquisitionComponent::PreviewHealing(EARHealthRestoreMode Mode, float Amount) const
+{
+	const auto* P = Player();
+	const auto* Health = IsValid(P) ? P->GetHealthComponent() : nullptr;
+	return Health ? Health->PreviewHealthRestore(GetBaseHealing(*Health, Mode, Amount)) : 0.0f;
+}
+
 FARAcquisitionResult UARAcquisitionComponent::ExecuteHealing(EARHealthRestoreMode Mode, float Amount, int32 Price, FGuid RequestId)
 {
 	const FString Key = FString::Printf(TEXT("Heal|%d|%.9g|%d"), int32(Mode), double(Amount), Price);
@@ -171,16 +208,25 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteHealing(EARHealthRestoreMod
 	if (!FMath::IsFinite(Amount) || Amount < 0 || Price < 0 || uint8(Mode) > uint8(EARHealthRestoreMode::MissingPercent))
 		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidHealing"), TEXT("회복 설정을 확인하세요.")));
 	if (GetMoney() < Price) return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("골드가 부족합니다.")));
-	const float Current = P->GetHealthComponent()->GetCurrentHealth(), Maximum = P->GetHealthComponent()->GetMaxHealth();
-	const float Health = Mode == EARHealthRestoreMode::MaximumPercent ? Maximum * Amount / 100.f
-		: Mode == EARHealthRestoreMode::MissingPercent ? (Maximum - Current) * Amount / 100.f : Amount;
-	if (!FMath::IsFinite(Health)) return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidHealing"), TEXT("회복량이 유효하지 않습니다.")));
-	if (Price > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, -float(Price)))
-		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("비용 결제에 실패했습니다.")));
-	FARSourceInfo Source; Source.SourceId = TEXT("FacilityHealing");
-	UARResourceBlueprintLibrary::RestoreHealth(P, Health, Source);
-	UARResourceBlueprintLibrary::RestoreMana(P, P->GetManaComponent()->GetMax(), Source);
-	UARResourceBlueprintLibrary::RestoreStamina(P, P->GetStaminaComponent()->GetMax(), Source);
+	auto* Health = P->GetHealthComponent();
+	auto* Mana = P->GetManaComponent();
+	auto* Stamina = P->GetStaminaComponent();
+	const float BaseHealing = GetBaseHealing(*Health, Mode, Amount);
+	if (!FMath::IsFinite(BaseHealing)) return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidHealing"), TEXT("회복량이 유효하지 않습니다.")));
+	if (Health->PreviewHealthRestore(BaseHealing) <= 0.0f && Mana->GetCurrent() >= Mana->GetMax()
+		&& Stamina->GetCurrent() >= Stamina->GetMax())
+	{
+		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::Rejected, TEXT("NoHealingNeeded"), TEXT("회복할 자원이 없습니다.")));
+	}
+	{
+		const UARStatsComponent::FScopedNotifications Notifications(Stats);
+		if (Price > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, -float(Price)))
+			return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("비용 결제에 실패했습니다.")));
+		FARSourceInfo Source; Source.SourceId = TEXT("FacilityHealing");
+		Health->RestoreHealth(BaseHealing, Source);
+		Mana->Restore(Mana->GetMax() - Mana->GetCurrent(), Source);
+		Stamina->Restore(Stamina->GetMax() - Stamina->GetCurrent(), Source);
+	}
 	R.Status.Result = EARRequestResult::Success; R.Reason = TEXT("Success");
 	return Finish(RequestId, Key, R);
 }

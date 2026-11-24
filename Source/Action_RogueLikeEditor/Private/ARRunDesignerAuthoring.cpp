@@ -148,3 +148,30 @@ bool UARRunUIAuthoringLibrary::PatchDesignerView(const FString& Path,const FStri
  BP->MarkPackageDirty();FSavePackageArgs Args;Args.TopLevelFlags=RF_Public|RF_Standalone;
  return UPackage::SavePackage(BP->GetPackage(),BP,*FPackageName::LongPackageNameToFilename(Path,FPackageName::GetAssetPackageExtension()),Args);
 }
+
+// Scoped shield migration: construct through WidgetTree and register GUIDs before one compile.
+bool UARRunUIAuthoringLibrary::PatchShieldHUD()
+{
+ auto* BP=LoadObject<UWidgetBlueprint>(nullptr,TEXT("/Game/Game/UI/Widgets/WBP_RunHUD.WBP_RunHUD"));
+ if(!BP||!BP->WidgetTree)return false;
+ auto* Tree=BP->WidgetTree.Get();auto* Shield=Cast<UProgressBar>(Tree->FindWidget(TEXT("ShieldBar")));
+ auto* Layers=Cast<UOverlay>(Tree->FindWidget(TEXT("HealthLayers")));if(!Shield||!Layers)return false;
+ Shield->RemoveFromParent();
+ if(auto* Thin=FindObject<USizeBox>(Tree,TEXT("ShieldThinLayer")))
+ {
+  Thin->RemoveFromParent();BP->WidgetVariableNameToGuidMap.Remove(Thin->GetFName());
+  Thin->Rename(nullptr,GetTransientPackage(),REN_DontCreateRedirectors|REN_NonTransactional);
+ }
+ auto* ShieldLayer=Layers->AddChildToOverlay(Shield);ShieldLayer->SetHorizontalAlignment(HAlign_Fill);ShieldLayer->SetVerticalAlignment(VAlign_Fill);
+ ShieldLayer->SetPadding(FMargin(0));
+ // Fully cover the underlying HP pixels only within the filled shield portion.
+ FProgressBarStyle ShieldStyle;ShieldStyle.BackgroundImage.DrawAs=ESlateBrushDrawType::NoDrawType;
+ ShieldStyle.FillImage.DrawAs=ESlateBrushDrawType::Image;ShieldStyle.FillImage.TintColor=FSlateColor(FLinearColor::White);
+ Shield->SetWidgetStyle(ShieldStyle);Shield->SetFillColorAndOpacity(FLinearColor::FromSRGBColor(FColor(104,125,141)));Shield->SetBorderPadding(FVector2D::ZeroVector);
+ Layers->SetClipping(EWidgetClipping::ClipToBounds);
+ Tree->ForEachWidget([BP](UWidget* W){W->SetFlags(RF_Transactional);if(!BP->WidgetVariableNameToGuidMap.Contains(W->GetFName()))BP->OnVariableAdded(W->GetFName());});
+ FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP);FKismetEditorUtilities::CompileBlueprint(BP);
+ if(BP->Status==BS_Error)return false;
+ BP->MarkPackageDirty();FSavePackageArgs Args;Args.TopLevelFlags=RF_Public|RF_Standalone;
+ return UPackage::SavePackage(BP->GetPackage(),BP,*FPackageName::LongPackageNameToFilename(TEXT("/Game/Game/UI/Widgets/WBP_RunHUD"),FPackageName::GetAssetPackageExtension()),Args);
+}

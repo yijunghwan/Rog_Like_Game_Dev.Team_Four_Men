@@ -22,4 +22,4 @@
 
 별도 플레이어 BP·Test_Level2 맵의 추가 미커밋 변경은 앞선 무기 커밋에서 제외했다. 최근 작업에서 맵·적 시스템·독립 HTML·원본 아트는 변경하지 않았다. 기존 0.5.0 통합 패치노트는 당시 기록으로 보존한다.
 
-세부 규칙과 검증 범위는 [무기 현재 기준](../Content/Weapons/README.md), [칼리번 3단계](../Content/Weapons/CALIBURN_FAMILY_KO.md)를 확인한다.
+세부 규칙과 검증 범위는 [무기 현재 기준](../Content/Weapons/README.md), [칼리번 3단계](../Content/Weapons/현재기준/CALIBURN_FAMILY_KO.md)를 확인한다.

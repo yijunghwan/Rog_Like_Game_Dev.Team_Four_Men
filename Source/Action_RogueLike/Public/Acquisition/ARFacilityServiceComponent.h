@@ -34,6 +34,7 @@ public:
 	UFUNCTION(BlueprintCallable,Category="NPC 서비스",meta=(DisplayName="성소 골드 선물 수령")) FARAcquisitionResult Gift();
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="성소 선물 조건 만족")) bool CanGift() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="성소 회복이 필요한가")) bool NeedsHealing() const;
+	float GetExpectedHealthRecovery() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="상품 구매 가능 조회")) bool CanBuy(UPARAM(DisplayName="상품 식별자") FGuid OfferId,UPARAM(DisplayName="구매 불가 사유") FText& Reason) const;
 	bool Open(AARPlayerCharacter* Player,EARFacilityType Kind,FText& Error);
 	void Close();

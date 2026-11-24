@@ -239,11 +239,16 @@ bool UARFacilityServiceComponent::CanGift() const
 	const auto H=Player->GetUIManagerComponent()->GetHUDSnapshot();
 	return H.Health.Current>=H.Health.Maximum && Player->GetLoadoutComponent()->GetPassiveRelicCount()==0;
 }
+float UARFacilityServiceComponent::GetExpectedHealthRecovery() const
+{
+	return Player.IsValid() ? Player->GetAcquisitionComponent()->PreviewHealing(Settings.HealMode, Settings.HealAmount) : 0.0f;
+}
+
 bool UARFacilityServiceComponent::NeedsHealing() const
 {
 	if (!Player.IsValid() || Record.bUsed) return false;
 	const auto H=Player->GetUIManagerComponent()->GetHUDSnapshot();
-	return H.Health.Current<H.Health.Maximum || H.Mana.Current<H.Mana.Maximum || H.Stamina.Current<H.Stamina.Maximum;
+	return GetExpectedHealthRecovery() > 0.0f || H.Mana.Current<H.Mana.Maximum || H.Stamina.Current<H.Stamina.Maximum;
 }
 FARAcquisitionResult UARFacilityServiceComponent::Heal()
 {

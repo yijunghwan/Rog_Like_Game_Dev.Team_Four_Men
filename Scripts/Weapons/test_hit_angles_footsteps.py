@@ -6,7 +6,7 @@ P=Path(u.Paths.project_dir()).resolve();OUT=P/'Saved/HitAnglesFootsteps_20261116
 u.EditorPythonScripting.set_keep_python_script_alive(True)
 S={'phase':'boot','wall':time.monotonic(),'checks':[],'angles':[]};callback=None
 SRC=u.ARSourceInfo();SRC.set_editor_property('SourceId','HitAngle.Regression')
-RULES={1:0,2:0,3:90,11:90,12:0,13:0}
+RULES={1:90,2:90,3:0,11:0,12:90,13:90}
 def check(ok,n,d=None):
  S['checks'].append(dict(name=n,passed=bool(ok),detail=d))
  if not ok:raise RuntimeError(n+' '+str(d))
@@ -67,7 +67,7 @@ def tick(dt):
    for kind in [14]:
     clear();emit(kind,35);b=books();check(bool(b),'Non-cut effect exists '+str(kind));check(abs(delta(heading(b[0][1]),35))<.001,'Plant/burst orientation unchanged '+str(kind))
    clear();emit(1,0,u.ARDamageOutcome.EVADED);emit(1,0,damage=0);check(not books(),'Evaded and zero-damage emit no hit')
-   S['profile'].set_editor_property('cut_angle_random_range',0);emit(3,45);check(abs(delta(heading(books()[0][1]),135))<.001,'Zero jitter remains editable');S['profile'].set_editor_property('cut_angle_random_range',30);clear();phase('walk',start_position=S['player'].get_actor_location(),heard=False);return
+   S['profile'].set_editor_property('cut_angle_random_range',0);emit(3,45);check(abs(delta(heading(books()[0][1]),45))<.001,'Zero jitter remains editable');S['profile'].set_editor_property('cut_angle_random_range',30);clear();phase('walk',start_position=S['player'].get_actor_location(),heard=False);return
   if S['phase']=='walk':
    S['player'].add_movement_input(u.Vector(1,0,0),1,False);S['heard']=S['heard'] or foot()>0
    if age()<.9:return
@@ -87,7 +87,7 @@ def tick(dt):
     aim=prop(ex,'Aim');S['dummy'].set_actor_location(S['player'].get_actor_location()+aim*140,False,False)
     expected='FB_Hit_silver' if S['case']==0 else 'FB_Hit_gold';b=[(a,c) for a,c in books() if c.get_flipbook().get_name()==expected]
     if b and not S['captured']:
-     err=delta(heading(b[0][1]),math.degrees(math.atan2(aim.y,aim.x))+(0 if S['case']==0 else 90));check(abs(err)<=30.001,'Actual successful hit follows slash/thrust rule '+str(S['case']),err);S['captured']=True;S['shot_at']=time.monotonic()
+     err=delta(heading(b[0][1]),math.degrees(math.atan2(aim.y,aim.x))+(90 if S['case']==0 else 0));check(abs(err)<=30.001,'Actual successful hit follows slash/thrust rule '+str(S['case']),err);S['captured']=True;S['shot_at']=time.monotonic()
     if S['captured'] and not S.get('shot_done',False) and time.monotonic()-S['shot_at']>.04:
      path=str(OUT/('actual_slash.png' if S['case']==0 else 'actual_thrust.png'));u.SystemLibrary.execute_console_command(w,'HighResShot 1280x720 filename="'+path+'"',u.GameplayStatics.get_player_controller(w,0));S['shot_done']=True
     if not prop(ex,'Finished'):return

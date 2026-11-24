@@ -130,8 +130,19 @@ FARLoadoutAcquisitionResult UARLoadoutComponent::BeginLoadoutAcquisition(const U
 
 UARLoadoutItemInstance* UARLoadoutComponent::CommitLoadoutAcquisition(FARAcquisitionToken Token, FARRequestStatus& Status)
 {
+	const UARStatsComponent::FScopedNotifications Notifications(StatsComponent);
+	float Recovery = 0.0f;
+	auto* Instance = CommitLoadoutAcquisitionDeferred(Token, Status, Recovery);
+	CompleteItemAcquisitionRecovery(Instance, Recovery);
+	return Instance;
+}
+
+UARLoadoutItemInstance* UARLoadoutComponent::CommitLoadoutAcquisitionDeferred(FARAcquisitionToken Token,
+	FARRequestStatus& Status, float& OutMaxHealthRecovery)
+{
 	// Stat observers must see the completed inventory/skill ownership transaction.
 	const UARStatsComponent::FScopedNotifications Notifications(StatsComponent);
+	OutMaxHealthRecovery = 0.0f;
 	Status.Result = EARRequestResult::InvalidHandle;
 	FARPendingAcquisition Pending;
 	if (!PendingAcquisitions.RemoveAndCopyValue(Token.Id, Pending))
@@ -153,7 +164,9 @@ UARLoadoutItemInstance* UARLoadoutComponent::CommitLoadoutAcquisition(FARAcquisi
 		return nullptr;
 	}
 
-	UARLoadoutItemInstance* NewInstance = CreateAndRegisterInstance(Definition, Status);
+	const float PreviousMaximum = StatsComponent->GetFinalStat(EARStatType::MaxHealth);
+	TArray<FARStatModifierHandle> RecoveryModifiers;
+	UARLoadoutItemInstance* NewInstance = CreateAndRegisterInstance(Definition, Status, RecoveryModifiers);
 	if (!NewInstance)
 	{
 		return nullptr;
@@ -181,9 +194,18 @@ UARLoadoutItemInstance* UARLoadoutComponent::CommitLoadoutAcquisition(FARAcquisi
 	{
 		PassiveRelics.Add(NewInstance);
 	}
+	OutMaxHealthRecovery = StatsComponent->GetItemAcquisitionHealthRecovery(PreviousMaximum, RecoveryModifiers);
 	NotifyLoadoutChanged();
 	Status.Result = EARRequestResult::Success;
 	return NewInstance;
+}
+
+void UARLoadoutComponent::CompleteItemAcquisitionRecovery(const UARLoadoutItemInstance* Instance, float Amount)
+{
+	if (Amount > 0.0f && StatsComponent && IsValid(Instance) && FindItemInstance(Instance->GetInstanceId()) == Instance)
+	{
+		StatsComponent->QueueMaxHealthRecovery(Amount, Instance->MakeOwnedSource(FARSourceInfo()));
+	}
 }
 
 bool UARLoadoutComponent::CancelLoadoutAcquisition(FARAcquisitionToken Token)
@@ -911,11 +933,15 @@ UARLoadoutItemInstance* UARLoadoutComponent::CommitWeaponEvolution(FAREvolutionT
 	{
 		return nullptr;
 	}
-	UARLoadoutItemInstance* NewInstance = CreateAndRegisterInstance(Candidate, Status);
+	const float PreviousMaximum = StatsComponent->GetFinalStat(EARStatType::MaxHealth);
+	TArray<FARStatModifierHandle> RecoveryModifiers;
+	UARLoadoutItemInstance* NewInstance = CreateAndRegisterInstance(Candidate, Status, RecoveryModifiers);
 	if (!NewInstance) return nullptr;
 	UnregisterAndReleaseInstance(EquippedWeapon, EARItemRemovalReason::Evolved);
 	EquippedWeapon = NewInstance;
+	const float Recovery = StatsComponent->GetItemAcquisitionHealthRecovery(PreviousMaximum, RecoveryModifiers);
 	NotifyLoadoutChanged();
+	CompleteItemAcquisitionRecovery(NewInstance, Recovery);
 	Status.Result = EARRequestResult::Success;
 	return NewInstance;
 }
@@ -1010,7 +1036,8 @@ bool UARLoadoutComponent::ValidateEvolutionCandidate(
 	return ValidateDefinition(Candidate, Status);
 }
 
-UARLoadoutItemInstance* UARLoadoutComponent::CreateAndRegisterInstance(const UARItemDefinition* Definition, FARRequestStatus& Status)
+UARLoadoutItemInstance* UARLoadoutComponent::CreateAndRegisterInstance(const UARItemDefinition* Definition,
+	FARRequestStatus& Status, TArray<FARStatModifierHandle>& OutRecoveryModifiers)
 {
 	TGuardValue<bool> RegistrationGuard(bRegisteringItem, true);
 	UARLoadoutItemInstance* Instance = NewObject<UARLoadoutItemInstance>(this, Definition->RuntimeBehaviorClass.Get());
@@ -1024,7 +1051,7 @@ UARLoadoutItemInstance* UARLoadoutComponent::CreateAndRegisterInstance(const UAR
 	}
 	Instance->InitializeInstance(PlayerOwner, Definition);
 	Instance->OnItemUIStateChanged.AddDynamic(this, &UARLoadoutComponent::HandleItemUIStateChanged);
-	if (!Instance->RegisterItem())
+	if (!Instance->RegisterItem(&OutRecoveryModifiers))
 	{
 		Instance->OnItemUIStateChanged.RemoveDynamic(this, &UARLoadoutComponent::HandleItemUIStateChanged);
 		Status.Result = EARRequestResult::Rejected;

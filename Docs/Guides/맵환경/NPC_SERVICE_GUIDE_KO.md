@@ -2,7 +2,7 @@
 
 대사에 넣는 글자색·아이콘·세트 문법과 조건 설정의 차이는 [통합 문법 안내](../공통/아이템설명_대사_문법안내.html)를 참고한다.
 
-기준: 2026-11-03 · 작업 브랜치 codex/acquisition-npc-ui · VERSION0.6.0. [HTML](상점_진화_성소_대사_제작안내.html) · [획득 거래](ACQUISITION_CORE_GUIDE_KO.md) · [상자](월드_보상상자_제작안내.html) · [실제 검증 기록](../../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
+기준: 2026-11-03 · 작업 브랜치 codex/acquisition-npc-ui · VERSION0.6.0. [HTML](상점_진화_성소_대사_제작안내.html) · [획득 거래](ACQUISITION_CORE_GUIDE_KO.md) · [상자](월드_보상상자_제작안내.html) · [실제 검증 기록](../../Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md).
 
 ## 기존 NPC에서 편집하기
 
@@ -106,6 +106,6 @@ NPC 세 종류가 같은 값 갱신 경로를 사용한다. 상품 선택·리�
 
 위젯 교체/버튼 처리/종료 전에 툴팁을 닫는다. 동일한 설명의 부분 갱신은 스크롤을 유지하며 내용이 바뀐 상품 설명만 처음으로 되돌린다. 재방문·가격·확률·결제·1회 이용·일시정지·입력 복원 규칙은 바꾸지 않는다.
 
-2026-11-06 후속 공통 패치의 실제 완료 범위/첫 프레임 캡처와 검사 결과는 [영상 및 직접 재현 기록](../../Plans/NPC_VIDEO_REVIEW_20261106_KO.md), [진행 기록](../../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)을 따른다. 앞선 상품 선택 전용 수정은 이 공통 경로에 통합했다.
+2026-11-06 후속 공통 패치의 실제 완료 범위/첫 프레임 캡처와 검사 결과는 [영상 및 직접 재현 기록](../../Plans/YJH/NPC_VIDEO_REVIEW_20261106_KO.md), [진행 기록](../../Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)을 따른다. 앞선 상품 선택 전용 수정은 이 공통 경로에 통합했다.
 
 설명창은 소유 위젯의 실제 호버와 현재 마우스 영역을 확인한다. 포인터가 떠났거나 이전 페이지의 소유 위젯이면 이전 내용을 그리지 않으며 같은 항목에 재접근하면 다시 표시한다. 최종 Editor/게임 빌드 및 NPC 공통 통합177조건과 실제 첫 프레임·호버 복귀 캡처를 확인했다(2026-11-06).
