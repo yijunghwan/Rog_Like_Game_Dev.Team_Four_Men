@@ -37,13 +37,15 @@
 
 ## 제작 도구와 검사 도구
 
+2026-11-24부터 로컬 패치용 Python 도구는 저장소 밖 `game_dev/제작툴/언리얼/`에 둔다. 아래 0.7.1.2·0.7.1.3 스크립트는 `game_dev/제작툴/언리얼/보관/0.7.1.x/`로 옮겼으며 Git에는 포함하지 않는다. 게임 실행·에셋 편집에는 필요 없다.
+
 | 스크립트 | 동작 |
 | --- | --- |
-| `Scripts/Acquisition/patch_hit_feedback_0712.py` | **에셋 반영·저장 있음.** 원본2아틀라스 임포트, Material·DA·필요 BP·HUD 반영. 기존 대상은 Saved에 백업 |
-| `Scripts/Acquisition/verify_hit_feedback_assets_0712.py` | 저장 에셋 참조·컴포넌트 중복/누락·보호막 레이어 읽기 검사. **컴파일·저장 없음** |
-| `Scripts/Acquisition/test_hit_feedback_overlap_0712.py` | 보호막 덮기·회피/점멸 겹침·연속 피격·복구27항목 실제 PIE 검사. **저장 없음**. 실행 전 `Saved/HUDHitFix_0712/mode.json`의 stage를 after로 지정하고 quit 파일 제거 |
-| `Scripts/Acquisition/test_hit_feedback_0712.py` | 실제 렌더링 PIE에서67항목 검사. 저장용 마이그레이션 호출 없음. 완료 후 반복 화면 검토 모드 |
-| `Scripts/Acquisition/review_hit_feedback_dungeon_0712.py` | 본편 `LevelTestXY` PIE의 실제 입력·피격·회복·크기별 화면 확인. 맵 저장 없음 |
+| `제작툴/언리얼/보관/0.7.1.x/Scripts/Acquisition/patch_hit_feedback_0712.py` | **에셋 반영·저장 있음.** 원본2아틀라스 임포트, Material·DA·필요 BP·HUD 반영. 기존 대상은 Saved에 백업 |
+| `제작툴/언리얼/보관/0.7.1.x/Scripts/Acquisition/verify_hit_feedback_assets_0712.py` | 저장 에셋 참조·컴포넌트 중복/누락·보호막 레이어 읽기 검사. **컴파일·저장 없음** |
+| `제작툴/언리얼/보관/0.7.1.x/Scripts/Acquisition/test_hit_feedback_overlap_0712.py` | 보호막 덮기·회피/점멸 겹침·연속 피격·복구27항목 실제 PIE 검사. **저장 없음**. 실행 전 `Saved/HUDHitFix_0712/mode.json`의 stage를 after로 지정하고 quit 파일 제거 |
+| `제작툴/언리얼/보관/0.7.1.x/Scripts/Acquisition/test_hit_feedback_0712.py` | 실제 렌더링 PIE에서67항목 검사. 저장용 마이그레이션 호출 없음. 완료 후 반복 화면 검토 모드 |
+| `제작툴/언리얼/보관/0.7.1.x/Scripts/Acquisition/review_hit_feedback_dungeon_0712.py` | 본편 `LevelTestXY` PIE의 실제 입력·피격·회복·크기별 화면 확인. 맵 저장 없음 |
 
 Unreal Editor Python의 `-ExecutePythonScript`로 실행한다. 실제 화면 검사는 NullRHI를 사용하지 않는다. 읽기 에셋 검사만 commandlet·NullRHI로 실행할 수 있다. C++ 선언을 바꾸면 에디터를 종료하고 정식 빌드한 뒤 검사한다.
 
@@ -68,4 +70,4 @@ HP/MP/ST 바는 **최대 수치500**에서 표시 길이 상한에 도달한다.
 
 100 이하는 기존 비례식과 최소 길이를 유지하고, 100~500은 기준 길이60에서 최대 길이160까지 선형 증가한다. 최소/기준/최대 길이는 기존 `DA_RunUIStyle`의 HUD 자원 항목을 사용한다. 최대 길이에 도달하는 수치500은 `ARRunDesignerHUD.cpp`의 `MaximumAtFullWidth` 기준이다. 보호막과 +수치 위치는 바 폭 갱신을 그대로 따른다.
 
-반복 확인은 `Scripts/Acquisition/test_resource_bar_growth.py`로 본편 `LevelTestXY`의 실제 PIE에서 수행한다. 수치50~600, 세 자원의 서로 다른 최대치, 숫자 동기화와 보호막 범위를 검사하며 에셋은 저장하지 않는다.
+반복 확인은 `제작툴/언리얼/보관/0.7.1.x/Scripts/Acquisition/test_resource_bar_growth.py`로 본편 `LevelTestXY`의 실제 PIE에서 수행한다. 수치50~600, 세 자원의 서로 다른 최대치, 숫자 동기화와 보호막 범위를 검사하며 에셋은 저장하지 않는다.
