@@ -123,7 +123,8 @@
     <div class="scroll"><table class="field"><thead><tr><th>필드</th><th>의미</th><th>작성 팁</th></tr></thead><tbody>
       <tr><td><code>Display Name</code></td><td>인벤토리 등에서 보여줄 아이템 이름입니다. <code>Item Id</code>나 에셋 파일 이름과는 별개입니다.</td><td>플레이어가 읽을 이름을 입력합니다. 다국어 표시 가능한 <code>FText</code>입니다.</td></tr>
       <tr><td><code>Short Description</code></td><td>짧은 소개 문구입니다. 목록이나 짧은 툴팁용 데이터입니다.</td><td>한두 문장으로 핵심만 씁니다. 입력했다고 효과가 자동 구현되지는 않습니다.</td></tr>
-      <tr><td><code>Detailed Description</code></td><td>상세 설명문. 여러 줄로 작성할 수 있습니다.</td><td>제공 스탯은 <code>Default Stat Modifiers</code>로부터 별도 표시 데이터를 만들 수 있으므로 설명문에 숫자를 중복 기입하면 밸런스 수정 시 어긋날 수 있습니다. 조건부 효과와 사용법 위주로 적습니다.</td></tr>
+      <tr><td><code>상세 설명</code> (Detailed Description)</td><td>인벤토리 상세의 <strong>'아이템 정보'</strong> 탭 본문입니다. 비어 있으면 간략 설명을 보여 줍니다. 유물은 제목 줄(<code>&lt;강조&gt;이름&lt;/&gt;</code>), 무기는 소개·동작 규칙 절을 씁니다.</td><td>제공 스탯은 <code>Default Stat Modifiers</code>로부터 자동으로 만들어 '아이템 정보' 끝에 붙습니다. 다른 자리에 두려면 그 줄에 <code>&lt;제공스탯/&gt;</code>를 씁니다. 설명문에 숫자를 중복 기입하면 밸런스 수정 시 어긋날 수 있습니다.</td></tr>
+      <tr><td><code>패시브 설명</code> (Passive Description, 0.7.1.4)</td><td><strong>'스킬·효과'</strong> 탭에서 스킬 설명들 뒤에 붙는 효과 문단입니다. 패시브·액티브 유물의 효과 문단과 세트 블록, 무기의 상시 효과 절을 씁니다.</td><td>스킬도 없고 이 칸도 비면 '스킬·효과' 탭은 비활성입니다. 상점·진화 카드·성소 제거 툴팁에서는 상세 설명 뒤에 이 칸을 이어 보여 줍니다. 상세 설명이 한 덩어리(유물 제목 한 줄)면 바로 다음 줄에, 빈 줄로 나뉜 여러 덩어리(무기 절)면 빈 줄 하나를 두고 붙습니다(<code>상세·패시브 설명 합쳐 조회</code> 노드). 문법은 상세 설명과 같습니다.</td></tr>
       <tr><td><code>Icon</code></td><td>인벤토리·아이템 표시용 <code>Texture2D</code> 참조입니다.</td><td>월드에 떨어진 물체의 스프라이트나 캐릭터가 든 무기 그림을 자동 설정하지는 않습니다. 그 시각 요소는 각각 픽업·런타임 BP에서 다룹니다.</td></tr>
     </tbody></table></div>
     <div class="note">여기는 <strong>표시 데이터</strong>입니다. 실제 화면에 어디에 그릴지는 해당 UI 위젯이 결정합니다. 현재 픽업 객체의 기본 상호작용 문구는 별도 속성인 <code>Interaction Prompt</code>이고, <code>Display Name</code>을 입력했다고 자동으로 바뀌지는 않습니다.</div>

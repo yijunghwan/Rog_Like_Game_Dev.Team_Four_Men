@@ -834,6 +834,7 @@ bool UARLoadoutComponent::GetLoadoutDefinitionDisplayData(const UARItemDefinitio
 	DisplayData.DisplayName = Definition->DisplayName;
 	DisplayData.ShortDescription = Definition->ShortDescription;
 	DisplayData.DetailedDescription = Definition->DetailedDescription;
+	DisplayData.PassiveDescription = Definition->PassiveDescription;
 	DisplayData.Icon = Definition->Icon;
 	DisplayData.Skills = Definition->SkillDefinitions;
 	DisplayData.ProvidedStats.Reserve(Definition->DefaultStatModifiers.Num());

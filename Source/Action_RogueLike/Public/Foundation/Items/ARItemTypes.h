@@ -105,8 +105,8 @@ struct ACTION_ROGUELIKE_API FARSkillDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cooldown") bool bScaleWithAttackSpeed = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cooldown") EARTimeGroup CooldownTimeGroup = EARTimeGroup::World;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Action") FARActionRequest ActionRequest;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display") FText SkillDisplayName;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display", meta=(MultiLine="true")) FText SkillDescription;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display", meta=(DisplayName="스킬 이름")) FText SkillDisplayName;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display", meta=(MultiLine="true", DisplayName="스킬 설명", ToolTip="인벤토리 상세의 '스킬·효과' 탭에 스킬 이름과 함께 표시합니다.")) FText SkillDescription;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display") TSoftObjectPtr<UTexture2D> SkillIcon;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display") bool bShowOnHUD = true;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display", meta=(EditCondition="bShowOnHUD", EditConditionHides, HideEditConditionToggle)) int32 HUDSortOrder = 0;
@@ -165,6 +165,7 @@ struct ACTION_ROGUELIKE_API FARLoadoutItemDisplayData
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FText DisplayName;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FText ShortDescription;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FText DetailedDescription;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) FText PassiveDescription;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TSoftObjectPtr<UTexture2D> Icon;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TArray<FARProvidedStatDisplayData> ProvidedStats;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TArray<FARSkillDefinition> Skills;

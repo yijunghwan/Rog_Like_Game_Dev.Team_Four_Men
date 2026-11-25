@@ -1,4 +1,5 @@
 #include "Presentation/ARHitFeedback.h"
+#include "Presentation/ARVisualCenter.h"
 #include "Presentation/ARCombatPresentation.h"
 #include "Foundation/Blueprint/ARTimeBlueprintLibrary.h"
 #include "Foundation/Combat/ARCombatSubsystem.h"
@@ -120,7 +121,7 @@ void UARHitVisualComponent::EmitArt(const FARCombatDamageResult& Result,bool bIn
     FeedbackActors.RemoveAll([](const auto& A){return !A.IsValid();});
     if(FeedbackActors.Num()>=FMath::Clamp(Maximum,1,100))
     {if(FeedbackActors[0].IsValid())FeedbackActors[0]->Destroy();FeedbackActors.RemoveAt(0);}
-    FVector Location=Result.HitContext.bHasTargetSpatialSnapshot?Result.HitContext.TargetLocationSnapshot:GetOwner()->GetActorLocation();
+    FVector Location=(Result.HitContext.bHasTargetSpatialSnapshot?Result.HitContext.TargetLocationSnapshot:GetOwner()->GetActorLocation())+ARPresentation::VisualOffset(GetOwner());
     auto* Camera=UGameplayStatics::GetPlayerCameraManager(this,0);
     const FVector Up=Camera?Camera->GetCameraRotation().Quaternion().GetUpVector():FVector::UpVector;
     Location+=Up*Height*FMath::Max(1.f,GetOwner()->GetActorScale3D().GetAbsMax())+FVector(0,0,5);

@@ -20,10 +20,12 @@
 #include "Widgets/SViewport.h"
 #include "Widgets/SWindow.h"
 
-void UARRunTooltip::Attach(UWidget* Host,UARRunUIStyle* Style,const FText& Text)
+void UARRunTooltip::Attach(UWidget* Host,UARRunUIStyle* Style,const FText& Text,FName Part)
 {
 	if (!Host || Text.IsEmpty()) return;
-	if (auto* Existing=Cast<UARRunTooltip>(Host->GetToolTip()); Existing && Existing->Theme==Style)
+	// A part without a Designer template falls back to the normal tooltip.
+	if (!Style || !Style->bUseDesignerViews || !Style->DesignerParts.Contains(Part)) Part=TEXT("tooltip");
+	if (auto* Existing=Cast<UARRunTooltip>(Host->GetToolTip()); Existing && Existing->Theme==Style && Existing->PartKey==Part)
 	{
 		Existing->TooltipHost=Host;
 		if (Existing->Description.EqualTo(Text)) return;
@@ -36,9 +38,9 @@ void UARRunTooltip::Attach(UWidget* Host,UARRunUIStyle* Style,const FText& Text)
 	}
 	auto* Owner=Cast<UUserWidget>(Host); if (!Owner) Owner=Host->GetTypedOuter<UUserWidget>();
 	auto* PC=Owner?Owner->GetOwningPlayer():nullptr;
-	const auto* DesignerClass=Style && Style->bUseDesignerViews?Style->DesignerParts.Find(TEXT("tooltip")):nullptr; auto* Class=DesignerClass?DesignerClass->LoadSynchronous():UARRunTooltip::StaticClass();
+	const auto* DesignerClass=Style && Style->bUseDesignerViews?Style->DesignerParts.Find(Part):nullptr; auto* Class=DesignerClass?DesignerClass->LoadSynchronous():UARRunTooltip::StaticClass();
 	auto* Tip=PC?CreateWidget<UARRunTooltip>(PC,Class):CreateWidget<UARRunTooltip>(Host->GetWorld(),Class); if (!Tip) return;
-	Tip->Theme=Style; Tip->Description=Text; Tip->TooltipHost=Host; Tip->bHUDScale=Owner && Owner->IsA<UARRunHUDWidget>(); Host->SetToolTip(Tip);
+	Tip->Theme=Style; Tip->Description=Text; Tip->PartKey=Part; Tip->TooltipHost=Host; Tip->bHUDScale=Owner && Owner->IsA<UARRunHUDWidget>(); Host->SetToolTip(Tip);
 }
 TSharedRef<SWidget> UARRunTooltip::RebuildWidget()
 {

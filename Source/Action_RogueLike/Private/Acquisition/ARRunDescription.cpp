@@ -82,7 +82,9 @@ struct FRenderer
 			if (!T.bSelf && !Closing(V,T.End,BodyEnd,FullEnd)) { Result+=Emit(V.Mid(Next,T.End-Next),Color); At=T.End; continue; }
 			const FString Literal=V.Mid(Next,FullEnd-Next);
 			const auto* Tag=T.Attrs.Find(TEXT("태그"));
-			if (T.Name==TEXT("세트개수") && T.bSelf && T.Attrs.Num()==1 && Tag && !Key(*Tag).IsEmpty())
+			// Inventory detail replaces this with provided stats before formatting; anywhere else it is not shown.
+			if (T.Name==TEXT("제공스탯") && T.bSelf && T.Attrs.IsEmpty()) {}
+			else if (T.Name==TEXT("세트개수") && T.bSelf && T.Attrs.Num()==1 && Tag && !Key(*Tag).IsEmpty())
 				Result+=Emit(FString::FromInt(Count(*Tag)),Color);
 			else if (T.Name==TEXT("세트") && !T.bSelf && T.Attrs.Num()==2 && Tag && !Key(*Tag).IsEmpty())
 			{

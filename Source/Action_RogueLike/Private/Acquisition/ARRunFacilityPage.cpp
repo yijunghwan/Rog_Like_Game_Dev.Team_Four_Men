@@ -97,7 +97,7 @@ void UARRunUIWidget::RefreshFacility()
                 auto* Cell=Canvas(WidgetTree); B->SetContent(Cell); Cell->SetClipping(EWidgetClipping::ClipToBoundsAlways);
                 Picture(WidgetTree,Cell,{5,8},{28,28},Item.Definition->Icon.LoadSynchronous());
                 auto* L=Label(WidgetTree,Style,Cell,{39,9},{103,31},Item.Definition->DisplayName,Small); L->SetAutoWrapText(true);
-                UARRunTooltip::Attach(B,Style,Item.Definition->DetailedDescription);
+                UARRunTooltip::Attach(B,Style,Item.Definition->GetCombinedDescription());
             }
         }
         Keep(TEXT("RemovalCopy"),Label(WidgetTree,Style,Page,{80,230},{480,18},FText::GetEmpty(),Small,ETextJustify::Center));
@@ -175,7 +175,7 @@ void UARRunUIWidget::RefreshFacility()
             Frame(WidgetTree,Style,Page,At+FVector2D(84,26),{40,40},TEXT("slot.normal"));
             Picture(WidgetTree,Page,At+FVector2D(88,30),{32,32},D?D->Icon.LoadSynchronous():nullptr);
             Label(WidgetTree,Style,Page,At+FVector2D(8,74),{192,22},D?D->DisplayName:FText::FromString(TEXT("없음")),TitleSize,ETextJustify::Center,NAME_None,true);
-            if (D) Detail(Page,At+FVector2D(12,105),{184,52},D->DetailedDescription.IsEmpty()?D->ShortDescription:D->DetailedDescription);
+            if (D) Detail(Page,At+FVector2D(12,105),{184,52},D->GetCombinedDescription().IsEmpty()?D->ShortDescription:D->GetCombinedDescription());
         };
         Card({64,85},W?W->Definition.Get():nullptr,TEXT("현재 무기"));
         UARItemDefinition* Next=Preview.Candidates.IsEmpty()?nullptr:Preview.Candidates[0].LoadSynchronous();

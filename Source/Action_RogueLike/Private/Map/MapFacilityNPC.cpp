@@ -175,7 +175,7 @@ FARRequestStatus AMapFacilityNPC::Interact_Implementation(AARPlayerCharacter* In
 			View.Key = FName(*Item.InstanceId.ToString());
 			View.Icon = Item.Definition->Icon.LoadSynchronous();
 			View.Name = Item.Definition->DisplayName;
-			View.Description = Item.Definition->DetailedDescription;
+			View.Description = Item.Definition->GetCombinedDescription();
 			FString Skills;
 			for (const FARSkillDefinition& Skill : Item.Definition->SkillDefinitions)
 			{

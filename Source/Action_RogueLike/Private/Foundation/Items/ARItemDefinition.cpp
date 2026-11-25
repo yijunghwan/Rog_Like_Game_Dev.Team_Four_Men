@@ -35,6 +35,31 @@ bool UARItemDefinition::HasAdditionalTag(const FString& Tag) const
 	});
 }
 
+FString UARItemDefinition::RemoveProvidedStatsTag(const FString& Text)
+{
+	FString Out = Text.Replace(ProvidedStatsTag(), TEXT(""));
+	// A removed tag line must not leave a double gap behind.
+	while (Out.Contains(TEXT("\n\n\n"))) Out.ReplaceInline(TEXT("\n\n\n"), TEXT("\n\n"));
+	Out.TrimStartAndEndInline();
+	return Out;
+}
+
+FText UARItemDefinition::CombineDescriptions(const FText& Detailed, const FText& Passive)
+{
+	const FString A = RemoveProvidedStatsTag(Detailed.ToString());
+	const FString B = RemoveProvidedStatsTag(Passive.ToString());
+	if (A.IsEmpty()) return FText::FromString(B);
+	if (B.IsEmpty()) return FText::FromString(A);
+	// A one-block detailed text (a relic title line) continues on the next line, as before the split.
+	// Several blocks (weapon sections) stay separated by a blank line.
+	return FText::FromString(A + (A.Contains(TEXT("\n\n")) ? TEXT("\n\n") : TEXT("\n")) + B);
+}
+
+FText UARItemDefinition::GetCombinedDescription() const
+{
+	return CombineDescriptions(DetailedDescription, PassiveDescription);
+}
+
 #if WITH_EDITOR
 EDataValidationResult UARItemDefinition::IsDataValid(FDataValidationContext& Context) const
 {

@@ -31,7 +31,7 @@ void UARCameraFollowComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 		return;
 	}
 	UpdateZoom(DeltaTime);
-	const FVector DesiredTarget = GetOwner()->GetActorLocation() + FVector(0.0f, 0.0f, CameraHeight);
+	const FVector DesiredTarget = GetOwner()->GetActorLocation() + FollowTargetOffset + FVector(0.0f, 0.0f, CameraHeight);
 	const FVector CenterTarget = ConstrainLocation(DesiredTarget);
 	const FVector Current = CameraAnchor->GetComponentLocation();
 	if (SnapDistance > 0.0f && FVector::Dist2D(Current, CenterTarget) >= SnapDistance)
@@ -61,7 +61,7 @@ void UARCameraFollowComponent::SnapToTarget()
 	if (CameraAnchor && GetOwner())
 	{
 		UpdateZoom(0.f);
-		CameraAnchor->SetWorldLocation(ConstrainLocation(GetOwner()->GetActorLocation() + FVector(0.0f, 0.0f, CameraHeight)));
+		CameraAnchor->SetWorldLocation(ConstrainLocation(GetOwner()->GetActorLocation() + FollowTargetOffset + FVector(0.0f, 0.0f, CameraHeight)));
 	}
 }
 

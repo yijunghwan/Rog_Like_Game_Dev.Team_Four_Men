@@ -1,4 +1,5 @@
 #include "Presentation/ARCombatPresentation.h"
+#include "Presentation/ARVisualCenter.h"
 #include "Presentation/ARImpactSlowMotionSubsystem.h"
 #include "Foundation/Blueprint/ARTimeBlueprintLibrary.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
@@ -250,7 +251,7 @@ void UARDamageNumberComponent::DamageApplied(AActor* Target,const FARCombatDamag
     ActiveNumbers.RemoveAll([](const auto& A){return !A.IsValid();});
     if (ActiveNumbers.Num()>=FMath::Max(1,MaximumNumbers))
     { if (ActiveNumbers[0].IsValid()) ActiveNumbers[0]->Destroy();ActiveNumbers.RemoveAt(0); }
-    FVector Location=Snapshot.HitContext.bHasTargetSpatialSnapshot?Snapshot.HitContext.TargetLocationSnapshot:GetOwner()->GetActorLocation();
+    FVector Location=(Snapshot.HitContext.bHasTargetSpatialSnapshot?Snapshot.HitContext.TargetLocationSnapshot:GetOwner()->GetActorLocation())+ARPresentation::VisualOffset(GetOwner());
     const FVector ScreenUp=UGameplayStatics::GetPlayerCameraManager(this,0)?UGameplayStatics::GetPlayerCameraManager(this,0)->GetCameraRotation().Quaternion().GetUpVector():FVector::ForwardVector;
     Location+=ScreenUp*Height*FMath::Max(1.f,GetOwner()->GetActorScale3D().GetAbsMax())+FVector(0,0,5);
     auto* Effect=GetWorld()->SpawnActor<AARCombatSpriteEffect>(Location,FRotator::ZeroRotator);

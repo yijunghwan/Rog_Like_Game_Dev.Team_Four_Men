@@ -32,6 +32,8 @@ public:
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="화면 요소가 실제 창에 표시 중인지 확인")) static bool IsWidgetPresented(UWidget* Widget);
 	UFUNCTION(BlueprintPure, Category="런 UI 검사", meta=(DisplayName="현재 보상 버튼 조회")) static UWidget* FindRewardButton(UUserWidget* Screen,int32 Index,bool bReroll);
 	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="화면 요소 안으로 포인터 이동")) static bool MovePointer(UWidget* Widget,FVector2D LocalPosition);
+	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="화면 요소 안에서 마우스 끌기",ToolTip="검사용. 왼쪽 버튼을 누른 채 From→To(요소 안 좌표)로 Steps번 나눠 움직인 뒤 뗍니다.")) static bool DragWidget(UWidget* Widget,FVector2D FromLocal,FVector2D ToLocal,int32 Steps=6);
+	UFUNCTION(BlueprintCallable, Category="런 UI 검사", meta=(DisplayName="화면 요소 위에서 마우스 휠",ToolTip="검사용. 요소 안 좌표에 포인터를 두고 휠을 Delta만큼 굴립니다.")) static bool WheelWidget(UWidget* Widget,FVector2D LocalPosition,float Delta);
 	UFUNCTION(BlueprintCallable,Category="런 UI 검사",meta=(DisplayName="자동 촬영용 커서 표시 준비")) static bool PrepareCursorCapture();
 	UFUNCTION(BlueprintPure,Category="런 UI 검사",meta=(DisplayName="실제 소프트웨어 커서 그리기 영역")) static FVector4 GetPixelCursorPaintRect(AARPlayerCharacter* Player);
 	UFUNCTION(BlueprintPure,Category="런 UI 검사",meta=(DisplayName="실제 포인터 화면 좌표")) static FVector2D GetPointerScreenPosition();

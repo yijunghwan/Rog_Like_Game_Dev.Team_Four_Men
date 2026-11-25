@@ -147,7 +147,7 @@ bool UARRunUIWidget::RefreshFacilityValues()
 		for (const auto* Key:{TEXT("OfferIcon"),TEXT("OfferTitle"),TEXT("OfferType"),TEXT("OfferScroll"),TEXT("Buy")}) Visible(FacilityValues.FindRef(Key).Get(),Offer && Group);
 		if (Offer && Group)
 		{
-			const FText Copy=Offer->Reward.Relic?Offer->Reward.Relic->DetailedDescription:Group->Description;
+			const FText Copy=Offer->Reward.Relic?Offer->Reward.Relic->GetCombinedDescription():Group->Description;
 			const auto* OldCopy=FacilityTexts.Find(TEXT("OfferCopy"));
 			if (!OldCopy || !OldCopy->EqualTo(Copy)) if (auto* Scroll=Cast<UScrollBox>(FacilityValues.FindRef(TEXT("OfferScroll")).Get())) Scroll->ScrollToStart();
 			SetFacilityImage(TEXT("OfferIcon"),Offer->Reward.Relic?Offer->Reward.Relic->Icon.LoadSynchronous():Group->Icon.LoadSynchronous());
