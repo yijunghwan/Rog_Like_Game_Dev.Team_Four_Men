@@ -6,6 +6,10 @@
 #include "Components/ProgressBar.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
+#include "Foundation/Components/ARLoadoutComponent.h"
+#include "Foundation/Components/ARActionComponent.h"
+#include "Foundation/Items/ARLoadoutItemInstance.h"
+#include "Foundation/Blueprint/ARResourceBlueprintLibrary.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Foundation/Core/ARGameplayTags.h"
 #include "Foundation/Status/ARStatusEffectDefinition.h"
@@ -101,7 +105,7 @@ void UARRunHUDWidget::BuildDefaultLayout(UWidgetTree* Tree,UARRunUIStyle* Theme)
 			B->SetWidgetStyle(S); B->SetFillColorAndOpacity(FLinearColor::White); B->SetBorderPadding({0,0}); B->SetBarFillStyle(EProgressBarFillStyle::Scale);
 			auto* Slot=Overlay->AddChildToOverlay(B); Slot->SetHorizontalAlignment(HAlign_Fill); Slot->SetVerticalAlignment(VAlign_Fill);
 		};
-		if (I==0) Bar(TEXT("ShieldBar"),TEXT("bar.fill.shield")); Bar(Bars[I],Fills[I]);
+		Bar(Bars[I],Fills[I]); if (I==0) Bar(TEXT("ShieldBar"),TEXT("bar.fill.shield"));
 		Label(Tree,Theme,Resources,{28,Y+1},{86,12},FText::GetEmpty(),9,ETextJustify::Center,Values[I]);
 	}
 	Label(Tree,Theme,Resources,{91,1},{23,12},FText::GetEmpty(),9,ETextJustify::Right,TEXT("ShieldValue"));
@@ -150,6 +154,32 @@ void UARRunHUDWidget::NativeTick(const FGeometry& G,float Delta)
 	if (bNarrow!=Narrow) { bNarrow=Narrow; if (!GetWidgetFromName(TEXT("BottomStack"))) ApplyResponsiveLayout(); RefreshDelay=0; }
 	RefreshDelay-=Delta; if (RefreshDelay<=0) { RefreshDelay=GetWidgetFromName(TEXT("CompactBackdrop"))?1.f/30:.1f; RefreshRuntimeData(); }
 }
+bool UARRunHUDWidget::IsSkillReadyForHUD(const FARRegisteredSkillUIData& Skill) const
+{
+	auto* Player=Cast<AARPlayerCharacter>(GetOwningPlayerPawn());
+	if (!Player || Skill.CooldownRemaining>0) return false;
+	auto* Loadout=Player->GetLoadoutComponent();
+	if (!Loadout) return false;
+	auto Matches=[&](UARLoadoutItemInstance* Item) { return IsValid(Item) && Item->GetInstanceId()==Skill.ItemInstanceId; };
+	auto* Item=Loadout->GetEquippedWeapon();
+	if (!Matches(Item))
+	{
+		Item=nullptr;
+		for (auto* Candidate:Loadout->GetActiveRelics()) if (Matches(Candidate)) { Item=Candidate; break; }
+	}
+	if (!IsValid(Item) || !Item->IsRegistered()) return false;
+	const auto* Definition=Item->GetItemDefinition();
+	const auto* Rule=Definition?Definition->SkillDefinitions.FindByPredicate([&](const auto& S){return S.SkillId==Skill.SkillId;}):nullptr;
+	if (!Rule) return false;
+	EARResourceType MissingResource;
+	FGameplayTag FailureTag;
+	// Content's existing pure predicate owns dynamic costs, ammunition and recasts.
+	// Do not execute a skill, reserve resources or invent a presentation cooldown.
+	if (!UARResourceBlueprintLibrary::CanAffordResources(Player,Rule->ResourceCost,MissingResource)
+		|| !Item->CanExecuteItemSkill(Skill.SkillId,FailureTag)) return false;
+	auto* Actions=Player->GetActionComponent();
+	return Actions && !Actions->IsOtherSkillActionBlocked() && Actions->CanStartAction(Rule->ActionRequest).IsSuccess();
+}
 void UARRunHUDWidget::RefreshRuntimeData()
 {
  if (GetWidgetFromName(TEXT("BottomStack"))) { RefreshDesignerHUD(); return; }
@@ -165,7 +195,7 @@ void UARRunHUDWidget::RefreshRuntimeData()
 		Text(Names[I],FString::Printf(TEXT("%.0f/%.0f"),Vitals[I].Current,Vitals[I].Maximum));
 		if (auto* W=GetWidgetFromName(Names[I])) if (auto* CellSlot=Cast<UCanvasPanelSlot>(W->Slot)) CellSlot->SetSize({ResourceWidth-30-(I==0 && Data.Shield>0?24:0),12});
 	}
-	Text(TEXT("ShieldValue"),Data.Shield>0?FString::Printf(TEXT("+%.0f"),Data.Shield):FString());
+	// ShieldValue is updated by the resource snapshot, shared with Designer HUD.
 	const auto* Definition=Data.bHasEquippedWeapon?Data.EquippedWeapon.Definition.Get():nullptr; TArray<FARRegisteredSkillUIData> Main,Resource;
 	for (const auto& S:Data.Skills)
 	{
@@ -240,7 +270,7 @@ void UARRunHUDWidget::RefreshRuntimeData()
 				UARRunTooltip::Attach(Cell,Style,FText::FromString(Skill.DisplayName.ToString()+TEXT("\n")+Cost+TEXT("\n")+Skill.Description.ToString())); Labels.Add(Cool);
 			}
 			if (Cool) Cool->SetText(FText::FromString(Skill.CooldownRemaining>0?Seconds(Skill.CooldownRemaining):FString()));
-			if (!bResource && SkillMasks.IsValidIndex(I) && SkillMasks[I].IsValid()) SkillMasks[I]->SetVisibility(Skill.CooldownRemaining>0?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+			if (!bResource && SkillMasks.IsValidIndex(I) && SkillMasks[I].IsValid()) SkillMasks[I]->SetVisibility(!IsSkillReadyForHUD(Skill)?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
 		}
 	}
 	CachedWeapon=Data.EquippedWeapon.InstanceId; bLayoutDirty=false;

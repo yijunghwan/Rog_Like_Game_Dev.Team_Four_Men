@@ -1,18 +1,19 @@
 """Saved, room-local tiled pillars; collision remains in the room layout."""
 from pathlib import Path
-import json,sys
+import json,shutil,sys
 import unreal as u
 P=Path(u.Paths.project_dir());O=P/'Saved/PillarPlacement_20261113'
 TEXTURE_ONLY='-PillarTextureOnly' in u.SystemLibrary.get_command_line()
+SORT_ONLY='-PillarSortOnly' in u.SystemLibrary.get_command_line()
 if TEXTURE_ONLY:O=P/'Saved/PillarGap_20261113'
+if SORT_ONLY:O=P/'Saved/PillarSortAndCheckpoint_20261125'
 R=P/'ArtSource/Production/20261113/SquarePillar_Runtime_v2'
 DEST='/Game/Game/Maps/Variants/Art/Pillars';ROOT='/Game/Game/Maps/Variants'
 B,E=u.BlueprintEditorLibrary,u.EditorAssetLibrary
 T=u.AssetToolsHelpers.get_asset_tools();S=u.get_engine_subsystem(u.SubobjectDataSubsystem);L=u.SubobjectDataBlueprintFunctionLibrary
 sys.path[:0]=[str(P/'Scripts/Player'),str(P/'Scripts/MapDelivery')]
-from blueprint_tools import Graph,V,declare,compile_bp
+from blueprint_tools import compile_bp
 from room_variant_layouts import layouts,world_point
-from layout_map_blueprints import plan_graph
 saved=[]
 
 def save(a):
@@ -46,28 +47,37 @@ def component(bp,name,cls):
     assert S.attach_subobject(root,handle)
     return L.get_object_for_blueprint(L.get_data(handle),bp)
 
-def tidy(bp):
-    for graph in B.list_graphs(bp):
-        ed=u.BlueprintGraphEditor.get_graph_editor(graph)
-        for c in list(ed.list_comment_nodes()):ed.remove_comment_node(c)
-        rows=[dict(id=n.get_name(),type=n.get_class().get_name(),title=str(n.get_node_title()),x=0,y=0,
-                   pins=[dict(name=str(p.get_pin_name()),direction=str(p.get_pin_direction()),type=p.get_pin_type().export_text(),value=str(p.get_pin_value()),links=[q.get_owning_node().get_name()+'.'+str(q.get_pin_name()) for q in p.list_connected_pins()]) for p in n.list_all_pins()]) for n in ed.list_all_nodes()]
-        if len(rows)<2:continue
-        plan=plan_graph(dict(name=graph.get_name(),nodes=rows))
-        for n in ed.list_all_nodes():
-            if n.get_name() in plan['positions']:n.set_node_pos(u.IntPoint(*plan['positions'][n.get_name()]))
-        for c in plan['comments']:
-            comment=ed.add_comment_node(c['text'],u.Vector2D(c['x'],c['y']),u.Vector2D(c['width'],c['height']))
+def configure_pillar_sort(bp):
+    legacy=B.find_graph(bp,'UpdatePillarDepth')
+    if legacy and legacy.get_outer()==bp:
+        editor=u.BlueprintGraphEditor.get_graph_editor(B.find_event_graph(bp))
+        nodes=editor.list_all_nodes()
+        active=editor.find_event_node('SetMapActorActive')
+        assert active and [n for n in nodes if n.get_class().get_name()=='K2Node_Event']==[active]
+        editor.remove_nodes([n for n in nodes if n.get_class().get_name()!='EdGraphNode_Comment'])
+        B.remove_graph(bp,legacy)
+    B.reparent_blueprint(bp,u.ARMapSquarePillar.static_class())
+    compile_bp(bp)
+    visual=components(bp)['PillarTiles'][1]
+    visual.set_material(0,u.load_asset('/Paper2D/MaskedUnlitSpriteMaterial'))
+    compile_bp(bp);save(bp)
 
 if TEXTURE_ONLY:
     import_texture()
+elif SORT_ONLY:
+    relative=Path('Content/Game/Maps/Variants/Art/Pillars/BP_SquarePillar.uasset')
+    backup=O/'Backup'/relative
+    if not backup.exists():
+        backup.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(P/relative,backup)
+    configure_pillar_sort(u.load_asset(DEST+'/BP_SquarePillar'))
 elif '-PillarPlacement' not in u.SystemLibrary.get_command_line():
     spec=json.loads((R/'layout.json').read_text())
     texture=import_texture()
     tile_set=asset('TS_SquarePillar32',u.PaperTileSet,u.PaperTileSetFactory())
     tile_set.set_editor_property('tile_size',u.IntPoint(32,32));tile_set.set_editor_property('tile_sheet',texture)
     tile_set.set_editor_property('per_tile_data',[u.PaperTileMetadata() for _ in range(24)]);save(tile_set)
-    factory=u.BlueprintFactory();factory.set_editor_property('parent_class',u.ARMapPersistentActor)
+    factory=u.BlueprintFactory();factory.set_editor_property('parent_class',u.ARMapSquarePillar)
     bp=asset('BP_SquarePillar',u.Blueprint,factory);compile_bp(bp)
     visual=component(bp,'PillarTiles',u.PaperTileMapComponent)
     visual.create_new_tile_map(len(spec['grid'][0]),len(spec['grid']),32,32,.32,True)
@@ -86,23 +96,7 @@ elif '-PillarPlacement' not in u.SystemLibrary.get_command_line():
     visual.set_editor_property('relative_location',u.Vector(-200,-200,200))
     visual.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
     visual.set_editor_property('cast_shadow',False);visual.set_editor_property('can_ever_affect_navigation',False)
-    visual.set_material(0,u.load_asset('/Game/Game/Maps/FacilityRooms/M_FacilityOccluder'))
-    for name in ['UpdatePillarDepth']:
-        if not B.find_graph(bp,name):declare(bp,name)
-    compile_bp(bp)
-    g=Graph(bp,'UpdatePillarDepth');player=V(g.engine('GameplayStatics.GetPlayerPawn',PlayerIndex=0));missing=g.branch(g.valid(player))
-    px=V(g.engine('KismetMathLibrary.BreakVector',InVec=V(g.engine('Actor.K2_GetActorLocation',self=player))),'X')
-    ax=V(g.engine('KismetMathLibrary.BreakVector',InVec=V(g.engine('Actor.K2_GetActorLocation'))),'X')
-    front=g.branch(g.ge(px,g.sub(ax,150.)))
-    for cursor,material,priority in [(g.cursor,'/Game/Game/Maps/FacilityRooms/M_FacilityOccluder',900),(front,'/Paper2D/TranslucentUnlitSpriteMaterial',-2100)]:
-        g.at(cursor);g.engine('PrimitiveComponent.SetMaterial',self=g.get('PillarTiles'),ElementIndex=0,Material=u.load_asset(material))
-        g.engine('PrimitiveComponent.SetTranslucentSortPriority',self=g.get('PillarTiles'),NewTranslucentSortPriority=priority);g.result()
-    g.at(missing);g.result()
-    g=Graph(bp,'SetMapActorActive',event=True);active=g.input('bActive')
-    g.engine('Actor.SetActorHiddenInGame',bNewHidden=g.no(active));g.engine('Actor.SetActorEnableCollision',bNewActorEnableCollision=active)
-    disabled=g.branch(active);g.own('UpdatePillarDepth');g.engine('KismetSystemLibrary.K2_SetTimer',FunctionName='UpdatePillarDepth',Time=.05,bLooping=True)
-    g.at(disabled);g.engine('KismetSystemLibrary.K2_ClearTimer',FunctionName='UpdatePillarDepth')
-    compile_bp(bp);tidy(bp);compile_bp(bp);save(bp)
+    configure_pillar_sort(bp)
 else:
     bp=u.load_asset(ROOT+'/BP_Layout_Cliff_0');room=layouts()['Cliff_0']
     actor_class=u.load_class(None,DEST+'/BP_SquarePillar.BP_SquarePillar_C')
@@ -110,5 +104,6 @@ else:
         placement=component(bp,'SquarePillar'+str(i).zfill(2),u.ARMapPlacementComponent)
         for key,value in [('placement_id','SquarePillar_'+str(i).zfill(2)),('actor_class',actor_class),('role',u.ARMapActorRole.ENVIRONMENT),('relative_location',u.Vector(*world_point(room,(x+(w-1)/2,y+(h-1)/2),0)))]:placement.set_editor_property(key,value)
     compile_bp(bp);save(bp)
-(O/('placement.json' if '-PillarPlacement' in u.SystemLibrary.get_command_line() else 'art.json')).write_text(json.dumps(dict(success=True,saved=saved),indent=2),encoding='utf-8')
+result='pillar-sort.json' if SORT_ONLY else ('placement.json' if '-PillarPlacement' in u.SystemLibrary.get_command_line() else 'art.json')
+(O/result).write_text(json.dumps(dict(success=True,saved=saved),indent=2),encoding='utf-8')
 print('SQUARE_PILLARS_SAVED',len(saved))

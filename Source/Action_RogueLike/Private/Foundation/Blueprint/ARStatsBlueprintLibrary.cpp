@@ -47,11 +47,15 @@ FARStatModifierHandle UARStatsBlueprintLibrary::ApplyStatModifier(AActor* Target
 		{
 			if (!Spec.bStackOnly && !Spec.bGuaranteeInvulnerability && !Spec.bGuaranteeEvasion)
 			{
+				const UARStatsComponent::FScopedNotifications Notifications(Stats);
+				const float OldMaximum = Stats->GetFinalStat(EARStatType::MaxHealth);
 				bSuccess = Stats->ApplyPermanentFlat(Spec.StatType, Spec.Value);
+				if (bSuccess && Spec.bRecoverMaxHealthIncrease && Spec.StatType == EARStatType::MaxHealth)
+					Stats->QueueMaxHealthRecovery(Stats->GetFinalStat(EARStatType::MaxHealth) - OldMaximum, Spec.Source);
 			}
 			return FARStatModifierHandle();
 		}
-		return Stats->AddStatModifier(Spec, bSuccess);
+		return Stats->AddStatModifier(Spec, bSuccess, true);
 	}
 	return FARStatModifierHandle();
 }

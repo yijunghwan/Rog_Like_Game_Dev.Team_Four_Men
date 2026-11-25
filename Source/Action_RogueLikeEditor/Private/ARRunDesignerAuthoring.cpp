@@ -61,7 +61,7 @@ UWidget* Node(UWidgetTree* T,J O,UARRunUIStyle* Theme)
  if(auto* V=Cast<UARRunRichText>(W)) {FTextBlockStyle Default; if(Theme){Default.SetFont(Theme->TextFont(N(O,TEXT("font"),9)));Default.SetColorAndOpacity(Theme->TextColor);}V->SetDefaultTextStyle(Default);V->bPreserveDesignerStyle=true;V->SetAutoWrapText(true);V->SetText(FText::FromString(S(O,TEXT("text"))));V->SetWrapTextAt(N(O,TEXT("wrap_at")));V->SetVisibility(ESlateVisibility::HitTestInvisible);}
  if(auto* V=Cast<UImage>(W)) {if(Theme&&!Brush.IsNone())V->SetBrush(Theme->Brush(Brush));if(!S(O,TEXT("texture")).IsEmpty())V->SetBrushFromTexture(LoadObject<UTexture2D>(nullptr,*S(O,TEXT("texture"))),true);if(auto* Texture=Cast<UTexture2D>(V->GetBrush().GetResourceObject())){FTextureCompilingManager::Get().FinishCompilation({Texture});auto IconBrush=V->GetBrush();IconBrush.ImageSize=FVector2D(Texture->GetSizeX(),Texture->GetSizeY());V->SetBrush(IconBrush);}V->SetColorAndOpacity(Color(O,TEXT("color"),FLinearColor::White));V->SetVisibility(ESlateVisibility::HitTestInvisible);}
  if(auto* V=Cast<UProgressBar>(W)) {FProgressBarStyle Bar;Bar.BackgroundImage.DrawAs=ESlateBrushDrawType::NoDrawType;if(Theme&&!Brush.IsNone())Bar.FillImage=Theme->Brush(Brush);else{Bar.FillImage.DrawAs=ESlateBrushDrawType::Image;Bar.FillImage.TintColor=FSlateColor(FLinearColor::White);}V->SetWidgetStyle(Bar);V->SetFillColorAndOpacity(Color(O,TEXT("color"),FLinearColor::White));V->SetBorderPadding({0,0});V->SetBarFillStyle(EProgressBarFillStyle::Scale);V->SetPercent(N(O,TEXT("percent"),0));}
- if(auto* V=Cast<USizeBox>(W)) {if(O->HasField(TEXT("width")))V->SetWidthOverride(N(O,TEXT("width")));if(O->HasField(TEXT("height")))V->SetHeightOverride(N(O,TEXT("height")));if(O->HasField(TEXT("max_height")))V->SetMaxDesiredHeight(N(O,TEXT("max_height")));}
+ if(auto* V=Cast<USizeBox>(W)) {if(O->HasField(TEXT("width")))V->SetWidthOverride(N(O,TEXT("width")));if(O->HasField(TEXT("height")))V->SetHeightOverride(N(O,TEXT("height")));if(O->HasField(TEXT("max_height")))V->SetMaxDesiredHeight(N(O,TEXT("max_height")));if(O->HasField(TEXT("max_width")))V->SetMaxDesiredWidth(N(O,TEXT("max_width")));}
  if(auto* V=Cast<UScaleBox>(W)) {V->SetStretch(S(O,TEXT("stretch"))==TEXT("user")?EStretch::UserSpecified:EStretch::ScaleToFit);V->SetUserSpecifiedScale(1);}
  if(auto* V=Cast<UWrapBox>(W)) {V->SetExplicitWrapSize(true);V->SetWrapSize(N(O,TEXT("wrap_size"),228));auto Gap=A(O,TEXT("gap"));V->SetInnerSlotPadding(Gap.Num()==2?FVector2D(Gap[0],Gap[1]):FVector2D::ZeroVector);}
  if(auto* V=Cast<UScrollBox>(W)) {V->SetScrollbarThickness({8,8});V->SetScrollbarPadding(FMargin(0));V->SetAnimateWheelScrolling(false);V->SetAllowOverscroll(false);if(B(O,TEXT("hide_bar")))V->SetScrollBarVisibility(ESlateVisibility::Collapsed);if(Theme){FScrollBarStyle Bar;Bar.VerticalBackgroundImage=Theme->Brush(TEXT("scroll.track"),true);Bar.VerticalTopSlotImage.DrawAs=Bar.VerticalBottomSlotImage.DrawAs=Bar.HorizontalTopSlotImage.DrawAs=Bar.HorizontalBottomSlotImage.DrawAs=ESlateBrushDrawType::NoDrawType;Bar.NormalThumbImage=Theme->Brush(TEXT("scroll.thumb.normal"),true);Bar.HoveredThumbImage=Theme->Brush(TEXT("scroll.thumb.hover"),true);Bar.DraggedThumbImage=Theme->Brush(TEXT("scroll.thumb.pressed"),true);V->SetWidgetBarStyle(Bar);}}
@@ -142,9 +142,38 @@ bool UARRunUIAuthoringLibrary::PatchDesignerView(const FString& Path,const FStri
   auto* Host=Cast<UPanelWidget>(BP->WidgetTree->FindWidget(FName(*S(O,TEXT("parent")))));if(!Host)return false;
   auto* W=Node(BP->WidgetTree,Child,Theme);if(!W)return false;auto* Slot=Host->AddChild(W);
   if(auto* C=Cast<UCanvasPanelSlot>(Slot)){auto R=A(Child,TEXT("rect"));if(R.Num()==4){C->SetPosition({R[0],R[1]});C->SetSize({R[2],R[3]});}auto Anchors=A(Child,TEXT("anchors"));if(Anchors.Num()==4)C->SetAnchors(FAnchors(Anchors[0],Anchors[1],Anchors[2],Anchors[3]));C->SetZOrder(N(Child,TEXT("z")));}
+  // Nested children (e.g. a button label) also need Designer variable GUIDs before compile.
   BP->OnVariableAdded(W->GetFName());
+  UWidgetTree::ForWidgetAndChildren(W,[BP](UWidget* Added){if(Added&&!BP->WidgetVariableNameToGuidMap.Contains(Added->GetFName()))BP->OnVariableAdded(Added->GetFName());});
  }
  FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP);FKismetEditorUtilities::CompileBlueprint(BP);if(BP->Status==BS_Error)return false;
  BP->MarkPackageDirty();FSavePackageArgs Args;Args.TopLevelFlags=RF_Public|RF_Standalone;
  return UPackage::SavePackage(BP->GetPackage(),BP,*FPackageName::LongPackageNameToFilename(Path,FPackageName::GetAssetPackageExtension()),Args);
+}
+
+// Scoped shield migration: construct through WidgetTree and register GUIDs before one compile.
+bool UARRunUIAuthoringLibrary::PatchShieldHUD()
+{
+ auto* BP=LoadObject<UWidgetBlueprint>(nullptr,TEXT("/Game/Game/UI/Widgets/WBP_RunHUD.WBP_RunHUD"));
+ if(!BP||!BP->WidgetTree)return false;
+ auto* Tree=BP->WidgetTree.Get();auto* Shield=Cast<UProgressBar>(Tree->FindWidget(TEXT("ShieldBar")));
+ auto* Layers=Cast<UOverlay>(Tree->FindWidget(TEXT("HealthLayers")));if(!Shield||!Layers)return false;
+ Shield->RemoveFromParent();
+ if(auto* Thin=FindObject<USizeBox>(Tree,TEXT("ShieldThinLayer")))
+ {
+  Thin->RemoveFromParent();BP->WidgetVariableNameToGuidMap.Remove(Thin->GetFName());
+  Thin->Rename(nullptr,GetTransientPackage(),REN_DontCreateRedirectors|REN_NonTransactional);
+ }
+ auto* ShieldLayer=Layers->AddChildToOverlay(Shield);ShieldLayer->SetHorizontalAlignment(HAlign_Fill);ShieldLayer->SetVerticalAlignment(VAlign_Fill);
+ ShieldLayer->SetPadding(FMargin(0));
+ // Fully cover the underlying HP pixels only within the filled shield portion.
+ FProgressBarStyle ShieldStyle;ShieldStyle.BackgroundImage.DrawAs=ESlateBrushDrawType::NoDrawType;
+ ShieldStyle.FillImage.DrawAs=ESlateBrushDrawType::Image;ShieldStyle.FillImage.TintColor=FSlateColor(FLinearColor::White);
+ Shield->SetWidgetStyle(ShieldStyle);Shield->SetFillColorAndOpacity(FLinearColor::FromSRGBColor(FColor(104,125,141)));Shield->SetBorderPadding(FVector2D::ZeroVector);
+ Layers->SetClipping(EWidgetClipping::ClipToBounds);
+ Tree->ForEachWidget([BP](UWidget* W){W->SetFlags(RF_Transactional);if(!BP->WidgetVariableNameToGuidMap.Contains(W->GetFName()))BP->OnVariableAdded(W->GetFName());});
+ FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP);FKismetEditorUtilities::CompileBlueprint(BP);
+ if(BP->Status==BS_Error)return false;
+ BP->MarkPackageDirty();FSavePackageArgs Args;Args.TopLevelFlags=RF_Public|RF_Standalone;
+ return UPackage::SavePackage(BP->GetPackage(),BP,*FPackageName::LongPackageNameToFilename(TEXT("/Game/Game/UI/Widgets/WBP_RunHUD"),FPackageName::GetAssetPackageExtension()),Args);
 }

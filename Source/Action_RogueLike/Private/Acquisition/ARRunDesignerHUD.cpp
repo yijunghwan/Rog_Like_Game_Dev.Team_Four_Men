@@ -38,20 +38,9 @@ void UARRunHUDWidget::RefreshDesignerHUD()
  using namespace ARRunDesigner;auto* P=Cast<AARPlayerCharacter>(GetOwningPlayerPawn());if(!P||!P->GetUIManagerComponent())return;
  SetRenderOpacity(P->GetUIManagerComponent()->IsScreenOpen()?0:1);const auto Data=P->GetUIManagerComponent()->GetHUDSnapshot();auto* UI=P->FindComponentByClass<UARRunUIComponent>();DesignerLiveCells.Reset();
  const bool Compact=Find(this,TEXT("CompactBackdrop"))!=nullptr;
- if(Compact)
- {
-  const FARHUDResourceValue Resources[]={Data.Health,Data.Mana,Data.Stamina};
-  const TCHAR* Prefix[]={TEXT("Health"),TEXT("Mana"),TEXT("Stamina")};
-  for(int32 I=0;I<3;++I)
-  {
-   const float Width=FMath::Clamp(Resources[I].Maximum*.01f*Style->ResourceReferenceWidth,Style->ResourceMinimumWidth,FMath::Max(Style->ResourceMinimumWidth,Style->ResourceMaximumWidth));
-   // Only the width depends on stats. Keep the author's Designer position and height.
-   auto Rect=[&](const TCHAR* S,FVector2D,FVector2D Size){if(auto* W=Find(this,FName(*(FString(Prefix[I])+S))))if(auto* Slot=Cast<UCanvasPanelSlot>(W->Slot))Slot->SetSize({Size.X,Slot->GetSize().Y});};
-   const float Y=12+I*18;Rect(TEXT("Frame"),{32,Y},{Width+2,11});Rect(TEXT("Track"),{33,Y+1},{Width,9});Rect(TEXT("Layers"),{33,Y+1},{Width,9});Rect(TEXT("Value"),{33,Y-1},{Width,12});
-  }
- }
+ if(Compact)RefreshResourceLayout(Data);
  Text(this,TEXT("RunFloor"),DesignerHUDText(FString::Printf(TEXT("%d층"),UI?UI->GetFloorNumber():0)));Text(this,TEXT("RunMoney"),FText::AsNumber(FMath::RoundToInt64(P->GetAcquisitionComponent()->GetMoney())));
- const FARHUDResourceValue Values[]={Data.Health,Data.Mana,Data.Stamina};const TCHAR* Names[]={TEXT("HealthValue"),TEXT("ManaValue"),TEXT("StaminaValue")};for(int32 I=0;I<3;++I)Text(this,Names[I],DesignerHUDText(FString::Printf(TEXT("%.0f/%.0f"),Values[I].Current,Values[I].Maximum)));Text(this,TEXT("ShieldValue"),DesignerHUDText(Data.Shield>0?FString::Printf(TEXT("+%.0f"),Data.Shield):FString()));
+ const FARHUDResourceValue Values[]={Data.Health,Data.Mana,Data.Stamina};const TCHAR* Names[]={TEXT("HealthValue"),TEXT("ManaValue"),TEXT("StaminaValue")};for(int32 I=0;I<3;++I)Text(this,Names[I],DesignerHUDText(FString::Printf(TEXT("%.0f/%.0f"),Values[I].Current,Values[I].Maximum)));
  TArray<FARRegisteredSkillUIData> Main,Resource;for(const auto& S:Data.Skills){const auto* D=S.SourceDefinition.Get();if(S.InputTag==ARGameplayTags::Input_Skill_Primary||(D&&D->RunHUDHiddenSkills.Contains(S.SkillId)))continue;(!Compact&&D&&D->RunHUDResourceSkills.Contains(S.SkillId)?Resource:Main).Add(S);}
  Main.StableSort([](const auto& A,const auto& B){if((A.ActiveRelicSlot>0)!=(B.ActiveRelicSlot>0))return A.ActiveRelicSlot==0;return A.ActiveRelicSlot!=B.ActiveRelicSlot?A.ActiveRelicSlot<B.ActiveRelicSlot:A.HUDSortOrder<B.HUDSortOrder;});
  TMap<FName,UUserWidget*> SkillViews; TArray<FString> MainOrder,ActiveOrder,ResourceOrder,CounterOrder,PopupOrder,EffectOrder;
@@ -62,6 +51,9 @@ void UARRunHUDWidget::RefreshDesignerHUD()
   auto* V=DesignerCell(CellId,Compact?TEXT("compact.skill"):R?TEXT("hud.resource.skill"):TEXT("hud.skill"),R?TEXT("ResourceSkillStrip"):Active?TEXT("ActiveSkillStrip"):TEXT("SkillStrip"));if(!V)continue;
   FString Input=S.ActiveRelicSlot?(S.ActiveRelicSlot==1?TEXT("E"):TEXT("R")):S.InputTag.GetTagName().ToString();int32 Dot;if(Input.FindLastChar('.',Dot))Input=Input.Mid(Dot+1);if(Input==TEXT("MouseRight"))Input=TEXT("RMB");
   Image(V,TEXT("Icon"),S.Icon.LoadSynchronous());Text(V,TEXT("Input"),DesignerHUDText(Input));Text(V,TEXT("Cooldown"),DesignerHUDText(S.CooldownRemaining>0?DesignerHUDSeconds(S.CooldownRemaining):FString()));Show(V,TEXT("CooldownMask"),S.CooldownRemaining>0);Show(V,TEXT("Charges"),false);Show(V,TEXT("Recharge"),false);SkillViews.Add(S.SkillId,V);
+  const bool Ready=IsSkillReadyForHUD(S);
+  if(auto* Icon=Cast<UImage>(Find(V,TEXT("Icon"))))
+  {Icon->SetIsEnabled(Ready);Icon->SetColorAndOpacity(Ready?FLinearColor::White:FLinearColor(.55f,.55f,.55f,1));}
   if(Compact)
   {
    FName InputArt;
@@ -86,7 +78,6 @@ void UARRunHUDWidget::RefreshDesignerHUD()
    if(auto* Side=Cast<UTextBlock>(Find(V,TEXT("ShiftSide"))))if(auto* KeyLabel=Cast<UTextBlock>(Find(V,TEXT("Input"))))
    {Side->SetFont(KeyLabel->GetFont());Side->SetColorAndOpacity(KeyLabel->GetColorAndOpacity());}
    if(!R)DesignerHUDPosition(V,{24.f*(Active?ActiveIndex++:WeaponIndex++),0},{20,29});
-   if(auto* Icon=Cast<UImage>(Find(V,TEXT("Icon")))){Icon->SetIsEnabled(S.CooldownRemaining<=0);Icon->SetColorAndOpacity(S.CooldownRemaining>0?FLinearColor(.55f,.55f,.55f,1):FLinearColor::White);}
    if(auto* Mask=Cast<UProgressBar>(Find(V,TEXT("CooldownMask")))){Mask->SetBarFillType(EProgressBarFillType::BottomToTop);Mask->SetPercent(S.CooldownTotal>0?S.CooldownRemaining/S.CooldownTotal:0);}
   }
   FString Cost;if(S.ResourceCost.Mana>0)Cost=FString::Printf(TEXT("마나 %.0f"),S.ResourceCost.Mana);if(S.ResourceCost.Stamina>0)Cost+=(Cost.IsEmpty()?FString():TEXT(" · "))+FString::Printf(TEXT("스태미나 %.0f"),S.ResourceCost.Stamina);
@@ -97,6 +88,17 @@ void UARRunHUDWidget::RefreshDesignerHUD()
  {
   const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& X){return X.StateId==S.StateId;});if(!D||D->Placement==EARItemUIStatePlacement::Details||(D->bHUDHideWhenZero&&S.CurrentValue<=0))continue;
   auto* Skill=SkillViews.FindRef(D->HUDSkillId);const float Ratio=S.MaximumValue>0?S.CurrentValue/S.MaximumValue:0;
+  if(!D->bHUDTimeSeconds&&D->DisplayType==EARItemUIStateDisplayType::Gauge&&S.MaximumValue>6&&Skill)
+  {
+   // A content gauge is not a cooldown. Use the already-authored skill mask and label.
+   Text(Skill,TEXT("Cooldown"),DesignerHUDText(FString::Printf(TEXT("%.0f%%"),100*FMath::Clamp(Ratio,0.f,1.f))));
+   Show(Skill,TEXT("CooldownMask"),true);
+   if(auto* Mask=Cast<UProgressBar>(Find(Skill,TEXT("CooldownMask"))))
+   {Mask->SetBarFillType(EProgressBarFillType::TopToBottom);Mask->SetPercent(1-FMath::Clamp(Ratio,0.f,1.f));}
+   else if(auto* GaugeImage=Cast<UImage>(Find(Skill,TEXT("CooldownMask"))))GaugeImage->SetRenderOpacity(1-FMath::Clamp(Ratio,0.f,1.f));
+   UARRunTooltip::Attach(Skill,Style,DesignerHUDText(D->DisplayName.ToString()+FString::Printf(TEXT(" %.0f/%.0f"),S.CurrentValue,S.MaximumValue)));
+   continue;
+  }
   if(!D->bHUDTimeSeconds&&!D->HUDSkillId.IsNone()&&S.MaximumValue>0&&S.MaximumValue<=6&&Skill)
   {Show(Skill,TEXT("Charges"),true);for(int32 I=0;I<6;++I){auto N=FName(*FString::Printf(TEXT("Charge%d"),I));Show(Skill,N,I<FMath::RoundToInt(S.MaximumValue));if(auto* Dot=Cast<UImage>(Find(Skill,N)))Dot->SetColorAndOpacity(I<S.CurrentValue?FLinearColor(FColor(227,201,133)):FLinearColor(FColor(72,75,80)));}continue;}
   if(D->HUDLine==0&&D->bHUDTimeSeconds&&!D->HUDSkillId.IsNone()&&Skill){Show(Skill,TEXT("Recharge"),S.CurrentValue>0);DesignerHUDProgress(Skill,TEXT("Recharge"),Compact?Ratio:1-Ratio);if(Compact)if(auto* Timer=Cast<UProgressBar>(Find(Skill,TEXT("Recharge"))))Timer->SetBarFillType(EProgressBarFillType::BottomToTop);continue;}
@@ -184,4 +186,39 @@ void UARRunHUDWidget::RefreshDesignerHUD()
   GoldSlot->SetPosition({Left,MoneySlot->GetPosition().Y+(AmountSize.Y-IconSize.Y)*.5f});
  }
  else LeadingIcon(this,TEXT("RunMoney"),TEXT("RunGoldIcon"));
+}
+
+void UARRunHUDWidget::ApplySnapshot(const FARPlayerHUDSnapshot& Snapshot)
+{
+ Super::ApplySnapshot(Snapshot);
+ const FARHUDResourceValue Resources[]={Snapshot.Health,Snapshot.Mana,Snapshot.Stamina};
+ const TCHAR* Names[]={TEXT("HealthValue"),TEXT("ManaValue"),TEXT("StaminaValue")};
+ for(int32 I=0;I<3;++I)if(auto* Value=Cast<UTextBlock>(GetWidgetFromName(Names[I])))
+  Value->SetText(FText::FromString(FString::Printf(TEXT("%.0f/%.0f"),Resources[I].Current,Resources[I].Maximum)));
+ RefreshResourceLayout(Snapshot);
+}
+void UARRunHUDWidget::RefreshResourceLayout(const FARPlayerHUDSnapshot& Data)
+{
+ using namespace ARRunDesigner;
+ if(!Style || !Find(this,TEXT("CompactBackdrop")))return;
+ const float MinWidth=Style->ResourceMinimumWidth;
+ const float MaxWidth=FMath::Max(MinWidth,Style->ResourceMaximumWidth);
+ const float ReferenceWidth=FMath::Clamp(Style->ResourceReferenceWidth,MinWidth,MaxWidth);
+ constexpr float MaximumAtFullWidth=500.f;
+  const FARHUDResourceValue Resources[]={Data.Health,Data.Mana,Data.Stamina};
+  const TCHAR* Prefix[]={TEXT("Health"),TEXT("Mana"),TEXT("Stamina")};
+  for(int32 I=0;I<3;++I)
+  {
+   const float Maximum=FMath::Max(0.f,Resources[I].Maximum);
+   // Preserve the starting size at 100, then show growth until a maximum stat of 500.
+   const float Width=Maximum<=100.f?FMath::Clamp(Maximum*.01f*ReferenceWidth,MinWidth,MaxWidth):
+    FMath::Lerp(ReferenceWidth,MaxWidth,FMath::Clamp((Maximum-100.f)/(MaximumAtFullWidth-100.f),0.f,1.f));
+   // Only the width depends on stats. Keep the author's Designer position and height.
+   auto Rect=[&](const TCHAR* S,FVector2D,FVector2D Size){if(auto* W=Find(this,FName(*(FString(Prefix[I])+S))))if(auto* Slot=Cast<UCanvasPanelSlot>(W->Slot))Slot->SetSize({Size.X,Slot->GetSize().Y});};
+   const float Y=12+I*18;Rect(TEXT("Frame"),{32,Y},{Width+2,11});Rect(TEXT("Track"),{33,Y+1},{Width,9});Rect(TEXT("Layers"),{33,Y+1},{Width,9});Rect(TEXT("Value"),{33,Y-1},{Width,12});
+  }
+
+ if(auto* Shield=Find(this,TEXT("ShieldValue")))
+  if(auto* Bar=Find(this,TEXT("HealthLayers")))if(auto* HealthLayerSlot=Cast<UCanvasPanelSlot>(Bar->Slot))
+   if(auto* ValueSlot=Cast<UCanvasPanelSlot>(Shield->Slot)){ValueSlot->SetPosition(HealthLayerSlot->GetPosition()+FVector2D(HealthLayerSlot->GetSize().X+5,-1));ValueSlot->SetAutoSize(true);}
 }

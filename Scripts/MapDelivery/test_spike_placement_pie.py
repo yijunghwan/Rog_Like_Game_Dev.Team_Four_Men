@@ -5,7 +5,7 @@ import unreal as u
 P=Path(u.Paths.project_dir()).resolve();O=P/'Saved/SpikePlacement_20261114'
 sys.path[:0]=[str(P/'Scripts/Acquisition'),str(Path(__file__).parent)]
 import test_facility_dungeon_pie as dungeon
-from room_variant_layouts import layouts
+from room_variant_layouts import layouts,spike_visual_height,SPIKE_CYCLE_SECONDS
 h,f=dungeon.h,dungeon.f
 INDEX=0 if '-SpikeVariant0' in u.SystemLibrary.get_command_line() else 1
 NAME='Spikes_'+str(INDEX);SEED=[8,5][INDEX]
@@ -23,7 +23,7 @@ assert evidence['saved_seed']==1
 setting.set_editor_property('initial_seed',SEED)
 
 def phase(trap,value):
-    deadline=time.monotonic()+4
+    deadline=time.monotonic()+SPIKE_CYCLE_SECONDS+1
     while trap.get_editor_property('SpikePhase')!=value:
         h.ck(time.monotonic()<deadline,'Phase timer deadline')
         yield .025
@@ -58,7 +58,7 @@ def suite():
         for i in range(11):
             visual=trap.get_editor_property('SpikeVisual'+str(i))
             offset=i-5;cell=(point[0]+offset,point[1]) if room['hazard_axis']==0 else (point[0],point[1]+offset)
-            center=tm.get_tile_center_position(*cell,0,True)+u.Vector(0,0,4)
+            center=tm.get_tile_center_position(*cell,0,True)+u.Vector(0,0,spike_visual_height(i))
             h.ck((visual.get_world_location()-center).length()<.1,'Visual floor pivot aligned '+str(cell)+' actual='+str(visual.get_world_location())+' expected='+str(center))
             h.ck(visual.get_flipbook()==flipbook,'Newest runtime art '+str(cell))
             h.ck(visual.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION,'Visual collision unchanged')

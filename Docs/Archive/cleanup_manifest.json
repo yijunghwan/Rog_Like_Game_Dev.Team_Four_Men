@@ -11,7 +11,7 @@
     },
     {
       "from": "Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V01_ARCHIVE_KO.md",
-      "to": "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V01_ARCHIVE_KO.md",
+      "to": "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V01_ARCHIVE_KO.md",
       "bytes": 8441,
       "original_sha256": "2866c98a43e2c2ccf1e05a8e12b67f205696582e1ff3d0bf3ecf520da1bec648",
       "backup": "Saved/DocumentationCleanup_20261015/Originals/Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V01_ARCHIVE_KO.md",
@@ -19,7 +19,7 @@
     },
     {
       "from": "Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V02_ARCHIVE_KO.md",
-      "to": "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V02_ARCHIVE_KO.md",
+      "to": "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V02_ARCHIVE_KO.md",
       "bytes": 6040,
       "original_sha256": "655de5ea4084fd67c5eb730b2cb8d88c1db1dc4aed53dabb21a2c43594f7d195",
       "backup": "Saved/DocumentationCleanup_20261015/Originals/Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V02_ARCHIVE_KO.md",
@@ -27,7 +27,7 @@
     },
     {
       "from": "Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V03_ARCHIVE_KO.md",
-      "to": "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V03_ARCHIVE_KO.md",
+      "to": "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V03_ARCHIVE_KO.md",
       "bytes": 8476,
       "original_sha256": "8a92f89bbddfc3197c176cf4cd742a7f38dd2983a3466d05078dd67bbfab9292",
       "backup": "Saved/DocumentationCleanup_20261015/Originals/Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V03_ARCHIVE_KO.md",
@@ -35,7 +35,7 @@
     },
     {
       "from": "Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V04_ARCHIVE_KO.md",
-      "to": "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V04_ARCHIVE_KO.md",
+      "to": "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V04_ARCHIVE_KO.md",
       "bytes": 7294,
       "original_sha256": "f3d6e96276a5abab7863a0b471fbd767fc84ba90b2f6d06eb3aa2ccf3a6c86f4",
       "backup": "Saved/DocumentationCleanup_20261015/Originals/Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V04_ARCHIVE_KO.md",
@@ -43,7 +43,7 @@
     },
     {
       "from": "Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V05_ARCHIVE_KO.md",
-      "to": "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V05_ARCHIVE_KO.md",
+      "to": "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V05_ARCHIVE_KO.md",
       "bytes": 10927,
       "original_sha256": "fa654a5bd8083be69c75549228a84bb3409fd5968c66cb5cb119b1704884e2d8",
       "backup": "Saved/DocumentationCleanup_20261015/Originals/Docs/Content/Weapons/INHERITANCE_VISUAL_PLAN_V05_ARCHIVE_KO.md",
@@ -51,16 +51,16 @@
     }
   ],
   "edited_links": [
-    "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V01_ARCHIVE_KO.md",
-    "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V02_ARCHIVE_KO.md",
-    "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V03_ARCHIVE_KO.md",
-    "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V04_ARCHIVE_KO.md",
-    "Docs/Archive/Weapons/INHERITANCE_VISUAL_PLAN_V05_ARCHIVE_KO.md",
+    "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V01_ARCHIVE_KO.md",
+    "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V02_ARCHIVE_KO.md",
+    "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V03_ARCHIVE_KO.md",
+    "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V04_ARCHIVE_KO.md",
+    "Docs/Archive/Weapons/YJH/INHERITANCE_VISUAL_PLAN_V05_ARCHIVE_KO.md",
     "Docs\\Content\\Weapons\\INHERITANCE_VISUAL_PLAN_KO.md",
     "Docs/Archive/Local/AGENT_HANDOFF_CURRENT.md"
   ],
   "kept": [
-    "Docs/Content/Weapons/EXCALIBUR_AGENT_HANDOFF_KO.md",
+    "Docs/Content/Weapons/제작가이드/EXCALIBUR_AGENT_HANDOFF_KO.md",
     "Docs/Map/AI_MAP_HANDOFF.md",
     "Docs/Foundation/FOUNDATION_IMPLEMENTATION_HANDOFF.md",
     "Docs/Guides",

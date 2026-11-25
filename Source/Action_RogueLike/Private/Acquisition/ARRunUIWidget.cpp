@@ -26,6 +26,7 @@
 #include "InputCoreTypes.h"
 #include "UObject/StrongObjectPtr.h"
 #include "Presentation/ARCombatPresentation.h"
+#include "Map/ARMapRuntimeComponent.h"
 
 void UARRunUIActionBinding::Invoke() { if (Screen.IsValid()) Screen->Dispatch(Action,Id,Revision); }
 void UARRunUIWidget::BuildDefaultLayout(UWidgetTree* T,UARRunUIStyle* Theme)
@@ -82,14 +83,15 @@ void UARRunUIWidget::ApplyReadabilityLayout(UWidgetTree* T,UARRunUIStyle* Theme)
 TSharedRef<SWidget> UARRunUIWidget::RebuildWidget() { BuildDefaultLayout(WidgetTree,Style); return Super::RebuildWidget(); }
 void UARRunUIWidget::Configure(UARRunUIComponent* Owner,UObject* Value)
 {
-	Connection=Owner; Context=Value; Reward=Cast<UARRewardSessionComponent>(Value); Facility=Cast<UARFacilityServiceComponent>(Value); bInventory=!Reward && !Facility;
+	Connection=Owner; Context=Value; Reward=Cast<UARRewardSessionComponent>(Value); Facility=Cast<UARFacilityServiceComponent>(Value);
+	bMap=Cast<UARMapRuntimeComponent>(Value)!=nullptr; bInventory=!Reward && !Facility && !bMap;
 	if (Reward) Reward->OnSessionChanged.AddUniqueDynamic(this,&UARRunUIWidget::MarkDirty); bDirty=true;
 	if (Facility) Facility->OnChanged.AddUniqueDynamic(this,&UARRunUIWidget::MarkDirty);
 }
 void UARRunUIWidget::NativeConstruct()
 {
 	Super::NativeConstruct(); SetIsFocusable(true);
- if (UsesDesigner()) { RefreshDesigner(); return; }
+ if (UsesDesigner()) { Refresh(); return; }
  ApplyReadabilityLayout(WidgetTree,Style);
 	for (const auto* Name:{TEXT("CloseButton"),TEXT("InventoryButton")}) if (auto* B=Cast<UButton>(GetWidgetFromName(Name)))
 	{
@@ -109,6 +111,7 @@ void UARRunUIWidget::NativeDestruct()
 void UARRunUIWidget::NativeTick(const FGeometry& G,float Delta)
 {
 	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(this,G); if (bDirty) Refresh();
+	TickFacilityReveal(Delta);
 	if (Connection && Connection->Player() && bInventory && !SelectedItem.IsValid() && !SelectedStat.IsSet())
 	{
 		const auto Snapshot=Connection->Player()->GetUIManagerComponent()->GetHUDSnapshot();
@@ -164,6 +167,11 @@ UButton* UARRunUIWidget::RewardButton(int32 Index,bool bReroll) const
 { const auto& List=bReroll?RerollButtons:ChoiceButtons; return List.IsValidIndex(Index)?List[Index].Get():nullptr; }
 void UARRunUIWidget::Refresh()
 {
+ if (Facility && !bFacilityIntroFinished)
+ {
+    if (FacilityIntroPage || ShowFacilityIntro()) { bDirty=false; PrepareLayout(); return; }
+    bFacilityIntroFinished=true;
+ }
  if (UsesDesigner()) { RefreshDesigner(); return; }
 	bDirty=false; if (!Connection || !Connection->Player()) return;
 	// Results and selection changes use this same path for every NPC. Do not tear
@@ -237,7 +245,7 @@ void UARRunUIWidget::RefreshInventory()
 		Label(WidgetTree,Style,Left,{7,69},{277,16},FText::FromString(Detail.Kind==EARLoadoutItemKind::Weapon?TEXT("장착 무기"):Detail.Kind==EARLoadoutItemKind::ActiveRelic?TEXT("액티브 유물"):TEXT("패시브 유물")),Small,ETextJustify::Center);
 		auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(); ScrollStyle(Scroll,Style); Place(Left,Scroll,{7,94},{277,Detail.Kind==EARLoadoutItemKind::ActiveRelic?117.f:143.f});
 		auto* Content=WidgetTree->ConstructWidget<UVerticalBox>(); Scroll->AddChild(Content);
-		Rich(Content,Detail.DetailedDescription.IsEmpty()?Detail.ShortDescription:Detail.DetailedDescription);
+		{const FText Combined=UARItemDefinition::CombineDescriptions(Detail.DetailedDescription,Detail.PassiveDescription);Rich(Content,Combined.IsEmpty()?Detail.ShortDescription:Combined);}
 		if (Detail.ProvidedStats.Num()) Rich(Content,FText::FromString(TEXT("<강조>제공 스탯</>")),NameSize);
 		for (const auto& S:Detail.ProvidedStats)
 		{
@@ -345,6 +353,15 @@ void UARRunUIWidget::Dispatch(EARRunUIAction Action,FGuid Id,int32 Revision)
 	TStrongObjectPtr<UARRunUIWidget> KeepAlive(this);
 	if (!Connection || !Connection->Player()) return;
 	UARCombatPresentationLibrary::PlayWeaponCue(Connection->Player(),TEXT("UI.Click"));
+	if (FacilityIntroPage)
+	{
+		if (Action==EARRunUIAction::FacilityContinue)
+		{
+			ContinueFacilityIntro();
+		}
+		else if (Action==EARRunUIAction::Close) Back();
+		return;
+	}
 	if (Facility && !bInventory && DispatchFacility(Action,Id,Revision)) return;
 	if (DiscardItem.IsValid() && Action!=EARRunUIAction::Cancel && Action!=EARRunUIAction::ConfirmDiscard && Action!=EARRunUIAction::Close) return;
 	switch (Action)
@@ -352,7 +369,8 @@ void UARRunUIWidget::Dispatch(EARRunUIAction Action,FGuid Id,int32 Revision)
 	case EARRunUIAction::Close: Back(); break;
 	case EARRunUIAction::Inventory: ToggleInventory(); break;
 	case EARRunUIAction::Character: if(SelectedItem.IsValid()||SelectedStat.IsSet()){SelectedItem.Invalidate();SelectedStat.Reset();bDirty=true;} break;
-	case EARRunUIAction::SelectItem: if(SelectedItem!=Id||SelectedStat.IsSet()){SelectedItem=Id;SelectedStat.Reset();bDirty=true;} break;
+	case EARRunUIAction::SelectItem: if(SelectedItem!=Id||SelectedStat.IsSet()){if(SelectedItem!=Id)SelectedItemTab=0;SelectedItem=Id;SelectedStat.Reset();bDirty=true;} break;
+	case EARRunUIAction::SelectItemTab: if((Revision==0||Revision==1)&&Revision!=SelectedItemTab&&SelectedItem.IsValid()){SelectedItemTab=Revision;bDirty=true;} break;
 	case EARRunUIAction::SelectStat:
 		if (Revision>=0 && Revision<static_cast<int32>(EARStatType::Count) && (!SelectedStat.IsSet()||static_cast<int32>(SelectedStat.GetValue())!=Revision)) { SelectedStat=static_cast<EARStatType>(Revision); SelectedItem.Invalidate(); bDirty=true; } break;
  case EARRunUIAction::SelectStatGroup:
@@ -376,6 +394,7 @@ void UARRunUIWidget::CloseByUser()
 }
 void UARRunUIWidget::Back()
 {
+	if (bMap) { CloseByUser(); return; }
 	if (DiscardItem.IsValid()) { DiscardItem.Invalidate(); bDirty=true; return; }
 	if (SelectedStat.IsSet()) { SelectedStat.Reset(); bDirty=true; return; }
 	if (SelectedItem.IsValid()) { SelectedItem.Invalidate(); bDirty=true; return; }
@@ -387,14 +406,20 @@ void UARRunUIWidget::Back()
 }
 void UARRunUIWidget::ToggleInventory()
 {
-	if (DiscardItem.IsValid()) return;
+	if (DiscardItem.IsValid() || bMap || FacilityIntroPage) return;
 	if (Reward || Facility) { bInventory=!bInventory; SelectedItem.Invalidate(); SelectedStat.Reset(); Message=FText::GetEmpty(); bDirty=true; }
 	else if (Connection) Connection->ForceClose();
 }
 FReply UARRunUIWidget::NativeOnPreviewKeyDown(const FGeometry& G,const FKeyEvent& E)
 {
 	if (E.GetKey()==EKeys::Escape) { Back(); return FReply::Handled(); }
+	if (FacilityIntroPage && (E.GetKey()==EKeys::F || E.GetKey()==EKeys::Enter || E.GetKey()==EKeys::SpaceBar))
+	{
+		if (!E.IsRepeat()) Dispatch(EARRunUIAction::FacilityContinue);
+		return FReply::Handled();
+	}
 	if (E.GetKey()==EKeys::I) { ToggleInventory(); return FReply::Handled(); }
+	if (bMap && E.GetKey()==EKeys::M) { CloseByUser(); return FReply::Handled(); }
 	return Super::NativeOnPreviewKeyDown(G,E);
 }
 void UARRunItemSlot::Configure(UARRunUIWidget* W,FGuid InstanceId,bool bIsPassive) { Screen=W; Id=InstanceId; bPassive=bIsPassive; }

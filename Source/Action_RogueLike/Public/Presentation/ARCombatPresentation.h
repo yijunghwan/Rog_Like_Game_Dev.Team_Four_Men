@@ -6,8 +6,10 @@
 #include "Components/ActorComponent.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "Foundation/Combat/ARDamageTypes.h"
+#include "Foundation/Components/ARHealthComponent.h"
 #include "Acquisition/ARAcquisitionTypes.h"
 #include "Map/ARMapTypes.h"
+#include "Presentation/ARHitFeedback.h"
 #include "ARCombatPresentation.generated.h"
 
 class UPaperSprite;
@@ -110,6 +112,7 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void Tick(float DeltaSeconds) override;
     void StartNumber(UARCombatPresentationProfile* Profile,const FARCombatDamageResult& Result,int32 Sequence);
+    void StartFeedback(UARHitFeedbackProfile* Profile,int32 Damage,UPaperSprite* Label,int32 Sequence);
     void StartHit(UPaperFlipbook* Animation,FVector Direction);
     void StartWind(const FARPresentationWind& Wind,AActor* Execution,FVector Direction,float Rate);
     void QueueWind(const FARPresentationWind& Wind,AActor* Execution,AActor* Player,AActor* Visual,FVector Direction);
@@ -177,17 +180,23 @@ private:
 
 /** Enemy-side opt-in observer. Attach this to any damageable enemy, not its weapon. */
 UCLASS(ClassGroup=(Presentation),meta=(BlueprintSpawnableComponent,DisplayName="피해 숫자 표시"))
-class ACTION_ROGUELIKE_API UARDamageNumberComponent : public UActorComponent
+class ACTION_ROGUELIKE_API UARDamageNumberComponent : public UARHitVisualComponent
 {
     GENERATED_BODY()
 public:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="피해 숫자 표시")) bool bShowDamageNumbers=true;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="MISS 표시")) bool bShowMiss=true;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="무적 방패 표시")) bool bShowInvulnerable=true;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피해 숫자",meta=(DisplayName="표시 설정")) TSoftObjectPtr<UARCombatPresentationProfile> Profile;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피해 숫자",meta=(DisplayName="화면 위쪽 표시 간격(cm)",ToolTip="카메라의 위쪽 방향으로 띄웁니다. 큰 적에서는 액터 배율만큼 간격이 커지며 글자 크기는 유지됩니다.")) float Height=55;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피해 숫자",meta=(DisplayName="동시 숫자 상한",ClampMin="1",ClampMax="100")) int32 MaximumNumbers=32;
 private:
     UFUNCTION() void DamageApplied(AActor* Target,const FARCombatDamageResult& Result);
+    UFUNCTION() void EvadedFeedback(AActor* Target,const FARCombatDamageResult& Result);
+    UFUNCTION() void BlockedFeedback(AActor* Target,const FARCombatDamageResult& Result);
+    double LastLabel=-100;
     TArray<TWeakObjectPtr<AARCombatSpriteEffect>> ActiveNumbers;
     TArray<FGuid> RecentHits;
     int32 Sequence=0;
@@ -224,7 +233,8 @@ private:
     UFUNCTION() void Received(AActor* Target,const FARCombatDamageResult& Result);
     UFUNCTION() void Hit(AActor* Subject,const FARCombatDamageResult& Result);
     UFUNCTION() void Evaded(AActor* Target,const FARCombatDamageResult& Result);
-    UFUNCTION() void HealthChanged(AActor* Target,float Current,float Max,float Delta,EARResourceChangeReason Reason);
+    /** P07 for actual HP recovery. Absorption (lifesteal) is excluded, matching the healing vignette. */
+    UFUNCTION() void HealthRestored(AActor* Target,float Applied,const FARSourceInfo& Source,EARHealthRestoreCause Cause);
     UFUNCTION() void ShieldChanged(AActor* Target,float Current,float Delta,FARShieldHandle Handle,EARResourceChangeReason Reason);
     UFUNCTION() void Died(AActor* Target,const FARCombatDamageResult& Result);
     UFUNCTION() void MoneyChanged(AActor* Target,EARStatType Stat,float Before,float After);

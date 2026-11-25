@@ -20,7 +20,7 @@ class ACTION_ROGUELIKE_API UARResourceHUDWidget : public UUserWidget
 
 public:
 	void ObservePawn(APawn* Pawn);
-	void ApplySnapshot(const FARPlayerHUDSnapshot& Snapshot);
+	virtual void ApplySnapshot(const FARPlayerHUDSnapshot& Snapshot);
 	static void BuildDefaultLayout(UWidgetTree* Tree);
 
 protected:

@@ -1,6 +1,6 @@
 # 월드 보상 상자 제작 안내
 
-기준: 2026-11-03 · 로컬 `codex/acquisition-npc-ui` · VERSION 0.6.0. [브라우저 가이드](월드_보상상자_제작안내.html) · [획득 기반](ACQUISITION_CORE_GUIDE_KO.md) · [진행 기록](../../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)
+기준: 2026-11-03 · 로컬 `codex/acquisition-npc-ui` · VERSION 0.6.0. [브라우저 가이드](월드_보상상자_제작안내.html) · [획득 기반](ACQUISITION_CORE_GUIDE_KO.md) · [진행 기록](../../Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)
 
 상자 외형·F 상호작용·3개 선택지·개별 리롤·선택/넘기기·맵 재방문을 연결했다. 기존 사용자 층/방/배치/메인 맵은 변경하지 않고 별도 확인용 콘텐츠를 제공한다. 아래 확률과 보상 수치는 제작 예제이며 밸런스 확정값이 아니다.
 

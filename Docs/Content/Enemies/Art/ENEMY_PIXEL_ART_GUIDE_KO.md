@@ -263,7 +263,7 @@
 근거:
 - 기획: [ENEMY_CONCEPT_DESIGN_KO.html](../ENEMY_CONCEPT_DESIGN_KO.html)의 00장 10-28 note, 사용자 설정 문서 `적.hwp`(10-26)
 - 컨셉 원화: `OneDrive\바탕 화면\대학\3학년 2학기\게임 개발\컨셉아트\*.png` (16장)
-- 규격 기준: 맵 [MAP_TILE100_KO.md](../../../Map/MAP_TILE100_KO.md), 플레이어 [PLAYER_ANIMATION_SPEC_KO.md](../../Player/PLAYER_ANIMATION_SPEC_KO.md)
+- 규격 기준: 맵 [MAP_TILE100_KO.md](../../../Map/MAP_TILE100_KO.md), 플레이어 [PLAYER_ANIMATION_SPEC_KO.md](../../Player/YJH/PLAYER_ANIMATION_SPEC_KO.md)
 - 이전 파이프라인: 개인 폴더 `RogLike_Notes\ENEMY_ART_PIPELINE_KO.md`(2026-10-09). **이 문서가 그 3장 규격을 대체합니다.**
 
 > **2026-11-01 사용자 확정:**
@@ -277,7 +277,7 @@
 
 ### 기존 프로젝트 아트 제작 자료 참조 · 2026-11-02
 
-- 플레이어의 최신 외형·도트 표현은 [제작 기록](../../Player/PLAYER_DESIGN_PLAN_KO.md)을 참고한다. v18 붉은 망토와 연결된 명암 덩어리, 몸체·무기 분리 기록을 구분해서 읽는다. 최신 생성 프롬프트 전문은 현재 작업 폴더에서 확인되지 않았다.
+- 플레이어의 최신 외형·도트 표현은 [제작 기록](../../Player/YJH/PLAYER_DESIGN_PLAN_KO.md)을 참고한다. v18 붉은 망토와 연결된 명암 덩어리, 몸체·무기 분리 기록을 구분해서 읽는다. 최신 생성 프롬프트 전문은 현재 작업 폴더에서 확인되지 않았다.
 - 무기의 실제 이미지 편집 프롬프트는 [거대 엑스칼리버 v08](../../../../ArtSource/Items/Weapons/Excalibur/GallerySources/GiantSword/Sources/giant_excalibur_v08_imagegen_prompt.txt)을 참고한다. 연결된 픽셀 군집, 재질별 기본색·명암, 고정할 외형과 수정할 부위의 명확한 지정 방식을 적 제작에 적용한다.
 - 유물 연출의 실제 생성 문구는 [VFX manifest](../../../../ArtSource/Items/Relics/VFX/manifest.json)의 `original_prompt`와 `production_prompt`에서 확인한다. 네모난 픽셀, 3단계 명암, 투명 배경, 고정 캔버스·기준점과 최소 여백을 참고한다. [제작 README](../../../../ArtSource/Items/Relics/VFX/README.md)에 이미지 생성과 규격 정리 과정이 남아 있다.
 - NPC는 [시설 아트 기록](../../../Map/FACILITY_PRESENTATION_KO.md)의 도트 밀도·피벗·레이어 분리를 참고한다. 기록에 있는 제작 원본 폴더는 현재 작업 폴더에 없어 NPC의 실제 생성 프롬프트 전문은 확인되지 않았다.

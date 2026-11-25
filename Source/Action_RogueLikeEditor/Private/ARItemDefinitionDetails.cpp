@@ -84,6 +84,7 @@ void FARItemDefinitionDetails::CustomizeDetails(IDetailLayoutBuilder& DetailBuil
 		{
 			HideChild(DetailBuilder, Element, GET_MEMBER_NAME_CHECKED(FARStatModifierSpec, Duration));
 			HideChild(DetailBuilder, Element, GET_MEMBER_NAME_CHECKED(FARStatModifierSpec, bAffectedByTenacity));
+			HideChild(DetailBuilder, Element, GET_MEMBER_NAME_CHECKED(FARStatModifierSpec, bRecoverMaxHealthIncrease));
 			HideChild(DetailBuilder, Element, GET_MEMBER_NAME_CHECKED(FARStatModifierSpec, StackGroupHandle));
 			HideChild(DetailBuilder, Element->GetChildHandle(GET_MEMBER_NAME_CHECKED(FARStatModifierSpec, Source), false),
 				GET_MEMBER_NAME_CHECKED(FARSourceInfo, Category));

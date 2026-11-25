@@ -108,6 +108,19 @@ def world_point(room, point, z=110):
             (point[1] - (height - 1) / 2) * 100, z)
 
 
+SPIKE_FPS = 20
+# Rest, two rising frames, fully raised, two retracting frames, rest.
+SPIKE_FRAME_RUNS = (16, 1, 1, 40, 1, 1, 36)
+SPIKE_ACTIVE_START = SPIKE_FRAME_RUNS[0] / SPIKE_FPS
+SPIKE_ACTIVE_END = sum(SPIKE_FRAME_RUNS[:-1]) / SPIKE_FPS
+SPIKE_CYCLE_SECONDS = sum(SPIKE_FRAME_RUNS) / SPIKE_FPS
+
+
+def spike_visual_height(index):
+    # The raised tip of a screen-lower module covers part of the next module.
+    return 4 + (10 - index) * 0.5
+
+
 def entrance_anchors(room):
     width, height = room['size']
     anchors = {0: (width//2, 0), 1: (width//2, height-1),

@@ -33,6 +33,15 @@ public:
 	UFUNCTION(BlueprintPure, Category="AR|Item")
 	bool HasAdditionalTag(const FString& Tag) const;
 
+	/** Detailed + passive text joined by one blank line, without the inventory-only <제공스탯/> tag. Empty when both are empty. */
+	UFUNCTION(BlueprintPure, Category="AR|Item", meta=(DisplayName="상세·패시브 설명 합쳐 조회"))
+	FText GetCombinedDescription() const;
+
+	/** Shared by display-data and definition paths. */
+	static FText CombineDescriptions(const FText& Detailed, const FText& Passive);
+	static FString RemoveProvidedStatsTag(const FString& Text);
+	static const TCHAR* ProvidedStatsTag() { return TEXT("<제공스탯/>"); }
+
 	/** The lookup key is (ItemTypeTag, ItemId); 0 is reserved for unassigned content. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Identity", meta=(Categories="Item.Type")) FGameplayTag ItemTypeTag;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Identity", meta=(ClampMin="1")) int32 ItemId = 0;
@@ -40,8 +49,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Identity") TArray<FString> AdditionalTags;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display") FText DisplayName;
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display") FText ShortDescription;
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display", meta=(MultiLine="true")) FText DetailedDescription;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display", meta=(DisplayName="간략 설명", ToolTip="툴팁·보상 카드·상점 목록에 쓰는 한두 줄 요약입니다.")) FText ShortDescription;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display", meta=(MultiLine="true", DisplayName="상세 설명", ToolTip="인벤토리 상세의 '아이템 정보' 탭에 표시합니다. 색·아이콘·세트 문법과 <제공스탯/> 태그를 쓸 수 있습니다.")) FText DetailedDescription;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display", meta=(MultiLine="true", DisplayName="패시브 설명", ToolTip="인벤토리 상세의 '스킬·효과' 탭에 스킬 설명 다음으로 표시합니다. 효과 문장·세트 효과를 넣습니다. 다른 화면에서는 상세 설명 뒤에 이어 붙어 표시됩니다.")) FText PassiveDescription;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Display") TSoftObjectPtr<UTexture2D> Icon;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="인벤토리 무기 미리보기 텍스처", ToolTip="아이콘 대신 실제 검 전체 텍스처를 지정합니다. 전투 외형에는 영향을 주지 않습니다.")) TSoftObjectPtr<UTexture2D> InventoryPreviewTexture;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="인벤토리 장착 자세 자료",ToolTip="실제 대기 장착에서 읽은8방향 표시 자료입니다. 전투에는 영향을 주지 않습니다.")) TSoftObjectPtr<UARRunWeaponPreviewDefinition> InventoryPreviewPose;
