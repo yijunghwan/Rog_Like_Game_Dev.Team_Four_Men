@@ -2,7 +2,13 @@
 
 보스 테스트맵: `/Game/Game/Tests/Maps/L_BossCrossTest` · [실행·수정 안내](Docs/Map/BOSS_CROSS_TEST_KO.md). 기존 전투 시험 맵 `L_CombatPresentation`에는 바닥 높이로 인한 이동 불가 문제가 남아 있으며, 상세 진단은 [작업 기록](Docs/History/작업_기록_검증.md)을 확인한다.
 
-현재 작업 버전: **0.7.1.3 (로컬)** · [버전 파일](VERSION) · [0.7.1.3 패치노트](Docs/History/YJH/PATCH_NOTES_0_7_1_3_KO.md) · [0.7.1 패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md) · [남은 작업](Docs/Plans/YJH/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 작업 버전 **0.8.0** · [버전 파일](VERSION) · [0.8.0 통합 패치노트](Docs/History/PATCH_NOTES_0_8_0_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [남은 작업](Docs/Plans/YJH/POST_0_6_0_WORK_KO.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+
+0.8.0은 1~3층 일반·정예 전투, 로완·엘린·알반의 새 대기 스프라이트와 초상화, 대화 UI, 전용 시설방과 층 이동 포탈을 포함합니다. 기둥과 NPC는 화면의 발 위치에 따라 앞뒤를 표시하며, 중간 강화소의 엘린 배치를 조정했습니다.
+
+0.8.0 통합본에는 이정환의 로컬 0.7.1.1~0.7.1.4(엑스칼리버 계열 조정, 전투 HUD·피격 연출, 자원 회복, 아이템 설명 탭·OST 자리·M 전체 지도)를 함께 포함합니다. 아래 0.7.1.x 설명은 로컬 패치 당시 기록입니다.
+
+로컬 0.7.1.4는 아이템 설명 탭(기본/패시브), 방 DA의 OST 칸과 재생 관리, M 키 전체 지도·범례를 추가합니다. [0.7.1.4 패치노트](Docs/History/YJH/PATCH_NOTES_0_7_1_4_KO.md) · [0.7.1.3 패치노트](Docs/History/YJH/PATCH_NOTES_0_7_1_3_KO.md)
 
 로컬 0.7.1.3에서는 회복력이 HP 회복과 신규 보호막에 적용됩니다. 최대 HP 증가분 회복과 전투방 클리어 시 MP·ST 완충도 적용했습니다. Editor/Game Development 빌드와 본편 테스트 플레이를 확인했습니다.
 
@@ -20,7 +26,7 @@
 
 가이드 폴더·HTML 이름을 한글화했습니다. [가이드 메인](Docs/Guides/가이드%20메인%20페이지.html)에서 탐색하고, [문법 안내](Docs/Guides/공통/아이템설명_대사_문법안내.html)에서 입력 원문과 실제 인게임 표시를 함께 확인할 수 있습니다.
 
-새 C++가 포함되어 있으므로 받은 뒤 에디터를 종료하고 정식 Editor 빌드 후 실행합니다. 본편 실행 레벨은 `/Game/Game/Maps/Main/LevelTestXY`입니다. 카메라 경계·새 적중 연출은 0.7.0부터 포함됐으며, 아래 이전 버전 설명보다 현재 0.7.1 패치노트를 우선합니다.
+새 C++가 포함되어 있으므로 받은 뒤 에디터를 종료하고 Editor 빌드 후 실행합니다. 본편 실행 레벨은 `/Game/Game/Maps/Main/LevelTestXY`입니다.
 
 ## 이전 통합·제작 이력
 

@@ -8,6 +8,8 @@
 #include "Components/Button.h"
 #include "Components/VerticalBox.h"
 #include "Components/Image.h"
+#include "Engine/Font.h"
+#include "Internationalization/BreakIterator.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
@@ -18,6 +20,171 @@
 void UARRunUIWidget::CloseFacilityTooltip() const
 {
     if (Facility && FSlateApplication::IsInitialized()) FSlateApplication::Get().CloseToolTip();
+}
+
+bool UARRunUIWidget::ShowFacilityIntro()
+{
+    using namespace ARRunPixelUI;
+    auto* Screen=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("ScreenCanvas")));
+    if (!Screen || !Style) return false;
+    FacilityIntroLines.Reset();
+    const FText Intro=Facility->GetIntroLine();
+    if (!Intro.IsEmpty()) Intro.ToString().ParseIntoArrayLines(FacilityIntroLines);
+    else if (!Facility->GetLine().IsEmpty()) FacilityIntroLines.Add(Facility->GetLine().ToString());
+    if (FacilityIntroLines.IsEmpty()) return false;
+
+    const auto Kind=Facility->GetKind();
+    const bool Shop=Kind==EARFacilityType::Shop, Evolution=Kind==EARFacilityType::Evolution;
+    const FName PortraitKey=Shop?TEXT("npc.dialogue.shop"):Evolution?TEXT("npc.dialogue.evolution"):TEXT("npc.dialogue.shrine");
+    auto* Portrait=Style->Images.FindRef(PortraitKey).Get();
+    auto* Bubble=Style->Images.FindRef(TEXT("npc.dialogue.box")).Get();
+    auto* Arrow=Style->Images.FindRef(TEXT("npc.dialogue.arrow")).Get();
+    if (!Portrait || Portrait->GetSizeX()<=0 || Portrait->GetSizeY()<=0 || !Bubble || !Arrow) return false;
+
+    if (!UsesDesigner())
+    {
+        for (const auto* Name:{TEXT("InventoryPage"),TEXT("RewardPage"),TEXT("PageTitle"),TEXT("MoneyValue"),
+                              TEXT("FooterMessage"),TEXT("CloseButton"),TEXT("InventoryButton"),TEXT("ConfirmPanel")})
+        {
+            if (auto* Widget=GetWidgetFromName(Name)) Widget->SetVisibility(ESlateVisibility::Collapsed);
+        }
+    }
+
+    FacilityIntroPage=Canvas(WidgetTree,TEXT("FacilityIntroPage"));
+    Place(Screen,FacilityIntroPage,{0,0},{640,360});
+    const FVector2D Native(Portrait->GetSizeX(),Portrait->GetSizeY());
+    const FVector2D Draw=Native*FMath::Min(216.0/Native.X,218.0/Native.Y);
+    Picture(WidgetTree,FacilityIntroPage,{6+(216-Draw.X)*.5,360-Draw.Y},Draw,Portrait,TEXT("FacilityIntroPortrait"),false);
+
+    const FVector2D BubbleAt(191,251);
+    const FVector2D BubbleSize(Bubble->GetSizeX()*2, Bubble->GetSizeY()*2);
+    Picture(WidgetTree,FacilityIntroPage,BubbleAt,BubbleSize,Bubble,TEXT("FacilityIntroBubble"),false);
+    const FText Speaker=Facility->Speaker.IsEmpty()?FText::FromString(Shop?TEXT("여우 상인"):Evolution?TEXT("호수의 여인"):TEXT("성소의 사슴")):Facility->Speaker;
+    auto* Name=Label(WidgetTree,Style,FacilityIntroPage,BubbleAt+FVector2D(36,-23),{330,22},
+        Speaker,16,ETextJustify::Left,TEXT("FacilityIntroSpeaker"));
+    Name->SetColorAndOpacity(FLinearColor::FromSRGBColor(FColor(250,244,233)));
+    Name->SetShadowColorAndOpacity(FLinearColor::FromSRGBColor(FColor(42,29,25)));
+    Name->SetShadowOffset({1,1});
+
+    auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>();
+    ScrollStyle(Scroll,Style);
+    Place(FacilityIntroPage,Scroll,BubbleAt+FVector2D(60,20),{300,49});
+    FacilityIntroIndex=0;
+    auto* Line=Rich(Scroll,FText::FromString(FacilityIntroLines[0]),13);
+    FacilityIntroText=Line;
+    if (Style->FacilityDialogueFont)
+    {
+        FSlateFontInfo NameFont(Style->FacilityDialogueFont.Get(),12.0f);
+        NameFont.OutlineSettings.OutlineSize=1;
+        NameFont.OutlineSettings.OutlineColor=FLinearColor::FromSRGBColor(FColor(42,29,25));
+        Name->SetFont(NameFont);
+        Name->SetShadowOffset(FVector2D::ZeroVector);
+        Line->SetDefaultFont(FSlateFontInfo(Style->FacilityDialogueFont.Get(),9.75f));
+    }
+    Line->SetDefaultColorAndOpacity(FLinearColor::FromSRGBColor(FColor(65,39,23)));
+    Line->SetWrapTextAt(288);
+
+    const FVector2D ArrowSize(Arrow->GetSizeX()*2, Arrow->GetSizeY()*2);
+    const FVector2D ArrowAt=BubbleAt+FVector2D(BubbleSize.X*.5+12-ArrowSize.X*.5,BubbleSize.Y-12);
+    Picture(WidgetTree,FacilityIntroPage,ArrowAt,ArrowSize,Arrow,TEXT("FacilityIntroArrow"),false);
+    FacilityIntroClick=ActionAt(FacilityIntroPage,{0,0},{640,360},FText::GetEmpty(),EARRunUIAction::FacilityContinue,{},0,true,false);
+    if (auto* Overlay=Cast<UOverlay>(WidgetTree->RootWidget))
+    {
+        FacilityIntroClick->RemoveFromParent();
+        auto* ClickSlot=Overlay->AddChildToOverlay(FacilityIntroClick);
+        ClickSlot->SetHorizontalAlignment(HAlign_Fill);
+        ClickSlot->SetVerticalAlignment(VAlign_Fill);
+    }
+    StartFacilityReveal(Line);
+    return true;
+}
+
+void UARRunUIWidget::ContinueFacilityIntro()
+{
+    if (FacilityRevealText.Get()==FacilityIntroText.Get() && FacilityIntroText)
+    {
+        CompleteFacilityReveal();
+        return;
+    }
+    if (FacilityIntroLines.IsValidIndex(++FacilityIntroIndex))
+    {
+        FacilityIntroText->Configure(Style,FText::FromString(FacilityIntroLines[FacilityIntroIndex]),13,Connection->Player());
+        if (Style->FacilityDialogueFont)
+            FacilityIntroText->SetDefaultFont(FSlateFontInfo(Style->FacilityDialogueFont.Get(),9.75f));
+        FacilityIntroText->SetDefaultColorAndOpacity(FLinearColor::FromSRGBColor(FColor(65,39,23)));
+        if (auto* Scroll=Cast<UScrollBox>(FacilityIntroText->GetParent())) Scroll->ScrollToStart();
+        StartFacilityReveal(FacilityIntroText);
+        return;
+    }
+    FacilityIntroPage->RemoveFromParent();
+    FacilityIntroClick->RemoveFromParent();
+    FacilityIntroPage=nullptr;
+    FacilityIntroClick=nullptr;
+    FacilityIntroText=nullptr;
+    FacilityIntroLines.Reset();
+    bFacilityIntroFinished=true;
+    Refresh();
+    SetKeyboardFocus();
+}
+
+void UARRunUIWidget::StartFacilityReveal(UARRunRichText* Text)
+{
+    FacilityRevealText.Reset();
+    FacilityRevealSteps.Reset();
+    FacilityRevealFullText=Text->GetText();
+    const FString Markup=FacilityRevealFullText.ToString();
+    if (Markup.IsEmpty()) return;
+
+    auto Characters=FBreakIterator::CreateCharacterBoundaryIterator();
+    Characters->SetStringRef(Markup);
+    int32 OpenStyles=0;
+    for (int32 At=0; At<Markup.Len();)
+    {
+        // Rich-text tags occupy no letter slots. An inline image occupies one slot.
+        const int32 TagEnd=Markup[At]=='<'?Markup.Find(TEXT(">"),ESearchCase::CaseSensitive,ESearchDir::FromStart,At+1):INDEX_NONE;
+        if (TagEnd>At+1 && (Markup[At+1]=='/' || Markup[TagEnd-1]!='/'))
+        {
+            OpenStyles=Markup[At+1]=='/'?FMath::Max(0,OpenStyles-1):OpenStyles+1;
+            At=TagEnd+1;
+            continue;
+        }
+        int32 Next=TagEnd!=INDEX_NONE?TagEnd+1:Characters->MoveToCandidateAfter(At);
+        if (Markup[At]=='&')
+            for (const TCHAR* Entity:{TEXT("&amp;"),TEXT("&lt;"),TEXT("&gt;"),TEXT("&quot;")})
+            {
+                const int32 Len=FCString::Strlen(Entity);
+                if (FCString::Strncmp(*Markup+At,Entity,Len)==0) { Next=At+Len; break; }
+            }
+        At=Next>At?Next:At+1;
+        FString Step=Markup.Left(At);
+        for (int32 I=0; I<OpenStyles; ++I) Step+=TEXT("</>");
+        FacilityRevealSteps.Add(MoveTemp(Step));
+    }
+    if (FacilityRevealSteps.IsEmpty()) return;
+    FacilityRevealText=Text;
+    FacilityRevealElapsed=0;
+    FacilityRevealCount=0;
+    Text->SetText(FText::GetEmpty());
+}
+
+void UARRunUIWidget::TickFacilityReveal(float DeltaTime)
+{
+    auto* Text=FacilityRevealText.Get();
+    if (!Text) return;
+    constexpr float LettersPerSecond=30.f;
+    FacilityRevealElapsed+=DeltaTime;
+    const int32 Count=FMath::Min(FMath::FloorToInt(FacilityRevealElapsed*LettersPerSecond),FacilityRevealSteps.Num());
+    if (Count<=FacilityRevealCount) return;
+    FacilityRevealCount=Count;
+    if (Count==FacilityRevealSteps.Num()) CompleteFacilityReveal();
+    else Text->SetText(FText::FromString(FacilityRevealSteps[Count-1]));
+}
+
+void UARRunUIWidget::CompleteFacilityReveal()
+{
+    if (auto* Text=FacilityRevealText.Get()) Text->SetText(FacilityRevealFullText);
+    FacilityRevealText.Reset();
+    FacilityRevealSteps.Reset();
 }
 
 void UARRunUIWidget::RefreshFacility()

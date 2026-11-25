@@ -1,10 +1,10 @@
-"""Check real minimap widget geometry and raised internal black masks in PIE."""
+"""Check real minimap widget geometry and internal black tiles in PIE."""
 from pathlib import Path
 import sys,json,os,math,unreal as u
 P=Path(u.Paths.project_dir()).resolve();O=P/'Saved/RoomVariantMapFix_20261107'
 sys.path.insert(0,str(P/'Scripts/Acquisition'));sys.path.insert(0,str(Path(__file__).parent))
 import test_facility_dungeon_pie as d
-from room_variant_layouts import layouts,tiles,cliff_art_cells
+from room_variant_layouts import layouts,tiles
 h,f=d.h,d.f
 BASELINE=os.environ.get('AR_VARIANT_MAP_BASELINE')=='1'
 TAG='before' if BASELINE else 'after'
@@ -47,13 +47,14 @@ def suite():
         renderer=host.get_editor_property('RoomOcclusion').get_editor_property('child_actor')
         view=renderer.get_editor_property('Tiles')
         count=0;missing=0
-        art=cliff_art_cells(room)
         for index,value in enumerate(tiles(room)):
             if value>=0:continue
             x,y=index%room['size'][0],index//room['size'][0]
             cell=view.get_tile(x+16,y+16,0)
-            expected_set=None if (x,y) in art and not BASELINE else u.load_asset('/Game/Game/Maps/Rendering/TS_ExteriorBlack')
-            present=cell.get_editor_property('tile_set')==expected_set
+            if BASELINE:
+                present=cell.get_editor_property('tile_set')==u.load_asset('/Game/Game/Maps/Rendering/TS_ExteriorBlack')
+            else:
+                present=cell.export_text()==tm.get_tile(x,y,0).export_text()
             missing+=not present;count+=1
         evidence['voids'].append(dict(room=name,cells=count,missing=missing))
         if not BASELINE:h.ck(missing==0,'벽·외부 가림과 절벽 이펙트 통과 구분 '+name)
@@ -86,9 +87,9 @@ def suite():
             h.ck(abs(at.z-floor.z)<.001,'절벽 그림과 통행 바닥의 표시 높이 동일')
             yield from shot('Void_Clean')
             a=spawn_circle(w,u.Vector(at.x,at.y,85));yield .2
-            child.set_actor_hidden_in_game(True);yield .2
+            source_visible=tm.is_visible();tm.set_visibility(True,False);child.set_actor_hidden_in_game(True);yield .2
             yield from shot('Void_Open')
-            child.set_actor_hidden_in_game(False);yield .2
+            tm.set_visibility(source_visible,False);child.set_actor_hidden_in_game(False);yield .2
             yield from shot('Void_Masked')
             h.ck(u.SystemLibrary.is_valid(a),'절벽 높이는 공격 표시 액터와 판정을 제거하지 않음')
             a.destroy_actor()
@@ -98,9 +99,9 @@ def suite():
             yield .4
             yield from shot('Wall_Clean')
             a=spawn_circle(w,u.Vector(wall_at.x,wall_at.y,85),250.);yield .2
-            child.set_actor_hidden_in_game(True);yield .2
+            source_visible=tm.is_visible();tm.set_visibility(True,False);child.set_actor_hidden_in_game(True);yield .2
             yield from shot('Wall_Open')
-            child.set_actor_hidden_in_game(False);yield .2
+            tm.set_visibility(source_visible,False);child.set_actor_hidden_in_game(False);yield .2
             yield from shot('Wall_Masked')
             a.destroy_actor()
             p.set_actor_hidden_in_game(False);p.set_actor_enable_collision(True)

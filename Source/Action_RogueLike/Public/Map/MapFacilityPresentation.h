@@ -158,7 +158,8 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Map|Facility") TObjectPtr<UPaperSpriteComponent> FrontSprite;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Map|Facility") TObjectPtr<UWidgetComponent> Prompt;
 private:
-	void UpdateFacing();
+	void UpdateFacing(const AARPlayerCharacter* Player);
+	UPROPERTY(VisibleAnywhere, Category="Map|Facility") TObjectPtr<class UBoxComponent> FootCollision;
 	UFUNCTION() void HandleScreenClosed(EARUIScreen Screen);
 	UFUNCTION() void HandleBack(EARUIScreen Screen);
 	UPROPERTY(Transient) TWeakObjectPtr<UARUIManagerComponent> ObservedUI;

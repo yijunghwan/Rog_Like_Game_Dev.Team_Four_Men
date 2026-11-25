@@ -11,6 +11,7 @@ class UARFacilityServiceComponent;
 class UTextBlock;
 class UPanelWidget;
 class UButton;
+class UCanvasPanel;
 class UImage;
 class UScrollBox;
 class UARRunUIWidget;
@@ -18,7 +19,7 @@ class UARRunRichText;
 
 UENUM()
 enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat,
-	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup,SelectItemTab };
+	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup,SelectItemTab,FacilityContinue };
 
 /** Carries a stable item/card key rather than relying on the current widget index. */
 UCLASS()
@@ -79,6 +80,22 @@ private:
  void DesignerBind(UUserWidget* View,FName Name,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true);
 	UPROPERTY(Transient) TObjectPtr<UARRewardSessionComponent> Reward;
 	UPROPERTY(Transient) TObjectPtr<UARFacilityServiceComponent> Facility;
+	UPROPERTY(Transient) TObjectPtr<UCanvasPanel> FacilityIntroPage;
+	UPROPERTY(Transient) TObjectPtr<UButton> FacilityIntroClick;
+	UPROPERTY(Transient) TObjectPtr<UARRunRichText> FacilityIntroText;
+	TArray<FString> FacilityIntroLines;
+	int32 FacilityIntroIndex=0;
+	bool bFacilityIntroFinished=false;
+	bool ShowFacilityIntro();
+	void ContinueFacilityIntro();
+	TWeakObjectPtr<UARRunRichText> FacilityRevealText;
+	FText FacilityRevealFullText;
+	TArray<FString> FacilityRevealSteps;
+	float FacilityRevealElapsed=0;
+	int32 FacilityRevealCount=0;
+	void StartFacilityReveal(UARRunRichText* Text);
+	void TickFacilityReveal(float DeltaTime);
+	void CompleteFacilityReveal();
 	UPROPERTY(Transient) TMap<FGuid,TObjectPtr<UARItemDefinition>> FacilityCandidates;
 	FGuid SelectedOffer,RemovalTarget;
 	int32 SelectedOfferRevision=0;

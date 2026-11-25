@@ -70,13 +70,16 @@ def suite():
     yield from shot('Pillars_FullRoom')
     a=min(actors,key=lambda a:abs(a.get_actor_location().x-400)+abs(a.get_actor_location().y+400))
     at=a.get_actor_location();camera.set_editor_property('ortho_width',1300)
-    for suffix,offset in [('Behind',240),('Front',-240)]:
-        p.set_actor_location(u.Vector(at.x+offset,at.y,p.get_actor_location().z),False,True);yield .2
-        material=a.get_component_by_class(u.PaperTileMapComponent).get_material(0)
-        h.ck(material.get_name()==('TranslucentUnlitSpriteMaterial' if suffix=='Front' else 'M_FacilityOccluder'),'기존 기둥 자체 가림 재질 '+suffix)
-        body=p.get_component_by_class(u.PaperFlipbookComponent)
-        order=body.get_editor_property('translucency_sort_priority')-a.get_component_by_class(u.PaperTileMapComponent).get_editor_property('translucency_sort_priority')
-        h.ck(order>0 if suffix=='Front' else order<0,'캐릭터 수정 없는 기존 기둥 표시 순서 '+suffix)
+    visual=a.get_component_by_class(u.PaperTileMapComponent)
+    body=p.get_component_by_class(u.PaperFlipbookComponent)
+    for suffix,offset,side,faded in [('Behind',240,0,True),('Front',-240,0,False),('Behind_Clear',240,250,False)]:
+        p.set_actor_location(u.Vector(at.x+offset,at.y+side,p.get_actor_location().z),False,True);yield .2
+        expected='TranslucentUnlitSpriteMaterial' if faded else 'MaskedUnlitSpriteMaterial'
+        h.ck(visual.get_material(0).get_name()==expected and abs(visual.get_tile_map_color().a-(.45 if faded else 1))<.01,
+             '플레이어를 가리는 기둥만 반투명 '+suffix)
+        camera_rotation=u.GameplayStatics.get_player_camera_manager(w,0).get_camera_rotation()
+        depth=u.MathLibrary.dot_vector_vector(visual.get_world_location()-body.get_world_location(),u.MathLibrary.get_forward_vector(camera_rotation))
+        h.ck(abs(depth-(2 if offset<0 else -2))<.05,'발 위치에 맞춘 기둥 렌더 깊이 '+suffix)
         yield from shot('Pillar_'+suffix)
     p.set_actor_location(u.Vector(at.x+240,at.y,p.get_actor_location().z),False,True);yield .2
     telegraph_class=u.load_class(None,'/Game/Game/Objects/Characters/Enemies/Blueprints/Base/BP_EnemyTelegraph.BP_EnemyTelegraph_C')

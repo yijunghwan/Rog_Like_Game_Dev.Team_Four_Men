@@ -22,6 +22,7 @@ public:
 	UPROPERTY(BlueprintAssignable,Category="NPC 서비스",meta=(DisplayName="상품·이용·대사 변경")) FARFacilityChanged OnChanged;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="현재 상품·이용 기록")) FARFacilityRecord GetRecord() const { return Record; }
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="현재 대사")) FText GetLine() const { return Line; }
+	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="첫인사 대사 묶음")) FText GetIntroLine() const { return IntroLine; }
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="최근 처리 결과")) FARAcquisitionResult GetLastResult() const { return Last; }
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="현재 리롤 비용")) int32 RerollPrice() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="NPC 자료 준비 완료")) bool IsReady() const;
@@ -49,6 +50,7 @@ private:
 	UPROPERTY(Transient) FARFacilityRecord Record;
 	UPROPERTY(Transient) FARAcquisitionResult Last;
 	UPROPERTY(Transient) FText Line;
+	UPROPERTY(Transient) FText IntroLine;
 	UPROPERTY(Transient) TWeakObjectPtr<AARPlayerCharacter> Player;
 	EARFacilityType Kind=EARFacilityType::Shop;
 	bool bProcessing=false,bActive=true,bPublishing=false;
@@ -58,6 +60,7 @@ private:
 	bool InitializeStock(FText& Error);
 	void RollOffer(FARShopOffer& Offer,const TArray<FARShopOffer>& Others,FRandomStream& Random) const;
 	const FARShopGroup* Group(FName Id) const;
+	FText PickDialogue(FName Event);
 	void Say(FName Event);
 	void Persist();
 	UARMapRuntimeComponent* Map(UARMapActorContextComponent*& Context) const;
