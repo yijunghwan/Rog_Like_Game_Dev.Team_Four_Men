@@ -47,10 +47,10 @@ def main():
         assert upsert_reference(text, 'roll-animation-events', '플레이어 구르기 · 애니메이션 이벤트', body) == text
     home = (GUIDES / HOME_NAME).read_text(encoding='utf-8')
     assert home.count(roll_portal_note()) == 1
-    for folder, filename in (('Docs/Content/Player', 'README.md'), ('Docs/Content/YJH/Player', 'PLAYER_ANIMATION_SPEC_KO.md'),
-                             ('Docs/Content/YJH/Player', 'PLAYER_BLUEPRINT_SIGNAL_AUDIT_KO.md'), ('Docs/Content/YJH/Player', 'PLAYER_ROLL_EVENTS_KO.md')):
+    for folder, filename in (('Docs/Content/Player', 'README.md'), ('Docs/Content/Player/YJH', 'PLAYER_ANIMATION_SPEC_KO.md'),
+                             ('Docs/Content/Player/YJH', 'PLAYER_BLUEPRINT_SIGNAL_AUDIT_KO.md'), ('Docs/Content/Player/YJH', 'PLAYER_ROLL_EVENTS_KO.md')):
         assert 'roll-animation-events' in (ROOT / folder / filename).read_text(encoding='utf-8'), filename
-    status = (ROOT / 'Docs/Content/YJH/Player/PLAYER_ANIMATION_STATUS_KO.md').read_text(encoding='utf-8')
+    status = (ROOT / 'Docs/Content/Player/YJH/PLAYER_ANIMATION_STATUS_KO.md').read_text(encoding='utf-8')
     for term in ('시안', '미제작', '찌르기', 'BP 인터페이스', '경직', '사망', '보류', '게임에 미적용'):
         assert term in status, term
     print('PASS: 3 direct roll events, exact output pins/purposes, 2 foldout guides, idempotence, portal and related MDs.')

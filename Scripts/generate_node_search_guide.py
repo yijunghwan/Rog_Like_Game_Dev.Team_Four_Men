@@ -609,7 +609,7 @@ def render_node(n,structs):
     if n['name'] in ['CalculateSkillCooldown','SetItemSkillCooldown']:related='../아이템제작/아이템_스킬_런타임참고서.html#cooldown-policy'
     if n['name'] in ['ReceiveItemFirstAcquired','HasAcquiredItemDefinition','GetRememberedItemSkillCooldown','ClearItemAcquisitionAndCooldownRecords']:related='../아이템제작/아이템_런타임_기본참고서.html#item-memory'
     if n['name'] in ('ReceiveRollStarted','ReceiveRollEnded','ReceiveRollCancelled'):related='기본조작_키배치_참고서.html#roll-animation-events'
-    if n['name'] in ('GetCalculatedRollDuration','GetActiveRollProgress','IsRolling'):related='../../Content/YJH/Player/PLAYER_LOCAL_0332_KO.md'
+    if n['name'] in ('GetCalculatedRollDuration','GetActiveRollProgress','IsRolling'):related='../../Content/Player/YJH/PLAYER_LOCAL_0332_KO.md'
     links='<a href="'+e(related)+'">관련 제작 가이드</a> · ' if related else ''
     source=os.path.relpath(ROOT/n['source'],OUT.parent).replace('\\','/')
     technical='<details class="declaration"><summary>개발자용 선언·원본 보기</summary><p><a href="'+e(source)+'">'+e(n['source'])+'</a> · 줄 '+str(n['line'])+'</p><pre>'+e(n['signature'] or n['name'])+'</pre></details>'

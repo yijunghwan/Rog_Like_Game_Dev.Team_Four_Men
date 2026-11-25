@@ -27,7 +27,7 @@
 - 사용자 일반방 DA·공통 배치 BP·작업용 방 레벨과 시작방/적 소환 설정 후속을 포함한다.
 - 이번 푸시에는 사용자 승인으로 `/Game/Game/Maps/Data/Floors/DA_Floor_Example_01`의 현재 로컬 설정도 포함한다. UI 코드 수정과 사용자 층 설정 변경을 구분한다.
 
-세부 수치/검사: [시작 밸런스](../Content/YJH/Player/PLAYER_START_BALANCE_20261101_KO.md), [방 시각 제작 가이드](../Guides/맵환경/방을보면서_배치하는방법.html).
+세부 수치/검사: [시작 밸런스](../Content/Player/YJH/PLAYER_START_BALANCE_20261101_KO.md), [방 시각 제작 가이드](../Guides/맵환경/방을보면서_배치하는방법.html).
 
 ## 3. 획득·보상·월드 상자
 
