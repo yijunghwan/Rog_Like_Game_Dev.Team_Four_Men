@@ -48,6 +48,9 @@ def texture(folder, name, src):
     return t
 
 
+import os as _os
+_ONLY = {x for x in _os.environ.get('PROJ_ONLY', '').split(',') if x}   # 11-25: re-import only these names
+ITEMS = [it for it in ITEMS if not _ONLY or it[0] in _ONLY]
 for name, art_dir, sub, pattern, frames, mf in ITEMS:
     src_dir = ART / art_dir / sub
     m = json.loads((src_dir / mf).read_text(encoding='utf-8'))

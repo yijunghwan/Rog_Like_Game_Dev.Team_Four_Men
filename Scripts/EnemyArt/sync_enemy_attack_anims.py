@@ -53,7 +53,18 @@ SYNC = [
     ('Ch3/BP_GiantStoneGolem', 'Slash', 'Ch3/GiantGolemKnight', 'Attack', 'Ch3/GiantGolemKnight/Attack', 24),
     ('Ch3/BP_GiantStoneGolem', 'Guard', 'Ch3/GiantGolemKnight', 'Guard', 'Ch3/GiantGolemKnight/Guard', 8),
 ]
-MULTI = {'Ch2/BP_Ork_Shaman', 'Ch3/BP_GiantStoneGolem'}   # per-attack anim function
+# Arthur 2026-11-21 skill bodies (release frame 12). Phase 1 art is wired here; phase 2 art gets the same speed and is
+# swapped in by setup_arthur_art.py at phase 2 (SkillAnimP2<id>R/L).
+ARTHUR_ART = {'Slash': 'BasicSlash', 'Backstab': 'BlinkStrike', 'Crescent': 'Crescent', 'ShadowHand': 'ShadowHand',
+              'SlashStorm': 'SlashGrid', 'SwordRain': 'SwordRain', 'SwordSpike': 'SwordSpike',
+              'SwordVolley': 'SwordRain', 'SafeBlast': 'SwordRain',   # 11-21 new skills reuse the summon body
+              'EnergyBeam': 'Crescent'}   # 11-24 beam reuses the crescent charge/release body; Flurry removed (user)
+for _aid, _sk in ARTHUR_ART.items():   # 11-21 repaint: release frame read from each manifest (was a fixed 12)
+    _rf = json.loads((ART / 'Final/Arthur/Phase1/Skills' / _sk / 'Current_Manifest.json').read_text(encoding='utf-8')).get('release_frame', 12)
+    SYNC.append(('Final/BP_Boss_Arthur', _aid, 'Final/Arthur', 'P1' + _sk, 'Final/Arthur/Phase1/Skills/' + _sk, int(_rf)))
+for _el in ('Fire', 'Water', 'Wind', 'Lightning', 'Earth', 'Curse', 'Summon'):   # 11-21 lord chant bodies (key = end of the first 20)
+    SYNC.append(('Ch2/BP_Boss_OrkLord', {'Summon': 'Totem'}.get(_el, _el), 'Ch2/OrcLord', 'Cast' + _el, 'Ch2/OrcLord/Cast/' + _el, 20))
+MULTI = {'Ch2/BP_Ork_Shaman', 'Ch3/BP_GiantStoneGolem', 'Final/BP_Boss_Arthur', 'Ch2/BP_Boss_OrkLord'}   # per-attack anim function
 HIT = {'Ch2/BP_Green_Slime': 'Ch2/GreenSlime', 'Ch3/BP_purple_Slime': 'Ch3/PurpleSlime'}
 
 
@@ -93,6 +104,16 @@ for bp, aid, art_dir, action, mf, key in SYNC:
         f.set_editor_property('frames_per_second', 100.0 * rate)
         need(E.save_loaded_asset(f, False), 'save fb')
     report.append(f'{bp.split("/")[1]}.{aid}: key {t_key:.2f}s / windup {w:.2f}s -> x{rate:.2f}')
+# Arthur phase 2 bodies: same windup, their own key time
+for _aid, _sk in ARTHUR_ART.items():
+    w = float(D['attacks']['Final/BP_Boss_Arthur'][_aid]['WindupSeconds'])
+    ms = manifest('Final/Arthur/Phase2/Skills/' + _sk)
+    rate = max(0.25, min(4.0, (sum(ms[:12]) / 1000.0) / max(w, 0.05)))
+    for d in 'RL':
+        f = fb('Final/Arthur', 'P2' + _sk, d)
+        f.set_editor_property('frames_per_second', 100.0 * rate)
+        need(E.save_loaded_asset(f, False), 'save fb')
+    report.append(f'Arthur P2 {_aid}: x{rate:.2f}')
 
 
 # ---------------------------------------------------------------- BP wiring

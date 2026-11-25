@@ -57,6 +57,7 @@ ENEMIES = {
         'Leap': ('Leap', 'WolfLeader_Leap_{d}_{i:02}.png', None),
         'LeapP2': ('Leap/Phase2', 'WolfLeader_LeapP2_{d}_{i:02}.png', None),
         'Roar': ('Roar', 'WolfLeader_Roar_{d}_{i:02}.png', None),
+        'RushAfterimage': ('RushAfterimage', 'WolfLeader_RushAfterimage_{d}_{i:02}.png', None),   # 11-19 dash body (black afterimage)
     },
 }
 PIVOT_DEFAULT = {'WolfLeader': [80, 126]}   # manifests without a pivot (Run, Directions)
@@ -80,6 +81,22 @@ for _e, _acts in (('GreenSlime', {'Attack': 'Charge', 'Hit': 'Hit'}), ('PurpleSl
         ENEMIES[_e][_a] = (_folder, _e + '_' + _folder + '_{d}_{i:02}.png', None)
 for _el in ('Fire', 'Water', 'Wind', 'Lightning'):   # shaman: one cast per element (smoke colour)
     ENEMIES['OrcShaman']['Cast' + _el] = ('Cast/' + _el, 'OrcShaman_Cast_' + _el + '_{d}_{i:02}.png', None)
+for _el in ('Fire', 'Water', 'Wind', 'Lightning', 'Earth', 'Curse', 'Summon'):   # 11-21 lord chant bodies (128x160, pivot 64,158)
+    ENEMIES['OrcLord']['Cast' + _el] = ('Cast/' + _el, 'OrcLord_Cast' + _el + '_{d}_{i:02}.png', None)
+# Arthur 2026-11-21 art: phase transition (one direction), phase-2 hover body, phase 1 / 2 skill bodies (release frame 12)
+ARTHUR_SKILLS = ('BasicSlash', 'BlinkStrike', 'Crescent', 'Flurry', 'ShadowHand', 'SlashGrid', 'SwordRain', 'SwordSpike')
+ENEMIES['Arthur']['PhaseTransition'] = ('PhaseTransition/Motion', 'Arthur_PhaseTransition_S_{i:02}.png', 'single')
+ENEMIES['Arthur']['P2Hover'] = ('Phase2/Hover', 'Arthur_P2_Hover_{d}_{i:02}.png', None)
+for _ph in ('P1', 'P2'):
+    for _sk in ARTHUR_SKILLS:
+        ENEMIES['Arthur'][_ph + _sk] = (f'Phase{_ph[1]}/Skills/{_sk}', f'Arthur_{_ph}_{_sk}_{{d}}_{{i:02}}.png', None)
+# 2026-11-25 boss groggy art (enter once -> loop while stunned); Arthur per phase
+for _e in ('WolfLeader', 'OrcLord'):
+    for _a in ('GroggyEnter', 'GroggyLoop'):
+        ENEMIES[_e][_a] = (_a, f'{_e}_{_a}_{{d}}_{{i:02}}.png', None)
+for _ph in ('1', '2'):
+    for _a in ('GroggyEnter', 'GroggyLoop'):
+        ENEMIES['Arthur'][f'P{_ph}{_a}'] = (f'Phase{_ph}/{_a}', f'Arthur_{_a}_{{d}}_{{i:02}}.png', None)
 ENEMIES['DungeonCore'] = {'Idle': ('Idle', 'DungeonCore_Idle_{i:02}.png', 'single')}   # floats, no walk; one direction
 CHAPTER['DungeonCore'] = 'Ch3'
 PIVOT_DEFAULT['DungeonCore'] = [80, 222]
@@ -133,8 +150,9 @@ for enemy, actions in ENEMIES.items():
             sheet.paste(im, (i * w, row * h))
         sheet_path = out_dir / f'T_{enemy}_{action}.png'
         sheet.save(sheet_path)
-        for ms_value in ms:
-            assert ms_value % 10 == 0, f'{enemy} {action}: {ms_value}ms not multiple of 10'
+        odd = [v for v in ms if v % 10]
+        if odd:   # 2026-11-21 Arthur art has e.g. 88 ms: the importer rounds to the 10 ms flipbook grid
+            print(f'  note {enemy} {action}: {len(odd)} frame(s) not on 10 ms ({odd[:3]}), rounded at import')
         report[enemy][action] = {'sheet': sheet_path.name, 'cell': [w, h], 'frames': n,
                                  'frame_ms': ms, 'pivot': pivot, 'rows': rows,
                                  'loop': action in ('Idle', 'Move', 'Run'),

@@ -87,7 +87,7 @@ for enemy, actions in data.items():
                              (i * w, row * h), (w, h), pivot)
                 key = u.PaperFlipbookKeyFrame()
                 key.set_editor_property('sprite', spr)
-                key.set_editor_property('frame_run', max(1, ms // 10))
+                key.set_editor_property('frame_run', max(1, int(round(ms / 10.0))))   # 88 ms -> 9 (2026-11-21)
                 keys.append(key)
             fb = asset(sub + ('' if fx else '/Flipbooks'), f'FB_{name}{sfx}', u.PaperFlipbook, u.PaperFlipbookFactory())
             fb.set_editor_property('key_frames', keys)

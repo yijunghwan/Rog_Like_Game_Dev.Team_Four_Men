@@ -777,7 +777,8 @@
         "ElementCharge",
         "LightningEdgePreview",
         "ReuseTelegraph",
-        "ReuseStatus"
+        "ReuseStatus",
+        "OrcShamanChant"
       ],
       "optional_asset_ids": []
     },
@@ -799,7 +800,8 @@
         "ReuseTelegraph",
         "ReuseStatus",
         "LordCastAura",
-        "BossWarningAura"
+        "BossWarningAura",
+        "OrcLordChant"
       ],
       "optional_asset_ids": []
     },
@@ -1101,7 +1103,8 @@
         "ShamanFireball",
         "ElementCharge",
         "ReuseTelegraph",
-        "ReuseStatus"
+        "ReuseStatus",
+        "OrcShamanChant"
       ],
       "optional_asset_ids": [
         "ExpiryFade"
@@ -1124,7 +1127,8 @@
         "ReuseTelegraph",
         "ReuseStatus",
         "LordCastAura",
-        "BossWarningAura"
+        "BossWarningAura",
+        "OrcLordChant"
       ],
       "optional_asset_ids": [
         "ExpiryFade"
@@ -1146,7 +1150,8 @@
         "ElementCharge",
         "ReuseTelegraph",
         "ReuseGround",
-        "ReuseStatus"
+        "ReuseStatus",
+        "OrcShamanChant"
       ],
       "optional_asset_ids": [
         "WaterRipple"
@@ -1170,7 +1175,8 @@
         "ReuseGround",
         "ReuseStatus",
         "LordCastAura",
-        "BossWarningAura"
+        "BossWarningAura",
+        "OrcLordChant"
       ],
       "optional_asset_ids": [
         "WaterRipple"
@@ -1323,13 +1329,13 @@
       "body_motion": "지팡이 들기 → 바람 방출 → 회복",
       "telegraph": "연두 속성빛 + 방향 전조",
       "active_art": "전진하는 토네이도104×128(4/6+6/4)",
-      "contact_or_persistence": "끌림 바닥224×112 + 내부 회전/잔해",
-      "finish": "토네이도 풀림/끌림 바닥 종료",
+      "contact_or_persistence": "내부 회전/잔해",
+      "finish": "토네이도 풀림",
       "asset_ids": [
         "ShamanTornado",
-        "ShamanPullFloor",
         "ElementCharge",
-        "ReuseTelegraph"
+        "ReuseTelegraph",
+        "OrcShamanChant"
       ],
       "optional_asset_ids": []
     },
@@ -1342,15 +1348,15 @@
       "body_motion": "지팡이 들기 → 바람 방출 → 회복",
       "telegraph": "연두 속성빛 + 방향 전조 + 로드 오라",
       "active_art": "전진하는 토네이도176×208(5/8+8/5)",
-      "contact_or_persistence": "끌림 바닥320×160 + 내부 회전/잔해",
-      "finish": "토네이도 풀림/끌림 바닥 종료",
+      "contact_or_persistence": "내부 회전/잔해",
+      "finish": "토네이도 풀림",
       "asset_ids": [
         "LordTornado",
-        "LordPullFloor",
         "ElementCharge",
         "ReuseTelegraph",
         "LordCastAura",
-        "BossWarningAura"
+        "BossWarningAura",
+        "OrcLordChant"
       ],
       "optional_asset_ids": []
     },
@@ -1404,15 +1410,17 @@
       "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
       "body_motion": "기존 이동/돌진 몸 사용; 별도 시전 자세 없음",
       "telegraph": "산성 자국의 생성 상태로 보임",
-      "active_art": "기존 바닥 데칼",
+      "active_art": "공용장판+GreenAcidPool38×19,생성6/거품유지8/소멸6",
       "contact_or_persistence": "녹색 산성 자국/선택 거품32×16(4)",
       "finish": "기존 장판 종료/거품 함께 해제",
       "asset_ids": [
-        "ReuseGround"
+        "ReuseGround",
+        "GreenAcidPool"
       ],
       "optional_asset_ids": [
         "GreenFoam"
-      ]
+      ],
+      "art_revision": "2026-11-20 초록팔레트변형/게임규칙미변경"
     },
     {
       "id": "T35_PurpleSlime",
@@ -1422,16 +1430,18 @@
       "source_ref": "ENEMY_SKILL_TABLE.html / guide7-0·7-1·7-2·7-3",
       "body_motion": "기존 이동/돌진 몸 사용; 별도 시전 자세 없음",
       "telegraph": "독 장판 생성 상태",
-      "active_art": "기존 보라 데칼",
+      "active_art": "공용 M_GroundZone + 전용 PurplePoisonPool38×19(생성6/유지8/소멸6)",
       "contact_or_persistence": "중독 성립 때 공용 dotPoison; 선택 보라 거품",
       "finish": "기존 장판 종료/상태는 기존 지속시간",
       "asset_ids": [
         "ReuseGround",
-        "ReuseStatus"
+        "ReuseStatus",
+        "PurplePoisonPool"
       ],
       "optional_asset_ids": [
         "PurpleFoam"
-      ]
+      ],
+      "art_revision": "2026-11-20 전용독지대그림요청; 게임규칙미수정"
     },
     {
       "id": "T36_DungeonCore",
@@ -1939,7 +1949,7 @@
     {
       "owner_id": "OrcShaman",
       "name": "오크 주술사",
-      "summary": "불/물/바람/번개 시전·폭발/물튀김·둔화 장판·토네이도/끌림 바닥"
+      "summary": "불/물/바람/번개 시전·폭발/물튀김·둔화 장판·토네이도"
     },
     {
       "owner_id": "OrcLord",
@@ -2247,5 +2257,429 @@
   "WolfClaw_current_revision": "2026-11-13 늑대발톱각도미세조정: 현재낮게눕힌평행3곡선을중심(30,29)기준E반시계8도회전하여시작부분을조금위로올림/W정확반전.크기·본체합성위치52,29/2D최소2px빈공간·64×64/5장200ms·Leap12~16동기유지. 수정용native핵심→중간→합성검토후PNG/ASE/GIF·통합화면갱신. 본체/물기·착지/고블린2FX·타아트/게임판정·거리/엔진불변,사용자검수대기.",
   "Wolf_combat_current": "2026-11-13 늑대동작교체/범위·가로평면확정: 기본Attack=앞발할퀴기24장1300ms,Leap=공중물기24장1570ms.원래전조280ms·64×48/6색/RL반전유지.기본Claw는승인전신자세재사용,도약8~16은새전체핵심/중간그림→native검토,나머지이륙/착지보존.발톱FX는Attack10~14/170ms/접촉12,물기FX는Leap10~17/390ms/접촉14,착지17~21/290ms유지.고블린반지름1m·늑대150cm(1.5m),둘다전체100도/발중심32px/m범위정렬.사용자가가로평면선택: 세로미압축WorldPlane 원본을분리제공하여바닥XY평면에서공격방향따라회전;기존Y0.5그림은검토용. 게임판정/피해/이동·엔진미변경·실제연결/플레이미실시. 현재Wolf/Production/CombatActions/Current_Instructions_KO/Build_Combat_Actions/Build_Combat_FX가과거프롬프트보다우선,사용자검수대기.",
   "horizontal_plane_rotation_instructions": "ArtSource/Characters/Enemies/Ch1/Wolf/Production/CombatActions/Current_Instructions_KO.md",
-  "WolfClaw_horizontal_shape_current": "2026-11-14 가로할퀴기모양정정: 사용자뜻은가로평면배치만이아니라발톱선자체가검기처럼넓은수평베기로보이는것. 늑대WolfClaw를몸앞가로로훑는낮고긴3개리본곡선으로새native작성. 대각상하3선시안대체,세줄분리/1.5m·전체100도/발원점/64×64·5장170ms·Attack10~14동기유지. WorldPlane96파생원본도같은수평모양으로갱신. 본체모션/도약물기·착지/고블린2FX/게임·엔진은그대로. 현재Build_Combat_FX의horizontal_claw와WolfClaw Manifest horizontal_sweep=true가모양기준,사용자검수대기."
+  "WolfClaw_horizontal_shape_current": "2026-11-14 가로할퀴기모양정정: 사용자뜻은가로평면배치만이아니라발톱선자체가검기처럼넓은수평베기로보이는것. 늑대WolfClaw를몸앞가로로훑는낮고긴3개리본곡선으로새native작성. 대각상하3선시안대체,세줄분리/1.5m·전체100도/발원점/64×64·5장170ms·Attack10~14동기유지. WorldPlane96파생원본도같은수평모양으로갱신. 본체모션/도약물기·착지/고블린2FX/게임·엔진은그대로. 현재Build_Combat_FX의horizontal_claw와WolfClaw Manifest horizontal_sweep=true가모양기준,사용자검수대기.",
+  "DungeonCore_current_art_20261121": {
+    "date": "2026-11-21",
+    "status": "native art draft, user review pending",
+    "root": "ArtSource/Characters/Enemies/Ch3/DungeonCore",
+    "readme": "ArtSource/Characters/Enemies/Ch3/DungeonCore/README_COMBAT_FX_KO.md",
+    "clips": [
+      {
+        "directory": "Effects/Barrier/Start",
+        "name": "BarrierStart",
+        "frames": 10,
+        "canvas": [
+          320,
+          256
+        ],
+        "ms": 600,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Barrier/Loop",
+        "name": "BarrierLoop",
+        "frames": 16,
+        "canvas": [
+          320,
+          256
+        ],
+        "ms": 1600,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Barrier/End",
+        "name": "BarrierEnd",
+        "frames": 9,
+        "canvas": [
+          320,
+          256
+        ],
+        "ms": 540,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Barrier/Ripple",
+        "name": "BarrierRipple",
+        "frames": 8,
+        "canvas": [
+          64,
+          64
+        ],
+        "ms": 320,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ManaBullet/Loop",
+        "name": "ManaBulletLoop",
+        "frames": 8,
+        "canvas": [
+          16,
+          16
+        ],
+        "ms": 560,
+        "loop": true
+      },
+      {
+        "directory": "Effects/ManaBullet/Spawn",
+        "name": "ManaBulletSpawn",
+        "frames": 5,
+        "canvas": [
+          16,
+          16
+        ],
+        "ms": 200,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ManaBullet/Impact",
+        "name": "ManaBulletImpact",
+        "frames": 7,
+        "canvas": [
+          24,
+          24
+        ],
+        "ms": 245,
+        "loop": false
+      },
+      {
+        "directory": "Effects/SplitOrb/Loop",
+        "name": "SplitOrbLoop",
+        "frames": 12,
+        "canvas": [
+          32,
+          32
+        ],
+        "ms": 960,
+        "loop": true
+      },
+      {
+        "directory": "Effects/SplitOrb/Charge",
+        "name": "SplitOrbCharge",
+        "frames": 8,
+        "canvas": [
+          32,
+          32
+        ],
+        "ms": 560,
+        "loop": false
+      },
+      {
+        "directory": "Effects/SplitOrb/Split",
+        "name": "SplitOrbSplit",
+        "frames": 9,
+        "canvas": [
+          48,
+          48
+        ],
+        "ms": 360,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Laser/Beam",
+        "name": "LaserBeam",
+        "frames": 8,
+        "canvas": [
+          64,
+          16
+        ],
+        "ms": 480,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Laser/Warning",
+        "name": "LaserWarning",
+        "frames": 8,
+        "canvas": [
+          128,
+          8
+        ],
+        "ms": 800,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Laser/Charge",
+        "name": "LaserCharge",
+        "frames": 10,
+        "canvas": [
+          32,
+          32
+        ],
+        "ms": 800,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Laser/StartCap",
+        "name": "LaserStartCap",
+        "frames": 8,
+        "canvas": [
+          24,
+          24
+        ],
+        "ms": 480,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Laser/EndCap",
+        "name": "LaserEndCap",
+        "frames": 8,
+        "canvas": [
+          24,
+          24
+        ],
+        "ms": 480,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Laser/Contact",
+        "name": "LaserContact",
+        "frames": 8,
+        "canvas": [
+          32,
+          32
+        ],
+        "ms": 320,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Laser/End",
+        "name": "LaserEnd",
+        "frames": 6,
+        "canvas": [
+          64,
+          16
+        ],
+        "ms": 270,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ZoneBlast/Warning",
+        "name": "ZoneWarning",
+        "frames": 8,
+        "canvas": [
+          128,
+          64
+        ],
+        "ms": 800,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ZoneBlast/Hold",
+        "name": "ZoneHold",
+        "frames": 12,
+        "canvas": [
+          128,
+          64
+        ],
+        "ms": 1080,
+        "loop": true
+      },
+      {
+        "directory": "Effects/ZoneBlast/ImpactRing",
+        "name": "ZoneImpactRing",
+        "frames": 8,
+        "canvas": [
+          128,
+          64
+        ],
+        "ms": 400,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ZoneBlast/Eruption",
+        "name": "ZoneEruption",
+        "frames": 12,
+        "canvas": [
+          96,
+          96
+        ],
+        "ms": 600,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Summon/Start",
+        "name": "SummonStart",
+        "frames": 8,
+        "canvas": [
+          96,
+          48
+        ],
+        "ms": 640,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Summon/Loop",
+        "name": "SummonLoop",
+        "frames": 12,
+        "canvas": [
+          96,
+          48
+        ],
+        "ms": 1200,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Summon/End",
+        "name": "SummonEnd",
+        "frames": 8,
+        "canvas": [
+          96,
+          48
+        ],
+        "ms": 560,
+        "loop": false
+      },
+      {
+        "directory": "WaveDamage/Transitions",
+        "name": "WaveDamageTransitions",
+        "frames": 100,
+        "canvas": [
+          160,
+          224
+        ],
+        "ms": 6000,
+        "loop": false
+      },
+      {
+        "directory": "Collapse",
+        "name": "Collapse",
+        "frames": 36,
+        "canvas": [
+          160,
+          224
+        ],
+        "ms": 2850,
+        "loop": false
+      },
+      {
+        "directory": "Rubble",
+        "name": "Rubble",
+        "frames": 1,
+        "canvas": [
+          160,
+          224
+        ],
+        "ms": 1000,
+        "loop": false
+      }
+    ],
+    "barrier": "round hemisphere grounded on circular rim, wave invulnerability visual, no reflection",
+    "wave_damage": "0 intact +10 cumulative summon-wave stages; independent transitions/hold states; crystal follows existing float",
+    "collapse": "original native pixel fragments fall onto original altar; starts stage10, ends rubble",
+    "excluded_removed_skills": [
+      "old energy-ball skill",
+      "falling rocks",
+      "rock wall",
+      "reflect shield",
+      "dropped/crossing map lasers"
+    ],
+    "gameplay_modified": false,
+    "Unreal_import_play": false
+  },
+  "Arthur_current_art_20261121": {
+    "date": "2026-11-21",
+    "status": "native draft / user review pending",
+    "readme": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md",
+    "phase1_standing_move": "redrawn clean connected color planes",
+    "both_phase_skill_names": [
+      "기본 순간이동 베기",
+      "순보 기습",
+      "거대 초승달 참격",
+      "검의 비",
+      "난도질",
+      "검 솟구침",
+      "그림자 손길 + 기절",
+      "난무"
+    ],
+    "body_clips": 29,
+    "FX_clips": 41,
+    "rain_swords": "five different A-E, one attack volley, no shadows baked",
+    "shadow": "NO image; distance notes only",
+    "orbit_swords": "excluded / already complete, untouched",
+    "current_skill_source": "ENEMY_SKILL_TABLE.html + latest2026-11-21 history",
+    "game_import_or_play": false
+  },
+  "Arthur_motion_repaint_20261121": {
+    "root": "ArtSource/Characters/Enemies/Final/Arthur",
+    "readme": "README_MOTION_REPAINT_KO.md",
+    "P1": "8 editable painted part layers; full-pose redraw, no IK arms",
+    "P2": "detached floating sword plus distinct free-hand spell gestures; never grips sword",
+    "frame_counts": "read current manifests; previous frame12 release superseded",
+    "state": "native draft, user review pending",
+    "game_import_or_play": false
+  },
+  "Arthur_Phase1_unified_20261121": {
+    "root": "ArtSource/Characters/Enemies/Final/Arthur",
+    "readme": "README_PHASE1_UNIFIED_KO.md",
+    "method": "lightly retouched original default native pixels;10 connected editable parts; no independent body generation",
+    "phase2": "unchanged floating sword/free-hand gestures",
+    "state": "native draft; user review pending",
+    "game_import_or_play": false
+  },
+  "OrcLord_CurseFog_20261121": {
+    "root": "ArtSource/Characters/Enemies/Ch2/OrcLord/Effects/Curse",
+    "design": "translucent violet curse wisps/thorn sigils;4 close colours",
+    "alpha_max": 168,
+    "mean_opacity_about": 0.2,
+    "radius_and_timing_unchanged": true,
+    "readme": "README_TRANSLUCENT_CURSE_KO.md",
+    "game_import_or_play": false
+  },
+  "ArrowSize_20261121": {
+    "arrows": {
+      "GoblinArrow": {
+        "before": [
+          32,
+          16
+        ],
+        "after": [
+          24,
+          12
+        ],
+        "pivot": [
+          12,
+          6
+        ],
+        "native_ASE_PNG_RGBA_exact": true,
+        "palette_alpha_preserved": true,
+        "body_spawn_timing_unchanged": true
+      },
+      "OrcArrow": {
+        "before": [
+          48,
+          16
+        ],
+        "after": [
+          36,
+          12
+        ],
+        "pivot": [
+          18,
+          6
+        ],
+        "native_ASE_PNG_RGBA_exact": true,
+        "palette_alpha_preserved": true,
+        "body_spawn_timing_unchanged": true
+      },
+      "GolemBolt": {
+        "before": [
+          32,
+          16
+        ],
+        "after": [
+          24,
+          12
+        ],
+        "pivot": [
+          12,
+          6
+        ],
+        "native_ASE_PNG_RGBA_exact": true,
+        "palette_alpha_preserved": true,
+        "body_spawn_timing_unchanged": true
+      }
+    },
+    "scale_from_original": 1.5,
+    "game_import_or_play": false,
+    "script": "ArtSource/Characters/Enemies/Production/Resize_Arrows.py"
+  }
 }

@@ -24,6 +24,7 @@ TARGETS = {  # rel -> graph names (None = every graph)
     'Final/BP_Boss_Arthur': None, 'Base/BP_BossBulletWave': None, 'Base/BP_BossTelegraph': None, 'Ch3/BP_CoreBlast': None,
     'Ch3/BP_CoreLaser': None, 'Ch3/BP_CoreSplitOrb': None, 'Ch2/BP_OrkTotem': None, 'Final/BP_ArthurEnergyBall': None,
     'Final/BP_ArthurSword': None, 'Ch2/BP_Ork_Shaman': {'FireWaterFan'},
+    'Final/BP_ArthurRainSword': None, 'Final/BP_ArthurCrescent': None,   # 2026-11-21 (missing files are skipped)
 }
 ROOTS = ('K2Node_Event', 'K2Node_CustomEvent', 'K2Node_FunctionEntry', 'K2Node_ComponentBoundEvent')
 GAP_X, GAP_Y, COL_GAP, SNAP = 64, 24, 40, 16
