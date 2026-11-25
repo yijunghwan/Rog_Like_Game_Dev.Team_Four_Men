@@ -10,7 +10,7 @@
 
 0.6.0 제작 당시 기록: [패치노트](History/PATCH_NOTES_0_6_0_KO.md) · [다음 작업](Plans/YJH/POST_0_6_0_WORK_KO.md) · [획득 기반](Guides/맵환경/ACQUISITION_CORE_GUIDE_KO.md) · [UI 편집](Guides/맵환경/RUN_UI_AUTHORING_GUIDE_KO.md) · [월드 상자](Guides/맵환경/월드_보상상자_제작안내.html) · [실제 구현/검증](Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md). 이 구간의 날짜·미커밋/공유 표기는 당시 이력이다.
 
-무기 최신 안내: [현재 적용 기준·목차](Content/Weapons/README.md) · [칼리번3단계](Content/Weapons/현재기준/CALIBURN_FAMILY_KO.md) · [Blueprint 사용법](Content/Weapons/제작가이드/EXCALIBUR_BLUEPRINT_USAGE_KO.md) · [0.5.0 이후 로컬 패치](History/PATCH_NOTES_LOCAL_0_5_0_1_KO.md). 2026-10-30 현재 계승/반동은 모두10 Player초다. 과거 설계와 검증 이력은 현재 규칙과 구분한다.
+무기 최신 안내: [현재 적용 기준·목차](Content/Weapons/README.md) · [칼리번3단계](Content/Weapons/현재기준/CALIBURN_FAMILY_KO.md) · [Blueprint 사용법](Content/Weapons/제작가이드/EXCALIBUR_BLUEPRINT_USAGE_KO.md) · [0.5.0 이후 로컬 패치](History/YJH/PATCH_NOTES_LOCAL_0_5_0_1_KO.md). 2026-10-30 현재 계승/반동은 모두10 Player초다. 과거 설계와 검증 이력은 현재 규칙과 구분한다.
 
 0.3.3 공유 범위: 사용자 요청으로 루트 유물_작업검증.md의 정리 변경은 커밋에서 제외한다. 원격 파일은 기존 원문을 유지하며, 아래 엑스칼리버 분리 설명은 로컬 정리 이력이다. 새 Docs 기록/안내와 나머지 문서 이동은 함께 공유한다.
 
@@ -40,6 +40,6 @@ Docs/
 - 카메라: [방 경계 박스 배치·플레이어 공통 휠 확대/축소](Guides/맵환경/카메라_경계와_휠확대축소.html). 방에는 위치·크기만 배치하고 줌 수치는 플레이어 CameraFollowComponent에서 설정한다. 기존 BP는 자동 수정하지 않는다.
 - 획득·NPC·UI 개발 중: [실제 구현 진행](Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md), [실행 설계](Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_PLAN_KO.html), [공용 거래 사용](Guides/맵환경/ACQUISITION_CORE_GUIDE_KO.md), [런 UI 편집](Guides/맵환경/RUN_UI_AUTHORING_GUIDE_KO.md). 실제 월드 상자/NPC 서비스와 UI 기본 연결의 완료 범위를 구분한다.
 - 플레이어 디자인 작업: [Docs/Content/Player](Content/Player/README.md).
-- 플레이어 몸체 모션: [제작 현황·남은 애니메이션](Content/Player/PLAYER_ANIMATION_STATUS_KO.md), [구르기 이벤트 안내](Content/Player/PLAYER_ROLL_EVENTS_KO.md), [구르기 HTML 노드 가이드](Guides/공통/기본조작_키배치_참고서.html#roll-animation-events).
+- 플레이어 몸체 모션: [제작 현황·남은 애니메이션](Content/YJH/Player/PLAYER_ANIMATION_STATUS_KO.md), [구르기 이벤트 안내](Content/YJH/Player/PLAYER_ROLL_EVENTS_KO.md), [구르기 HTML 노드 가이드](Guides/공통/기본조작_키배치_참고서.html#roll-animation-events).
 - Git·브랜치·버전 규칙: 루트 [팀 개발 규칙](../TEAM_DEVELOPMENT_RULES.md).
 - 콘텐츠 효과·수치는 Content, 수행한 검사와 미해결 사항은 History에 기록한다. 과거 문서의 당시 상태를 현재 구현으로 간주하지 않는다.
