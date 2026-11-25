@@ -50,7 +50,7 @@ FString UARRunUIAuthoringLibrary::DefinitionGameplaySnapshot(UARItemDefinition* 
 	for (TFieldIterator<FProperty> It(Definition->GetClass());It;++It)
 	{
 		const auto* Property=*It; const FName Name=Property->GetFName();
-		if (Property->HasAnyPropertyFlags(CPF_Transient) || Name==TEXT("DetailedDescription") || Name==TEXT("InventoryPreviewPose")) continue;
+		if (Property->HasAnyPropertyFlags(CPF_Transient) || Name==TEXT("DetailedDescription") || Name==TEXT("PassiveDescription") || Name==TEXT("InventoryPreviewPose")) continue;
 		const void* Value=Name==TEXT("SkillDefinitions")?static_cast<const void*>(&Skills):Property->ContainerPtrToValuePtr<void>(Definition);
 		FString Text; Property->ExportText_Direct(Text,Value,nullptr,Definition,PPF_None); Result+=Name.ToString()+TEXT("=")+Text+TEXT("\n");
 	}
@@ -174,6 +174,30 @@ bool UARRunUIAuthoringLibrary::MovePointer(UWidget* W,FVector2D LocalPosition)
 	if (!IsValid(W) || !FSlateApplication::IsInitialized()) return false;
 	const auto P=W->GetCachedGeometry().LocalToAbsolute(LocalPosition); auto& Slate=FSlateApplication::Get(); Slate.SetCursorPos(P);
 	return Slate.ProcessMouseMoveEvent(FPointerEvent(0,P,P,TSet<FKey>(),EKeys::Invalid,0,FModifierKeysState()));
+}
+bool UARRunUIAuthoringLibrary::DragWidget(UWidget* W,FVector2D From,FVector2D To,int32 Steps)
+{
+	if (!IsValid(W) || !FSlateApplication::IsInitialized()) return false;
+	const auto& G=W->GetCachedGeometry(); auto& Slate=FSlateApplication::Get(); Steps=FMath::Max(1,Steps);
+	auto Abs=[&](FVector2D L){return G.LocalToAbsolute(L);};
+	FVector2D Last=Abs(From); Slate.SetCursorPos(Last);
+	Slate.ProcessMouseMoveEvent(FPointerEvent(0,Last,Last,TSet<FKey>(),EKeys::Invalid,0,FModifierKeysState()));
+	TSet<FKey> Pressed{EKeys::LeftMouseButton};
+	const bool Down=Slate.ProcessMouseButtonDownEvent(nullptr,FPointerEvent(0,Last,Last,Pressed,EKeys::LeftMouseButton,0,FModifierKeysState()));
+	for (int32 I=1;I<=Steps;++I)
+	{
+		const FVector2D P=Abs(FMath::Lerp(From,To,float(I)/Steps)); Slate.SetCursorPos(P);
+		Slate.ProcessMouseMoveEvent(FPointerEvent(0,P,Last,Pressed,EKeys::Invalid,0,FModifierKeysState())); Last=P;
+	}
+	const bool Up=Slate.ProcessMouseButtonUpEvent(FPointerEvent(0,Last,Last,TSet<FKey>(),EKeys::LeftMouseButton,0,FModifierKeysState()));
+	return Down && Up;
+}
+bool UARRunUIAuthoringLibrary::WheelWidget(UWidget* W,FVector2D Local,float Delta)
+{
+	if (!IsValid(W) || !FSlateApplication::IsInitialized()) return false;
+	const auto P=W->GetCachedGeometry().LocalToAbsolute(Local); auto& Slate=FSlateApplication::Get(); Slate.SetCursorPos(P);
+	Slate.ProcessMouseMoveEvent(FPointerEvent(0,P,P,TSet<FKey>(),EKeys::Invalid,0,FModifierKeysState()));
+	return Slate.ProcessMouseWheelOrGestureEvent(FPointerEvent(0,P,P,TSet<FKey>(),EKeys::Invalid,Delta,FModifierKeysState()),nullptr);
 }
 bool UARRunUIAuthoringLibrary::PrepareCursorCapture()
 {

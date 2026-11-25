@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Acquisition/ARAcquisitionTypes.h"
+#include "Styling/SlateTypes.h"
 #include "ARRunUIWidget.generated.h"
 class UARRunUIComponent;
 class UARRunUIStyle;
@@ -10,6 +11,7 @@ class UARFacilityServiceComponent;
 class UTextBlock;
 class UPanelWidget;
 class UButton;
+class UCanvasPanel;
 class UImage;
 class UScrollBox;
 class UARRunUIWidget;
@@ -17,7 +19,7 @@ class UARRunRichText;
 
 UENUM()
 enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat,
-	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup };
+	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup,SelectItemTab,FacilityContinue };
 
 /** Carries a stable item/card key rather than relying on the current widget index. */
 UCLASS()
@@ -50,6 +52,8 @@ public:
 	static void ApplyReadabilityLayout(UWidgetTree* Tree,UARRunUIStyle* Style);
 	UButton* RewardButton(int32 Index,bool bReroll) const;
 	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="인벤토리 페이지 표시 중")) bool IsInventoryPage() const { return bInventory; }
+	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="전체 지도 페이지 표시 중")) bool IsMapPage() const { return bMap; }
+	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="전체 지도 화면")) class UARRunMapScreen* GetMapScreen() const;
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeConstruct() override;
@@ -76,6 +80,22 @@ private:
  void DesignerBind(UUserWidget* View,FName Name,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true);
 	UPROPERTY(Transient) TObjectPtr<UARRewardSessionComponent> Reward;
 	UPROPERTY(Transient) TObjectPtr<UARFacilityServiceComponent> Facility;
+	UPROPERTY(Transient) TObjectPtr<UCanvasPanel> FacilityIntroPage;
+	UPROPERTY(Transient) TObjectPtr<UButton> FacilityIntroClick;
+	UPROPERTY(Transient) TObjectPtr<UARRunRichText> FacilityIntroText;
+	TArray<FString> FacilityIntroLines;
+	int32 FacilityIntroIndex=0;
+	bool bFacilityIntroFinished=false;
+	bool ShowFacilityIntro();
+	void ContinueFacilityIntro();
+	TWeakObjectPtr<UARRunRichText> FacilityRevealText;
+	FText FacilityRevealFullText;
+	TArray<FString> FacilityRevealSteps;
+	float FacilityRevealElapsed=0;
+	int32 FacilityRevealCount=0;
+	void StartFacilityReveal(UARRunRichText* Text);
+	void TickFacilityReveal(float DeltaTime);
+	void CompleteFacilityReveal();
 	UPROPERTY(Transient) TMap<FGuid,TObjectPtr<UARItemDefinition>> FacilityCandidates;
 	FGuid SelectedOffer,RemovalTarget;
 	int32 SelectedOfferRevision=0;
@@ -105,7 +125,14 @@ private:
 	TOptional<EARStatType> SelectedStat;
  // -1: primary stats, -2: additional category picker, >=0: selected category.
  int32 SelectedStatGroup=-1;
+ // Item detail tab: 0 item info, 1 skills/effects. Reset when another item is selected.
+ int32 SelectedItemTab=0;
+ TMap<TWeakObjectPtr<UButton>,FButtonStyle> TabOriginalStyles;
+ void SetTabSelected(UButton* Button,bool bSelected);
 	bool bInventory=true;
+	// M full map: opened with the map runtime as context. Esc/M close it; I is ignored.
+	bool bMap=false;
+	void RefreshDesignerMap();
 	bool bDirty=true;
 	void Refresh();
 	void RefreshInventory();

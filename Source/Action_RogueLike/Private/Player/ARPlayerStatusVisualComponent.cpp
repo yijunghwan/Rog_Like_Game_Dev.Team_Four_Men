@@ -1,4 +1,5 @@
 #include "Player/ARPlayerStatusVisualComponent.h"
+#include "Presentation/ARHitFeedback.h"
 #include "Foundation/Characters/ARBaseCharacter.h"
 #include "Foundation/Components/ARStatsComponent.h"
 #include "Foundation/Components/ARStatusEffectComponent.h"
@@ -64,7 +65,7 @@ void UARPlayerStatusVisualComponent::SetEvasion(bool bActive)
     {
         if (!bEvasionApplied)
         {
-            SavedColor = Body->GetSpriteColor(); SavedMaterial = Body->GetMaterial(0);
+            SavedColor = Body->GetSpriteColor(); SavedMaterial = UARHitVisualComponent::ResolveSpriteMaterial(Body->GetMaterial(0));
             Body->SetMaterial(0,TransparentMaterial); bEvasionApplied = true;
         }
         else if (!Body->GetSpriteColor().Equals(LastWrittenColor, 0.001f)) SavedColor = Body->GetSpriteColor();
@@ -74,7 +75,7 @@ void UARPlayerStatusVisualComponent::SetEvasion(bool bActive)
     else if (bEvasionApplied)
     {
         if (Body->GetSpriteColor().Equals(LastWrittenColor,0.001f)) Body->SetSpriteColor(SavedColor);
-        if (Body->GetMaterial(0) == TransparentMaterial) Body->SetMaterial(0,SavedMaterial);
+        if (UARHitVisualComponent::ResolveSpriteMaterial(Body->GetMaterial(0)) == TransparentMaterial) Body->SetMaterial(0,SavedMaterial);
         SavedMaterial = nullptr; bEvasionApplied = false;
     }
 }

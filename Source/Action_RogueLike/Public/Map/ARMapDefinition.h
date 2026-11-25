@@ -123,6 +123,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="전투", meta=(DisplayName="공유 소환 제한")) TArray<FARMapQuotaDefinition> Quotas;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="전투", meta=(DisplayName="웨이브 목록")) TArray<FARMapWaveDefinition> Waves;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="보상", meta=(DisplayName="클리어 보상")) FARMapRewardDefinition ClearReward;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="소리", meta=(DisplayName="OST", ToolTip="방에 들어오면 이 곡을 재생 요청합니다. 비우면 재생 중인 곡을 페이드아웃하고 무음. 지금 곡과 같으면 이어서 재생합니다. 반복 재생하려면 음원의 Looping을 켭니다.")) TSoftObjectPtr<class USoundBase> RoomMusic;
 	bool CollectRules(TArray<FARMapSpawnRule>& Out, FARMapFailure& Failure) const;
 	UFUNCTION(BlueprintPure, Category="맵|검사", meta=(DisplayName="방 설정 검사")) bool ValidateDefinition(FARMapFailure& Failure) const;
 };

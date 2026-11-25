@@ -12,12 +12,14 @@ class ACTION_ROGUELIKE_API UARRunTooltip : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	static void Attach(UWidget* Host,UARRunUIStyle* Style,const FText& Text);
+	/** Part selects the Designer template: "tooltip" (inventory size) or e.g. "tooltip.compact" (map, content-sized). */
+	static void Attach(UWidget* Host,UARRunUIStyle* Style,const FText& Text,FName Part=TEXT("tooltip"));
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& Geometry,float DeltaTime) override;
 private:
 	bool bHUDScale=false;
+	FName PartKey=TEXT("tooltip");
 	TWeakObjectPtr<UWidget> TooltipHost;
 	UPROPERTY(Transient) TObjectPtr<UARRunUIStyle> Theme;
 	UPROPERTY(Transient) FText Description;

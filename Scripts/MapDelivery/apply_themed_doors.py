@@ -92,7 +92,7 @@ def main():
   fields={'Host':B.get_object_reference_type(host_class),'DoorTiles':B.get_array_type(B.get_object_reference_type(u.PaperTileMapComponent)),'RoomArt':B.get_array_type(B.get_object_reference_type(u.PaperFlipbookComponent)),'DungeonSets':B.get_array_type(B.get_object_reference_type(u.PaperTileSet)),'RoomFlipbooks':B.get_array_type(B.get_object_reference_type(u.PaperFlipbook)),'LastStates':'array:int','Depth':'real'}
   known=B.list_member_variable_names(bp,False)
   for name,typ in fields.items():
-   if name not in known:variable(bp,name,typ,'201' if name=='Depth' else '')
+   if name not in known:variable(bp,name,typ,'1.5' if name=='Depth' else '')
    B.set_blueprint_variable_category(bp,name,'문 표시|기존 개폐 상태 읽기')
   for name,inputs,outputs in [('DoorCell',{'Direction':'int'},{'X':'int','Y':'int'}),('ResolveTheme',{'Direction':'int'},{'Theme':'int','RoomSkin':'bool'}),('PresentDoor',{'Direction':'int'},{}),('Refresh',{}, {})]:
    if not B.find_graph(bp,name):declare(bp,name,inputs,outputs)
@@ -103,6 +103,7 @@ def main():
     body=c.get_editor_property('body_instance');body.import_text('(CollisionEnabled=NoCollision,CollisionProfileName="NoCollision")');c.set_editor_property('body_instance',body)
     if isinstance(c,u.PaperFlipbookComponent):c.set_sprite_color(u.LinearColor(1,1,1,1));c.set_looping(False);c.stop()
   compile_bp(bp);cdo=u.get_default_object(bp.generated_class())
+  cdo.set_editor_property('Depth',1.5)
   cdo.set_editor_property('DungeonSets',[u.load_asset(ROOT+'/TS_Door_'+s+'_Dungeon') for s in LABELS])
   # Game enum Up/Down/Left/Right maps to screen W/E/S/N in the existing XY rooms.
   cdo.set_editor_property('RoomFlipbooks',[u.load_asset(ROOT+'/FB_Door_'+s+'Room_'+d) for s in LABELS[:3] for d in ['W','E','S','N']])

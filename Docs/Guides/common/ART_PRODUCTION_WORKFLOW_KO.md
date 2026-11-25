@@ -315,6 +315,6 @@
 
 - [적 아트 가이드](../../Content/Enemies/Art/ENEMY_PIXEL_ART_GUIDE_KO.md)
 - [적 기본 자세·이동 프롬프트](../../Content/Enemies/Art/GPT_PROMPTS_IDLE_MOVE_KO.md)
-- [플레이어 제작 기록](../../Content/Player/PLAYER_DESIGN_PLAN_KO.md)
+- [플레이어 제작 기록](../../Content/Player/YJH/PLAYER_DESIGN_PLAN_KO.md)
 - [유물 아트 제작 기록](../../../ArtSource/Items/Relics/VFX/README.md)
 - [NPC·시설 제작 기록](../../Map/FACILITY_PRESENTATION_KO.md)

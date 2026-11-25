@@ -1,5 +1,6 @@
 #include "Acquisition/ARRunDescription.h"
 #include "Acquisition/ARRunUIStyle.h"
+#include "Foundation/Items/ARItemDefinition.h"
 #include "Engine/Texture2D.h"
 #include "Misc/AutomationTest.h"
 
@@ -50,6 +51,24 @@ bool FARRunDescriptionInvalidTest::RunTest(const FString&)
 		TestFalse(TEXT("Malformed input is not a valid active run"),ARRunDescription::Convert(Raw,Style,{{TEXT("s"),5}},false).Contains(TEXT("<세트활성>")));
 	FString Deep=TEXT("가운데"); for (int32 I=0;I<40;++I) Deep=TEXT("<세트 태그=\"S\" 필요=\"1\">")+Deep+TEXT("</>");
 	TestTrue(TEXT("Deep nesting is bounded and content survives"),ARRunDescription::Convert(Deep,Style,{{TEXT("s"),5}},false).Contains(TEXT("가운데")));
+	return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARItemDescriptionSplitTest,"AR.Acquisition.UI.ItemDescriptionSplit",EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FARItemDescriptionSplitTest::RunTest(const FString&)
+{
+	auto* Style=NewObject<UARRunUIStyle>(); Style->DescriptionColors.Add(TEXT("강조"),FLinearColor::Yellow);
+	TestEqual(TEXT("Provided-stats tag is hidden by the common formatter"),ARRunDescription::Convert(TEXT("앞<제공스탯/>뒤"),Style,{},false),FString(TEXT("앞뒤")));
+	TestTrue(TEXT("Tag with attributes is not the provided-stats tag"),ARRunDescription::Convert(TEXT("<제공스탯 a=\"1\"/>"),Style,{},false).Contains(TEXT("&lt;")));
+	auto* D=NewObject<UARItemDefinition>();
+	TestTrue(TEXT("Both empty"),D->GetCombinedDescription().IsEmpty());
+	D->DetailedDescription=FText::FromString(TEXT("<강조>제목</>"));
+	TestEqual(TEXT("Detailed only"),D->GetCombinedDescription().ToString(),FString(TEXT("<강조>제목</>")));
+	D->PassiveDescription=FText::FromString(TEXT("효과 문장."));
+	TestEqual(TEXT("One-block detailed continues on the next line"),D->GetCombinedDescription().ToString(),FString(TEXT("<강조>제목</>\n효과 문장.")));
+	D->DetailedDescription=FText::FromString(TEXT("<강조>제목</>\n\n<제공스탯/>\n\n소개"));
+	TestEqual(TEXT("Tag removed without a double gap"),D->GetCombinedDescription().ToString(),FString(TEXT("<강조>제목</>\n\n소개\n\n효과 문장.")));
+	D->DetailedDescription=FText::GetEmpty();
+	TestEqual(TEXT("Passive only"),D->GetCombinedDescription().ToString(),FString(TEXT("효과 문장.")));
 	return true;
 }
 #endif

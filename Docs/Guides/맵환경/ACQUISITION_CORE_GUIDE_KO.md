@@ -1,6 +1,6 @@
 # 공용 획득 기반 사용 안내
 
-2026-11-03, `codex/acquisition-npc-ui`의 획득 기반이다. 월드 상자/F/방 보상 연결은 [상자 제작 안내](월드_보상상자_제작안내.html)에 별도로 정리했다. NPC 상품·대사·진화·성소 연결은 [NPC 제작 안내](상점_진화_성소_대사_제작안내.html)를 따른다. [현재 진행](../../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [전체 설계](../../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_PLAN_KO.md)
+2026-11-03, `codex/acquisition-npc-ui`의 획득 기반이다. 월드 상자/F/방 보상 연결은 [상자 제작 안내](월드_보상상자_제작안내.html)에 별도로 정리했다. NPC 상품·대사·진화·성소 연결은 [NPC 제작 안내](상점_진화_성소_대사_제작안내.html)를 따른다. [현재 진행](../../Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md) · [전체 설계](../../Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_PLAN_KO.md)
 
 ## 플레이어와 거래
 

@@ -97,11 +97,12 @@ def suite():
         for (x,y),index in art.items():
             cell=u.ARMapRuntimeTestLibrary.read_template_tile(data,x,y,0)
             h.ck(cell.get_editor_property('tile_set')==u.load_asset(ROOT+'/Art/TrapCliff/TS_Cliff32') and cell.get_editor_property('packed_tile_index')==index,'절벽 도트는 바닥에 유지 '+str((x,y)))
-            raised=u.ARMapRuntimeTestLibrary.read_template_tile(occlusion_map,x+16,y+16,0)
-            h.ck(raised.get_editor_property('tile_set') is None,'절벽 위 높은 이펙트 가림 제거 '+str((x,y)))
-        for x, y, index in corners:
-            cell = u.ARMapRuntimeTestLibrary.read_template_tile(occlusion_map, x+16, y+16, 0)
-            h.ck(cell.get_editor_property('packed_tile_index') == index and cell.get_editor_property('tile_set') == u.load_asset(ROOT + '/TS_VariantDungeonOcclusion'), '모서리 벽 가림 유지 ' + name + str((x, y)))
+            rendered=u.ARMapRuntimeTestLibrary.read_template_tile(occlusion_map,x+16,y+16,0)
+            h.ck(rendered.export_text()==cell.export_text(),'표시층에서 원래 절벽 타일 유지 '+str((x,y)))
+        for x, y, _ in corners:
+            original = u.ARMapRuntimeTestLibrary.read_template_tile(data, x, y, 0)
+            rendered = u.ARMapRuntimeTestLibrary.read_template_tile(occlusion_map, x+16, y+16, 0)
+            h.ck(rendered.export_text()==original.export_text(),'표시층에서 원래 모서리 벽 유지 '+ name + str((x, y)))
         h.ck(player.get_component_by_class(u.CharacterMovementComponent).is_moving_on_ground(), '입장 후 바닥에 서 있음 ' + name)
         view = ui.get_mini_map()
         node = next(node for node in view.nodes if node.current)

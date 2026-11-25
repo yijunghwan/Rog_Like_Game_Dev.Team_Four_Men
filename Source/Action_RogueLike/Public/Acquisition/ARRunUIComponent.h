@@ -52,6 +52,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 연결", meta=(DisplayName="공통 스타일")) TObjectPtr<UARRunUIStyle> Style;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 연결", meta=(DisplayName="기본 화면 클래스")) TSubclassOf<UARRunUIWidget> RootClass;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 연결", meta=(DisplayName="기본 HUD 클래스")) TSubclassOf<UARRunHUDWidget> HUDClass;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 연결", meta=(DisplayName="지도 열기 입력", ToolTip="M 전체 지도를 여는 입력 동작(IA_Map)입니다. 플레이어 입력 매핑(IMC)에 키가 연결되어 있어야 합니다. 비우면 지도를 열지 않습니다.")) TObjectPtr<class UInputAction> MapAction;
+	UFUNCTION(BlueprintCallable, Category="런 UI", meta=(DisplayName="전체 지도 열기·닫기", ToolTip="지도가 열려 있으면 닫고, 아니면 열 수 있을 때만 엽니다(다른 화면·방 이동 중·중간 점검방·사망이면 열지 않음).")) bool ToggleMap();
+	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="전체 지도 열 수 있음")) bool CanOpenMap() const;
 	UFUNCTION(BlueprintCallable, Category="런 UI", meta=(DisplayName="상자 선택 화면 열기")) bool OpenReward(UPARAM(DisplayName="상자 선택") UARRewardSessionComponent* Chest,UPARAM(DisplayName="난수 시드") int32 Seed);
 	UFUNCTION(BlueprintCallable, Category="런 UI", meta=(DisplayName="화면 강제 종료", ToolTip="보상/스킵을 지급하지 않고 화면만 닫습니다.")) void ForceClose();
 	bool OpenFacility(UARFacilityServiceComponent* Service,EARFacilityType Kind);
@@ -88,6 +91,12 @@ private:
 	bool bOwnsPause=false;
 	bool bOwnsScreen=false;
 	float MapSearchDelay=0;
+	// Own input component so the player character C++ stays untouched. Pushed onto the local controller.
+	UPROPERTY(Transient) TObjectPtr<class UEnhancedInputComponent> MapInput;
+	TWeakObjectPtr<class APlayerController> MapInputController;
+	void UpdateMapInput();
+	void ReleaseMapInput();
+	void HandleMapInput();
 	UFUNCTION() void Opened(EARUIScreen Screen,UObject* Context);
 	UFUNCTION() void Closed(EARUIScreen Screen);
 	UFUNCTION() void Back(EARUIScreen Screen);

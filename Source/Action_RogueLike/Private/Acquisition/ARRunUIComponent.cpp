@@ -18,6 +18,8 @@
 #include "Map/ARMapRuntimeComponent.h"
 #include "Map/ARMapRoomHostComponent.h"
 #include "TimerManager.h"
+#include "EnhancedInputComponent.h"
+#include "InputAction.h"
 
 UARRunUIComponent::UARRunUIComponent()
 {
@@ -62,6 +64,7 @@ void UARRunUIComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
 	ForceClose();
 	ReleasePixelCursor();
+	ReleaseMapInput();
 	if (auto* P=Player())
 	{
 		P->GetUIManagerComponent()->OnScreenOpenRequested.RemoveDynamic(this,&UARRunUIComponent::Opened);
@@ -89,6 +92,7 @@ void UARRunUIComponent::TickComponent(float Delta,ELevelTick Tick,FActorComponen
 	Super::TickComponent(Delta,Tick,Function);
 	if (!bEnabled || !Player()) { ReleasePixelCursor(); return; }
 	UpdatePixelCursor();
+	UpdateMapInput();
 	if (!Map) { MapSearchDelay-=Delta; if (MapSearchDelay<=0) { MapSearchDelay=1; FindMap(); } }
 	if (!Player()->GetUIManagerComponent()->IsScreenOpen())
 		if (auto* View=GetWorld()->GetGameViewport()) LastGameCapture=View->GetMouseCaptureMode();
@@ -120,7 +124,8 @@ bool UARRunUIComponent::OpenReward(UARRewardSessionComponent* Chest,int32 Seed)
 void UARRunUIComponent::Opened(EARUIScreen Screen,UObject* Value)
 {
 	if (!bEnabled || !Player() || bOwnsScreen) return;
-	if (Screen != EARUIScreen::Inventory && !Cast<UARRewardSessionComponent>(Value) && !Cast<UARFacilityServiceComponent>(Value)) return;
+	const bool bMapScreen=Value && Value==Map;
+	if (Screen != EARUIScreen::Inventory && !Cast<UARRewardSessionComponent>(Value) && !Cast<UARFacilityServiceComponent>(Value) && !bMapScreen) return;
 	auto* PC=Cast<APlayerController>(Player()->GetController());
 	if (!PC || !PC->IsLocalController()) { Player()->GetUIManagerComponent()->CloseCurrentScreen(); return; }
 	RestoreCapture=LastGameCapture;
@@ -129,7 +134,7 @@ void UARRunUIComponent::Opened(EARUIScreen Screen,UObject* Value)
 	Root=CreateWidget<UARRunUIWidget>(PC,DesignerRoot?DesignerRoot->LoadSynchronous():RootClass.Get() ? RootClass.Get() : UARRunUIWidget::StaticClass());
 	if (!Root) { Player()->GetUIManagerComponent()->CloseCurrentScreen(); return; }
 	bOwnsScreen=true; Root->Style=Style; Root->Configure(this,Value); Root->AddToViewport(60);
-	if (Cast<UARFacilityServiceComponent>(Value) && !bWasPaused) { bOwnsPause=true; UGameplayStatics::SetGamePaused(this,true); }
+	if ((Cast<UARFacilityServiceComponent>(Value) || bMapScreen) && !bWasPaused) { bOwnsPause=true; UGameplayStatics::SetGamePaused(this,true); }
 	if (IsValid(Root) && bOwnsScreen) Root->SetKeyboardFocus();
 }
 void UARRunUIComponent::Closed(EARUIScreen Screen)
@@ -197,4 +202,36 @@ bool UARRunUIComponent::ReorderPassive(FGuid Source,FGuid Target)
 	GetPassiveOrder(); const int32 A=PassiveOrder.Find(Source),B=PassiveOrder.Find(Target);
 	if (A==INDEX_NONE || B==INDEX_NONE || A==B) return false;
 	PassiveOrder.RemoveAt(A); PassiveOrder.Insert(Source,B); LoadoutChanged(0); return true;
+}
+bool UARRunUIComponent::CanOpenMap() const
+{
+	auto* P=Player(); if (!bEnabled || !P || !IsValid(Map) || !Style || !Style->bUseDesignerViews || !Style->DesignerParts.Contains(TEXT("map.screen"))) return false;
+	if (P->GetUIManagerComponent()->IsScreenOpen() || P->GetHealthComponent()->IsDead()) return false;
+	// Not during a room transition, before the first floor, or in a checkpoint room (no grid map there).
+	return Map->GetFloorNumber()>0 && !Map->IsBusy() && Map->GetCurrentHost() && !Map->GetContext().RoomKey.bCheckpoint;
+}
+bool UARRunUIComponent::ToggleMap()
+{
+	auto* P=Player(); if (!P) return false;
+	if (bOwnsScreen && Root && Root->IsMapPage()) { ForceClose(); return true; }
+	if (!CanOpenMap()) return false;
+	if (auto* View=GetWorld()->GetGameViewport()) LastGameCapture=View->GetMouseCaptureMode();
+	return P->GetUIManagerComponent()->OpenScreen(EARUIScreen::Custom,Map).IsSuccess() && bOwnsScreen;
+}
+void UARRunUIComponent::HandleMapInput() { ToggleMap(); }
+void UARRunUIComponent::UpdateMapInput()
+{
+	auto* PC=Player()?Cast<APlayerController>(Player()->GetController()):nullptr;
+	if (!PC || !PC->IsLocalController() || !MapAction) { ReleaseMapInput(); return; }
+	if (MapInput && MapInputController.Get()==PC) return;
+	ReleaseMapInput();
+	MapInput=NewObject<UEnhancedInputComponent>(GetOwner(),TEXT("ARRunMapInput"),RF_Transient);
+	MapInput->bBlockInput=false;
+	MapInput->BindAction(MapAction,ETriggerEvent::Started,this,&UARRunUIComponent::HandleMapInput);
+	PC->PushInputComponent(MapInput); MapInputController=PC;
+}
+void UARRunUIComponent::ReleaseMapInput()
+{
+	if (MapInput) if (auto* PC=MapInputController.Get()) PC->PopInputComponent(MapInput);
+	MapInput=nullptr; MapInputController.Reset();
 }

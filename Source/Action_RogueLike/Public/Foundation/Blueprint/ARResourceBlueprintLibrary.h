@@ -12,6 +12,7 @@ class ACTION_ROGUELIKE_API UARResourceBlueprintLibrary : public UBlueprintFuncti
 
 public:
 	UFUNCTION(BlueprintCallable, Category="AR|Resource") static float RestoreHealth(AActor* Target, float Amount, const FARSourceInfo& Source);
+	UFUNCTION(BlueprintCallable, Category="AR|Resource") static float RestoreFullHealth(AActor* Target, const FARSourceInfo& Source);
 	UFUNCTION(BlueprintCallable, Category="AR|Resource") static float RestoreMana(AActor* Target, float Amount, const FARSourceInfo& Source);
 	UFUNCTION(BlueprintCallable, Category="AR|Resource") static float RestoreStamina(AActor* Target, float Amount, const FARSourceInfo& Source);
 	UFUNCTION(BlueprintCallable, Category="AR|Resource") static bool TryConsumeMana(AActor* Target, float Amount, const FARSourceInfo& Source, float& NewMana);

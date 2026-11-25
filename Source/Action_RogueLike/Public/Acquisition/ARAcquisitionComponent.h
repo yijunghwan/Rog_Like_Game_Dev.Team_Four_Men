@@ -29,6 +29,7 @@ public:
 	FARAcquisitionResult ExecuteHealing(UPARAM(DisplayName="체력 회복 방식") EARHealthRestoreMode Mode,
 		UPARAM(DisplayName="회복량") float Amount, UPARAM(DisplayName="비용") int32 Price,
 		UPARAM(DisplayName="요청 식별자") FGuid RequestId);
+	float PreviewHealing(EARHealthRestoreMode Mode, float Amount) const;
 	UFUNCTION(BlueprintPure, Category="획득|조회", meta=(DisplayName="현재 보유 골드")) double GetMoney() const;
 	UFUNCTION(BlueprintPure, Category="획득|조회", meta=(DisplayName="거래 처리 중")) bool IsProcessing() const { return bProcessing; }
 	UFUNCTION(BlueprintPure, Category="획득|조회", meta=(DisplayName="최근 거래 결과")) FARAcquisitionResult GetLastResult() const { return LastResult; }

@@ -1,4 +1,4 @@
-"""Render-only raised walls/exterior. Never changes the source tile collision."""
+"""Render the room once, with the physical tile map kept for collision."""
 from pathlib import Path
 import json,sys,os,unreal
 P=Path(unreal.Paths.project_dir());O=P/'Saved/MapOcclusion_20261105';R=P/'ArtSource/Production/20261105/MapOcclusion'
@@ -6,7 +6,7 @@ sys.path.insert(0,str(P/'Scripts/Player'))
 from blueprint_tools import Graph,V,pin,variable
 B=unreal.BlueprintEditorLibrary;G=unreal.BlueprintGraphEditor;E=unreal.EditorAssetLibrary;T=unreal.AssetToolsHelpers.get_asset_tools()
 L=unreal.SubobjectDataBlueprintFunctionLibrary;S=unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
-ROOT='/Game/Game/Maps/Rendering';PATH=ROOT+'/BP_RoomVisualOcclusion';M=json.loads((R/'manifest.json').read_text());report={'saved':[],'hooks':[]}
+ROOT='/Game/Game/Maps/Rendering';PATH=ROOT+'/BP_RoomVisualOcclusion';report={'saved':[],'hooks':[]}
 def stage(name):(O/'stage.txt').write_text(name);print('OCCLUSION_STAGE',name)
 def save(a):
  assert a.get_path_name().startswith('/Game/Game/Maps/');assert E.save_loaded_asset(a,False);report['saved'].append(a.get_path_name())
@@ -44,6 +44,7 @@ class F(Graph):
   n=self.node(self.ed.add_macro_node('/Engine/EditorBlueprintResources/StandardMacros.StandardMacros:ForLoop'),FirstIndex=0,LastIndex=last);self.at(V(n,'LoopBody'));return n,V(n,'Index'),V(n,'Completed')
 tile_type=B.get_struct_type(unreal.load_object(None,'/Script/Paper2D.PaperTileInfo'));integer=B.get_basic_type_by_name('int');source_type=B.get_object_reference_type(unreal.PaperTileMapComponent)
 if os.environ.get('AR_OCCLUSION_STAGE')=='assets':
+ M=json.loads((R/'manifest.json').read_text(encoding='utf-8'))
  stage('textures')
  for s in M['sources']:
   ts=create(s['destination'],unreal.PaperTileSet,unreal.PaperTileSetFactory());left,top,right,bottom=s['margin'];sx,sy=s['spacing']
@@ -51,7 +52,7 @@ if os.environ.get('AR_OCCLUSION_STAGE')=='assets':
   save(ts)
  black=create(ROOT+'/TS_ExteriorBlack',unreal.PaperTileSet,unreal.PaperTileSetFactory());black.set_editor_property('tile_size',unreal.IntPoint(32,32));black.set_editor_property('tile_sheet',texture(ROOT+'/T_ExteriorBlack',R/'Atlases/Black32.png'));black.set_editor_property('per_tile_data',[unreal.PaperTileMetadata()]);save(black)
  stage('helper.declare');factory=unreal.BlueprintFactory();factory.set_editor_property('parent_class',unreal.Actor);bp=create(PATH,unreal.Blueprint,factory);compile_save(bp)
- tiles=component(bp,'Tiles',unreal.PaperTileMapComponent);tiles.set_editor_property('relative_location',unreal.Vector(-1600,200,1600));tiles.set_editor_property('cast_shadow',False);tiles.set_editor_property('can_ever_affect_navigation',False)
+ tiles=component(bp,'Tiles',unreal.PaperTileMapComponent);tiles.set_editor_property('relative_location',unreal.Vector(-1600,.5,1600));tiles.set_editor_property('cast_shadow',False);tiles.set_editor_property('can_ever_affect_navigation',False)
  body=tiles.get_editor_property('body_instance');assert body.import_text('(CollisionEnabled=NoCollision,CollisionProfileName="NoCollision")');tiles.set_editor_property('body_instance',body)
  ed=G.get_graph_editor(B.find_event_graph(bp))
  known={p.split('|')[0] for p in unreal.ARMapAuthoringLibrary.describe_properties(unreal.get_default_object(B.generated_class(bp)))}
@@ -76,17 +77,20 @@ elif os.environ.get('AR_OCCLUSION_STAGE')=='exterior':
  g.at(done);g.set('CachedWidth',w);g.set('CachedHeight',h);g.result();compile_save(bp)
 elif os.environ.get('AR_OCCLUSION_STAGE')=='refresh':
  bp=unreal.load_asset(PATH)
- component(bp,'Tiles',unreal.PaperTileMapComponent).set_editor_property('relative_location',unreal.Vector(-1600,200,1600))
+ component(bp,'Tiles',unreal.PaperTileMapComponent).set_editor_property('relative_location',unreal.Vector(-1600,.5,1600))
  stage('helper.refresh');g=F(bp,'Refresh');source=g.input('Source');missing=g.branch(g.valid(source));target=g.get('Tiles')
  size=g.engine('PaperTileMapComponent.GetMapSize',self=source);w,h=V(size,'MapWidth'),V(size,'MapHeight');g.own('EnsureExterior',Width=w,Height=h)
  tr=V(g.engine('SceneComponent.K2_GetComponentToWorld',self=source));g.engine('Actor.K2_SetActorTransform',NewTransform=tr,bSweep=False,bTeleport=True)
- offset=V(g.engine('KismetMathLibrary.MakeVector',X=-1600.,Y=200.,Z=1600.))
+ offset=V(g.engine('KismetMathLibrary.MakeVector',X=-1600.,Y=.5,Z=1600.))
  g.engine('SceneComponent.K2_SetRelativeLocation',self=target,NewLocation=offset,bSweep=False,bTeleport=True)
  _,y,done=g.loop(g.math('Subtract_IntInt',A=h,B=1));_,x,_=g.loop(g.math('Subtract_IntInt',A=w,B=1))
  for layer in range(2):
-  src=V(g.engine('PaperTileMapComponent.GetTile',self=source,X=x,Y=y,Layer=layer));mapped=V(g.own('RemapTile',Source=src),'Result')
-  g.engine('PaperTileMapComponent.SetTile',self=target,X=g.math('Add_IntInt',A=x,B=16),Y=g.math('Add_IntInt',A=y,B=16),Layer=layer,NewValue=mapped)
- g.at(done);g.result();g.at(missing);g.result();compile_save(bp)
+  tile=V(g.engine('PaperTileMapComponent.GetTile',self=source,X=x,Y=y,Layer=layer))
+  g.engine('PaperTileMapComponent.SetTile',self=target,X=g.math('Add_IntInt',A=x,B=16),Y=g.math('Add_IntInt',A=y,B=16),Layer=layer,NewValue=tile)
+ # The source still supplies physical collision; only the aligned copy is drawn.
+ g.at(done)
+ g.engine('SceneComponent.SetVisibility',self=source,bNewVisibility=False,bPropagateToChildren=False)
+ g.result();g.at(missing);g.result();compile_save(bp)
 elif os.environ.get('AR_OCCLUSION_STAGE')=='hosts':
  helper=unreal.load_asset(PATH);tiles=component(helper,'Tiles',unreal.PaperTileMapComponent);tiles.set_material(0,unreal.load_asset('/Paper2D/MaskedUnlitSpriteMaterial'));compile_save(helper)
  base=unreal.load_asset('/Game/Game/Maps/Rooms/BP_RoomBase_XY');stage('hosts.component')

@@ -4,6 +4,8 @@
 #include "Acquisition/ARRunUIComponent.h"
 
 #include "Camera/PlayerCameraManager.h"
+#include "Components/BoxComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/ChildActorComponent.h"
 #include "Components/WidgetComponent.h"
@@ -15,10 +17,19 @@
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Kismet/GameplayStatics.h"
+#include "Map/ARMapTravelNPC.h"
+#include "Materials/MaterialInterface.h"
 #include "Math/RotationMatrix.h"
 #include "PaperFlipbookComponent.h"
 #include "PaperSpriteComponent.h"
 #include "TimerManager.h"
+
+#if WITH_EDITOR
+#include "Engine/Texture2D.h"
+#include "PaperFlipbook.h"
+#include "PaperSprite.h"
+#include "TextureCompiler.h"
+#endif
 
 AMapFacilityNPC* AMapFacilityNPC::AttachPresentation(AActor* Room, uint8 RoomType, TSubclassOf<AMapFacilityNPC> ShopClass, TSubclassOf<AMapFacilityNPC> EvolutionClass, TSubclassOf<AMapFacilityNPC> ShrineClass)
 {
@@ -55,6 +66,15 @@ AMapFacilityNPC::AMapFacilityNPC()
 	Dialogue=CreateDefaultSubobject<UARDialogueComponent>(TEXT("FacilityDialogue"));
 	Dialogue->DefaultLine=FText::FromString(TEXT("무엇을 도와드릴까요?"));
 	PrimaryActorTick.bCanEverTick = true;
+	FootCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("FootCollision"));
+	FootCollision->SetupAttachment(RootComponent);
+	FootCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	FootCollision->SetCollisionObjectType(ECC_WorldDynamic);
+	FootCollision->SetCollisionResponseToAllChannels(ECR_Ignore);
+	FootCollision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+	FootCollision->SetGenerateOverlapEvents(false);
+	FootCollision->SetCanEverAffectNavigation(false);
+	FootCollision->CanCharacterStepUpOn = ECB_No;
 	BackSprite = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("FacilityBack"));
 	NPCSprite = CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("NPCIdle"));
 	FrontSprite = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("FacilityFront"));
@@ -87,18 +107,40 @@ AMapFacilityNPC::AMapFacilityNPC()
 
 void AMapFacilityNPC::BeginPlay()
 {
+#if WITH_EDITOR
+	if (Idle)
+	{
+		TArray<UTexture*> PendingTextures;
+		for (int32 Index = 0; Index < Idle->GetNumKeyFrames(); ++Index)
+		{
+			const UPaperSprite* Sprite = Idle->GetKeyFrameChecked(Index).Sprite;
+			UTexture2D* Texture = Sprite ? Sprite->GetBakedTexture() : nullptr;
+			if (Texture && Texture->IsCompiling()) PendingTextures.AddUnique(Texture);
+		}
+		if (!PendingTextures.IsEmpty()) FTextureCompilingManager::Get().FinishCompilation(PendingTextures);
+	}
+#endif
 	Super::BeginPlay();
 	BackSprite->SetSprite(PropsBack);
 	FrontSprite->SetSprite(PropsFront);
 	NPCSprite->SetFlipbook(Idle);
 	NPCSprite->SetLooping(true);
 	NPCSprite->Play();
+	if (Idle && !IsA<AARMapTravelNPC>())
+	{
+		const double HalfWidth = Kind == EMapFacilityKind::Shrine ? 43.75 : 18.75;
+		FootCollision->SetBoxExtent(FVector(HalfWidth, 9.375, 14.0));
+		FootCollision->SetRelativeLocation(FVector(0, 0, 14.0));
+		FootCollision->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		NPCSprite->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr,
+			TEXT("/Paper2D/MaskedUnlitSpriteMaterial.MaskedUnlitSpriteMaterial")));
+	}
 	Prompt->InitWidget();
 	if (auto* Widget = Cast<UMapInteractionPromptWidget>(Prompt->GetUserWidgetObject())) Widget->SetFrames(PromptFrames);
-	UpdateFacing();
+	UpdateFacing(Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0)));
 }
 
-void AMapFacilityNPC::UpdateFacing()
+void AMapFacilityNPC::UpdateFacing(const AARPlayerCharacter* Player)
 {
 	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
 	const FRotator Rotation = Camera ? Camera->GetCameraRotation() : FRotator(-90, 0, 0);
@@ -106,17 +148,31 @@ void AMapFacilityNPC::UpdateFacing()
 	const FVector Up = Rotation.RotateVector(FVector::ZAxisVector);
 	const FQuat SpriteRotation = FRotationMatrix::MakeFromXZ(Right, Up).ToQuat();
 	const FVector Offset = (Right * PropsTopLeftPixels.X - Up * PropsTopLeftPixels.Y) * 3.125f;
+	FVector SpriteLocation = GetActorLocation() + FVector(0, 0, 3);
 	BackSprite->SetWorldLocationAndRotation(GetActorLocation() + Offset + FVector(0, 0, 2), SpriteRotation);
-	NPCSprite->SetWorldLocationAndRotation(GetActorLocation() + FVector(0, 0, 3), SpriteRotation);
 	FrontSprite->SetWorldLocationAndRotation(GetActorLocation() + Offset + FVector(0, 0, 4), SpriteRotation);
 	Prompt->SetWorldLocation(GetActorLocation() + Up * PromptHeightPixels * 3.125f + FVector(0, 0, 5));
+	if (FootCollision->GetCollisionEnabled() != ECollisionEnabled::NoCollision)
+	{
+		FootCollision->SetWorldRotation(FRotationMatrix::MakeFromX(Right.GetSafeNormal2D()).Rotator());
+		if (Player && Player->GetSprite())
+		{
+			// The masked player writes depth. Move only along the orthographic view axis to keep the NPC fixed on screen.
+			const FVector PlayerFeet = Player->GetActorLocation() - FVector::UpVector * Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+			const bool bPlayerInFront = FVector::DotProduct(PlayerFeet - GetActorLocation(), Up) <= 0.0;
+			const FVector ViewForward = Rotation.Vector();
+			const double PlayerDepthOffset = FVector::DotProduct(Player->GetSprite()->GetComponentLocation() - SpriteLocation, ViewForward);
+			SpriteLocation += ViewForward * (PlayerDepthOffset + (bPlayerInFront ? 2.0 : -2.0));
+		}
+	}
+	NPCSprite->SetWorldLocationAndRotation(SpriteLocation, SpriteRotation);
 }
 
 void AMapFacilityNPC::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	UpdateFacing();
 	AARPlayerCharacter* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+	UpdateFacing(Player);
 	const bool Show = IsValid(Player) && Player->GetInteractionComponent()
 		&& Player->GetInteractionComponent()->GetCurrentCandidate() == this
 		&& Player->GetUIManagerComponent() && !Player->GetUIManagerComponent()->IsScreenOpen();
@@ -175,7 +231,7 @@ FARRequestStatus AMapFacilityNPC::Interact_Implementation(AARPlayerCharacter* In
 			View.Key = FName(*Item.InstanceId.ToString());
 			View.Icon = Item.Definition->Icon.LoadSynchronous();
 			View.Name = Item.Definition->DisplayName;
-			View.Description = Item.Definition->DetailedDescription;
+			View.Description = Item.Definition->GetCombinedDescription();
 			FString Skills;
 			for (const FARSkillDefinition& Skill : Item.Definition->SkillDefinitions)
 			{
