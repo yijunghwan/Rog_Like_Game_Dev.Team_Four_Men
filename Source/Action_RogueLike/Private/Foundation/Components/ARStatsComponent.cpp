@@ -4,6 +4,7 @@
 #include "Engine/World.h"
 #include "Foundation/Core/ARLogChannels.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Components/ARHealthComponent.h"
 
 UARStatsComponent::FScopedNotifications::FScopedNotifications(UARStatsComponent* InStats) : Stats(InStats)
 {
@@ -45,7 +46,12 @@ void UARStatsComponent::FlushNotifications()
 		const FPendingNotification Notification = MoveTemp(PendingNotifications[0]);
 		PendingNotifications.RemoveAt(0);
 		++Delivered;
-		if (Notification.bSource)
+		if (Notification.Kind == FPendingNotification::EKind::MaxHealthRecovery)
+		{
+			if (auto* Health = GetOwner() ? GetOwner()->FindComponentByClass<UARHealthComponent>() : nullptr)
+				Health->RestoreHealthWithCause(Notification.RecoveryAmount, Notification.Source, EARHealthRestoreCause::MaxHealthIncrease);
+		}
+		else if (Notification.Kind == FPendingNotification::EKind::Source)
 		{
 			const FARStatModifierQueryResult Query = GetModifiersBySource(Notification.Source.Category, Notification.Source.SourceId);
 			OnStatModifiersChanged.Broadcast(GetOwner(), Notification.Source.SourceId, Notification.Source.DisplayName,
@@ -136,7 +142,7 @@ void UARStatsComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	for (const EARStatType StatType : DirtyStats) RecalculateStat(StatType);
 }
 
-FARStatModifierHandle UARStatsComponent::AddStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess)
+FARStatModifierHandle UARStatsComponent::AddStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess, bool bDirectApplication)
 {
 	bSuccess = false;
 	FARStatModifierHandle Handle;
@@ -208,6 +214,7 @@ FARStatModifierHandle UARStatsComponent::AddStatModifier(const FARStatModifierSp
 	const float EffectiveDuration = Spec.bAffectedByTenacity && Spec.Duration > 0.0f
 		? Spec.Duration * (1.0f - FMath::Clamp(GetFinalStat(EARStatType::Tenacity), 0.0f, 100.0f) / 100.0f)
 		: Spec.Duration;
+	const float OldMaximum = GetFinalStat(EARStatType::MaxHealth);
 	Handle.Id = FGuid::NewGuid();
 	FARActiveStatModifier& NewModifier = ActiveModifiers.AddDefaulted_GetRef();
 	NewModifier.Handle = Handle;
@@ -218,9 +225,24 @@ FARStatModifierHandle UARStatsComponent::AddStatModifier(const FARStatModifierSp
 		: (EffectiveDuration < 0.0f ? -1.0 : NewModifier.AppliedAt + EffectiveDuration);
 
 	if (!SafeSpec.bStackOnly) RecalculateStat(SafeSpec.StatType);
+	if (SafeSpec.bRecoverMaxHealthIncrease && !SafeSpec.bStackOnly
+		&& SafeSpec.StatType == EARStatType::MaxHealth && (bDirectApplication || NewModifier.ExpireAt >= 0.0))
+	{
+		QueueMaxHealthRecovery(GetFinalStat(EARStatType::MaxHealth) - OldMaximum, SafeSpec.Source);
+	}
 	BroadcastSourceChange(SafeSpec.Source);
 	bSuccess = true;
 	return Handle;
+}
+
+void UARStatsComponent::QueueMaxHealthRecovery(float Amount, const FARSourceInfo& Source)
+{
+	if (!FMath::IsFinite(Amount) || Amount <= 0.0f || !CanMutate()) return;
+	const FScopedNotifications Notifications(this);
+	FPendingNotification& Notification = PendingNotifications.AddDefaulted_GetRef();
+	Notification.Kind = FPendingNotification::EKind::MaxHealthRecovery;
+	Notification.RecoveryAmount = Amount;
+	Notification.Source = Source;
 }
 
 bool UARStatsComponent::RemoveStatModifier(FARStatModifierHandle Handle)
@@ -571,7 +593,7 @@ void UARStatsComponent::RecalculateStat(EARStatType StatType)
 	CachedFinalStats.FindOrAdd(StatType) = NewValue;
 	if (!FMath::IsNearlyEqual(OldValue, NewValue))
 	{
-		if (!PendingNotifications.ContainsByPredicate([StatType](const FPendingNotification& N) { return !N.bSource && N.StatType == StatType; }))
+		if (!PendingNotifications.ContainsByPredicate([StatType](const FPendingNotification& N) { return N.Kind == FPendingNotification::EKind::Stat && N.StatType == StatType; }))
 		{
 			FPendingNotification& Notification = PendingNotifications.AddDefaulted_GetRef();
 			Notification.StatType = StatType;
@@ -580,7 +602,17 @@ void UARStatsComponent::RecalculateStat(EARStatType StatType)
 	}
 }
 
-float UARStatsComponent::CalculateGeneralStat(EARStatType StatType, FARStatBreakdown* OutBreakdown) const
+float UARStatsComponent::GetItemAcquisitionHealthRecovery(float PreviousMaximum, TConstArrayView<FARStatModifierHandle> RecoveryModifiers) const
+{
+	const float Maximum = GetFinalStat(EARStatType::MaxHealth);
+	if (RecoveryModifiers.IsEmpty() || Maximum <= PreviousMaximum) return 0.0f;
+	const float MaximumWithoutCheckedModifiers = ApplySafetyRules(EARStatType::MaxHealth,
+		CalculateGeneralStat(EARStatType::MaxHealth, nullptr, RecoveryModifiers));
+	return FMath::Clamp(Maximum - MaximumWithoutCheckedModifiers, 0.0f, Maximum - PreviousMaximum);
+}
+
+float UARStatsComponent::CalculateGeneralStat(EARStatType StatType, FARStatBreakdown* OutBreakdown,
+	TConstArrayView<FARStatModifierHandle> ExcludedModifiers) const
 {
 	if (!IsStatSupported(StatType)) return 0.0f;
 	const float BaseValue = BaseStats.FindRef(StatType);
@@ -589,7 +621,7 @@ float UARStatsComponent::CalculateGeneralStat(EARStatType StatType, FARStatBreak
 	float MultiplicativeProduct = 1.0f;
 	for (const FARActiveStatModifier& Modifier : ActiveModifiers)
 	{
-		if (Modifier.Spec.bStackOnly || Modifier.Spec.StatType != StatType)
+		if (Modifier.Spec.bStackOnly || Modifier.Spec.StatType != StatType || ExcludedModifiers.Contains(Modifier.Handle))
 		{
 			continue;
 		}
@@ -624,6 +656,7 @@ float UARStatsComponent::ApplySafetyRules(EARStatType StatType, float Value) con
 	case EARStatType::MaxStamina:
 	case EARStatType::MaxMana:
 	case EARStatType::MaxGroggy:
+	case EARStatType::RecoveryPower:
 	case EARStatType::PhysicalDefense:
 	case EARStatType::FireDefense:
 	case EARStatType::MagicDefense:
@@ -654,10 +687,10 @@ float UARStatsComponent::ApplySafetyRules(EARStatType StatType, float Value) con
 void UARStatsComponent::BroadcastSourceChange(const FARSourceInfo& Source)
 {
 	if (!PendingNotifications.ContainsByPredicate([&Source](const FPendingNotification& N)
-		{ return N.bSource && N.Source.Category == Source.Category && N.Source.SourceId == Source.SourceId; }))
+		{ return N.Kind == FPendingNotification::EKind::Source && N.Source.Category == Source.Category && N.Source.SourceId == Source.SourceId; }))
 	{
 		FPendingNotification& Notification = PendingNotifications.AddDefaulted_GetRef();
-		Notification.bSource = true;
+		Notification.Kind = FPendingNotification::EKind::Source;
 		Notification.Source = Source;
 	}
 }

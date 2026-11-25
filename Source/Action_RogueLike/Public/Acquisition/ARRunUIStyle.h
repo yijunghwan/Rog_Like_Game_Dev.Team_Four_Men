@@ -37,6 +37,25 @@ struct ACTION_ROGUELIKE_API FARRunCursorStyle
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="클릭 연출 시간 (초)",ClampMin="0.05",ClampMax="0.5",EditCondition="bAnimateClicks",ToolTip="게임 일시정지와 무관한 화면 시간입니다. 실제 클릭 입력이나 클릭 위치는 변경하지 않습니다.")) float ClickDuration=.18f;
 };
 
+UENUM(BlueprintType)
+enum class EARRunMapLegendSwatch : uint8
+{
+	Image UMETA(DisplayName="이미지"),
+	CurrentRoom UMETA(DisplayName="현재 방 칸"),
+	RoomWithImage UMETA(DisplayName="방 칸 + 이미지")
+};
+
+/** One row of the full-map legend. Display only; the map drawing itself is edited separately. */
+USTRUCT(BlueprintType)
+struct ACTION_ROGUELIKE_API FARRunMapLegendEntry
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="견본 모양",ToolTip="이미지: 그림만. 현재 방 칸: 지도의 현재 방과 같은 칸. 방 칸 + 이미지: 지도의 방 칸 안에 그림.")) EARRunMapLegendSwatch Swatch=EARRunMapLegendSwatch::RoomWithImage;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="이미지",ToolTip="아무 텍스처나 쓸 수 있습니다. 보통 T_map_*.")) TObjectPtr<UTexture2D> Icon;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="이름",ToolTip="범례 줄 글자이자 설명창 제목입니다.")) FText Name;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="설명",MultiLine="true",ToolTip="마우스를 올리면 보이는 설명입니다. 색·아이콘 문법을 쓸 수 있습니다. 비우면 이름만 보입니다.")) FText Description;
+};
+
 UCLASS(BlueprintType, meta=(DisplayName="런 UI 공통 스타일"))
 class ACTION_ROGUELIKE_API UARRunUIStyle : public UDataAsset
 {
@@ -50,6 +69,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="도트 글꼴")) TObjectPtr<UFont> Font;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="작은 표시 글꼴")) TObjectPtr<UFont> SmallFont;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="제목 글꼴")) TObjectPtr<UFont> HeadingFont;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="시설 대화 글꼴")) TObjectPtr<UFont> FacilityDialogueFont;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="본문 크기", ClampMin="8",ClampMax="14")) int32 BodySize=9;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="제목 크기", ClampMin="10",ClampMax="18")) int32 TitleSize=14;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="글꼴", meta=(DisplayName="항목과 이름 크기",ClampMin="9",ClampMax="14")) int32 NameSize=11;
@@ -78,6 +98,7 @@ public:
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="커서",meta=(DisplayName="맞춤 도트 커서 사용")) bool bUsePixelCursors=false;
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="커서",meta=(DisplayName="전투·이동 커서")) FARRunCursorStyle AimCursor;
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="커서",meta=(DisplayName="인벤토리·NPC·보상 커서")) FARRunCursorStyle MenuCursor;
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="지도 범례",meta=(DisplayName="지도 범례",ToolTip="M 전체 지도의 범례입니다. 순서대로 표시하며 추가·삭제·순서 변경할 수 있습니다. 비우면 범례 판을 숨깁니다.")) TArray<FARRunMapLegendEntry> MapLegend;
 	FSlateBrush Brush(FName Key, bool bSlice=false) const;
 	FSlateFontInfo TextFont(int32 Size=0) const;
 };

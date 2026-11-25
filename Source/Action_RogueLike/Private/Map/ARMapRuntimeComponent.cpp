@@ -14,6 +14,9 @@ UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coor
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARMovementControlComponent.h"
+#include "Foundation/Components/ARHealthComponent.h"
+#include "Foundation/Components/ARManaComponent.h"
+#include "Foundation/Components/ARStaminaComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Components/ARCameraFollowComponent.h"
 #include "Camera/ARCameraBoundsComponent.h"
@@ -316,8 +319,30 @@ void UARMapRuntimeComponent::NotifyCleared(const FARMapContext& C)
 		FARMapRandom Random(FARMapRandom::Mix(uint64(MasterSeed) ^ uint64(FloorNumber) ^ uint64(uint32(C.RoomKey.Coord.X))*0xD1B54A32D192ED03ULL ^ uint64(uint32(C.RoomKey.Coord.Y))));
 		R->bRewardSelected = Random.Unit() < R->Definition->ClearReward.SpawnChance;
 	}
+	auto* Definition = R->Definition.Get();
 	FARMapFailure F; if (!CurrentHost->SpawnClearReward(*R,F)) UE_LOG(LogTemp,Warning,TEXT("Map reward: %s"),*F.Message.ToString());
-	OnRoomCleared.Broadcast(C,R->Definition);
+	if (!IsCurrent(C)) return;
+	auto* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	if (Definition->bUseCombat && IsValid(Player) && !Player->IsActorBeingDestroyed() && !Player->GetHealthComponent()->IsDead())
+	{
+		const auto* Stats = Player->GetStatsComponent();
+		const bool bFillMana = Stats->GetFinalStat(EARStatType::ManaRecoveryPerSecond) >= 1.0f;
+		const bool bFillStamina = Stats->GetFinalStat(EARStatType::StaminaRecoveryPerSecond) >= 1.0f;
+		FARSourceInfo Source;
+		Source.SourceId = TEXT("CombatRoomClear");
+		if (bFillMana)
+		{
+			auto* Mana = Player->GetManaComponent();
+			Mana->Restore(Mana->GetMax() - Mana->GetCurrent(), Source);
+		}
+		if (bFillStamina && IsCurrent(C) && IsValid(Player) && !Player->IsActorBeingDestroyed()
+			&& !Player->GetHealthComponent()->IsDead())
+		{
+			auto* Stamina = Player->GetStaminaComponent();
+			Stamina->Restore(Stamina->GetMax() - Stamina->GetCurrent(), Source);
+		}
+	}
+	if (IsCurrent(C)) OnRoomCleared.Broadcast(C, Definition);
 }
 FARMapRequestResult UARMapRuntimeComponent::RequestSafeReturn(FGuid RoomId)
 {

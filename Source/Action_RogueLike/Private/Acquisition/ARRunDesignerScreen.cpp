@@ -49,6 +49,7 @@ void UARRunUIWidget::RefreshDesigner()
 {
  using namespace ARRunDesigner;
  bDirty=false;if(!Connection||!Connection->Player())return;
+ if(bMap){RefreshDesignerMap();return;}
  if(Facility&&!bInventory&&RefreshFacilityValues()){PrepareLayout();return;}
  const FName Page=bInventory?FName(TEXT("inventory")):Facility?FName(TEXT("facility")):FName(TEXT("reward"));
  auto* Host=Cast<UPanelWidget>(GetWidgetFromName(TEXT("DesignerPageHost")));if(!Host)return;
@@ -92,7 +93,7 @@ void UARRunUIWidget::RefreshDesignerFacility()
   DesignerBind(Removal,TEXT("RemovalConfirm"),EARRunUIAction::FacilityConfirmPassive);
   auto* List=Cast<UPanelWidget>(Find(Removal,TEXT("PassiveList")));
   for(const auto& I:Items)if(I.Kind==EARLoadoutItemKind::PassiveRelic&&I.Definition)
-  {auto* Cell=DesignerPart(TEXT("removal.item"),List);Image(Cell,TEXT("Icon"),I.Definition->Icon.LoadSynchronous());ARRunDesigner::Text(Cell,TEXT("Name"),I.Definition->DisplayName);DesignerBind(Cell,TEXT("Action"),EARRunUIAction::FacilitySelectPassive,I.InstanceId);Keep(Key(TEXT("PassiveButton_"),I.InstanceId),Find(Cell,TEXT("Action")));UARRunTooltip::Attach(Find(Cell,TEXT("Action")),Style,I.Definition->DetailedDescription);}
+  {auto* Cell=DesignerPart(TEXT("removal.item"),List);Image(Cell,TEXT("Icon"),I.Definition->Icon.LoadSynchronous());ARRunDesigner::Text(Cell,TEXT("Name"),I.Definition->DisplayName);DesignerBind(Cell,TEXT("Action"),EARRunUIAction::FacilitySelectPassive,I.InstanceId);Keep(Key(TEXT("PassiveButton_"),I.InstanceId),Find(Cell,TEXT("Action")));UARRunTooltip::Attach(Find(Cell,TEXT("Action")),Style,I.Definition->GetCombinedDescription());}
   return;
  }
  if(Shop)
@@ -114,7 +115,7 @@ void UARRunUIWidget::RefreshDesignerFacility()
  else if(Evolution)
  {
   const auto Preview=L->GetWeaponEvolutionPreview();const auto* W=Items.FindByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::Weapon;});UARItemDefinition* Next=Preview.Candidates.IsEmpty()?nullptr:Preview.Candidates[0].LoadSynchronous();
-  auto Card=[&](const TCHAR* Prefix,const UARItemDefinition* D){const FString K(Prefix);ARRunDesigner::Text(DesignerPage,FName(*(K+TEXT("Name"))),D?D->DisplayName:Txt(TEXT("없음")));Image(DesignerPage,FName(*(K+TEXT("Icon"))),D?D->Icon.LoadSynchronous():nullptr);Copy(DesignerPage,FName(*(K+TEXT("Copy"))),Style,D?(D->DetailedDescription.IsEmpty()?D->ShortDescription:D->DetailedDescription):FText::GetEmpty(),P);};Card(TEXT("Current"),W?W->Definition.Get():nullptr);Card(TEXT("Next"),Next);
+  auto Card=[&](const TCHAR* Prefix,const UARItemDefinition* D){const FString K(Prefix);ARRunDesigner::Text(DesignerPage,FName(*(K+TEXT("Name"))),D?D->DisplayName:Txt(TEXT("없음")));Image(DesignerPage,FName(*(K+TEXT("Icon"))),D?D->Icon.LoadSynchronous():nullptr);Copy(DesignerPage,FName(*(K+TEXT("Copy"))),Style,D?(D->GetCombinedDescription().IsEmpty()?D->ShortDescription:D->GetCombinedDescription()):FText::GetEmpty(),P);};Card(TEXT("Current"),W?W->Definition.Get():nullptr);Card(TEXT("Next"),Next);
   Show(DesignerPage,TEXT("EvolutionChoicesScroll"),Preview.Candidates.Num()>1);
   if(Preview.Candidates.Num()>1){Show(DesignerPage,TEXT("Evolve"),false);auto* List=Cast<UPanelWidget>(Find(DesignerPage,TEXT("EvolutionChoices")));for(const auto& C:Preview.Candidates)if(auto* D=C.LoadSynchronous()){auto Id=FGuid::NewGuid();FacilityCandidates.Add(Id,D);auto* Cell=DesignerPart(TEXT("action.row"),List);ARRunDesigner::Text(Cell,TEXT("Label"),D->DisplayName);DesignerBind(Cell,TEXT("Action"),EARRunUIAction::FacilityEvolve,Id,0,!S.bUsed);Keep(Key(TEXT("Evolve_"),Id),Find(Cell,TEXT("Action")));}}
   else{auto Id=FGuid::NewGuid();if(Next)FacilityCandidates.Add(Id,Next);KeepNamed(TEXT("Evolve"),TEXT("Evolve"));DesignerBind(DesignerPage,TEXT("Evolve"),EARRunUIAction::FacilityEvolve,Id,0,!S.bUsed&&Next);if(!Next)ARRunDesigner::Text(DesignerPage,TEXT("EvolveLabel"),Txt(TEXT("진화할 무기가 없습니다")));}
@@ -122,6 +123,16 @@ void UARRunUIWidget::RefreshDesignerFacility()
  else{DesignerBind(DesignerPage,TEXT("Heal"),EARRunUIAction::FacilityHeal);DesignerBind(DesignerPage,TEXT("Remove"),EARRunUIAction::FacilityRemove);DesignerBind(DesignerPage,TEXT("Gift"),EARRunUIAction::FacilityGift);}
 }
 
+void UARRunUIWidget::SetTabSelected(UButton* Button,bool bSelected)
+{
+ // Selected tabs swap only the normal/hover brush to button.selected; the saved Designer style is restored otherwise.
+ if(!Button||!Style)return;
+ const FButtonStyle* Original=TabOriginalStyles.Find(Button);
+ if(!Original)Original=&TabOriginalStyles.Add(Button,Button->GetStyle());
+ FButtonStyle Look=*Original;
+ if(bSelected){const FSlateBrush Selected=Style->Brush(TEXT("button.selected"),true);Look.SetNormal(Selected);Look.SetHovered(Selected);}
+ Button->SetStyle(Look);
+}
 UUserWidget* UARRunUIWidget::InventoryPart(FName CacheKey,FName PartKey)
 {
  if(auto* Existing=InventoryParts.FindRef(CacheKey).Get())return Existing;
@@ -172,11 +183,37 @@ void UARRunUIWidget::RefreshDesignerInventory()
  else if(SelectedItem.IsValid()&&L->GetLoadoutItemDisplayData(SelectedItem,Detail))
  {
   auto* V=LeftPart(TEXT("item.detail"),TEXT("inventory.item.detail"));ARRunDesigner::Text(V,TEXT("Name"),Detail.DisplayName);Image(V,TEXT("Icon"),Detail.Icon.LoadSynchronous());ARRunDesigner::Text(V,TEXT("Kind"),Txt(Detail.Kind==EARLoadoutItemKind::Weapon?TEXT("장착 무기"):Detail.Kind==EARLoadoutItemKind::ActiveRelic?TEXT("액티브 유물"):TEXT("패시브 유물")));
-  FString Description=(Detail.DetailedDescription.IsEmpty()?Detail.ShortDescription:Detail.DetailedDescription).ToString();
-  if(Detail.ProvidedStats.Num())Description+=TEXT("\n\n<강조>제공 스탯</>");
-  for(const auto& S:Detail.ProvidedStats){FString Line=S.DisplayText.ToString();if(const auto* Name=Style->StatNames.Find(S.StatType))Line=Line.Replace(*S.StatName.ToString(),*Name->ToString());Description+=TEXT("\n")+Line;}
-  for(const auto& S:Detail.Skills)Description+=TEXT("\n\n<강조>")+S.SkillDisplayName.ToString()+TEXT("</>\n")+S.SkillDescription.ToString();
-  const FText Body=Txt(Description);if(const auto* Old=InventoryTexts.Find(TEXT("item.copy"));!Old||!Old->EqualTo(Body)){Copy(V,TEXT("Copy"),Style,Body,P);InventoryTexts.Add(TEXT("item.copy"),Body);if(auto* Scroll=Cast<UScrollBox>(Find(V,TEXT("DetailScroll"))))Scroll->ScrollToStart();}
+  // Provided stats go to the first <제공스탯/> tag (detailed, then passive); without a tag, at the end of the info tab.
+  FString StatsBlock;
+  if(Detail.ProvidedStats.Num())
+  {
+   StatsBlock=TEXT("<강조>제공 스탯</>");
+   for(const auto& S:Detail.ProvidedStats){FString Line=S.DisplayText.ToString();if(const auto* Name=Style->StatNames.Find(S.StatType))Line=Line.Replace(*S.StatName.ToString(),*Name->ToString());StatsBlock+=TEXT("\n")+Line;}
+  }
+  const TCHAR* Tag=UARItemDefinition::ProvidedStatsTag();
+  FString InfoText=(Detail.DetailedDescription.IsEmpty()?Detail.ShortDescription:Detail.DetailedDescription).ToString(),PassiveText=Detail.PassiveDescription.ToString();
+  const bool bInfoTag=InfoText.Contains(Tag),bPassiveTag=!bInfoTag&&PassiveText.Contains(Tag);
+  auto PlaceStats=[&](FString& Text,bool bHere)
+  {
+   if(bHere){const int32 At=Text.Find(Tag);Text=Text.Left(At)+StatsBlock+Text.Mid(At+FCString::Strlen(Tag));}
+   Text=UARItemDefinition::RemoveProvidedStatsTag(Text);
+  };
+  PlaceStats(InfoText,bInfoTag);PlaceStats(PassiveText,bPassiveTag);
+  if(!bInfoTag&&!bPassiveTag&&!StatsBlock.IsEmpty())InfoText+=(InfoText.IsEmpty()?TEXT(""):TEXT("\n\n"))+StatsBlock;
+  FString EffectText;
+  for(const auto& S:Detail.Skills){if(!EffectText.IsEmpty())EffectText+=TEXT("\n\n");EffectText+=TEXT("<강조>")+S.SkillDisplayName.ToString()+TEXT("</>\n")+S.SkillDescription.ToString();}
+  if(!PassiveText.IsEmpty())EffectText+=(EffectText.IsEmpty()?TEXT(""):TEXT("\n\n"))+PassiveText;
+  const bool bHasEffect=Detail.Skills.Num()>0||!Detail.PassiveDescription.IsEmpty();
+  const bool bTabs=Find(V,TEXT("EffectTab"))!=nullptr;
+  if(!bHasEffect)SelectedItemTab=0;
+  DesignerBind(V,TEXT("InfoTab"),EARRunUIAction::SelectItemTab,{},0);DesignerBind(V,TEXT("EffectTab"),EARRunUIAction::SelectItemTab,{},1,bHasEffect);
+  SetTabSelected(Cast<UButton>(Find(V,TEXT("InfoTab"))),SelectedItemTab==0);SetTabSelected(Cast<UButton>(Find(V,TEXT("EffectTab"))),bHasEffect&&SelectedItemTab==1);
+  // Older saved item-detail views without the two tabs keep showing everything in one body.
+  const FString Description=!bTabs?(EffectText.IsEmpty()?InfoText:InfoText+TEXT("\n\n")+EffectText):SelectedItemTab==1?EffectText:InfoText;
+  const FText Body=Txt(Description);const FText Key=Txt(FString::FromInt(SelectedItemTab)+SelectedItem.ToString());
+  const bool bNewView=!InventoryTexts.Contains(TEXT("item.view"))||!InventoryTexts[TEXT("item.view")].EqualTo(Key);
+  if(const auto* Old=InventoryTexts.Find(TEXT("item.copy"));bNewView||!Old||!Old->EqualTo(Body)){Copy(V,TEXT("Copy"),Style,Body,P);InventoryTexts.Add(TEXT("item.copy"),Body);if(bNewView)if(auto* Scroll=Cast<UScrollBox>(Find(V,TEXT("DetailScroll"))))Scroll->ScrollToStart();}
+  InventoryTexts.Add(TEXT("item.view"),Key);
   Show(V,TEXT("Discard"),Detail.Kind==EARLoadoutItemKind::ActiveRelic);DesignerBind(V,TEXT("Discard"),EARRunUIAction::ConfirmDiscard,SelectedItem);
  }
  else
@@ -188,7 +225,7 @@ void UARRunUIWidget::RefreshDesignerInventory()
   if(Grouped)
   {
    const auto& Groups=ARRunStatGroups::Details();
-   DesignerBind(V,TEXT("PrimaryTab"),EARRunUIAction::SelectStatGroup,{},-1);DesignerBind(V,TEXT("AdditionalTab"),EARRunUIAction::SelectStatGroup,{},-2);DesignerBind(V,TEXT("GroupBack"),EARRunUIAction::SelectStatGroup,{},-2);
+   DesignerBind(V,TEXT("PrimaryTab"),EARRunUIAction::SelectStatGroup,{},-1);DesignerBind(V,TEXT("AdditionalTab"),EARRunUIAction::SelectStatGroup,{},-2);SetTabSelected(Cast<UButton>(Find(V,TEXT("PrimaryTab"))),Primary);SetTabSelected(Cast<UButton>(Find(V,TEXT("AdditionalTab"))),!Primary);DesignerBind(V,TEXT("GroupBack"),EARRunUIAction::SelectStatGroup,{},-2);
    Show(V,TEXT("PrimaryScroll"),Primary);Show(V,TEXT("StatGroups"),SelectedStatGroup==-2);Show(V,TEXT("AdditionalScroll"),SelectedStatGroup>=0);Show(V,TEXT("GroupHeading"),SelectedStatGroup>=0);Show(V,TEXT("GroupBack"),SelectedStatGroup>=0);
    ARRunDesigner::Text(V,TEXT("Heading"),Txt(Primary?TEXT("주요 능력치 · 12"):TEXT("세부 능력치 · 항목 선택")));
    if(SelectedStatGroup==-2)

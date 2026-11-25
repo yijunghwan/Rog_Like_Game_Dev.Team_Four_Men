@@ -54,7 +54,15 @@ void UARRunUIWidget::SetFacilityText(FName Key,const FText& Value)
 	auto* Widget=FacilityValues.FindRef(Key).Get(); if (!Widget) return;
 	if (const auto* Previous=FacilityTexts.Find(Key); Previous && Previous->EqualTo(Value)) return;
 	FacilityTexts.Add(Key,Value);
-	if (auto* RichText=Cast<UARRunRichText>(Widget)) RichText->Configure(Style,Value,0,Connection->Player());
+	if (auto* RichText=Cast<UARRunRichText>(Widget))
+	{
+		RichText->Configure(Style,Value,0,Connection->Player());
+		if (Key==TEXT("Dialogue"))
+		{
+			if (Message.IsEmpty()) StartFacilityReveal(RichText);
+			else if (FacilityRevealText.Get()==RichText) FacilityRevealText.Reset();
+		}
+	}
 	else
 	{
 		auto* Label=Cast<UTextBlock>(Widget);
@@ -147,7 +155,7 @@ bool UARRunUIWidget::RefreshFacilityValues()
 		for (const auto* Key:{TEXT("OfferIcon"),TEXT("OfferTitle"),TEXT("OfferType"),TEXT("OfferScroll"),TEXT("Buy")}) Visible(FacilityValues.FindRef(Key).Get(),Offer && Group);
 		if (Offer && Group)
 		{
-			const FText Copy=Offer->Reward.Relic?Offer->Reward.Relic->DetailedDescription:Group->Description;
+			const FText Copy=Offer->Reward.Relic?Offer->Reward.Relic->GetCombinedDescription():Group->Description;
 			const auto* OldCopy=FacilityTexts.Find(TEXT("OfferCopy"));
 			if (!OldCopy || !OldCopy->EqualTo(Copy)) if (auto* Scroll=Cast<UScrollBox>(FacilityValues.FindRef(TEXT("OfferScroll")).Get())) Scroll->ScrollToStart();
 			SetFacilityImage(TEXT("OfferIcon"),Offer->Reward.Relic?Offer->Reward.Relic->Icon.LoadSynchronous():Group->Icon.LoadSynchronous());
@@ -176,9 +184,9 @@ bool UARRunUIWidget::RefreshFacilityValues()
 		const auto HUD=Player->GetUIManagerComponent()->GetHUDSnapshot();
 		const FText Values[]={FText::FromString(FString::Printf(TEXT("체력 %.0f/%.0f"),HUD.Health.Current,HUD.Health.Maximum)),FText::FromString(FString::Printf(TEXT("마나 %.0f/%.0f"),HUD.Mana.Current,HUD.Mana.Maximum)),FText::FromString(FString::Printf(TEXT("ST %.0f/%.0f"),HUD.Stamina.Current,HUD.Stamina.Maximum))};
 		for (int32 I=0;I<3;++I) SetFacilityText(FName(*FString::Printf(TEXT("Resource%d"),I)),Values[I]);
-		const float Healed=Settings.HealMode==EARHealthRestoreMode::Fixed?Settings.HealAmount:Settings.HealMode==EARHealthRestoreMode::MaximumPercent?HUD.Health.Maximum*Settings.HealAmount/100.f:(HUD.Health.Maximum-HUD.Health.Current)*Settings.HealAmount/100.f;
+		const float Healed=Facility->GetExpectedHealthRecovery();
 		const FString Formula=Settings.HealMode==EARHealthRestoreMode::Fixed?TEXT("고정 체력 회복"):Settings.HealMode==EARHealthRestoreMode::MaximumPercent?FString::Printf(TEXT("최대 체력의 %.0f%%"),Settings.HealAmount):FString::Printf(TEXT("잃은 체력의 %.0f%%"),Settings.HealAmount);
-		SetFacilityText(TEXT("HealCopy"),FText::FromString(FString::Printf(TEXT("체력 %.0f 회복\n%s\n마나·스태미나 완충"),FMath::Max(0.f,FMath::Min(Healed,HUD.Health.Maximum-HUD.Health.Current)),*Formula)));
+		SetFacilityText(TEXT("HealCopy"),FText::FromString(FString::Printf(TEXT("체력 %.0f 회복\n%s\n마나·스태미나 완충"),Healed,*Formula)));
 		SetFacilityAction(TEXT("Heal"),FText::FromString(Record.bUsed?TEXT("성소 이용 완료"):!Facility->NeedsHealing()?TEXT("회복이 필요하지 않습니다"):FString::Printf(TEXT("회복 · %d 골드"),Settings.HealPrice)),!Record.bUsed && Facility->NeedsHealing());
 		SetFacilityAction(TEXT("Remove"),FText::FromString(Record.bUsed?TEXT("성소 이용 완료"):Player->GetLoadoutComponent()->GetPassiveRelicCount()==0?TEXT("제거할 유물이 없습니다"):FString::Printf(TEXT("대상 선택 · %d 골드"),Settings.RemovalPrice)),!Record.bUsed && Player->GetLoadoutComponent()->GetPassiveRelicCount()>0);
 		Visible(FacilityValues.FindRef(TEXT("Gift")).Get(),Facility->CanGift());

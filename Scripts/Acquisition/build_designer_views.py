@@ -113,8 +113,8 @@ resources=[flat_frame('ResourceBackdrop',[8,8,124,58])]
 for i,(name,title) in enumerate([('Health','체력'),('Mana','마나'),('Stamina','ST')]):
     y=12+18*i
     layers=[]
-    if i==0:layers.append(bar('ShieldBar',brush='bar.fill.shield'))
     layers.append(bar(name+'Bar',brush='bar.fill.'+name.lower()))
+    if i==0:layers.append(bar('ShieldBar',brush='bar.fill.shield'))
     resources += [label(name+'Label',title,[12,y+1,24,13]),image('',[38,y,90,14],color_srgb=[123,119,94,1]),image('',[39,y+1,88,12],color=[.015,.023,.032,.94]),node('Overlay',rect=[39,y+1,88,12],children=layers),label(name+'Value','100/100',[40,y+1,86,12],align='center')]
 resources.append(label('ShieldValue','',[103,13,23,12],align='right'))
 bottom=node('VerticalBox','BottomStack',[8,-8,0,0],anchors=[0,1,0,1],auto_size=True,pivot=[0,1],children=[node('VerticalBox','WeaponStateHost',slot_padding=[4,0,0,8],slot_align='left'),plate('WeaponBackdrop',node('VerticalBox',children=[node('HorizontalBox','CountersRow',children=[node('HorizontalBox','StateCounters'),node('HorizontalBox','ResourceSkillStrip')],slot_padding=[0,0,0,12]),wrap('SkillStrip',width=116,gap=(2,0))]),slot_align='left')])

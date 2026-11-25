@@ -23,7 +23,8 @@ public:
 	virtual UWorld* GetWorld() const override;
 
 	void InitializeInstance(AARPlayerCharacter* InOwner, const UARItemDefinition* InDefinition);
-	bool RegisterItem();
+	bool RegisterItem(TArray<FARStatModifierHandle>* OutRecoveryModifiers = nullptr);
+	friend class UARLoadoutComponent;
 	void UnregisterItem(EARItemRemovalReason Reason);
 
 	/** Once per player and DA, before On Item Registered. Cleared only by the explicit history reset.

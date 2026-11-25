@@ -90,6 +90,10 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
 	UARLoadoutItemInstance* CommitLoadoutAcquisition(FARAcquisitionToken Token, FARRequestStatus& Status);
+	/** Outer transactions deliver the returned recovery only after their own commit. */
+	UARLoadoutItemInstance* CommitLoadoutAcquisitionDeferred(FARAcquisitionToken Token, FARRequestStatus& Status,
+		float& OutMaxHealthRecovery);
+	void CompleteItemAcquisitionRecovery(const UARLoadoutItemInstance* Instance, float Amount);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
 	bool CancelLoadoutAcquisition(FARAcquisitionToken Token);
@@ -199,7 +203,8 @@ private:
 	bool ValidateDefinition(const UARItemDefinition* Definition, FARRequestStatus& Status) const;
 	bool CheckRelicCapacity(const UARItemDefinition* Definition, FARRequestStatus& Status) const;
 	bool ValidateEvolutionCandidate(const UARItemDefinition* Current, const UARItemDefinition* Candidate, FARRequestStatus& Status) const;
-	UARLoadoutItemInstance* CreateAndRegisterInstance(const UARItemDefinition* Definition, FARRequestStatus& Status);
+	UARLoadoutItemInstance* CreateAndRegisterInstance(const UARItemDefinition* Definition, FARRequestStatus& Status,
+		TArray<FARStatModifierHandle>& OutRecoveryModifiers);
 	void UnregisterAndReleaseInstance(UARLoadoutItemInstance* Instance, EARItemRemovalReason Reason);
 	void RegisterSkills(UARLoadoutItemInstance* Instance);
 	void UnregisterSkills(UARLoadoutItemInstance* Instance);

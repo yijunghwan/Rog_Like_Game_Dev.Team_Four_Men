@@ -33,6 +33,7 @@ def selected(host,di,theme,skin,frame,label):
  h.ck(tile.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION and art.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION,'New door visuals cannot block '+label)
  if not theme:h.ck(not tile.is_visible() and not art.is_visible(),'Ordinary door unchanged '+label);return
  p=center(host,di);actual=art.get_world_location() if skin else tile.get_world_location()
+ h.ck(abs(actual.z-p.z-1.5)<.01,'Themed door slightly above the room wall plane '+label)
  if skin:
   physical=physical_side(host,di);fb=art.get_flipbook()
   h.ck(art.is_visible() and not tile.is_visible(),'Facility three-cell display '+label)

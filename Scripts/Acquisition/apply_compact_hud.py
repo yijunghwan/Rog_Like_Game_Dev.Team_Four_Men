@@ -28,7 +28,7 @@ def main():
     children=[i('CompactBackdrop',[0,54,212,94],brush='hud.feather')]
     for j,(name,title) in enumerate([('Health','HP'),('Mana','MP'),('Stamina','ST')]):
         y=12+18*j
-        bars=([b('ShieldBar',brush='bar.fill.shield')] if j==0 else [])+[b(name+'Bar',brush='bar.fill.'+name.lower())]
+        bars=[b(name+'Bar',brush='bar.fill.'+name.lower())]+([b('ShieldBar',brush='bar.fill.shield')] if j==0 else [])
         children += [i(name+'Backing',[9,y-2,88,15],color=[.008,.014,.021,.76]),l(name+'Label',title,[12,y,18,12],8),i(name+'Frame',[32,y,62,11],color=[.21,.21,.17,1]),i(name+'Track',[33,y+1,60,9],color=[.008,.014,.02,.94]),n('Overlay',name+'Layers',[33,y+1,60,9],children=bars),l(name+'Value','100/100',[33,y-1,60,12],8,align='center')]
     children += [l('ShieldValue','',[197,11,45,12],7),c('SkillStrip',[12,68,96,29]),c('ActiveSkillStrip',[12,105,96,29]),i('CompactDivider',[115,67,1,65],color=[.38,.40,.36,.55]),c('RunEffectIcons',[124,68,86,62]),n('VerticalBox','WeaponStateHost',[12,163,116,64]),n('HorizontalBox','CountersRow',[12,144,150,14],children=[n('HorizontalBox','StateCounters'),n('HorizontalBox','ResourceSkillStrip')]),c('BottomStack',[0,0,0,0],visibility='Collapsed')]
     # Keep the existing minimap recipe and asset references unchanged.

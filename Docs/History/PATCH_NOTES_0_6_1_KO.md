@@ -58,4 +58,4 @@ Shipping·패키징·다른 PC의 모든 DPI/장시간 플레이를 완료했다
 - 최종 통합·패키징, 사운드·옵션.
 - 엑스칼리버 직접 검격의 새 적중 이펙트는 보류했으며 이번 변경에 포함하지 않았다.
 
-세부 사항은 [현재 구현 기록](../Plans/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)과 [남은 작업](../Plans/POST_0_6_0_WORK_KO.md)을 따른다.
+세부 사항은 [현재 구현 기록](../Plans/YJH/ACQUISITION_NPC_UI_IMPLEMENTATION_STATUS_KO.md)과 [남은 작업](../Plans/YJH/POST_0_6_0_WORK_KO.md)을 따른다.

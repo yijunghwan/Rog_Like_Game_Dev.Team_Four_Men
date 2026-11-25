@@ -10,6 +10,12 @@ float UARResourceBlueprintLibrary::RestoreHealth(AActor* Target, float Amount, c
 	return Component ? Component->RestoreHealth(Amount, Source) : 0.0f;
 }
 
+float UARResourceBlueprintLibrary::RestoreFullHealth(AActor* Target, const FARSourceInfo& Source)
+{
+	UARHealthComponent* Component = Target ? Target->FindComponentByClass<UARHealthComponent>() : nullptr;
+	return Component ? Component->RestoreHealthWithCause(0.0f, Source, EARHealthRestoreCause::FullRestore) : 0.0f;
+}
+
 float UARResourceBlueprintLibrary::RestoreMana(AActor* Target, float Amount, const FARSourceInfo& Source)
 {
 	UARManaComponent* Component = Target ? Target->FindComponentByClass<UARManaComponent>() : nullptr;

@@ -620,7 +620,7 @@ void UARCombatSubsystem::ApplyAbsorption(const FARCombatDamageRequest& Request, 
 	if (WholeHealing > 0)
 	{
 		FARSourceInfo Source = Request.Source;
-		AttackerHealth->RestoreHealth(static_cast<float>(WholeHealing), Source);
+		AttackerHealth->RestoreHealthWithCause(static_cast<float>(WholeHealing), Source, EARHealthRestoreCause::Absorption);
 		Remainder -= WholeHealing;
 	}
 }

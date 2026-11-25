@@ -22,7 +22,7 @@ void UARLoadoutItemInstance::InitializeInstance(AARPlayerCharacter* InOwner, con
 	InstanceId = FGuid::NewGuid();
 }
 
-bool UARLoadoutItemInstance::RegisterItem()
+bool UARLoadoutItemInstance::RegisterItem(TArray<FARStatModifierHandle>* OutRecoveryModifiers)
 {
 	if (bRegistered || bUnregistering || !ItemOwner.IsValid() || ItemOwner->IsActorBeingDestroyed() || !Definition)
 	{
@@ -35,6 +35,7 @@ bool UARLoadoutItemInstance::RegisterItem()
 	{
 		FARStatModifierSpec Spec = DefaultSpec;
 		Spec.Duration = -1.0f;
+		Spec.bRecoverMaxHealthIncrease = false;
 		Spec.StackGroupHandle = FARStatModifierHandle();
 		if (const FARStatModifierHandle* Existing = DefaultGroups.Find(Spec.Source.SourceId))
 		{
@@ -48,6 +49,10 @@ bool UARLoadoutItemInstance::RegisterItem()
 			RemoveAllOwnItemModifiers();
 			bRegistered = false;
 			return false;
+		}
+		if (OutRecoveryModifiers && Spec.StatType == EARStatType::MaxHealth && !Spec.bStackOnly && Spec.bRecoverMaxHealthOnItemAcquisition)
+		{
+			OutRecoveryModifiers->Add(Handle);
 		}
 		if (!Spec.Source.SourceId.IsNone() && !DefaultGroups.Contains(Spec.Source.SourceId))
 		{

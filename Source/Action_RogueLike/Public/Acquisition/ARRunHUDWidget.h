@@ -10,6 +10,7 @@ class ACTION_ROGUELIKE_API UARRunHUDWidget : public UARResourceHUDWidget
 {
 	GENERATED_BODY()
 public:
+ virtual void ApplySnapshot(const FARPlayerHUDSnapshot& Snapshot) override;
  UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="미니맵 디자인",meta=(DisplayName="방 사이 표시 간격")) FVector2D MapGridSpacing=FVector2D(16,16);
  UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="미니맵 디자인",meta=(DisplayName="방 표시 크기")) FVector2D MapNodeSize=FVector2D(14,14);
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="화면 스타일", meta=(DisplayName="공통 스타일")) TObjectPtr<UARRunUIStyle> Style;
@@ -24,6 +25,8 @@ private:
  FString CompactComposition;
  TMap<FString,float> EffectDurationPeaks;
  void RefreshDesignerHUD();
+ bool IsSkillReadyForHUD(const FARRegisteredSkillUIData& Skill) const;
+ void RefreshResourceLayout(const FARPlayerHUDSnapshot& Data);
  UPROPERTY(Transient) TMap<FString,TObjectPtr<UUserWidget>> DesignerCells;
  TSet<FString> DesignerLiveCells;
  UUserWidget* DesignerCell(const FString& Id,FName Part,FName Host);

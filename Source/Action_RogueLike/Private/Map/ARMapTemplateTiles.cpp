@@ -5,10 +5,45 @@
 #include "PaperTileMapComponent.h"
 #include "GameFramework/Actor.h"
 
+#if WITH_EDITOR
+#include "Engine/Texture2D.h"
+#include "PaperTileSet.h"
+#include "TextureCompiler.h"
+
+namespace
+{
+void FinishFacilityTileTextures(UARMapRoomDefinition* Definition)
+{
+	if (!Definition || (Definition->RoomKind != EARMapRoomKind::Shop &&
+		Definition->RoomKind != EARMapRoomKind::Evolution && Definition->RoomKind != EARMapRoomKind::Shrine)) return;
+
+	const UPaperTileMap* Map = Definition->TemplateTileMap.LoadSynchronous();
+	if (!Map) return;
+
+	TArray<UTexture*> PendingTextures;
+	for (const UPaperTileLayer* Layer : Map->TileLayers)
+	{
+		if (!Layer) continue;
+		for (int32 Y = 0; Y < Map->MapHeight; ++Y) for (int32 X = 0; X < Map->MapWidth; ++X)
+		{
+			const UPaperTileSet* TileSet = Layer->GetCell(X,Y).TileSet;
+			UTexture2D* Texture = TileSet ? TileSet->GetTileSheetTexture() : nullptr;
+			if (Texture && Texture->IsCompiling()) PendingTextures.AddUnique(Texture);
+		}
+	}
+	// A Paper2D draw proxy can retain the sampler it saw on the placeholder resource.
+	if (!PendingTextures.IsEmpty()) FTextureCompilingManager::Get().FinishCompilation(PendingTextures);
+}
+}
+#endif
+
 bool UARMapTemplateTiles::EnsureRoomTileSource(AActor* Room,UARMapRoomDefinition* Definition,FARMapFailure& Failure)
 {
 	auto* Component = IsValid(Room) ? Room->FindComponentByClass<UPaperTileMapComponent>() : nullptr;
 	if (!Component) return true; // Other room types may not use Paper2D.
+#if WITH_EDITOR
+	FinishFacilityTileTextures(Definition);
+#endif
 	if (Component->TileMap && !Component->TileMap->TileLayers.IsEmpty()) return true;
 	auto* Source = Definition ? Definition->TemplateTileMap.LoadSynchronous() : nullptr;
 	if (!Source || Source->TileLayers.IsEmpty())

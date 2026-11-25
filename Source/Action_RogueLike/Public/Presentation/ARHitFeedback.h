@@ -1,0 +1,118 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Containers/Ticker.h"
+#include "Map/ARMapTypes.h"
+#include "Engine/DataAsset.h"
+#include "Blueprint/UserWidget.h"
+#include "Foundation/Components/ARHealthComponent.h"
+#include "ARHitFeedback.generated.h"
+
+class UPaperSprite;
+class UMeshComponent;
+class UMaterialInterface;
+class UMaterialInstanceDynamic;
+class AARCombatSpriteEffect;
+
+/** Shared art only. Each character keeps its own switches and material instances. */
+UCLASS(BlueprintType)
+class ACTION_ROGUELIKE_API UARHitFeedbackProfile : public UDataAsset
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="플레이어 숫자") TArray<TObjectPtr<UPaperSprite>> PlayerDigits;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="플레이어 숫자") TObjectPtr<UPaperSprite> Minus;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="판정 표시") TObjectPtr<UPaperSprite> Miss;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="판정 표시") TObjectPtr<UPaperSprite> Invulnerable;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="점멸") TObjectPtr<UMaterialInterface> MaskedFlash;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="점멸") TObjectPtr<UMaterialInterface> TranslucentFlash;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="비네트") TObjectPtr<UMaterialInterface> VignetteMaterial;
+    /** Real seconds until the red damage pulse fades to zero. Green is suppressed while red is active. */
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="비네트",meta=(DisplayName="피해 비네트 시간(실제 초)",ClampMin="0.05",ClampMax="3",ToolTip="빨간 피해 비네트가 사라지는 시간. 이 시간 동안 초록 회복 비네트는 표시하지 않습니다.")) float DamageVignetteSeconds=.3f;
+    /** Real seconds until the green healing pulse fades to zero. */
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="비네트",meta=(DisplayName="회복 비네트 시간(실제 초)",ClampMin="0.05",ClampMax="3",ToolTip="초록 회복 비네트가 사라지는 시간. 흡혈 회복은 표시하지 않습니다.")) float HealingVignetteSeconds=.6f;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="숫자",meta=(ClampMin="0.1")) float CentimetersPerPixel=3.125f;
+};
+
+/** Internal shared implementation, not a third component users need to add. */
+UCLASS(Abstract)
+class ACTION_ROGUELIKE_API UARHitVisualComponent : public UActorComponent
+{
+    GENERATED_BODY()
+public:
+    UARHitVisualComponent();
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    virtual void TickComponent(float DeltaTime,ELevelTick Type,FActorComponentTickFunction* Function) override;
+    /** Persistent status visuals must save the base material, never a temporary flash MID. */
+    static UMaterialInterface* ResolveSpriteMaterial(UMaterialInterface* Material);
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="피격 아트 설정")) TSoftObjectPtr<UARHitFeedbackProfile> HitProfile;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="흰색 피격 점멸")) bool bFlashSprite=true;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="점멸 시간(실제 초)",ClampMin="0.02",ClampMax="0.3")) float FlashSeconds=.08f;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="점멸 대상(비워두면 주 스프라이트 자동 탐색)")) TObjectPtr<UMeshComponent> SpriteTarget;
+protected:
+    virtual void AdvanceVisuals();
+    UARHitFeedbackProfile* Settings();
+    void Flash();
+    void ResetFlash();
+    void EmitArt(const FARCombatDamageResult& Result,bool bIncoming,UPaperSprite* Label,float Height,int32 Maximum);
+private:
+    UPROPERTY(Transient) TObjectPtr<UMeshComponent> FlashTarget;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> OriginalMaterial;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FlashMID;
+    FTSTicker::FDelegateHandle VisualTicker;
+    UFUNCTION() void RoomEntered(const FARMapContext& Context,class UARMapRoomDefinition* Room);
+    TWeakObjectPtr<class UARMapRuntimeComponent> RoomRuntime;
+    double FlashStarted=-100;
+    TArray<TWeakObjectPtr<AARCombatSpriteEffect>> FeedbackActors;
+    int32 FeedbackSequence=0;
+};
+
+UCLASS(ClassGroup=(Presentation),meta=(BlueprintSpawnableComponent,DisplayName="플레이어 피격 연출"))
+class ACTION_ROGUELIKE_API UARPlayerHitFeedbackComponent : public UARHitVisualComponent
+{
+    GENERATED_BODY()
+public:
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    virtual void TickComponent(float DeltaTime,ELevelTick Type,FActorComponentTickFunction* Function) override;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="피해 숫자 표시")) bool bShowDamageNumbers=true;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="피해 비네트")) bool bDamageVignette=true;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="회복 비네트(흡혈 제외)")) bool bHealingVignette=true;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="보호막 피격",meta=(DisplayName="피해 숫자에 보호막 피해 포함")) bool bNumberIncludesShield=false;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="보호막 피격",meta=(DisplayName="흰색 점멸에 보호막 적중 포함")) bool bFlashIncludesShield=false;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="보호막 피격",meta=(DisplayName="피해 비네트에 보호막 적중 포함")) bool bVignetteIncludesShield=false;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피해 숫자",meta=(DisplayName="화면 위쪽 표시 간격(cm)")) float Height=55;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피해 숫자",meta=(DisplayName="동시 숫자 상한",ClampMin="1",ClampMax="100")) int32 MaximumNumbers=32;
+    UFUNCTION(BlueprintPure,Category="피격 표시") class UARCombatVignetteWidget* GetVignette() const { return Vignette; }
+private:
+    UFUNCTION() void Received(AActor* Target,const FARCombatDamageResult& Result);
+    UFUNCTION() void Restored(AActor* Target,float Applied,const FARSourceInfo& Source,EARHealthRestoreCause Cause);
+    virtual void AdvanceVisuals() override;
+    void EnsureVignette();
+    UPROPERTY(Transient) TObjectPtr<class UARCombatVignetteWidget> Vignette;
+    TArray<FGuid> RecentHits;
+};
+
+UCLASS()
+class ACTION_ROGUELIKE_API UARCombatVignetteWidget : public UUserWidget
+{
+    GENERATED_BODY()
+public:
+    void Pulse(bool bDamage,UARHitFeedbackProfile* Profile);
+    void AdvancePulse();
+    UFUNCTION(BlueprintCallable,Category="피격 표시") void ClearPulse();
+    UFUNCTION(BlueprintPure,Category="피격 표시") float GetPulseAlpha() const { return Alpha; }
+    UFUNCTION(BlueprintPure,Category="피격 표시") bool IsDamagePulse() const { return bRed; }
+protected:
+    virtual int32 NativePaint(const FPaintArgs& Args,const FGeometry& Geometry,const FSlateRect& Culling,FSlateWindowElementList& Elements,int32 Layer,const FWidgetStyle& Style,bool bParentEnabled) const override;
+    virtual void NativeTick(const FGeometry& Geometry,float DeltaTime) override;
+private:
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> MID;
+    FSlateBrush Brush;
+    double Started=-100;
+    float Alpha=0;
+    float Duration=.2f;
+    bool bRed=false;
+};

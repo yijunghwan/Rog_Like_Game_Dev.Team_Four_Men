@@ -1,6 +1,6 @@
 # 플레이어 BP 제작·검사
 
-새 객체는 `Content/Game/Objects/Characters/Player/BP_Player_Pixel.uasset`이다. [사용/인터페이스 계약](../../Docs/Content/Player/PLAYER_PIXEL_BP_KO.md)을 먼저 읽는다.
+새 객체는 `Content/Game/Objects/Characters/Player/BP_Player_Pixel.uasset`이다. [사용/인터페이스 계약](../../Docs/Content/Player/YJH/PLAYER_PIXEL_BP_KO.md)을 먼저 읽는다.
 
 - `asset_scope_guard.cjs snapshot/check`: 기존 Content/런타임Source/Config/VERSION/uproject 보존 검사. 최초 스냅샷은 덮어쓰지 않는다.
 - `create_player_pixel.py`: 최신 v04에서 새 아트/BPI/BP 생성. 완성본 재생성을 금지하며 기존 파일은 제작 마커를 확인한다.

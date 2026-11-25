@@ -16,7 +16,8 @@ BASE = ROOT + '/BP_RoomVariant'
 sys.path.insert(0, str(PROJECT / 'Scripts/Player'))
 sys.path.insert(0, str(Path(__file__).parent))
 from blueprint_tools import Graph, V, variable, declare, compile_bp
-from room_variant_layouts import layouts, tiles, world_point, validate, blocked_rectangles, entrance_anchors
+from room_variant_layouts import layouts, tiles, world_point, validate, blocked_rectangles, entrance_anchors, spike_visual_height
+from room_variant_layouts import SPIKE_ACTIVE_START, SPIKE_ACTIVE_END, SPIKE_CYCLE_SECONDS
 
 B, E = u.BlueprintEditorLibrary, u.EditorAssetLibrary
 TOOLS = u.AssetToolsHelpers.get_asset_tools()
@@ -290,7 +291,7 @@ if MODE == 'Base':
 if MODE == 'Trap':
     bp = child(ROOT + '/BP_FloorSpikes', u.ARMapPersistentActor)
     existing = {v.split('|', 1)[0] for v in u.ARMapAuthoringLibrary.describe_properties(u.get_default_object(B.generated_class(bp)))}
-    for name, kind, default in [('CycleTime', 'double', '0'), ('CycleStart', 'double', '0'), ('MapActive', 'bool', 'false'),
+    for name, kind, default in [('CycleTime', 'real', '0.0'), ('CycleStart', 'real', '0.0'), ('MapActive', 'bool', 'false'),
                                  ('HasDamaged', 'bool', 'false'), ('SpikePhase', 'int', '0')]:
         if name not in existing:
             variable(bp, name, kind, default)
@@ -353,7 +354,7 @@ if MODE == 'Trap':
         cone.set_editor_property('static_mesh', None)
         cone.set_visibility(False)
         visual = component(bp, 'SpikeVisual'+str(index), u.PaperFlipbookComponent)
-        visual.set_editor_property('relative_location', u.Vector(index*100-500,0,4))
+        visual.set_editor_property('relative_location', u.Vector(index*100-500,0,spike_visual_height(index)))
         visual.set_flipbook(u.load_asset(ROOT+'/Art/Spikes3x3/FB_FloorSpikes_Cycle'))
         visual.set_looping(False)
         visual.stop()
@@ -381,7 +382,7 @@ if MODE == 'Trap':
     graph = Graph(bp, 'AdvanceSpikes')
     inactive = graph.branch(graph.get('MapActive'))
     elapsed = graph.sub(V(graph.engine('GameplayStatics.GetTimeSeconds')), graph.get('CycleStart'))
-    graph.set('CycleTime', graph.math('Percent_FloatFloat', A=elapsed, B=3.))
+    graph.set('CycleTime', graph.math('Percent_FloatFloat', A=elapsed, B=SPIKE_CYCLE_SECONDS))
     graph.own('UpdateSpikes')
     graph.result()
     graph.at(inactive)
@@ -409,12 +410,12 @@ if MODE == 'Trap':
         graph.own('PresentSpikePhase', Phase=phase, Material=materials[phase], Raised=phase == 1)
 
     graph = Graph(bp, 'UpdateSpikes')
-    after_warning = graph.branch(graph.lt(graph.get('CycleTime'), .8))
+    after_warning = graph.branch(graph.lt(graph.get('CycleTime'), SPIKE_ACTIVE_START))
     graph.set('HasDamaged', False)
     show_phase(graph, 0)
     graph.result()
     graph.at(after_warning)
-    resting = graph.branch(graph.lt(graph.get('CycleTime'), 1.2))
+    resting = graph.branch(graph.lt(graph.get('CycleTime'), SPIKE_ACTIVE_END))
     show_phase(graph, 1)
     already_damaged = graph.branch(graph.no(graph.get('HasDamaged')))
     player = V(graph.engine('GameplayStatics.GetPlayerCharacter', PlayerIndex=0))

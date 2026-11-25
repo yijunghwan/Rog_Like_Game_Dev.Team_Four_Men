@@ -110,16 +110,39 @@ void UARHealthComponent::PreviewDamageAllocation(int32 FinalDamage, bool bIgnore
 
 float UARHealthComponent::RestoreHealth(float Amount, const FARSourceInfo& Source)
 {
-	if (bDead || !FMath::IsFinite(Amount) || Amount <= 0.0f)
-	{
-		return 0.0f;
-	}
+	return RestoreHealthWithCause(Amount,Source,EARHealthRestoreCause::Regular);
+}
+
+float UARHealthComponent::ScaleRecoveryAmount(float BaseAmount) const
+{
+	if (!FMath::IsFinite(BaseAmount) || BaseAmount <= 0.0f) return 0.0f;
+	const float RecoveryPower = StatsComponent ? StatsComponent->GetFinalStat(EARStatType::RecoveryPower) : 0.0f;
+	const double Scaled = double(BaseAmount) * (1.0 + double(RecoveryPower) / 100.0);
+	return FMath::IsFinite(Scaled) && Scaled <= MAX_flt ? float(Scaled) : 0.0f;
+}
+
+float UARHealthComponent::PreviewHealthRestore(float BaseAmount, EARHealthRestoreCause Cause) const
+{
+	if (bDead) return 0.0f;
+	const float Missing = FMath::Max(0.0f, GetMaxHealth() - CurrentHealth);
+	if (Cause == EARHealthRestoreCause::FullRestore) return Missing;
+	if (!FMath::IsFinite(BaseAmount) || BaseAmount <= 0.0f) return 0.0f;
+	const float Amount = Cause == EARHealthRestoreCause::MaxHealthIncrease ? BaseAmount : ScaleRecoveryAmount(BaseAmount);
+	return FMath::Min(Missing, Amount);
+}
+
+float UARHealthComponent::RestoreHealthWithCause(float Amount,const FARSourceInfo& Source,EARHealthRestoreCause Cause)
+{
+	const float RestoreAmount = PreviewHealthRestore(Amount, Cause);
+	if (RestoreAmount <= 0.0f) return 0.0f;
 	const float Before = CurrentHealth;
-	CurrentHealth = FMath::Clamp(CurrentHealth + Amount, 0.0f, GetMaxHealth());
+	CurrentHealth = Cause == EARHealthRestoreCause::FullRestore
+		? GetMaxHealth() : FMath::Min(GetMaxHealth(), CurrentHealth + RestoreAmount);
 	const float Applied = CurrentHealth - Before;
 	if (Applied > 0.0f)
 	{
 		OnHealthChanged.Broadcast(GetOwner(), CurrentHealth, GetMaxHealth(), Applied, EARResourceChangeReason::Restore);
+		OnHealthRestored.Broadcast(GetOwner(),Applied,Source,Cause);
 	}
 	return Applied;
 }
@@ -128,19 +151,28 @@ FARShieldHandle UARHealthComponent::ApplyShield(const FARShieldSpec& Spec, bool&
 {
 	bSuccess = false;
 	FARShieldHandle Handle;
-	if (!FMath::IsFinite(Spec.Amount) || !FMath::IsFinite(Spec.Duration) || Spec.Amount <= 0.0f || Spec.Duration == 0.0f)
+	const float Amount = ScaleRecoveryAmount(Spec.Amount);
+	if (!FMath::IsFinite(Spec.Duration) || Amount <= 0.0f || Spec.Duration == 0.0f)
 	{
 		return Handle;
 	}
 
+	if (Spec.bReplaceTimedShieldsFromSameSource && !Spec.Source.SourceId.IsNone())
+	{
+		ActiveShields.RemoveAll([&Spec](const FARActiveShield& Existing)
+		{
+			return Existing.ExpireAt >= 0.0 && Existing.Source.Category == Spec.Source.Category
+				&& Existing.Source.SourceId == Spec.Source.SourceId;
+		});
+	}
 	Handle.Id = FGuid::NewGuid();
 	FARActiveShield& Shield = ActiveShields.AddDefaulted_GetRef();
 	Shield.Handle = Handle;
 	Shield.Source = Spec.Source;
-	Shield.RemainingAmount = Spec.Amount;
+	Shield.RemainingAmount = Amount;
 	Shield.AppliedAt = GetNow();
 	Shield.ExpireAt = Spec.Duration < 0.0f ? -1.0 : Shield.AppliedAt + Spec.Duration;
-	OnShieldChanged.Broadcast(GetOwner(), GetCurrentShield(), Spec.Amount, Handle, EARResourceChangeReason::Restore);
+	OnShieldChanged.Broadcast(GetOwner(), GetCurrentShield(), Amount, Handle, EARResourceChangeReason::Restore);
 	RefreshShieldTickState();
 	bSuccess = true;
 	return Handle;
@@ -226,8 +258,9 @@ void UARHealthComponent::HandleFinalStatChanged(AActor* Target, EARStatType Stat
 		return;
 	}
 	const float Before = CurrentHealth;
-	CurrentHealth = FMath::Min(CurrentHealth, NewValue);
-	OnHealthChanged.Broadcast(GetOwner(), CurrentHealth, NewValue, CurrentHealth - Before, EARResourceChangeReason::MaxChanged);
+	const float Maximum = GetMaxHealth();
+	CurrentHealth = FMath::Min(CurrentHealth, Maximum);
+	OnHealthChanged.Broadcast(GetOwner(), CurrentHealth, Maximum, CurrentHealth - Before, EARResourceChangeReason::MaxChanged);
 }
 
 void UARHealthComponent::NotifyShieldChanged(float Before, float Delta, FARShieldHandle Handle, EARResourceChangeReason Reason)

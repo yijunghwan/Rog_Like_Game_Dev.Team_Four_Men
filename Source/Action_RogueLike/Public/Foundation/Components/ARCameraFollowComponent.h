@@ -42,6 +42,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Camera", meta=(ClampMin="0.0")) float MaximumFollowSpeed = 18.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Camera", meta=(ClampMin="0.0")) float SnapDistance = 1200.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Camera") float CameraHeight = 2000.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="카메라|추종", meta=(DisplayName="추종 기준 보정", Units="cm", ToolTip="액터 위치에 더한 지점을 따라갑니다. 판정 중심(액터 위치)이 보이는 몸 중심과 다를 때 화면 구도를 몸 기준으로 유지합니다. 기본 0."))
+	FVector FollowTargetOffset = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="카메라|추종", meta=(DisplayName="데드존 반지름", ClampMin="0.0", UIMin="0.0", Units="cm", ToolTip="카메라 추종 중심의 지면 XY 원형 반경입니다. 안에서는 수평 위치를 유지하고 밖에서는 원의 가장자리까지 부드럽게 따라갑니다.0은 중앙 추종입니다. 방 경계와 먼 거리 즉시 이동은 우선 적용됩니다."))
 	float DeadZoneRadius = 100.0f;
 

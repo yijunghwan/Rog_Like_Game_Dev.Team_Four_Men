@@ -13,6 +13,7 @@ AARCombatTestDummy::AARCombatTestDummy()
 {
     AIControllerClass=nullptr;AutoPossessAI=EAutoPossessAI::Disabled;
     DamageNumbers=CreateDefaultSubobject<UARDamageNumberComponent>(TEXT("DamageNumbers"));
+    DamageNumbers->bFlashSprite=false; // This reference fixture keeps its authored white HitAnimation.
     GetCharacterMovement()->GravityScale=0;
     GetCharacterMovement()->bSnapToPlaneAtStart=false;
     PrimaryActorTick.bCanEverTick=true;
@@ -72,5 +73,5 @@ void AARCombatTestDummy::ReturnToIdle()
 void AARCombatTestDummy::RestoreDummy()
 {
     FARSourceInfo Source;Source.SourceId=TEXT("TestDummy.Reset");
-    if (!GetHealthComponent()->IsDead()) GetHealthComponent()->RestoreHealth(TestHealth,Source);
+    if (!GetHealthComponent()->IsDead()) GetHealthComponent()->RestoreHealthWithCause(0.0f, Source, EARHealthRestoreCause::FullRestore);
 }
