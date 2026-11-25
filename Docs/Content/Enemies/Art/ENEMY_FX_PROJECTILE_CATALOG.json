@@ -126,7 +126,8 @@
       "source": "7-0 C / 7-3",
       "note": "산탄12/연사8/혼합은 같은 외형. 둥근 본체는 고정, 진행 꼬리만 회전.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "current_status": "historical plan only; removed mechanics; do not produce/import as current skill"
     },
     {
       "id": "ArthurSwordBody",
@@ -138,7 +139,8 @@
       "source": "7-0 C·D / 7-3",
       "note": "검의 비와 동일한 검 디자인 공유. E비행은 길이48/폭16을 유지해 무손실90도 회전하는 제작 정렬안. 기존 표의16×48(E) 방향 표기를 보완하며 그림 크기를 늘리지 않음.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "OrcArrowContacts",
@@ -210,7 +212,8 @@
       "source": "3장 / 7-0 C / 7-3",
       "note": "검 몸체와 별도. 비행 회전 중 방향 끊김 검수.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurSwordShatter",
@@ -222,7 +225,8 @@
       "source": "7-0 C / 7-3",
       "note": "동일 종료 그림 재사용 가능. 새 폭발 피해 없음.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ExpiryFade",
@@ -354,7 +358,8 @@
       "source": "7-0 A·B / 7-1",
       "note": "좌우 흐름이 다른 1타/2타 궤적을 각각 검수. 하나의96×96 세트 안 타격별3프레임, 검·팔은 본체 통합.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "WolfLand",
@@ -417,18 +422,6 @@
       "priority": "기본"
     },
     {
-      "id": "ShamanPullFloor",
-      "owner": "OrcShaman",
-      "kind": "마법·장판",
-      "name": "주술사 끌림 바닥",
-      "spec": "224×112",
-      "stages": "희미한 바람줄6반복",
-      "source": "7-0 E / 7-3",
-      "note": "피해 범위보다 넓은 끌림 범위를 표현. 별도 피해를 추가하지 않음.",
-      "status": "기존 정리",
-      "priority": "기본"
-    },
-    {
       "id": "LordTornado",
       "owner": "OrcLord",
       "kind": "마법·장판",
@@ -437,18 +430,6 @@
       "stages": "생성5 / 반복A·B 각8 / 소멸5",
       "source": "7-0 E / 7-1",
       "note": "로드 전용 별도 그림, 바닥 끌림도 따로.",
-      "status": "기존 정리",
-      "priority": "기본"
-    },
-    {
-      "id": "LordPullFloor",
-      "owner": "OrcLord",
-      "kind": "마법·장판",
-      "name": "로드 끌림 바닥",
-      "spec": "320×160",
-      "stages": "바람줄 반복 · 프레임은 제작 시 확정",
-      "source": "7-0 E / 7-1",
-      "note": "외곽은 끌림, 토네이도 내부 피해와 읽힘 구분.",
       "status": "기존 정리",
       "priority": "기본"
     },
@@ -472,7 +453,7 @@
       "spec": "112×56",
       "stages": "생성4 / 반복6 / 끝4·마지막 깜빡임",
       "source": "7-0 E / 7-3",
-      "note": "기존 보라/검정 문양, 피해·스태미나 감소는 기존 스킬.",
+      "note": "2026-11-19 저주지대: 오염된 땅·불규칙한 균열·낮은 보라 연기. 기존 반경300cm 유지, 원본WorldPlane 별도.",
       "status": "기존 정리",
       "priority": "기본"
     },
@@ -510,7 +491,8 @@
       "source": "7-0 D / 7-3",
       "note": "희미한 금빛 자국 뒤 목표 위치에서 발동. 비행 검기 투사체 아님.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurFlurry",
@@ -522,7 +504,8 @@
       "source": "7-0 F / 7-1",
       "note": "몸 회전 모션과 타격 타이밍을 맞춤.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurStunWave",
@@ -534,17 +517,18 @@
       "source": "7-0 D / 7-3",
       "note": "기존 기절 공격이며 피해 없음, 금빛/CC 경고 유지.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "Totems",
       "owner": "OrcLord",
       "kind": "설치물·보호",
       "name": "3종 토템",
-      "spec": "24×48 × 빨강/파랑/보라",
+      "spec": "40×80 × 빨강/파랑/보라",
       "stages": "비활성1 / 활성4반복 / 파괴5",
       "source": "3장 / 7-0 E",
-      "note": "물리공격/마법공격/마법방어 약화의 기존3종. 모양/문양으로도 구분.",
+      "note": "2026-11-19 기존 해골/목재/문양 보존·디자인1.5배. 비활성1/활성4/파괴5. 게임 판정·스탯 변경 없음.",
       "status": "기존 정리",
       "priority": "기본"
     },
@@ -582,7 +566,9 @@
       "source": "3장 / 7-0 F / 7-3",
       "note": "타일 좌우 이음매·시작/끝 분리. 기존 길이/폭에 맞춰 타일 배치, 벽 뒤에는 빔 없음.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/Effects/Laser",
+      "current_status": "native art produced; user review pending"
     },
     {
       "id": "CoreLaserContact",
@@ -594,7 +580,9 @@
       "source": "3장 착탄 / 7-3 끝 지점 불꽃",
       "note": "끝 캡과 충돌 불꽃을 분리해 거리 끝에서 벽 충돌처럼 보이지 않게 함.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/Effects/Laser",
+      "current_status": "native art produced; user review pending"
     },
     {
       "id": "CoreRock",
@@ -606,7 +594,8 @@
       "source": "7-0 D / 7-3",
       "note": "그림자는 CoreRockShadow로 분리. 낙하 돌/착지 먼지/남는 벽을 한 이미지에 굽지 않음. 남지 않는 돌에 임의의 충돌/잔해 규칙을 추가하지 않음.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "current_status": "historical plan only; removed mechanics; do not produce/import as current skill"
     },
     {
       "id": "CoreRockLand",
@@ -618,7 +607,8 @@
       "source": "3장 / 7-3",
       "note": "원형 위험 전조는 별도 기존 머티리얼/그림자.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "current_status": "historical plan only; removed mechanics; do not produce/import as current skill"
     },
     {
       "id": "CoreWall",
@@ -630,7 +620,8 @@
       "source": "7-0 E / 7-3",
       "note": "양쪽 투사체/레이저를 막는 기존 벽. 몸체 상태와 공용 돌피격 조합.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "current_status": "historical plan only; removed mechanics; do not produce/import as current skill"
     },
     {
       "id": "CoreSummon",
@@ -642,7 +633,9 @@
       "source": "7-0 G / 7-1",
       "note": "새 적 종류 그림 추가 없음. 소환되는 기존 몬스터 + 공용 등장 마력.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/Effects/Summon",
+      "current_status": "native art produced; user review pending"
     },
     {
       "id": "CoreReflectShield",
@@ -654,7 +647,8 @@
       "source": "3장 / 7-0 G / 7-3",
       "note": "육각 막. 캐릭터 칸 확대와 별개로 현재 보호막 규격 유지/합성 검수.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "current_status": "historical plan only; removed mechanics; do not produce/import as current skill"
     },
     {
       "id": "CoreReflectFlash",
@@ -666,7 +660,8 @@
       "source": "3장 / 7-0 G",
       "note": "피격 접점 피드백. 별도의 반사탄/되쏘기 스킬을 새로 만들지 않음.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "current_status": "historical plan only; removed mechanics; do not produce/import as current skill"
     },
     {
       "id": "CoreShieldRipple",
@@ -678,7 +673,8 @@
       "source": "기존 보호막 피드백 보완",
       "note": "반사 섬광만으로 충분하면 생략.",
       "status": "추가 제안",
-      "priority": "선택"
+      "priority": "선택",
+      "current_status": "historical plan only; removed mechanics; do not produce/import as current skill"
     },
     {
       "id": "CoreDeathBurst",
@@ -690,7 +686,8 @@
       "source": "3장 / 7-0 I",
       "note": "수정 균열/붉은 깜빡임은 본체 모션과 연계.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "current_status": "superseded by wave accumulation and native Collapse/Rubble; no generic explosion"
     },
     {
       "id": "ArthurRainImpact",
@@ -702,7 +699,8 @@
       "source": "3장 / 7-0 D / 7-3",
       "note": "떠 있는 검 외형은 ArthurSwordBody 공유, 낙하/착지 상태는 별도.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurTeleport",
@@ -714,7 +712,8 @@
       "source": "7-0 H / 7-1",
       "note": "사라짐/등장 자세는 본체 모션. 착지 예고 그림자는 기존 전조 표현.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurPull",
@@ -726,7 +725,8 @@
       "source": "3장 기존 타일 / 2026-11-04 사용자 외형 교체",
       "note": "사슬 타일 대신 연결된 검은 그림자. 손아귀는 ArthurShadowHand, 시전 손 빛은 ArthurHandGlow. 순간 당김 판정과 동기화하며 연출을 새 지속 효과로 취급하지 않음.",
       "status": "사용자 확정 외형",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurPullAnchor",
@@ -738,7 +738,8 @@
       "source": "7-2 기존 대상 접점 / 2026-11-04 그림자 손 선택",
       "note": "기존 발밑 사슬 고리는 사용하지 않음. 손아귀와 닿는 그림자로 바꾸며 ArthurShadowHand에 자연스럽게 포함되면 별도 PNG 생략.",
       "status": "누락 구체화",
-      "priority": "선택"
+      "priority": "선택",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurReflect",
@@ -750,7 +751,9 @@
       "source": "3장 / 7-0 I",
       "note": "금색 피드백, 기존 반사 패시브와 연결. 새로운 검탄을 만들지 않음.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md",
+      "current_status": "historical removed reflection plan; no new reflection art"
     },
     {
       "id": "ArthurPhaseHalo",
@@ -762,7 +765,8 @@
       "source": "3장",
       "note": "현재112×128 본체 후광과 합성/앞뒤 가림 검수. 자동 크기 변경 없음.",
       "status": "기존 정리",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "EnemyGlint",
@@ -954,7 +958,8 @@
       "source": "7-2 / 2026-11-04 사용자",
       "note": "손·팔은 본체 통합 그림. 빛은 기존 발광 표현과 합성하며 새 파지/피해 규칙 없음.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurShadowHand",
@@ -966,7 +971,8 @@
       "source": "2026-11-04 사용자: 끌어당기기=그림자 손",
       "note": "기존 사슬 외형을 교체. 기존 한 번의 즉시 당김·피해 없음 유지. 붙잡음은 그림 상태이며 추가 속박/지속 채널링을 만들지 않음. 손가락이 읽히는 실제 칸은 제작 전 확정.",
       "status": "사용자 확정 외형",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurGroundPreview",
@@ -978,7 +984,8 @@
       "source": "7-2 / 7-3",
       "note": "원 전조 머티리얼과 장식 자국은 다른 역할. 이미 판정이 난 베기로 오해할 만큼 밝게 그리지 않음.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurTeleportShadow",
@@ -990,7 +997,9 @@
       "source": "7-2 / 7-0 H",
       "note": "검은 연기 잔상64×80과 별개. 도착 그림자를 본체로 오해하지 않도록 바닥에만 표시. 기존 머티리얼로 재현 가능하면 새 PNG 불필요.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md",
+      "current_status": "metadata offsets/comments only; no ground-shadow raster by user request"
     },
     {
       "id": "ArthurSwordLaunchGlint",
@@ -1002,7 +1011,8 @@
       "source": "7-0 C / 7-2",
       "note": "검 6자루마다 기존 검/섬광 공유. 유도 각도와 타이밍을 새로 정하지 않음.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "ArthurStunCharge",
@@ -1014,7 +1024,8 @@
       "source": "7-0 D / 7-1 / 7-2",
       "note": "전조의 머리 위 자세와 본체 Stun_Slam의 내려꽂기를 전후 포즈로 잇는 제작안. 기존 기절·피해 없음·시간 유지.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md"
     },
     {
       "id": "TotemSummonColumn",
@@ -1086,7 +1097,9 @@
       "source": "7-3 레이저 가장자리 불꽃",
       "note": "독립 작은 타일 또는 빔 타일 안에 포함 가능. 접촉점 불꽃 CoreLaserContact와 구별하며 빔 길이/폭 변경 없음.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/Effects/Laser",
+      "current_status": "native art produced; user review pending"
     },
     {
       "id": "CoreShieldPreview",
@@ -1098,7 +1111,8 @@
       "source": "7-2 / 7-3",
       "note": "새 세트가 아니라 기존 생성 구간의 필수 읽힘 점검. 반사탄 생성 없음.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "current_status": "historical plan only; removed mechanics; do not produce/import as current skill"
     },
     {
       "id": "ArthurRainShadow",
@@ -1110,7 +1124,9 @@
       "source": "7-2 검의 비 선택 그림자",
       "note": "선택. ＋자 전체 바닥 경고를 새로 추가하지 않음. 그림자가 없어도 떠 있는 검 자체가 전조.",
       "status": "기존 선택 연출 구체화",
-      "priority": "선택"
+      "priority": "선택",
+      "latest_art_source": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md",
+      "current_status": "metadata offsets/comments only; no ground-shadow raster by user request"
     },
     {
       "id": "CoreRockShadow",
@@ -1122,7 +1138,138 @@
       "source": "7-0 D / 7-3",
       "note": "CoreRock에서 제작 부품을 명시적으로 분리. 돌 본체32×32·착지 먼지48×24·벽32×40과 같은 바닥 기준점. 6개는 같은 그림자 재사용.",
       "status": "누락 구체화",
-      "priority": "기본"
+      "priority": "기본",
+      "current_status": "historical plan only; removed mechanics; do not produce/import as current skill"
+    },
+    {
+      "id": "PurplePoisonPool",
+      "owner": "PurpleSlime",
+      "kind": "독지대 바닥 FX",
+      "name": "보라 슬라임 독지대",
+      "spec": "화면38×19 / WorldPlane38×38",
+      "stages": "생성6장300ms / 유지8장800ms반복 / 소멸6장300ms",
+      "source": "2026-11-20 사용자 슬라임 독지대 요청; 스킬표35행",
+      "note": "공용 장판 재질에 연결할 전용 그림. 피해/독게이지/중독/반지름/수명은 기존 시스템, 엔진연결미실시.",
+      "status": "그림제작·검증완료/사용자검수대기",
+      "priority": "요청 제작",
+      "current_art": {
+        "path": "ArtSource/Characters/Enemies/Ch3/PurpleSlime/Effects/PoisonPool",
+        "frames": 20,
+        "camera_canvas": [
+          38,
+          19
+        ],
+        "runtime_changed": false
+      }
+    },
+    {
+      "id": "GreenAcidPool",
+      "owner": "GreenSlime",
+      "kind": "산성 바닥 FX",
+      "name": "초록 슬라임 산성 자국",
+      "spec": "화면38×19 / WorldPlane38×38",
+      "stages": "생성6장300ms / 유지8장800ms반복 / 소멸6장300ms",
+      "source": "2026-11-20 사용자 초록도; 보라 독지대ASE팔레트변형",
+      "note": "기존산성장판에연결할그림. 중독효과/게이지추가없음,게임미연결.",
+      "status": "아트완료/사용자검수대기",
+      "priority": "요청 제작",
+      "current_art": {
+        "path": "ArtSource/Characters/Enemies/Ch2/GreenSlime/Effects/AcidPool",
+        "frames": 20,
+        "camera_canvas": [
+          38,
+          19
+        ],
+        "runtime_changed": false
+      }
+    },
+    {
+      "id": "OrcShamanChant",
+      "owner": "OrcShaman",
+      "kind": "영창 분리 아트",
+      "name": "OrcShaman 바닥진/손진/지팡이충전/주변오라",
+      "spec": "4종속성",
+      "stages": "속성당36장×4FX + 점멸없는8장Ready; 몸36장R/L별도",
+      "source": "사용자마법진참고2장/몸분리·고정/속성문양/전조끝점멸 지시",
+      "note": "몸은기존픽셀로상체·영창팔고정,지팡이쪽만움직임. 부착앵커제공,합성GIF는검토용.피해·범위·스킬규칙/게임미수정.",
+      "status": "아트검증완료/사용자검수대기/게임미연결",
+      "priority": "요청 제작",
+      "current_art": {
+        "root": "ArtSource/Characters/Enemies/Ch2/OrcShaman/Effects/Chant",
+        "body": "ArtSource/Characters/Enemies/Ch2/OrcShaman/Cast",
+        "instructions": "ArtSource/Characters/Enemies/Production/ChantSigils_20261121/README_KO.md"
+      }
+    },
+    {
+      "id": "OrcLordChant",
+      "owner": "OrcLord",
+      "kind": "영창 분리 아트",
+      "name": "OrcLord 바닥진/손진/지팡이충전/주변오라",
+      "spec": "7종속성",
+      "stages": "속성당36장×4FX + 점멸없는8장Ready; 몸36장R/L별도",
+      "source": "사용자마법진참고2장/몸분리·고정/속성문양/전조끝점멸 지시",
+      "note": "몸은기존픽셀로상체·영창팔고정,지팡이쪽만움직임. 부착앵커제공,합성GIF는검토용.피해·범위·스킬규칙/게임미수정.",
+      "status": "아트검증완료/사용자검수대기/게임미연결",
+      "priority": "요청 제작",
+      "current_art": {
+        "root": "ArtSource/Characters/Enemies/Ch2/OrcLord/Effects/Chant",
+        "body": "ArtSource/Characters/Enemies/Ch2/OrcLord/Cast",
+        "instructions": "ArtSource/Characters/Enemies/Production/ChantSigils_20261121/README_KO.md"
+      }
+    },
+    {
+      "id": "CoreManaBullet",
+      "owner": "DungeonCore",
+      "kind": "전용 투명 아트",
+      "name": "탄막 공통 마력탄",
+      "status": "native 제작 / 사용자 검수 대기 / 엔진 미연결",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/Effects/ManaBullet",
+      "source": "latest user2026-11-21; current skill concepts; README_COMBAT_FX_KO.md"
+    },
+    {
+      "id": "CoreSplitOrb",
+      "owner": "DungeonCore",
+      "kind": "전용 투명 아트",
+      "name": "분열 구슬",
+      "status": "native 제작 / 사용자 검수 대기 / 엔진 미연결",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/Effects/SplitOrb",
+      "source": "latest user2026-11-21; current skill concepts; README_COMBAT_FX_KO.md"
+    },
+    {
+      "id": "CoreWaveBarrier",
+      "owner": "DungeonCore",
+      "kind": "전용 투명 아트",
+      "name": "소환 웨이브 원형 배리어",
+      "status": "native 제작 / 사용자 검수 대기 / 엔진 미연결",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/Effects/Barrier",
+      "source": "latest user2026-11-21; current skill concepts; README_COMBAT_FX_KO.md"
+    },
+    {
+      "id": "CoreZoneBlast",
+      "owner": "DungeonCore",
+      "kind": "전용 투명 아트",
+      "name": "구역 폭발",
+      "status": "native 제작 / 사용자 검수 대기 / 엔진 미연결",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/Effects/ZoneBlast",
+      "source": "latest user2026-11-21; current skill concepts; README_COMBAT_FX_KO.md"
+    },
+    {
+      "id": "CoreWaveDamage",
+      "owner": "DungeonCore",
+      "kind": "전용 투명 아트",
+      "name": "웨이브 누적 균열",
+      "status": "native 제작 / 사용자 검수 대기 / 엔진 미연결",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/WaveDamage",
+      "source": "latest user2026-11-21; current skill concepts; README_COMBAT_FX_KO.md"
+    },
+    {
+      "id": "CoreCollapse",
+      "owner": "DungeonCore",
+      "kind": "전용 투명 아트",
+      "name": "최종 붕괴 / 잔해",
+      "status": "native 제작 / 사용자 검수 대기 / 엔진 미연결",
+      "current_art": "ArtSource/Characters/Enemies/Ch3/DungeonCore/Collapse",
+      "source": "latest user2026-11-21; current skill concepts; README_COMBAT_FX_KO.md"
     }
   ],
   "skill_coverage": [
@@ -1451,7 +1598,6 @@
       "skill": "토네이도",
       "asset_ids": [
         "ShamanTornado",
-        "ShamanPullFloor",
         "ElementCharge",
         "ReuseTelegraph"
       ]
@@ -1461,7 +1607,6 @@
       "skill": "토네이도 ★",
       "asset_ids": [
         "LordTornado",
-        "LordPullFloor",
         "ElementCharge",
         "ReuseTelegraph",
         "LordCastAura",
@@ -1496,7 +1641,8 @@
       "skill": "산성 자국",
       "asset_ids": [
         "ReuseGround",
-        "GreenFoam"
+        "GreenFoam",
+        "GreenAcidPool"
       ]
     },
     {
@@ -1505,7 +1651,8 @@
       "asset_ids": [
         "ReuseGround",
         "ReuseStatus",
-        "PurpleFoam"
+        "PurpleFoam",
+        "PurplePoisonPool"
       ]
     },
     {
@@ -1637,5 +1784,440 @@
     "same_gameplay_skill_as": "끌어당기기",
     "visual": "그림자 손; 사슬 연출 교체",
     "gameplay_change": false
+  },
+  "local_art_revisions": {
+    "OrcLord_20261119": {
+      "FX": "30 revised native clips, four RGB colours each",
+      "casts": "7 unique original-body R/L actions,24 frames per direction with element-coloured staff smoke",
+      "totems": "three variants, all9 states enlarged1.5x to40x80, pivot20,78",
+      "curse": "corrupted earth / low purple vapour; not decorative skull circle",
+      "local_readme": "ArtSource/Characters/Enemies/Ch2/OrcLord/README_MAGIC_REWORK_KO.md",
+      "game_changed": false,
+      "engine_connected": false
+    }
+  },
+  "DungeonCore_current_art_20261121": {
+    "date": "2026-11-21",
+    "status": "native art draft, user review pending",
+    "root": "ArtSource/Characters/Enemies/Ch3/DungeonCore",
+    "readme": "ArtSource/Characters/Enemies/Ch3/DungeonCore/README_COMBAT_FX_KO.md",
+    "clips": [
+      {
+        "directory": "Effects/Barrier/Start",
+        "name": "BarrierStart",
+        "frames": 10,
+        "canvas": [
+          320,
+          256
+        ],
+        "ms": 600,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Barrier/Loop",
+        "name": "BarrierLoop",
+        "frames": 16,
+        "canvas": [
+          320,
+          256
+        ],
+        "ms": 1600,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Barrier/End",
+        "name": "BarrierEnd",
+        "frames": 9,
+        "canvas": [
+          320,
+          256
+        ],
+        "ms": 540,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Barrier/Ripple",
+        "name": "BarrierRipple",
+        "frames": 8,
+        "canvas": [
+          64,
+          64
+        ],
+        "ms": 320,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ManaBullet/Loop",
+        "name": "ManaBulletLoop",
+        "frames": 8,
+        "canvas": [
+          16,
+          16
+        ],
+        "ms": 560,
+        "loop": true
+      },
+      {
+        "directory": "Effects/ManaBullet/Spawn",
+        "name": "ManaBulletSpawn",
+        "frames": 5,
+        "canvas": [
+          16,
+          16
+        ],
+        "ms": 200,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ManaBullet/Impact",
+        "name": "ManaBulletImpact",
+        "frames": 7,
+        "canvas": [
+          24,
+          24
+        ],
+        "ms": 245,
+        "loop": false
+      },
+      {
+        "directory": "Effects/SplitOrb/Loop",
+        "name": "SplitOrbLoop",
+        "frames": 12,
+        "canvas": [
+          32,
+          32
+        ],
+        "ms": 960,
+        "loop": true
+      },
+      {
+        "directory": "Effects/SplitOrb/Charge",
+        "name": "SplitOrbCharge",
+        "frames": 8,
+        "canvas": [
+          32,
+          32
+        ],
+        "ms": 560,
+        "loop": false
+      },
+      {
+        "directory": "Effects/SplitOrb/Split",
+        "name": "SplitOrbSplit",
+        "frames": 9,
+        "canvas": [
+          48,
+          48
+        ],
+        "ms": 360,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Laser/Beam",
+        "name": "LaserBeam",
+        "frames": 8,
+        "canvas": [
+          64,
+          16
+        ],
+        "ms": 480,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Laser/Warning",
+        "name": "LaserWarning",
+        "frames": 8,
+        "canvas": [
+          128,
+          8
+        ],
+        "ms": 800,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Laser/Charge",
+        "name": "LaserCharge",
+        "frames": 10,
+        "canvas": [
+          32,
+          32
+        ],
+        "ms": 800,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Laser/StartCap",
+        "name": "LaserStartCap",
+        "frames": 8,
+        "canvas": [
+          24,
+          24
+        ],
+        "ms": 480,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Laser/EndCap",
+        "name": "LaserEndCap",
+        "frames": 8,
+        "canvas": [
+          24,
+          24
+        ],
+        "ms": 480,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Laser/Contact",
+        "name": "LaserContact",
+        "frames": 8,
+        "canvas": [
+          32,
+          32
+        ],
+        "ms": 320,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Laser/End",
+        "name": "LaserEnd",
+        "frames": 6,
+        "canvas": [
+          64,
+          16
+        ],
+        "ms": 270,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ZoneBlast/Warning",
+        "name": "ZoneWarning",
+        "frames": 8,
+        "canvas": [
+          128,
+          64
+        ],
+        "ms": 800,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ZoneBlast/Hold",
+        "name": "ZoneHold",
+        "frames": 12,
+        "canvas": [
+          128,
+          64
+        ],
+        "ms": 1080,
+        "loop": true
+      },
+      {
+        "directory": "Effects/ZoneBlast/ImpactRing",
+        "name": "ZoneImpactRing",
+        "frames": 8,
+        "canvas": [
+          128,
+          64
+        ],
+        "ms": 400,
+        "loop": false
+      },
+      {
+        "directory": "Effects/ZoneBlast/Eruption",
+        "name": "ZoneEruption",
+        "frames": 12,
+        "canvas": [
+          96,
+          96
+        ],
+        "ms": 600,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Summon/Start",
+        "name": "SummonStart",
+        "frames": 8,
+        "canvas": [
+          96,
+          48
+        ],
+        "ms": 640,
+        "loop": false
+      },
+      {
+        "directory": "Effects/Summon/Loop",
+        "name": "SummonLoop",
+        "frames": 12,
+        "canvas": [
+          96,
+          48
+        ],
+        "ms": 1200,
+        "loop": true
+      },
+      {
+        "directory": "Effects/Summon/End",
+        "name": "SummonEnd",
+        "frames": 8,
+        "canvas": [
+          96,
+          48
+        ],
+        "ms": 560,
+        "loop": false
+      },
+      {
+        "directory": "WaveDamage/Transitions",
+        "name": "WaveDamageTransitions",
+        "frames": 100,
+        "canvas": [
+          160,
+          224
+        ],
+        "ms": 6000,
+        "loop": false
+      },
+      {
+        "directory": "Collapse",
+        "name": "Collapse",
+        "frames": 36,
+        "canvas": [
+          160,
+          224
+        ],
+        "ms": 2850,
+        "loop": false
+      },
+      {
+        "directory": "Rubble",
+        "name": "Rubble",
+        "frames": 1,
+        "canvas": [
+          160,
+          224
+        ],
+        "ms": 1000,
+        "loop": false
+      }
+    ],
+    "barrier": "round hemisphere grounded on circular rim, wave invulnerability visual, no reflection",
+    "wave_damage": "0 intact +10 cumulative summon-wave stages; independent transitions/hold states; crystal follows existing float",
+    "collapse": "original native pixel fragments fall onto original altar; starts stage10, ends rubble",
+    "excluded_removed_skills": [
+      "old energy-ball skill",
+      "falling rocks",
+      "rock wall",
+      "reflect shield",
+      "dropped/crossing map lasers"
+    ],
+    "gameplay_modified": false,
+    "Unreal_import_play": false
+  },
+  "Arthur_current_art_20261121": {
+    "date": "2026-11-21",
+    "status": "native draft / user review pending",
+    "readme": "ArtSource/Characters/Enemies/Final/Arthur/README_SKILLS_KO.md",
+    "phase1_standing_move": "redrawn clean connected color planes",
+    "both_phase_skill_names": [
+      "기본 순간이동 베기",
+      "순보 기습",
+      "거대 초승달 참격",
+      "검의 비",
+      "난도질",
+      "검 솟구침",
+      "그림자 손길 + 기절",
+      "난무"
+    ],
+    "body_clips": 29,
+    "FX_clips": 41,
+    "rain_swords": "five different A-E, one attack volley, no shadows baked",
+    "shadow": "NO image; distance notes only",
+    "orbit_swords": "excluded / already complete, untouched",
+    "current_skill_source": "ENEMY_SKILL_TABLE.html + latest2026-11-21 history",
+    "game_import_or_play": false
+  },
+  "Arthur_motion_repaint_20261121": {
+    "root": "ArtSource/Characters/Enemies/Final/Arthur",
+    "readme": "README_MOTION_REPAINT_KO.md",
+    "P1": "8 editable painted part layers; full-pose redraw, no IK arms",
+    "P2": "detached floating sword plus distinct free-hand spell gestures; never grips sword",
+    "frame_counts": "read current manifests; previous frame12 release superseded",
+    "state": "native draft, user review pending",
+    "game_import_or_play": false
+  },
+  "Arthur_Phase1_unified_20261121": {
+    "root": "ArtSource/Characters/Enemies/Final/Arthur",
+    "readme": "README_PHASE1_UNIFIED_KO.md",
+    "method": "lightly retouched original default native pixels;10 connected editable parts; no independent body generation",
+    "phase2": "unchanged floating sword/free-hand gestures",
+    "state": "native draft; user review pending",
+    "game_import_or_play": false
+  },
+  "OrcLord_CurseFog_20261121": {
+    "root": "ArtSource/Characters/Enemies/Ch2/OrcLord/Effects/Curse",
+    "design": "translucent violet curse wisps/thorn sigils;4 close colours",
+    "alpha_max": 168,
+    "mean_opacity_about": 0.2,
+    "radius_and_timing_unchanged": true,
+    "readme": "README_TRANSLUCENT_CURSE_KO.md",
+    "game_import_or_play": false
+  },
+  "ArrowSize_20261121": {
+    "arrows": {
+      "GoblinArrow": {
+        "before": [
+          32,
+          16
+        ],
+        "after": [
+          24,
+          12
+        ],
+        "pivot": [
+          12,
+          6
+        ],
+        "native_ASE_PNG_RGBA_exact": true,
+        "palette_alpha_preserved": true,
+        "body_spawn_timing_unchanged": true
+      },
+      "OrcArrow": {
+        "before": [
+          48,
+          16
+        ],
+        "after": [
+          36,
+          12
+        ],
+        "pivot": [
+          18,
+          6
+        ],
+        "native_ASE_PNG_RGBA_exact": true,
+        "palette_alpha_preserved": true,
+        "body_spawn_timing_unchanged": true
+      },
+      "GolemBolt": {
+        "before": [
+          32,
+          16
+        ],
+        "after": [
+          24,
+          12
+        ],
+        "pivot": [
+          12,
+          6
+        ],
+        "native_ASE_PNG_RGBA_exact": true,
+        "palette_alpha_preserved": true,
+        "body_spawn_timing_unchanged": true
+      }
+    },
+    "scale_from_original": 1.5,
+    "game_import_or_play": false,
+    "script": "ArtSource/Characters/Enemies/Production/Resize_Arrows.py"
   }
 }
