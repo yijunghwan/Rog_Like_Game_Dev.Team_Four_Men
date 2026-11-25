@@ -2,7 +2,9 @@
 
 보스 테스트맵: `/Game/Game/Tests/Maps/L_BossCrossTest` · [실행·수정 안내](Docs/Map/BOSS_CROSS_TEST_KO.md). 기존 전투 시험 맵 `L_CombatPresentation`에는 바닥 높이로 인한 이동 불가 문제가 남아 있으며, 상세 진단은 [작업 기록](Docs/History/작업_기록_검증.md)을 확인한다.
 
-현재 작업 버전: **0.7.1** · [버전 파일](VERSION) · [0.7.1 패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 작업 버전 **0.8.0** · [버전 파일](VERSION) · [변경 기록](Docs/History/CHANGELOG.md) · [남은 작업](Docs/Plans/POST_0_6_0_WORK_KO.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+
+0.8.0은 1~3층 일반·정예 전투, 로완·엘린·알반의 새 대기 스프라이트와 초상화, 대화 UI, 전용 시설방과 층 이동 포탈을 포함합니다. 기둥과 NPC는 화면의 발 위치에 따라 앞뒤를 표시하며, 중간 강화소의 엘린 배치를 조정했습니다.
 
 0.7.1은 0.7.0의 카메라·무기·전투 연출을 유지하면서 HUD/인벤토리 개편, 패시브 유물칸 스탯화, 맵·시설·문 보수와 4보스/일반 적의 후속 변경을 통합합니다. 주요 12개/세부 9분류 능력치, 클릭 출처 표시와 연타 정렬 보수를 포함합니다. 현재 개발 공유 브랜치는 `update`입니다. 기능별 빌드/검사 성공 기록과 카메라 Lifecycle 실패 1건·보스 공격력 테스트값·전체 플레이/패키징 미검증을 [0.7.1 전후 비교와 패치노트](Docs/History/PATCH_NOTES_0_7_1_KO.md)에 구분했습니다. 원본 아트·백업·패키지는 포함하지 않습니다.
 
@@ -14,7 +16,7 @@
 
 가이드 폴더·HTML 이름을 한글화했습니다. [가이드 메인](Docs/Guides/가이드%20메인%20페이지.html)에서 탐색하고, [문법 안내](Docs/Guides/공통/아이템설명_대사_문법안내.html)에서 입력 원문과 실제 인게임 표시를 함께 확인할 수 있습니다.
 
-새 C++가 포함되어 있으므로 받은 뒤 에디터를 종료하고 정식 Editor 빌드 후 실행합니다. 본편 실행 레벨은 `/Game/Game/Maps/Main/LevelTestXY`입니다. 카메라 경계·새 적중 연출은 0.7.0부터 포함됐으며, 아래 이전 버전 설명보다 현재 0.7.1 패치노트를 우선합니다.
+새 C++가 포함되어 있으므로 받은 뒤 에디터를 종료하고 Editor 빌드 후 실행합니다. 본편 실행 레벨은 `/Game/Game/Maps/Main/LevelTestXY`입니다.
 
 ## 이전 통합·제작 이력
 

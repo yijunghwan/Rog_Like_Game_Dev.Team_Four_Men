@@ -54,7 +54,15 @@ void UARRunUIWidget::SetFacilityText(FName Key,const FText& Value)
 	auto* Widget=FacilityValues.FindRef(Key).Get(); if (!Widget) return;
 	if (const auto* Previous=FacilityTexts.Find(Key); Previous && Previous->EqualTo(Value)) return;
 	FacilityTexts.Add(Key,Value);
-	if (auto* RichText=Cast<UARRunRichText>(Widget)) RichText->Configure(Style,Value,0,Connection->Player());
+	if (auto* RichText=Cast<UARRunRichText>(Widget))
+	{
+		RichText->Configure(Style,Value,0,Connection->Player());
+		if (Key==TEXT("Dialogue"))
+		{
+			if (Message.IsEmpty()) StartFacilityReveal(RichText);
+			else if (FacilityRevealText.Get()==RichText) FacilityRevealText.Reset();
+		}
+	}
 	else
 	{
 		auto* Label=Cast<UTextBlock>(Widget);

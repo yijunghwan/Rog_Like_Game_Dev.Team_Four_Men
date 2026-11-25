@@ -57,6 +57,7 @@ bool UARFacilityServiceComponent::Open(AARPlayerCharacter* P,EARFacilityType Val
 	}
 	if (Kind==EARFacilityType::Shop && !Record.bInitialized && !InitializeStock(Error)) { Player.Reset(); return false; }
 	Say(TEXT("열기"));
+	IntroLine=PickDialogue(TEXT("첫인사"));
 	Persist(); return true;
 }
 void UARFacilityServiceComponent::Close() { Player.Reset(); }
@@ -73,14 +74,19 @@ const FARShopGroup* UARFacilityServiceComponent::Group(FName Id) const
 { return Settings.Groups.FindByPredicate([&](const auto& G){return G.Id==Id;}); }
 FARAcquisitionResult UARFacilityServiceComponent::Reject(FName Reason,const TCHAR* Message) const
 { FARAcquisitionResult R; R.Status.Result=EARRequestResult::Rejected; R.Reason=Reason; R.Message=FText::FromString(Message); return R; }
-void UARFacilityServiceComponent::Say(FName Event)
+FText UARFacilityServiceComponent::PickDialogue(FName Event)
 {
 	if (auto* D=GetOwner()->FindComponentByClass<UARDialogueComponent>())
 	{
 		auto* UI=Player.IsValid()?Player->FindComponentByClass<UARRunUIComponent>():nullptr;
-		const FText Next=D->Select(Event,Player.Get(),Record.bUsed,Last,UI?UI->GetFloorNumber():0,Record.DialogueRandom,Record.SpokenRules);
-		if (!Next.IsEmpty() || Event==FName(TEXT("열기"))) Line=Next;
+		return D->Select(Event,Player.Get(),Record.bUsed,Last,UI?UI->GetFloorNumber():0,Record.DialogueRandom,Record.SpokenRules);
 	}
+	return FText::GetEmpty();
+}
+void UARFacilityServiceComponent::Say(FName Event)
+{
+	const FText Next=PickDialogue(Event);
+	if (!Next.IsEmpty() || Event==FName(TEXT("열기"))) Line=Next;
 }
 void UARFacilityServiceComponent::Persist()
 {

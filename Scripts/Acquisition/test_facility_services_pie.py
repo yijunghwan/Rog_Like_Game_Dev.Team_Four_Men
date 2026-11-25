@@ -28,11 +28,13 @@ def spawn(kind):
     h.ck(bool(a),'실제 NPC BP 생성 '+kind);a.set_owner(r.get_current_host().get_owner())
     accepted=r.register_room_actor(r.get_context(),a,'NPCProbe'+str(len(fixtures)),unreal.ARMapActorRole.NPC,True)
     h.ck(bool(accepted[0] if isinstance(accepted,tuple) else accepted),'NPC 원래 방 등록 '+kind);fixtures.append(a);return a
-def open_f(a):
+def open_f(a, *, advance_intro=True):
     p=h.state['player'];w=h.state['world'];ui=p.get_ui_manager_component()
     h.ck(not ui.is_screen_open(),'NPC 열기 전 화면 없음')
     service(a).prepare_assets()
-    pos=a.get_actor_location();pos.z=p.get_actor_location().z;p.set_actor_location(pos,False,False)
+    camera=unreal.GameplayStatics.get_player_camera_manager(w,0)
+    pos=a.get_actor_location()+unreal.MathLibrary.get_up_vector(camera.get_camera_rotation())*85
+    pos.z=p.get_actor_location().z;p.set_actor_location(pos,False,False)
     h.Q.focus_viewport();h.Q.set_mouse_capture_mode(w,2)
     trace=[]
     for _ in range(900):
@@ -48,6 +50,18 @@ def open_f(a):
     h.ck(ui.is_screen_open() and root() is not None,'F로 새 NPC 화면 열기')
     h.ck(unreal.GameplayStatics.is_game_paused(w),'NPC 화면 세계 시간 정지')
     h.ck(ui.get_current_context()==service(a),'NPC 서비스 문맥 하나만 점유')
+    intro = next((w for w in h.descendants(root()) if str(w.get_name()) == 'FacilityIntroPage'), None)
+    if intro and advance_intro:
+        portrait = h.named(root(), 'FacilityIntroPortrait')
+        h.ck(isinstance(portrait, unreal.Image), '인사 화면에 큰 NPC 초상화 표시')
+        for _ in range(6):
+            if not any(str(w.get_name()) == 'FacilityIntroPage' for w in h.descendants(root())):
+                break
+            yield from h.key('F')
+        h.ck(ui.get_current_context() == service(a) and unreal.GameplayStatics.is_game_paused(w),
+             '인사 이후 같은 NPC 서비스 문맥과 게임 정지 유지')
+        h.ck(not any(str(w.get_name()) == 'FacilityIntroPage' for w in h.descendants(root())),
+             '인사를 넘긴 뒤 서비스 화면 표시')
 def close():
     yield from h.key('Escape')
     h.ck(not h.state['player'].get_ui_manager_component().is_screen_open(),'Esc NPC 닫기')

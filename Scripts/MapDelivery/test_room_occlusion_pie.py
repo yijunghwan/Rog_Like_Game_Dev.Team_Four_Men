@@ -41,8 +41,9 @@ def suite():
   first=t.get_tile_center_position(0,0,0,True);last=t.get_tile_center_position(width-1,height-1,0,True);center=(first+last)*.5;center.z=p.get_actor_location().z
   anchor=view.get_tile_center_position(16,16,0,True)-first
   record(label=label,anchor=[anchor.x,anchor.y,anchor.z],source=str(t.get_editor_property('relative_rotation')),view=str(view.get_editor_property('relative_rotation')))
-  h.ck(abs(anchor.x)<.01 and abs(anchor.y)<.01 and abs(anchor.z-200)<.01,label+' 원래 벽 좌표와 시각 높이200cm')
-  h.ck(view.get_collision_enabled()==unreal.CollisionEnabled.NO_COLLISION,label+' 가림 타일 이동·전투 충돌 없음')
+  h.ck(abs(anchor.x)<.01 and abs(anchor.y)<.01 and abs(anchor.z-.5)<.01,label+' 원래 벽 좌표와 시각 높이0.5cm')
+  h.ck(view.get_collision_enabled()==unreal.CollisionEnabled.NO_COLLISION,label+' 표시 타일 이동·전투 충돌 없음')
+  h.ck(not t.is_visible() and view.is_visible(),label+' 바닥과 벽을 표시 타일맵 한 개로 렌더링')
   h.ck(view.get_editor_property('tile_map').get_editor_property('map_width')==width+32,label+' 방 크기에 맞춘 외부 검은 타일')
   p.set_actor_enable_collision(False);p.set_actor_hidden_in_game(True);p.set_actor_location(center,False,True);p.get_component_by_class(unreal.CameraComponent).set_editor_property('ortho_width',max(width,height)*100+1000);yield .5
   low=unreal.Vector(min(first.x,last.x)-50,min(first.y,last.y)-50,0);high=unreal.Vector(max(first.x,last.x)+50,max(first.y,last.y)+50,0)
@@ -53,8 +54,8 @@ def suite():
    else:
     gx,gy=[(0,height//2),(width-1,height//2),(width//2,0),(width//2,height-1)][edge];wall=t.get_tile_center_position(gx,gy,0,True);face=wall-center;face.z=0;face=face/face.length();at=wall-face*(350 if label in ['Shop','Evolution','Shrine'] else 120);radius=450
    at.z=85;a=spawn_indicator(w,'Circle' if shape=='Water' else shape,at,face,radius);yield .2
-   child.set_actor_hidden_in_game(True);yield .2;yield from shot(name+'_Before')
-   child.set_actor_hidden_in_game(False);yield .2;yield from shot(name+'_After')
+   t.set_visibility(True,False);child.set_actor_hidden_in_game(True);yield .2;yield from shot(name+'_Before')
+   t.set_visibility(False,False);child.set_actor_hidden_in_game(False);yield .2;yield from shot(name+'_After')
    h.ck(unreal.SystemLibrary.is_valid(a),name+' 기존 적 표시 액터 유지');record(case=name,room=label,shape=shape,corners=corners,viewport=viewport,at=[at.x,at.y,at.z],width=width,height=height)
    a.destroy_actor();yield .2
   p.set_actor_hidden_in_game(False);p.set_actor_enable_collision(True)

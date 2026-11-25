@@ -12,7 +12,8 @@ B,E=u.BlueprintEditorLibrary,u.EditorAssetLibrary
 SUB=u.get_engine_subsystem(u.SubobjectDataSubsystem)
 L=u.SubobjectDataBlueprintFunctionLibrary
 sys.path.insert(0,str(Path(__file__).parent))
-from room_variant_layouts import layouts,world_point
+from room_variant_layouts import layouts,world_point,spike_visual_height
+from room_variant_layouts import SPIKE_CYCLE_SECONDS, SPIKE_FPS, SPIKE_FRAME_RUNS
 APPLY='-ApplySpikePlacement' in u.SystemLibrary.get_command_line()
 checks=[]
 
@@ -62,10 +63,10 @@ def import_art():
         save(sprite);frames.append(sprite)
     flipbook=make('FB_FloorSpikes_Cycle',u.PaperFlipbook,u.PaperFlipbookFactory())
     keys=[]
-    for index,run in [(0,16),(1,1),(2,1),(3,4),(2,1),(1,1),(0,36)]:
+    for index,run in zip((0,1,2,3,2,1,0), SPIKE_FRAME_RUNS):
         key=u.PaperFlipbookKeyFrame();key.set_editor_property('sprite',frames[index]);key.set_editor_property('frame_run',run);keys.append(key)
     flipbook.set_editor_property('key_frames',keys)
-    flipbook.set_editor_property('frames_per_second',20.)
+    flipbook.set_editor_property('frames_per_second',float(SPIKE_FPS))
     flipbook.set_editor_property('default_material',u.load_asset('/Paper2D/MaskedUnlitSpriteMaterial'))
     save(flipbook)
 
@@ -79,7 +80,9 @@ def main():
         if not E.does_asset_exist(ART+'/FB_FloorSpikes_Cycle'):
             import_art()
         for i in range(11):
-            components(bps[0])['SpikeVisual'+str(i)][1].set_flipbook(u.load_asset(ART+'/FB_FloorSpikes_Cycle'))
+            visual = components(bps[0])['SpikeVisual'+str(i)][1]
+            visual.set_flipbook(u.load_asset(ART+'/FB_FloorSpikes_Cycle'))
+            visual.set_editor_property('relative_location',u.Vector(i*100-500,0,spike_visual_height(i)))
         for bp in bps[1:]:
             room=layouts()[bp.get_name().removeprefix('BP_Layout_')]
             for i,point in enumerate(room['hazards']):
@@ -99,7 +102,9 @@ def main():
         state=json.loads(json.dumps(graph_state(bp)))
         ck(state==baseline[bp.get_name()],'Preserve all graph nodes, positions, pins '+bp.get_name())
     flipbook=u.load_asset(ART+'/FB_FloorSpikes_Cycle')
-    ck(abs(flipbook.get_total_duration()-3.)<1e-5,'Cycle3sec')
+    ck(abs(flipbook.get_total_duration()-SPIKE_CYCLE_SECONDS)<1e-5,'Spike cycle duration')
+    ck(tuple(key.get_editor_property('frame_run') for key in flipbook.get_editor_property('key_frames'))
+       == SPIKE_FRAME_RUNS,'Spike frame durations')
     ck(len(E.list_assets(ART,True,False))==6,'Exactly6 new art assets')
     texture=u.load_asset(ART+'/T_FloorSpikes32')
     ck(texture.get_editor_property('filter')==u.TextureFilter.TF_NEAREST,'Nearest texture')
@@ -112,7 +117,8 @@ def main():
     for i in range(11):
         c=components(bps[0])['SpikeVisual'+str(i)][1]
         ck(c.get_flipbook()==flipbook,'Newest art visual '+str(i))
-        ck(c.get_editor_property('relative_location')==u.Vector(i*100-500,0,4),'Original tile center '+str(i))
+        ck(c.get_editor_property('relative_location')==u.Vector(i*100-500,0,spike_visual_height(i)),
+           'Tile center and ordered visual depth '+str(i))
     ck(components(bps[0])['DamageArea'][1].get_editor_property('box_extent')==u.Vector(550,50,180),'Original11x1m damage area')
     placements={}
     for bp in bps[1:]:
