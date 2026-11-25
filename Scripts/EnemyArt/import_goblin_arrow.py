@@ -34,10 +34,12 @@ assert E.save_loaded_asset(tex, False)
 
 path = DEST + '/SPR_GoblinArrow'
 spr = u.load_asset(path) if E.does_asset_exist(path) else T.create_asset('SPR_GoblinArrow', DEST, u.PaperSprite, u.PaperSpriteFactory())
-for key, value in [('source_texture', tex), ('source_uv', u.Vector2D(0, 0)), ('source_dimension', u.Vector2D(16, 8)),
+# 2026-11-20: art enlarged 2x by the art side (ArrowVisibility_20261120) -> 32x16, centre pivot (16,8). Size from the texture.
+W, H = tex.blueprint_get_size_x(), tex.blueprint_get_size_y()
+for key, value in [('source_texture', tex), ('source_uv', u.Vector2D(0, 0)), ('source_dimension', u.Vector2D(W, H)),
                    ('pixels_per_unreal_unit', .32), ('sprite_collision_domain', u.SpriteCollisionMode.NONE),
                    ('default_material', MAT), ('pivot_mode', u.SpritePivotMode.CUSTOM),
-                   ('custom_pivot_point', u.Vector2D(8, 4))]:
+                   ('custom_pivot_point', u.Vector2D(W / 2, H / 2))]:
     spr.set_editor_property(key, value)
 assert E.save_loaded_asset(spr, False)
 u.log('[EnemyAnim] GoblinArrow sprite done: ' + path)
