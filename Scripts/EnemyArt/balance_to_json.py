@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'Docs/Content/Enemies/ENEMY_BALANCE.xlsx'
 OUT = ROOT / 'Saved/EnemyAnimRun/balance_apply.json'
 STAT_COLS = {4: 'MAX_HEALTH', 5: 'ATTACK_POWER', 6: 'MOVE_SPEED', 7: 'ATTACK_SPEED', 8: 'STAGGER_RESISTANCE',
-             9: 'MAX_GROGGY', 10: 'GROGGY_RECOVERY_DELAY', 11: 'GROGGY_RECOVERY_PER_SECOND'}
+             9: 'MAX_GROGGY', 10: 'GROGGY_RECOVERY_DELAY', 11: 'GROGGY_RECOVERY_PER_SECOND', 12: 'EVASION',
+             13: 'PHYSICAL_DEFENSE', 14: 'FIRE_DEFENSE', 15: 'MAGIC_DEFENSE'}
 ATK_COLS = {5: 'MinRange', 6: 'MaxRange', 7: 'Cooldown', 8: 'WindupSeconds', 9: 'RecoverySeconds', 10: 'AttackPowerCoef',
             11: 'HalfAngle'}
 # variables that must follow an attack range so the attack reaches where the AI chose to use it (2026-11-14)
@@ -21,9 +22,9 @@ LINKED = {
     'Ch1/BP_Boss_Wolf': {'LeapMaxDistance': ('Leap', 'MaxRange'), 'DashDistance': ('Dash', 'MaxRange'),
                          'SlamRadius': ('GroundSlam', 'MaxRange')},
     'Ch2/BP_Ork_Shaman': {'FireballMaxDistance': ('Fire', 'MaxRange')},
-    'Final/BP_Boss_Arthur': {'PullRange': ('ShadowHand', 'MaxRange'), 'StunRadius': ('StunWave', 'MaxRange'),
-                             'CrescentDistance': ('Crescent', 'MaxRange'), 'FeatherDistance': ('Feathers', 'MaxRange'),
-                             'FlurryLungeMax': ('Flurry', 'MaxRange')},
+    # 2026-11-21 StunWave merged into ShadowHand (no StunWave attack any more): StunRadius is a plain sheet value
+    'Final/BP_Boss_Arthur': {'PullRange': ('ShadowHand', 'MaxRange'),
+                             'CrescentDistance': ('Crescent', 'MaxRange'), 'FeatherDistance': ('Feathers', 'MaxRange')},   # 11-24 Flurry removed
 }
 
 x = read_xlsx(SRC)

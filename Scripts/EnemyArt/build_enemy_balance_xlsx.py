@@ -28,7 +28,7 @@ FAMILIES = {  # variable groups a monster type actually uses (BP variables only,
                 'TornadoPullSpeed', 'TornadoDamageCoef'],
     'shaman': ['FireballSpeed', 'FireballMaxDistance', 'FireballBurnCoef', 'LightningStun'],
     'guard': ['ParryStunSeconds', 'ParryStunDuration'],
-    'water': ['WaterShots', 'WaterAngleStep', 'WaterBallSpeed', 'WaterBallLifetime', 'WaterTeleLength'],
+    'water': ['WaterShots', 'WaterAngleStep', 'WaterBallSpeed', 'WaterBallLifetime', 'WaterTeleLength', 'WaterTurnCount', 'WaterTurnDistance'],
 }
 USES = {
     'Ch1/BP_Goblin': ['melee'], 'Ch1/BP_Goblin_Archer': ['archer'], 'Ch1/BP_Blue_Slime': ['dash'],
@@ -42,6 +42,7 @@ FAMILY_KO = {'water': '튕기는 물', 'melee': '근접', 'combo': '연타', 'da
              'tornado': '토네이도', 'shaman': '주술사 고유', 'guard': '가드·패링'}
 VAR_KO = {
     'WaterShots': '물 투사체 수', 'WaterAngleStep': '물 투사체 사이 각도 (°)', 'WaterBallSpeed': '물 투사체 속도', 'WaterBallLifetime': '물 투사체 유지 (초, 벽에 튕김)', 'WaterTeleLength': '물 전조 선 길이',
+    'WaterTurnCount': '물 구슬이 플레이어 쪽으로 꺾는 횟수', 'WaterTurnDistance': '꺾기 전까지 날아가는 거리 (cm, 꺾을 때마다)',
     'MeleeHitLifetime': '근접 판정 유지 (초)', 'ComboLungeSpeed': '연타 한 타마다 전진 속도', 'ComboLungeTime': '전진 시간 (초)',
     'DashSpeed': '돌진 속도', 'DashDistance': '돌진 거리 (cm)', 'DashMaxSeconds': '돌진 최대 시간 (초)',
     'DashHitRadius': '돌진 판정 반지름 (cm)', 'DashLineWidth': '돌진 전조 폭 (cm)',
@@ -75,6 +76,7 @@ MONSTERS = [  # (BP path, floor, name, note)
     ('Ch2/BP_Ork_Shaman', '2층 엘리트', '오크 주술사', ''), ('Ch2/BP_Green_Slime', '2층', '초록 슬라임', ''),
     ('Ch2/BP_Boss_OrkLord', '2층 보스', '오크 로드', '2페이즈: 보스세부 Phase2HpRatio'),
     ('Ch2/BP_OrkTotem', '2층 소환물', '토템', 'AI 없음, 이동 안 함 (공격력 미사용)'),
+    ('Final/BP_ArthurRainSword', '최종 소환물', '아서 검의 비 검', '땅에 박혀 플레이어만 막음, 부서질 때까지 남음 (최대체력 = 검 체력, 공격력 미사용)'),
     ('Ch3/BP_StoneGolem', '3층', '스톤 골렘', ''), ('Ch3/BP_Golem_Archer', '3층', '골렘 궁수', ''),
     ('Ch3/BP_purple_Slime', '3층', '보라 슬라임', ''), ('Ch3/BP_GiantStoneGolem', '3층 엘리트', '거대 스톤 골렘', ''),
     ('Ch3/BP_Boss_DungeonCore', '3층 보스', '던전 코어', '무적, 웨이브 처치 시 소멸 (이동속도 0 유지)'),
@@ -114,11 +116,14 @@ SKILL = {  # (bp, AttackId) -> (스킬 이름, 설명)
     ('Ch3/BP_Boss_DungeonCore', 'Radial'): ('방사형 일제사격', '한 번에 원형 발사'),
     ('Final/BP_Boss_Arthur', 'Flurry'): ('난무', '날아들며 연속 베기 묶음'),
     ('Final/BP_Boss_Arthur', 'SlashStorm'): ('난도질', '무작위 베기 선 동시 판정 (피해는 보스세부 SlashCoef)'),
-    ('Final/BP_Boss_Arthur', 'ShadowHand'): ('그림자 손길', '끌어당기기, 피해 없음'),
+    ('Final/BP_Boss_Arthur', 'SwordVolley'): ('검 연사', '방 무작위 위치에 검이 차례로 떠오르고 떠오른 순서대로 플레이어에게 발사'),
+    ('Final/BP_Boss_Arthur', 'EnergyBeam'): ('에너지 레이저 (2페 전용)', '선딜 동안 몸에 기 모음 → 아서 중심 레이저(BeamLength × BeamWidth), BeamWarn 뒤 BeamActive초 동안 플레이어 쪽으로 초당 BeamTurnRate°씩 회전, 0.3초마다 피해(BeamCoef). 시전 중 이동 없음(후딜 = BeamWarn + BeamActive + 0.2). 첫 사용 9999 = 1페 사용 안 함, 2페 시작 BeamP2Delay초 뒤부터'),
+    ('Final/BP_Boss_Arthur', 'SafeBlast'): ('기 구체 폭발 (2페 전용)', '아서가 머리 위 구체를 SafeWarn초 동안 키우며 제자리 차징(후딜 = SafeWarn + 0.2) → 마지막 SafeThrowTime초에 방 가운데로 던짐 → 흰 섬광(SafeFlashTime) + 아래 피해구간. ''방 전체 폭발 × SafeRounds, 무작위 안전지대(초록 원) 안이면 피해 없음. 첫 사용 9999 = 1페 사용 안 함, 2페 시작 SafeP2Delay초 뒤부터. 폭발 뒤 피해구간이 (SafeTicks-1)×SafeTickInterval초 유지(SafeTickInterval마다 안전지대 밖이면 피해). 진행 중에도 다른 공격 사용(사용자 11-21)'),
+    ('Final/BP_Boss_Arthur', 'ShadowHand'):('그림자 손길', '발동 뒤 PullDelay초 보라 선 전조 → 끌어당김 → PullStunDelay초 기절 전조 → 광역 기절(StunRadius), 피해 없음, 최소 사거리 안이면 사용 안 함. 후딜 ≥ PullDelay + PullStunDelay + 0.2'),
     ('Final/BP_Boss_Arthur', 'StunWave'): ('광역 기절', '원형 기절, 피해 없음'),
     ('Final/BP_Boss_Arthur', 'SwordRain'): ('검의 비', '평행 띠 칼날 (피해는 보스세부 RainCoef)'),
     ('Final/BP_Boss_Arthur', 'Feathers'): ('이기어검', '주변 소환 후 발사'),
-    ('Final/BP_Boss_Arthur', 'Backstab'): ('순보 기습', '뒤로 순간이동 후 베기'),
+    ('Final/BP_Boss_Arthur', 'Backstab'): ('회전 베기', '자기 중심 원(WhirlRadius)을 WhirlInterval마다 베면서 플레이어 쪽으로 이동, WhirlHits타. 후딜 ≥ WhirlHits×WhirlInterval (도중 다른 공격 안 함), 계수 = 1타'),
     ('Final/BP_Boss_Arthur', 'Crescent'): ('초승달 참격', '부채꼴 연발'),
     ('Final/BP_Boss_Arthur', 'Slash'): ('기본 베기', '1타 + 잔상 추가타'),
     ('Final/BP_Boss_Arthur', 'EnergyBall'): ('에너지 볼', '플레이어를 천천히 따라가다 일정 시간 뒤 멈춰 전조 후 폭발'),
@@ -126,13 +131,16 @@ SKILL = {  # (bp, AttackId) -> (스킬 이름, 설명)
     ('Ch3/BP_Boss_DungeonCore', 'ZoneBlast'): ('구역 폭발', '원을 이은 줄 폭발: 모양 무작위·밀어붙이기·안전지대·좁혀오기·X/십자 진행'),
     ('Ch3/BP_Boss_DungeonCore', 'Converge'): ('수렴 레이저', '플레이어 주변 여러 방향에서 모이는 레이저'),
 }
-RUNTIME = {'Caster', 'DashSlashLeft', 'RingIndex', 'OrbIndex', 'DashRemaining', 'SlamIndex', 'FrenzyIndex', 'bHomeSet', 'HomeFloorZ', 'FireVolleyIndex', 'CurseEndTime',
+RUNTIME = {'NextContactTime', 'BlinkIndex', 'Caster', 'DashSlashLeft', 'RingIndex', 'OrbIndex', 'DashRemaining', 'SlamIndex', 'FrenzyIndex', 'bHomeSet', 'HomeFloorZ', 'FireVolleyIndex', 'CurseEndTime',
            'ComboIndex', 'ComboRemaining', 'ComboLast', 'EarthIndex', 'LeapIndex', 'ScatterOffset', 'LightningIndex', 'SlashRound', 'BackstabIndex', 'ZoneVariant', 'RainVariant', 'TotemKind', 'bZoneApplied', 'GlobalPick', 'ConcIndex', 'SpiralShot', 'RadialOffset',
            'WaveIndex', 'AliveCount', 'bWaveActive', 'bDepleted', 'AfterImageIndex', 'CrescentIndex',
            'FeatherVolleyIndex', 'FeatherRingOffset', 'RainPick', 'RainWave', 'RainPattern', 'RainOrient', 'RainSafeX', 'RainSafeY', 'SpikeIndex', 'SpikeHitIndex', 'ZonePattern',
            'ZoneWave', 'ZoneOrient', 'ZoneSafeI', 'ZoneSafeJ', 'ConvergeWave', 'FlurryBurst', 'FlurryHit', 'SlashIndex',
            'FireHeight', 'EarthHeight', 'BulletHeight', 'CrescentHeight'}
 DESC = {
+    'BallContactRadius': '에너지 볼 접촉 피해 반지름', 'BallContactInterval': '에너지 볼 접촉 피해 간격 (초)',
+    'RainLinger': '검의 비 원이 터진 뒤 남는 시간 (초, 0.5초마다 피해)', 'DropLinger': '내리꽂히는 레이저가 남는 시간 (초, 0.5초마다 피해)',
+    'BlinkSlashCount': '아서 기본 순간이동 베기 횟수', 'BlinkSlashGap': '순간이동 베기 다음까지 (초)',
     'EnergyBallSpeed': '에너지 볼 속도', 'EnergyBallCount': '에너지 볼 수', 'EnergyBallSpread': '에너지 볼 사이 각도 (°)',
     'BallLife': '에너지 볼 폭발까지 (초)', 'BallWarn': '에너지 볼 폭발 전조 (초, 이때 멈춤)', 'BallRadius': '에너지 볼 폭발 반지름', 'BallTurnRate': '에너지 볼 방향 전환 빠르기',
     'ArthurSlashTele': '아서 기본 베기 순간이동 뒤 부채꼴 전조 (초)', 'SpikeArmCount': '검 솟구침 + 팔마다 원 수', 'SpikeArmStep': '검 솟구침 원 간격',
@@ -151,7 +159,39 @@ DESC = {
     'RoarAttackSpeedPercent': '포효 공격속도 버프 (%)', 'BleedCoef': '출혈 틱 피해 계수 (공격력 ×)',
     'BleedDuration': '출혈 지속 (초)', 'BleedInterval': '출혈 틱 간격 (초)', 'DashDistance': '돌진 거리 (cm)',
     'ComboLungeSpeed': '연타 전진 속도', 'Phase2HpRatio': '2페이즈 진입 체력 비율 (0~1)',
-    'Phase2GroggyTime': '2페이즈 진입 그로기 시간 (초)',
+    'Phase2GroggyTime': '2페이즈 진입 그로기 시간 (초, 아서 = 무적 변신 연출 시간)',
+    'VolleyCount': '검 연사 검 수', 'VolleyInterval': '검 연사 소환·발사 간격 (초)', 'VolleyAim': '검 연사 떠오른 뒤 발사까지 (초)',
+    'VolleySpeed': '검 연사 검 속도 (cm/s)', 'VolleyDistance': '검 연사 검 사거리 (cm)', 'VolleyEdgeMargin': '검 연사 검이 벽에서 떨어지는 거리 (cm)',
+    'VolleySpawned': '(내부 계산값)', 'VolleyFired': '(내부 계산값)',
+    'SafeRounds': '안전지대 폭발 반복 횟수', 'SafeZoneCount': '안전지대 수 (회차마다 새 무작위 위치)', 'SafeRadius': '안전지대 반지름 (cm)',
+    'SafeWarn': '안전지대 표시 → 폭발까지 (초)', 'SafeGap': '폭발 뒤 다음 회차까지 (초)', 'SafeEdgeMargin': '안전지대가 벽에서 떨어지는 거리 (cm)',
+    'SafeHitRadius': '폭발 피해 판정 반지름 (플레이어 위치 기준, cm)', 'SafeP2Delay': '2페 시작 뒤 첫 사용 가능까지 (초)',
+    'SafeRound': '(내부 계산값)', 'SafeTick': '(내부 계산값)', 'SafeTicks': '피해구간 판정 횟수 (첫 판정 = 폭발 순간)',
+    'SafeTickInterval': '피해구간 판정 간격 (초)',
+    'WhirlRadius': '회전 베기 원 반지름 (cm)', 'WhirlHits': '회전 베기 타수', 'WhirlInterval': '회전 베기 타 간격 (초, 0.2 이상 권장)',
+    'WhirlSpeed': '회전 베기 중 이동 속도 (cm/s)', 'WhirlStopDistance': '회전 베기 이동을 멈추는 플레이어와의 거리 (cm)',
+    'WhirlMoveTick': '회전 베기 이동 갱신 간격 (초)', 'WhirlHit': '(내부 계산값)',
+    'RainZoneCount': '검의 비 구역 수 (구역마다 검 여러 자루가 몰려 꽂혀 플레이어 통과 불가 벽)', 'RainZoneSwords': '구역 하나에 떨어지는 검 수 (첫 검 = 가운데, 나머지 = 둘레)',
+    'RainZoneRadius': '검의 비 구역 반지름 (cm, 둘레 검은 이 값의 0.6 위치)', 'RainZoneJitter': '검 위치 무작위 흔들림 (cm)',
+    'RainZoneSwordGap': '같은 구역 안 검이 꽂히는 간격 (초)', 'RainSwordBlockRadius': '검 한 자루가 플레이어를 막는 반지름 (cm)',
+    'RainSwordStagger': '구역 사이 꽂히는 시간 차 (초)', 'RainSwordRadius': '(사용 안 함: 구역 피해 반지름 = 구역 반지름 + 막는 반지름)',
+    'RainSwordCount': '(사용 안 함: 구역 수 × 구역 검 수)',
+    'PullDelay': '그림자 손길 발동 뒤 끌어당기기까지 전조 (초)', 'PullTeleWidth': '그림자 손길 끌어당기기 전조 선 폭 (cm)',
+    'SafeThrowTime': '기 구체를 방 가운데로 던지는 시간 (초, SafeWarn 안에 포함)', 'SafeOrbHeight': '기 구체 높이 (아서 위 cm)',
+    'SafeOrbStartScale': '기 구체 처음 크기 배율 (1 = 1.5m)', 'SafeOrbEndScale': '기 구체 최종 크기 배율', 'SafeFlashTime': '폭발 때 화면 흰 섬광이 사라지는 시간 (초)',
+    'SafeOrbTick': '기 구체 크기·위치 갱신 간격 (초)', 'SafeStart': '(내부 계산값)',
+    'BeamLength': '에너지 레이저 길이 (cm)', 'BeamWidth': '에너지 레이저 폭 (cm)', 'BeamWarn': '레이저 발사 직전 전조 (초)', 'BeamActive': '레이저 유지 (초)',
+    'BeamTurnRate': '레이저가 플레이어 쪽으로 도는 속도 (°/초)', 'BeamCoef': '레이저 0.3초마다 피해 계수 (공격력 ×)', 'BeamP2Delay': '2페 시작 뒤 레이저 첫 사용 가능까지 (초)',
+    'FlatLayerStep':'바닥 그림 겹칠 때 높이 차 (cm, 깜빡임 방지)',
+    'WaterTurnCount':'물 구슬이 플레이어 쪽으로 방향을 꺾는 횟수', 'WaterTurnDistance': '물 구슬이 방향을 꺾기 전까지 날아가는 거리 (cm, 꺾을 때마다)', 'PullStunDelay': '그림자 손길 끌어온 뒤 기절까지 전조 (초)',
+    'WaveClearDamageRatio':'던전 코어: 웨이브 하나 클리어할 때마다 깎는 최대 체력 비율 (0.1001 = 10.01%, 10웨이브면 쓰러짐). 코어는 피격 충돌 없음',
+    'ArenaEdgeMargin':'오크 로드 번개·토네이도·저주·토템 자리의 벽 여백 (cm, 보스방 전체에 퍼짐)',
+    'RainSwordCount':'검의 비 검 수 (한 번에)', 'RainSwordWarn': '검의 비 첫 검이 꽂히기까지 (초, 빨간 원 전조)',
+    'RainSwordStagger': '검의 비 검 사이 떨어지는 간격 (초)', 'RainSwordRadius': '검이 꽂힐 때 피해 반지름 (cm)',
+    'RainSwordBlockRadius': '박힌 검 벽 두께 (반지름 cm, 플레이어만 막음)',
+    'RainGridCols': '검 자리 나누기 가로 칸 수 (칸마다 최대 1자루, 칸 수 ≥ 검 수)', 'RainGridRows': '검 자리 나누기 세로 칸 수',
+    'RainEdgeMargin': '검이 벽에서 떨어지는 최소 거리 (cm)',
+    'TransformPause':'아서 변신 끝난 뒤 제자리 정지 (초, 무적 아님)',
     'FireScale': '화염구 크기 배율 (1 = 기본 투사체)', 'ComboExtraP1': '1페이즈 추가 연속 시전 수 (총 시전 = 1 + 이 값)',
     'ComboExtraP2': '2페이즈 추가 연속 시전 수', 'ComboCastDelay': '연속 시전 간격 (초, 전조 시간)',
     'DashPause': '연속 돌진 사이 멈춤 (초, 이 동안 조준선 표시)', 'DashAimWidth': '연속 돌진 조준선 폭 (cm)',
@@ -159,7 +199,7 @@ DESC = {
     'Phase2LockScale': '2페이즈 스킬 사용 후 잠금 배율 (0.7 = 30% 짧게)',
     'RainSweepInterval': '검의 비 밀어붙이기·좁히기 줄 사이 발동 시간차 (초, 전조는 한 번에)', 'RainSafeWaves': '검의 비 안전지대 패턴 반복 수',
     'SpikeCount': '검 솟구침 횟수', 'SpikeInterval': '검 솟구침 간격 (초)', 'SpikeWarn': '검 솟구침 전조 시간 (초)',
-    'SpikeRadius': '검 솟구침 반지름 (cm)', 'ZoneGrid': '구역 폭발 줄 수 (가로·세로 각각)', 'ZoneDots': '구역 폭발 한 줄의 원 개수', 'ZoneHalf': '구역 폭발 범위 반 변 (cm, 코어 기준)',
+    'SpikeRadius': '검 솟구침 반지름 (cm)', 'ZoneGrid': '구역 폭발 줄 수 (가로·세로 각각)', 'ZoneDots': '(미사용, ZoneDotSpacing으로 자동 계산)', 'ZoneHalf': '(미사용, RoomHalfX·RoomHalfY 사용)',
     'ZoneRadius': '구역 폭발 원 하나 반지름 (cm)', 'ZoneWarn': '구역 폭발 전조 시간 (초)', 'ZoneWaveInterval': '구역 폭발 회차 간격 (초)',
     'ZoneWaves': '구역 폭발 반복 수 (매번 무작위 패턴)', 'ZoneSweepStep': '구역 폭발 밀어붙이기·좁히기 줄 사이 시간차 (초)',
     'ZoneMarchStep': '구역 폭발 X·십자 진행 패턴 원 하나당 시간차 (초)', 'ZoneSafeWaves': '구역 폭발 안전칸 반복 수', 'ConvergeCount': '수렴 레이저 개수',
@@ -190,7 +230,7 @@ DESC = {
     'ComboCastDelay': '2페이즈 연속 시전 지연 (초)', 'TornadoRadius': '토네이도 피해 반지름', 'TornadoPullRadius': '토네이도 끌림 반지름',
     'TornadoMoveSpeed': '토네이도 이동 속도', 'TornadoPullSpeed': '토네이도 끌림 속도', 'TornadoLifetime': '토네이도 유지 (초)',
     'TornadoDamageCoef': '토네이도 틱 피해 계수',
-    'ZoneRadius': '토템 장판 반지름 (cm)', 'ZonePercent': '토템 장판 약화 (%, 음수)', 'GlobalCooldownFlat': '토템 전역: 쿨타임 감소 스탯 (음수)',
+    'ZoneRadius': '토템 장판 반지름 (cm, 2026-11-18부터 미사용: 범위 없이 항상 적용)', 'ZonePercent': '토템 자리별 약화 (%, 음수, 살아 있는 동안 항상)', 'GlobalCooldownFlat': '토템 전역: 쿨타임 감소 스탯 (음수)',
     'GlobalManaRegenPercent': '토템 전역: 마나 회복 (%, 음수)', 'GlobalAttackSpeedPercent': '토템 전역: 공격속도 (%, 음수)',
     'BulletSpeed': '탄막 탄 속도', 'BulletMaxDistance': '탄막 사거리 (cm)', 'BulletTelegraphRadius': '탄막 고리 전조 반지름',
     'ConcCount': '동심원 한 겹 발 수', 'ConcRings': '동심원 겹 수', 'ConcInterval': '동심원 간격 (초)', 'ConcStagger': '겹마다 어긋남 (°)',
@@ -216,8 +256,13 @@ DESC = {
     'FlurryBursts': '난무 묶음 수', 'FlurryHits': '묶음당 타수', 'FlurryHitInterval': '타 간격 (초)', 'FlurryGap': '묶음 사이 (초)',
     'FlurryRadius': '난무 반지름', 'FlurryStopDist': '플레이어 앞 멈춤 거리', 'FlurryLungeMax': '날아드는 최대 거리', 'FlurryTele': '착지 원 전조 (초)',
     'SlashLines': '난도질 선 수', 'SlashStagger': '선 사이 간격 (초)', 'SlashFinalWarn': '마지막 선 후 판정까지 (초)',
-    'SlashActive': '판정 유지 (초)', 'SlashLength': '선 길이', 'SlashWidth': '선 폭', 'SlashCoef': '난도질 피해 계수',
+    'SlashActive': '판정 유지 (초)', 'SlashLength': '난도질 선 최대 길이 (벽에서 벽까지 잘린 선이 이보다 길면 가운데 기준으로 줄임)', 'SlashWidth': '선 폭', 'SlashCoef': '난도질 피해 계수',
     'ReflectChance': '반사 확률 (0~1)', 'ReflectRatio': '반사 피해 계수 (아서 공격력 ×, 1 = 공격력만큼)',
+    'RoomHalfX': '보스방 실내 세로 절반 (cm, 화면 위아래, 41×23m 방 = 1150). 줄 폭발·난도질 범위',
+    'RoomHalfY': '보스방 실내 가로 절반 (cm, 화면 좌우, 41×23m 방 = 2050). 줄 폭발·난도질 범위',
+    'ZoneDotSpacing': '줄 폭발 원 사이 간격 (cm, 줄 길이 ÷ 간격 = 원 개수, 원 지름보다 작게)',
+    'ZoneDotsNow': '(내부 계산값, 이번 줄의 원 개수)',
+    'LifestealRatio':'흡혈 패시브 (준 피해 × 비율만큼 회복, 0.1 = 10%, 1·2페이즈 공통)',
 }
 
 
@@ -257,7 +302,8 @@ lines = [
     ('공격속도 100 = 기본. 공격속도가 오르면 선딜·전조·후딜이 짧아집니다(쿨타임은 그대로).', F),
     ('', F),
     ('시트', FB),
-    ('기본스탯: 몬스터별 체력·공격력·이동속도·공격속도·경직 저항·그로기(보스만 사용, 실제로 깎인 체력만큼 게이지 감소)', F),
+    ('기본스탯: 몬스터별 체력·공격력·이동속도·공격속도·경직 저항·그로기(보스만 사용, 실제로 깎인 체력만큼 게이지 감소)'
+     '·회피(%, 0~100 확률로 피해 무시)·물리/화염/마법 방어(받는 피해 × 100 ÷ (100 + 방어), 100이면 절반)', F),
     ('공격: 몬스터별 공격 데이터(사거리·쿨·선딜·후딜·계수·부채꼴 반각, 보스는 기본/스킬 구분·첫 사용 대기·사용 후 스킬 잠금)', F),
     ('세부변수: 몬스터 유형별 변수(돌진·도약·활·투척·토네이도 등의 폭·반지름·속도·시간)', F),
     ('보스세부: 보스 스킬의 개수·반지름·간격·전용 계수 등', F),
@@ -283,8 +329,8 @@ ws.column_dimensions['C'].width = 14
 # ---------------------------------------------------------------- 기본스탯
 ws = wb.create_sheet('기본스탯')
 cols = ['층', '몬스터', 'BP', '최대체력', '공격력', '이동속도', '공격속도', '경직 저항', '최대 그로기', '그로기 회복 대기(초)',
-        '초당 그로기 회복', '비고']
-head(ws, 1, cols, [11, 15, 28, 11, 10, 10, 10, 10, 11, 12, 12, 40])
+        '초당 그로기 회복', '회피(%)', '물리 방어', '화염 방어', '마법 방어', '비고']
+head(ws, 1, cols, [11, 15, 28, 11, 10, 10, 10, 10, 11, 12, 12, 9, 9, 9, 9, 40])
 # first-time suggestion for bosses whose BP has no groggy stats yet (2026-11-14: ~20% of HP, 4 s wait, refill in 10 s)
 GROGGY_INIT = {'Ch1/BP_Boss_Wolf': (500, 4, 50), 'Ch2/BP_Boss_OrkLord': (1100, 4, 110), 'Final/BP_Boss_Arthur': (1600, 4, 160)}
 by_path = {s['path']: s for s in stats}
@@ -301,7 +347,10 @@ for bp, floor, name, note in MONSTERS:
         if v is None:
             v = GROGGY_INIT.get(bp, (0, 0, 0))[i]
         put(ws, r, 9 + i, float(v), inp=True, fmt='#,##0.##')
-    put(ws, r, 12, note)
+    # 2026-11-19 user: evasion (%, 0~100) + defenses (damage x 100 / (100 + defense))
+    for c, key in ((12, 'EVASION'), (13, 'PHYSICAL_DEFENSE'), (14, 'FIRE_DEFENSE'), (15, 'MAGIC_DEFENSE')):
+        put(ws, r, c, float(st.get(key, 0)), inp=True, fmt='0.##')
+    put(ws, r, 16, note)
     r += 1
 STAT_LAST = r - 1
 
