@@ -2,7 +2,7 @@
 
 
 2026-11-23 후속 HUD: HP/MP/ST 바는 최대 수치500에서 길이160에 도달.100=60 유지, 실제 본편 PIE132항목·Editor/Game Development 빌드/화면 확인. [설정·증가표](../../Guides/공통/전투_HUD_피격연출_설정.md). 기존0.7.1.3 회복 작업과 저장 에셋 보존.
-마지막 갱신 2026-11-25 · 로컬 기준 0.7.1.3 · [남은 작업과 패치 묶음 초안](#남은-작업과-패치-묶음-초안--2026-11-24) · [0.7.1.3 후속](#0713-후속-로컬-완료--최대-체력-보상-버그와-회복-표시)
+마지막 갱신 2026-11-25 · 통합 0.8.0(팀 0.8.0 + 로컬 0.7.1.1~0.7.1.4, 브랜치 `0.8.0_Yjh_Nsh`, [통합 패치노트](../../History/PATCH_NOTES_0_8_0_KO.md)) · [남은 작업과 패치 묶음 초안](#남은-작업과-패치-묶음-초안--2026-11-24) · [0.7.1.3 후속](#0713-후속-로컬-완료--최대-체력-보상-버그와-회복-표시)
 
 최종 정리: [0.7.1.2 패치노트](../../History/YJH/PATCH_NOTES_0_7_1_2_KO.md). 보호막 최종색 #687D8D, 회피/점멸 흰색 고정 수정 포함. 옛 관리자 제거·외부 참조0 확인 뒤 사용자 Content/Map 폴더 삭제 완료, 현재 폴더 없음 확인.
 
@@ -163,6 +163,7 @@ Editor/Game Development 빌드, 본편 PIE 93개, 대표 BP 7개, 자동 테스�
 | 62 | 푸시 전 | 공통 시스템 변경 합의 | 대기 | 0.7.1.1~0.7.1.3과 후속의 Health·Stats·Loadout 컴포넌트, Resource/Stats BP 라이브러리, CombatSubsystem 변경. 0.7.1.3 후속의 획득 회복 기본값(`ARStatsComponent.h`), 비네트 시간 칸(`ARHitFeedback.h`), 흡혈 P07 제외(`ARCombatPresentation`) 포함. 0.7.1.4: 아이템 DA 패시브 설명 칸·`GetCombinedDescription`(`ARItemDefinition`), 표시 구조체 칸(`ARItemTypes.h`)·복사(`ARLoadoutComponent.cpp`), 맵 방 DA OST 칸(`ARMapDefinition.h`, 맵 담당), 새 OST 재생 관리 `Audio/ARMusicSubsystem`(모듈 의존 `DeveloperSettings` 추가), 카메라 '추종 기준 보정' `FollowTargetOffset`(`ARCameraFollowComponent`, 기본 0, 다음 하체 판정 패치 준비) |
 | 63 | 정리 | 자동 테스트 `AR.Foundation.UI.ResourceHUDLiveUpdates` 실패 | 대기 | 2026-11-25 0.7.1.4 전체 테스트에서 확인. 실패 내용이 0.7.1.2 이전 보호막 디자인(HP 뒤 회색 연장)을 기대하고 있어, 0.7.1.2에서 바꾼 '체력 위에 덮기' 방식에 맞게 테스트 기대값을 갱신해야 할 것으로 보임(코드 버그 아님으로 추정, 확인 필요) |
 | 64 | 정리 | 자동 테스트 `AR.Foundation.Items.AcquisitionMemory` 실패 | 대기 | 2026-11-25 확인. 'Delivered first event remains consumed', 'Aborted DA can be reacquired' 실패. 0.7.1.4 변경 전 코드에서도 실패. 최초 획득 이벤트·획득 취소 후 재획득 규칙이 실제로 깨졌는지, 0.7.1.1 무기 기억 변경으로 테스트가 낡았는지 원인 조사 필요 |
+| 65 | 공유 | 0.8.0 `DA_RunUIStyle` 능력치 아이콘 손상 알림 | 대기 | 2026-11-25 통합 중 발견. `origin/0.8.0`의 DA는 StatIcons 55개가 모두 비고 능력치 이름·설명 맵에 없는 번호(56) 키가 있다. 통합본 `0.8.0_Yjh_Nsh`는 0.7.1 값을 유지. 0.8.0 담당(NamSangHyun)에게 알리고, 0.8.0 PR만 먼저 병합될 경우의 영향 확인 필요 |
 
 ## 0.7.1.1 로컬 적용 완료 · 엑스칼리버 계열
 
