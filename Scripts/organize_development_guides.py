@@ -783,7 +783,7 @@ def update_roll_animation_references():
         '<div class="flow">On Roll Started → Direction을 카메라 기준 8방향으로 변환 → 현재 모션 핸들 저장 → Duration에 맞춰 몸체 재생<br>On Roll Ended / Cancelled → 저장된 핸들과 비교 → 같은 실행이면 정상 복귀 또는 실제 기절/경직 등의 상태 모션으로 전환</div>' +
         note('시작 방향을 저장하고 구르는 동안 마우스 변화로 다시 선택하지 않습니다. 시각 재생도 같은 Player 시간 기준을 사용하세요. 기본 플립북 자동 재생만으로 시간 배율·Pause 동기화가 완성됐다고 가정하지 않습니다. 이벤트에서 Try Start Roll을 다시 호출하거나 확정 회피/무적을 추가하지 마세요.') +
         note('시작을 알린 실행은 정상 종료 또는 취소 중 하나만 한 번 알립니다. Started 콜백 안에서 즉시 취소하면 같은 호출 안에서 Started → Cancelled가 발생할 수 있고, 이미 수락된 Try Start Roll 결과는 true입니다. EndPlay/파괴 중에는 새 시각 BP 이벤트를 호출하지 않으므로 외부 효과·구독은 자체 EndPlay에서 정리합니다.') +
-        '<p><a href="../../Content/Player/PLAYER_ROLL_EVENTS_KO.md">구르기 이벤트 상세 안내·검사 범위</a> · <a href="../../Content/Player/PLAYER_ANIMATION_STATUS_KO.md">몸체 모션 제작 현황·남은 작업</a></p>')
+        '<p><a href="../../Content/YJH/Player/PLAYER_ROLL_EVENTS_KO.md">구르기 이벤트 상세 안내·검사 범위</a> · <a href="../../Content/YJH/Player/PLAYER_ANIMATION_STATUS_KO.md">몸체 모션 제작 현황·남은 작업</a></p>')
     for url in ('공통/기본조작_키배치_참고서.html', '주의사항/액션핸들_생명주기_정리책임.html'):
         path = GUIDES / url
         save(url, upsert_reference(path.read_text(encoding='utf-8'), 'roll-animation-events', '플레이어 구르기 · 애니메이션 이벤트', body))
