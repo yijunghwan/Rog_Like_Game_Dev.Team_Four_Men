@@ -3563,10 +3563,42 @@ bool FARPlayerDashDirectionsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Mouse-only option uses ordinary dash input"), Player->TryStartRoll());
 	TestTrue(TEXT("Option ignores movement"), Player->RollDirection.Equals(-FVector::ForwardVector));
 	Player->FinishRoll(false);
+	FARSourceInfo Source;
+	Source.SourceId = TEXT("Test.DashCrowdControl");
+	bool bApplied = false;
+	EARRequestResult Reason = EARRequestResult::Success;
+	float Applied = 0.0f;
+
+	// Root: player-level roll request (the real input path) must be rejected, and allowed after removal.
+	const FARStatusEffectHandle Root = UARCombatBlueprintLibrary::ApplyCrowdControl(Player, EARCrowdControlType::Root,
+		2.0f, false, bApplied, Reason, Applied, Source);
+	TestTrue(TEXT("Root applies to player"), bApplied);
+	TestFalse(TEXT("Rooted player cannot start a roll"), Player->TryStartRoll(true));
+	TestFalse(TEXT("Rooted player cannot start a directional roll"), Player->TryStartRoll());
+	TestTrue(TEXT("Root removes"), UARCombatBlueprintLibrary::RemoveStatusEffect(Player, Root));
+	TestTrue(TEXT("Roll works again after root"), Player->TryStartRoll(true));
+	Player->FinishRoll(false);
+
+	// Root that expires by time also releases the roll block.
+	UARCombatBlueprintLibrary::ApplyCrowdControl(Player, EARCrowdControlType::Root, 0.1f, false, bApplied, Reason, Applied, Source);
+	TestFalse(TEXT("Timed root blocks roll"), Player->TryStartRoll(true));
+	ARFoundationTests::AdvanceWorld(TestWorld.World, 0.2f);
+	TestTrue(TEXT("Roll works after root expires"), Player->TryStartRoll(true));
+	Player->FinishRoll(false);
+
+	// Stun keeps blocking roll as before.
+	const FARStatusEffectHandle Stun = UARCombatBlueprintLibrary::ApplyCrowdControl(Player, EARCrowdControlType::Stun,
+		2.0f, false, bApplied, Reason, Applied, Source);
+	TestTrue(TEXT("Stun applies to player"), bApplied);
+	TestFalse(TEXT("Stunned player cannot start a roll"), Player->TryStartRoll(true));
+	UARCombatBlueprintLibrary::RemoveStatusEffect(Player, Stun);
+	TestTrue(TEXT("Roll works again after stun"), Player->TryStartRoll(true));
+	Player->FinishRoll(false);
 	Player->SetGameplayInputBlocked(true);
 	TestFalse(TEXT("UI/manual blocking prevents either mode"), Player->TryStartRoll(true));
 	return true;
 }
+
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARPlayerDashMovementTest,
 	"AR.Foundation.Player.DashMovementAndCleanup",
@@ -3699,11 +3731,20 @@ bool FARResourceHUDLiveUpdateTest::RunTest(const FString& Parameters)
 		|| !TestNotNull(TEXT("Mana text bound"), ManaText)
 		|| !TestNotNull(TEXT("Shield layer added to existing Designer HUD"), ShieldBar)
 		|| !TestNotNull(TEXT("Health text bound"), HealthText)) return false;
-	TestTrue(TEXT("Shield layer uses gray fill"), ShieldBar->GetFillColorAndOpacity().Equals(FLinearColor(0.55f, 0.55f, 0.55f)));
+	// 0.7.1.2 shield design: steel blue-gray layer drawn over the red HP fill, ratio = shield / max HP,
+	// hidden at zero, HP label stays HP only and the shield amount lives in the HP label tooltip.
+	const FLinearColor ShieldColor = FLinearColor::FromSRGBColor(FColor(104, 125, 141));
+	TestTrue(TEXT("Shield layer uses steel blue-gray fill"), ShieldBar->GetFillColorAndOpacity().Equals(ShieldColor));
+	TestEqual(TEXT("Shield fill is opaque"), ShieldBar->GetFillColorAndOpacity().A, 1.0f);
+	TestEqual(TEXT("Shield layer draws no background"), ShieldBar->GetWidgetStyle().BackgroundImage.DrawAs,
+		ESlateBrushDrawType::NoDrawType);
 	TestTrue(TEXT("Shield and HP share the same overlay"), ShieldBar->GetParent() == HealthBar->GetParent());
-	TestTrue(TEXT("Shield fill renders behind red HP"), ShieldBar->GetParent()->GetChildIndex(ShieldBar)
-		< HealthBar->GetParent()->GetChildIndex(HealthBar));
-	TestFalse(TEXT("No shield omits the extra number"), HealthText->GetText().ToString().Contains(TEXT("+")));
+	TestTrue(TEXT("Shield fill renders over red HP"), ShieldBar->GetParent()->GetChildIndex(ShieldBar)
+		> HealthBar->GetParent()->GetChildIndex(HealthBar));
+	TestEqual(TEXT("No shield hides the layer"), ShieldBar->GetVisibility(), ESlateVisibility::Collapsed);
+	TestEqual(TEXT("No shield leaves an empty layer"), ShieldBar->GetPercent(), 0.0f);
+	TestEqual(TEXT("HP label excludes shield"), HealthText->GetText().ToString(), FString(TEXT("100 / 100")));
+	TestTrue(TEXT("Tooltip reports zero shield"), HealthText->GetToolTipText().ToString().Contains(TEXT("Shield: 0")));
 	TestEqual(TEXT("Initial health is full"), HealthBar->GetPercent(), 1.0f);
 	TestEqual(TEXT("Initial mana is full"), ManaBar->GetPercent(), 1.0f);
 	TestEqual(TEXT("Initial stamina is full"), StaminaBar->GetPercent(), 1.0f);
@@ -3729,37 +3770,44 @@ bool FARResourceHUDLiveUpdateTest::RunTest(const FString& Parameters)
 	const FARShieldHandle ShieldHandle = Player->GetHealthComponent()->ApplyShield(ShieldSpec, bShieldApplied);
 	TestTrue(TEXT("HUD test shield applies"), bShieldApplied);
 	TestEqual(TEXT("Shield snapshot updates"), Player->GetUIManagerComponent()->GetHUDSnapshot().Shield, 20.0f);
-	TestEqual(TEXT("Gray combined fill extends past current HP"), ShieldBar->GetPercent(), 0.9f);
-	TestEqual(TEXT("Red fill retains HP ratio below the cap"), HealthBar->GetPercent(), 0.7f);
-	TestTrue(TEXT("Health label includes shield"), HealthText->GetText().ToString().Contains(TEXT("+ 20")));
+	TestEqual(TEXT("Shield ratio is shield over max HP"), ShieldBar->GetPercent(), 0.2f);
+	TestEqual(TEXT("HP ratio ignores shield"), HealthBar->GetPercent(), 0.7f);
+	TestEqual(TEXT("Shield layer visible"), ShieldBar->GetVisibility(), ESlateVisibility::HitTestInvisible);
+	TestEqual(TEXT("HP label stays HP only"), HealthText->GetText().ToString(), FString(TEXT("70 / 100")));
+	TestTrue(TEXT("Tooltip reports shield"), HealthText->GetToolTipText().ToString().Contains(TEXT("Shield: 20")));
 	Player->GetStatsComponent()->SetBaseStat(EARStatType::MaxHealth, 200.0f);
 	TestEqual(TEXT("Max HP change rescales HP"), HealthBar->GetPercent(), 0.35f);
-	TestEqual(TEXT("Max HP change rescales shield"), ShieldBar->GetPercent(), 0.45f);
+	TestEqual(TEXT("Max HP change rescales shield"), ShieldBar->GetPercent(), 0.1f);
 	Player->GetStatsComponent()->SetBaseStat(EARStatType::MaxHealth, 100.0f);
 	Damage.BaseDamage = 5.0f;
 	const FARCombatDamageResult ShieldHit = TestWorld.World->GetSubsystem<UARCombatSubsystem>()->ApplyCombatDamage(Damage);
 	TestEqual(TEXT("Shield absorbs real damage"), ShieldHit.ShieldDamage, 5);
 	TestEqual(TEXT("Shield hit leaves HP unchanged"), HealthBar->GetPercent(), 0.7f);
-	TestEqual(TEXT("Shield consumption shrinks gray fill"), ShieldBar->GetPercent(), 0.85f);
+	TestEqual(TEXT("Shield consumption shrinks fill"), ShieldBar->GetPercent(), 0.15f);
+	TestTrue(TEXT("Tooltip follows shield consumption"), HealthText->GetToolTipText().ToString().Contains(TEXT("Shield: 15")));
 	float RemovedShield = 0.0f;
 	TestTrue(TEXT("Remaining shield removes"), Player->GetHealthComponent()->RemoveShield(ShieldHandle, RemovedShield));
-	TestEqual(TEXT("No gray extension after removal"), ShieldBar->GetPercent(), HealthBar->GetPercent());
-	TestFalse(TEXT("Removed shield clears the extra number"), HealthText->GetText().ToString().Contains(TEXT("+")));
+	TestEqual(TEXT("Removal empties the layer"), ShieldBar->GetPercent(), 0.0f);
+	TestEqual(TEXT("Removal hides the layer"), ShieldBar->GetVisibility(), ESlateVisibility::Collapsed);
+	TestTrue(TEXT("Removal resets tooltip shield"), HealthText->GetToolTipText().ToString().Contains(TEXT("Shield: 0")));
+	TestEqual(TEXT("Removed shield leaves HP label"), HealthText->GetText().ToString(), FString(TEXT("70 / 100")));
 	ShieldSpec.Amount = 200.0f;
 	const FARShieldHandle LargeShield = Player->GetHealthComponent()->ApplyShield(ShieldSpec, bShieldApplied);
-	TestEqual(TEXT("Large shield remains visible within the health row"), ShieldBar->GetPercent(), 1.0f);
-	TestEqual(TEXT("HP and overflowing shield share an expanded scale"), HealthBar->GetPercent(), 70.0f / 270.0f);
-	TestTrue(TEXT("Large shield amount is not truncated"), HealthText->GetText().ToString().Contains(TEXT("+ 200")));
+	TestEqual(TEXT("Large shield is clamped to the HP track"), ShieldBar->GetPercent(), 1.0f);
+	TestEqual(TEXT("HP keeps its own ratio with large shield"), HealthBar->GetPercent(), 0.7f);
+	TestTrue(TEXT("Large shield amount is not truncated"), HealthText->GetToolTipText().ToString().Contains(TEXT("Shield: 200")));
 	Player->GetHealthComponent()->RemoveShield(LargeShield, RemovedShield);
 	ShieldSpec.Amount = 10.0f;
 	ShieldSpec.Duration = 0.1f;
 	Player->GetHealthComponent()->ApplyShield(ShieldSpec, bShieldApplied);
-	TestEqual(TEXT("Timed shield appears"), ShieldBar->GetPercent(), 0.8f);
+	TestEqual(TEXT("Timed shield appears"), ShieldBar->GetPercent(), 0.1f);
+	TestEqual(TEXT("Timed shield layer visible"), ShieldBar->GetVisibility(), ESlateVisibility::HitTestInvisible);
 	TestWorld.World->Tick(LEVELTICK_All, 0.2f);
 	Player->GetHealthComponent()->TickComponent(0.2f, LEVELTICK_All, nullptr);
 	TestEqual(TEXT("Expiry clears shield snapshot"), Player->GetUIManagerComponent()->GetHUDSnapshot().Shield, 0.0f);
-	TestEqual(TEXT("Expiry clears the gray extension"), ShieldBar->GetPercent(), HealthBar->GetPercent());
-	TestFalse(TEXT("Expiry clears shield label"), HealthText->GetText().ToString().Contains(TEXT("+")));
+	TestEqual(TEXT("Expiry empties the layer"), ShieldBar->GetPercent(), 0.0f);
+	TestEqual(TEXT("Expiry hides the layer"), ShieldBar->GetVisibility(), ESlateVisibility::Collapsed);
+	TestTrue(TEXT("Expiry resets tooltip shield"), HealthText->GetToolTipText().ToString().Contains(TEXT("Shield: 0")));
 	TestEqual(TEXT("Consumption updates mana without polling"), ManaBar->GetPercent(), 0.75f);
 	TestEqual(TEXT("Consumption updates stamina without polling"), StaminaBar->GetPercent(), 0.6f);
 	TestTrue(TEXT("Mana label shows consumed resource"), ManaText->GetText().ToString().Contains(TEXT("75")));
@@ -3793,10 +3841,13 @@ bool FARResourceHUDLiveUpdateTest::RunTest(const FString& Parameters)
 	Replacement->DispatchBeginPlay();
 	HUD->ObservePawn(Replacement);
 	TestEqual(TEXT("Possession change refreshes health"), HealthBar->GetPercent(), 1.0f);
-	TestFalse(TEXT("Possession change clears shield label"), HealthText->GetText().ToString().Contains(TEXT("+")));
+	TestEqual(TEXT("Possession change clears shield"), ShieldBar->GetPercent(), 0.0f);
+	TestEqual(TEXT("Possession change hides shield layer"), ShieldBar->GetVisibility(), ESlateVisibility::Collapsed);
 	ShieldSpec.Duration = -1.0f;
 	Player->GetHealthComponent()->ApplyShield(ShieldSpec, bShieldApplied);
-	TestFalse(TEXT("Old pawn shields no longer drive HUD"), HealthText->GetText().ToString().Contains(TEXT("+")));
+	TestTrue(TEXT("Old pawn shield applies"), bShieldApplied);
+	TestEqual(TEXT("Old pawn shields no longer drive HUD"), ShieldBar->GetPercent(), 0.0f);
+	TestTrue(TEXT("Old pawn shields stay out of tooltip"), HealthText->GetToolTipText().ToString().Contains(TEXT("Shield: 0")));
 	Player->GetStaminaComponent()->TryConsume(10.0f, Source, Remaining);
 	TestEqual(TEXT("Old pawn no longer drives HUD"), StaminaBar->GetPercent(), 1.0f);
 	HUD->ObservePawn(nullptr);
