@@ -1,4 +1,5 @@
 #include "Map/MapFacilityPresentation.h"
+#include "Presentation/ARYSortComponent.h"
 #include "Acquisition/ARFacilityServiceComponent.h"
 #include "Acquisition/ARDialogueComponent.h"
 #include "Acquisition/ARRunUIComponent.h"
@@ -66,6 +67,10 @@ AMapFacilityNPC::AMapFacilityNPC()
 	Dialogue=CreateDefaultSubobject<UARDialogueComponent>(TEXT("FacilityDialogue"));
 	Dialogue->DefaultLine=FText::FromString(TEXT("무엇을 도와드릴까요?"));
 	PrimaryActorTick.bCanEverTick = true;
+	YSort = CreateDefaultSubobject<UARYSortComponent>(TEXT("YSort"));
+	YSort->bUseSpriteFeet = false;
+	YSort->bUseCapsuleBottom = false;
+	YSort->bApplyToTargets = false;
 	FootCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("FootCollision"));
 	FootCollision->SetupAttachment(RootComponent);
 	FootCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -158,11 +163,12 @@ void AMapFacilityNPC::UpdateFacing(const AARPlayerCharacter* Player)
 		if (Player && Player->GetSprite())
 		{
 			// The masked player writes depth. Move only along the orthographic view axis to keep the NPC fixed on screen.
-			const FVector PlayerFeet = Player->GetActorLocation() - FVector::UpVector * Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-			const bool bPlayerInFront = FVector::DotProduct(PlayerFeet - GetActorLocation(), Up) <= 0.0;
+			// 0.8.0.3: Y 정렬 값(플레이어 X − 반지름 vs NPC 위치). 같은 깊이로 겹치지 않게 최소 2cm 차이를 둔다.
+			const double SortDepth = YSort ? YSort->GetDepthOffset() : 0.0;
+			const double NPCDepth = SortDepth > 0.0 ? FMath::Max(SortDepth, 2.0) : FMath::Min(SortDepth, -2.0);
 			const FVector ViewForward = Rotation.Vector();
 			const double PlayerDepthOffset = FVector::DotProduct(Player->GetSprite()->GetComponentLocation() - SpriteLocation, ViewForward);
-			SpriteLocation += ViewForward * (PlayerDepthOffset + (bPlayerInFront ? 2.0 : -2.0));
+			SpriteLocation += ViewForward * (PlayerDepthOffset - NPCDepth);
 		}
 	}
 	NPCSprite->SetWorldLocationAndRotation(SpriteLocation, SpriteRotation);
