@@ -21,7 +21,7 @@ class ACTION_ROGUELIKE_API UARYSortComponent : public UActorComponent
 public:
 	UARYSortComponent();
 
-	/** 캐릭터 몸 그림의 발(현재 플립북 첫 프레임에서 실제 그림의 화면 아래 끝)을 기준으로 쓴다. 플립북이 바뀔 때마다 다시 잰다. 우선 적용. */
+	/** 그림 발을 기준으로 쓴다. 캐릭터: 현재 플립북 첫 프레임 실제 그림의 화면 아래 끝(플립북이 바뀔 때 다시 잼). 그 밖: 지금 보이는 대상 그림 범위의 화면 아래 끝. 우선 적용. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Y 정렬", meta=(DisplayName="그림 발 사용"))
 	bool bUseSpriteFeet = true;
 
@@ -39,7 +39,7 @@ public:
 
 	/** Z 이동 상한(cm, ±). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Y 정렬", meta=(DisplayName="최대 깊이", ClampMin="0"))
-	float MaxDepth = 30.0f; // 캐릭터 Z 74 기준 최소 41: 바닥 줍기 그림(Z 40)보다 항상 위
+	float MaxDepth = 30.0f;
 
 
 	/** 플레이어와 기준값이 다르면 최소한 이만큼(cm) 앞뒤로 띄운다. 플레이어에 붙은 칼(+2)·상태 레이어(±1~2)까지 한 덩어리로 가리기 위함. */
@@ -50,9 +50,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Y 정렬", meta=(DisplayName="그림 자동 이동"))
 	bool bApplyToTargets = true;
 
-	/** 켜면 캐릭터 그림의 깊이를 플레이어 액터 높이에 맞춰 잰다(액터 높이가 달라도 앞뒤 유지). 캐릭터가 아닌 액터에는 쓰지 않는다. */
+	/** 켜면 그림 높이를 플레이어 기준으로 맞춘다. 캐릭터: 액터 높이 차 보정. 줍기·상자 등: 그림 기본 높이를 플레이어(캐릭터 그림 기본 Z)와 같게. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Y 정렬", meta=(DisplayName="플레이어 높이에 맞춤"))
 	bool bMatchPlayerHeight = true;
+
+	/** 반투명 그림(줍기·상자 등)은 반투명끼리 깊이보다 정렬 우선순위가 먼저라, 플레이어보다 앞이면 원래 값 + 이 폭, 뒤면 − 이 폭으로 둔다.
+	 *  플레이어 칼(방향에 따라 −5~6)이 늘 플레이어 층 안에 남도록 칼 범위보다 크게. 캐릭터가 아닌 액터에만 적용. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AR|Y 정렬", meta=(DisplayName="반투명 앞뒤 우선순위 폭", ClampMin="0"))
+	int32 TranslucentLayerShift = 30;
+
+	/** 깊이 부호에 따른 반투명 정렬 우선순위(앞: 원래 + 폭, 뒤: 원래 − 폭, 같으면 원래). 시설 NPC 소품도 사용. */
+	static int32 LayeredPriority(int32 OriginalPriority, double DepthOffset, int32 Shift);
 
 	/** 정렬 기준값(cm). 작을수록 앞. */
 	UFUNCTION(BlueprintPure, Category="AR|Y 정렬")
@@ -73,10 +81,10 @@ public:
 
 private:
 	double ReferenceKey() const;
-	/** bValueOnly: 상대 Z 값만 바꾸고 그리기 위치 갱신은 하지 않는다(틱 전 빼기 단계). */
-	void Apply(float Offset, bool bValueOnly = false);
+	/** bClear: 정렬 값 없이 원래 Z로. bValueOnly: 상대 Z 값만 바꾸고 그리기 위치 갱신은 하지 않는다(틱 전 빼기 단계). */
+	void Apply(bool bClear, bool bValueOnly = false);
 	const APawn* ReferencePawn(const UARYSortComponent** OutReference) const;
-	float HeightCompensation() const;
+	float HeightCompensation(int32 Index) const;
 	void HandlePreActorTick(UWorld* World, ELevelTick TickType, float DeltaSeconds);
 	void HandlePostActorTick(UWorld* World, ELevelTick TickType, float DeltaSeconds);
 
@@ -90,5 +98,8 @@ private:
 	mutable TWeakObjectPtr<const class UPaperFlipbook> MeasuredFlipbook;
 	mutable double FootOffsetX = 0.0;
 	mutable bool bFootValid = false;
-	float AppliedOffset = 0.0f;
+	TArray<double> InitialZ;
+	TArray<int32> OriginalPriority; // INDEX_NONE = 반투명 우선순위를 건드리지 않음
+	TArray<float> AppliedZ;
+	bool bAnyApplied = false;
 };
