@@ -166,7 +166,6 @@ private:
 	double PhaseAt = 0;
 	double CoverUntil = 0;
 	double DeathAt = 0;
-	double DeathMusicSeconds = 0;
 	double CursorPressedAt = -1;
 	double CursorReleasedAt = -1;
 	float CursorClickDuration = 0.18f;

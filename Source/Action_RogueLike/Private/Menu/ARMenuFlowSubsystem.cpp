@@ -31,7 +31,7 @@ namespace
 	constexpr double FadeOutSeconds = 0.30;
 	constexpr double FadeInSeconds = 0.40;
 	constexpr double WaitForWorldSeconds = 15.0;
-	constexpr double DeathReturnDelaySeconds = 5.0;
+	constexpr double DeathPresentationSeconds = 5.0;
 
 	class FMenuInputObserver final : public IInputProcessor
 	{
@@ -360,10 +360,8 @@ void UARMenuFlowSubsystem::ShowDeath(double Now)
 		Music->RequestMusic(nullptr);
 	}
 	DeathAt = Now;
-	DeathMusicSeconds = 0.0;
 	if (Routes->DeathMusic && !Routes->DeathMusic->IsLooping())
 	{
-		DeathMusicSeconds = FMath::Max(0.0, static_cast<double>(Routes->DeathMusic->GetDuration()));
 		DeathAudio = UGameplayStatics::CreateSound2D(ActiveWorld.Get(), Routes->DeathMusic);
 		if (DeathAudio)
 		{
@@ -378,13 +376,12 @@ void UARMenuFlowSubsystem::ShowDeath(double Now)
 
 float UARMenuFlowSubsystem::DeathTitleOpacity(double Now) const
 {
-	const double BeatLength = DeathMusicSeconds > 0.0 ? DeathMusicSeconds : 2.4;
-	return static_cast<float>(FMath::SmoothStep(BeatLength * 0.08, BeatLength * 0.68, Now - DeathAt));
+	return static_cast<float>(FMath::SmoothStep(0.0, DeathPresentationSeconds, Now - DeathAt));
 }
 
 bool UARMenuFlowSubsystem::CanReturnFromDeath(double Now) const
 {
-	return Now - DeathAt >= DeathReturnDelaySeconds;
+	return Now - DeathAt >= DeathPresentationSeconds;
 }
 
 void UARMenuFlowSubsystem::RestoreGameplayInput(APlayerController& PC)
