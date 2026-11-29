@@ -1,6 +1,6 @@
 # YJH 중앙 작업표
 
-마지막 정리 2026-11-28 · 로컬 기준 **0.8.0.3** · 브랜치 `codex/local-0.8.0` · 다음 로컬 패치 **0.8.0.4**(범위 사용자 지정 대기)
+마지막 정리 2026-11-29 · 로컬 기준 **0.8.0.4** · 브랜치 `codex/local-0.8.0.4`. [0.8.0.4 패치노트](../../History/YJH/PATCH_NOTES_0_8_0_4_KO.md)
 
 이 표에는 **남은 일만** 둔다. 완료·제외된 항목과 지난 패치별 요약(0.7.1.1~0.7.1.3·OST 설계 초안·0.7.1.x~0.8.0.x 범위 결정)은 [완료 보관](WORK_TRACKER_완료보관_KO.md)으로 옮겼다. 번호는 바뀌지 않는다(보관된 번호를 새 일에 다시 쓰지 않는다).
 
@@ -23,13 +23,10 @@
 | 8 | 후속 | 뒤로 가면 가린 물체가 투명해지는 연출(일부 오브젝트) | 후속 | 필요한 오브젝트에 한해 반투명 처리 |
 | 13 | 예약 · 하체 판정 | 이동 충돌을 하체 기준으로 | 예약 | 사용자 결정(2026-11-25): 권장안으로 추후 패치 예약. 플레이어만, 하체보다 조금 아래까지. 권장안: ① 몸 중심 기준점 부품(발 기준점 + 화면 위 31.25cm) ② 공용 노드 '몸 중심 위치(액터)' ③ 플레이어 위치를 읽는 BP 304곳(유물 249·무기 48·적 7)을 분류 후 스크립트 일괄 교체(칼 액터는 붙이지 않고 위치 출처만 변경) ④ 플레이어 BP 반지름 34→22·몸 그림 +31.25·카메라 추종 보정 +31.25 ⑤ 가이드에 새 BP는 몸 중심 노드 사용 규칙. 상세 [계획 D-6](설명지도판정OST_0_7_1_4_작업계획.md). 준비 코드(카메라 추종 보정·`ARVisualCenter`)는 0.7.1.4에 기본 0으로 들어가 있음. 적 BP 7곳은 적 담당에 미리 알릴 것 |
 | 14 | 예약 · 하체 판정 | 피격 판정을 하체 기준으로 | 예약 | #13과 같은 패치. 이동 충돌과 같은 범위. 판정 원이 작아져 적 근접·투사체 적중률이 바뀔 수 있어 전후 적중 측정 포함 |
-| 15 | 맵 작업 후 · 판정 | 플레이어 사망 연출 | 대기 | 사망 표시와 이후 화면 흐름. 사망 아트는 참고 자료만 있음 |
 | 18 | 밸런스 | 전체 밸런스 설계 | 대기 | 기존 거래·보상 연결 기록 있음 |
 | 19 | 밸런스 | 골드 수급 설계 | 대기 | 수치 결정 필요 |
 | 20 | 밸런스 | 보상(확률) 설계 | 대기 | 수치 결정 필요 |
 | 21 | 밸런스 | 상점(가격) 설계 | 대기 | 수치 결정 필요 |
-| 22 | 메뉴 | 메인메뉴 | 대기 | 메뉴 항목 결정 필요 |
-| 23 | 메뉴 | 옵션 | 대기 | 옵션 범위 결정 필요. 음량 옵션은 OST 구조 이후 |
 | 24 | 후속 | 새 무기(멀린): 태세 3개, 태세별 평타·스킬 각 1개 | 후속 | 멀린 신화를 살린 태세 변경 |
 | 25 | 후속 | 새 무기(멀린) 궁극기: 플레이어가 무적이 되고 마법이 되어 난사 | 후속 | 24번과 같은 무기 |
 | 33 | 밸런스 | 유물 삭제(실용성이 없거나 효과가 미미한 유물) | 대기 | 제거 후보 검토 |
@@ -53,7 +50,7 @@
 | 59 | 보류 | 2S 외형 교체 | 보류 | 에셋 교체 |
 | 60 | 보류 | 2S 추가 밸런스(완충·A1S 계수, 저마나 배율) | 보류 | 적 콘텐츠가 갖춰진 뒤 통합 밸런스 |
 | 61 | 정리 | 언리얼 템플릿 잔여 코드 정리 | 대기 | `Variant_Strategy`(약 1,750줄)·`Variant_TwinStick`(약 1,880줄). `Build.cs` include 경로(36~41행) 외 참조 없음, Content는 바이너리 문자열 검색으로만 확인. 기본 템플릿 클래스(약 220줄) 사용 여부 별도 확인. 팀 확인 후 삭제, 삭제 뒤 빌드·참조 검사 |
-| 62 | 푸시 전 | 공통 시스템 변경 합의 | 대기 | 0.7.1.1~0.7.1.3과 후속의 Health·Stats·Loadout 컴포넌트, Resource/Stats BP 라이브러리, CombatSubsystem 변경. 0.7.1.3 후속의 획득 회복 기본값(`ARStatsComponent.h`), 비네트 시간 칸(`ARHitFeedback.h`), 흡혈 P07 제외(`ARCombatPresentation`) 포함. 0.7.1.4: 아이템 DA 패시브 설명 칸·`GetCombinedDescription`(`ARItemDefinition`), 표시 구조체 칸(`ARItemTypes.h`)·복사(`ARLoadoutComponent.cpp`), 맵 방 DA OST 칸(`ARMapDefinition.h`, 맵 담당), 새 OST 재생 관리 `Audio/ARMusicSubsystem`(모듈 의존 `DeveloperSettings` 추가), 카메라 '추종 기준 보정' `FollowTargetOffset`(`ARCameraFollowComponent`, 기본 0, 다음 하체 판정 패치 준비). 0.8.0.1: Foundation 테스트 파일 `ARFoundationComponentTests.cpp`만 변경(HUD 보호막 테스트 기대값 갱신 #63, `DashDirections`에 속박·기절 중 구르기 거절 검사 추가) — 게임 동작 코드 변경 없음 0.8.0.2: 맵 런타임 `ARMapRuntimeComponent`(층 미리 읽기 소유, 이동 요청 수락 뒤 연출 대기, 알림 `방 준비 완료`·`방 전환 화면 끝`, `IsTransitionPresenting`, 입력 잠금을 페이드 인 끝까지 유지, 첫 웨이브 활성화를 페이드 인 시작으로), 새 `ARMapRoomPreloader`·`ARRoomTransitionSubsystem`(설정 `AR 방 전환`)·`ARRoomTransitionWidget`, 런 UI `ARRunUIComponent::CanOpenMap`(연출 중 M 거절) — 게임모드·플레이어·Foundation 변경 없음 0.8.0.3: 새 `Presentation/ARYSortComponent`(Y 정렬), `AARBaseCharacter` 생성자에 `YSortComponent` 추가(플레이어·모든 적), `AMapFacilityNPC`에 `YSort` 추가·`UpdateFacing` 플레이어 ±2 판정을 부품 값으로 교체. 캐릭터 그림 Z는 매 프레임 틱 동안 정렬 전 값(BP 영향 없음). 후속: `AARItemPickupBase`(`ARItemPickupActors.h/.cpp`)에 `YSortComponent` 추가, NPC는 이 부품 사용(`MapFacilityPresentation.h`의 `YSort` 제거), `UpdateFacing` 정렬을 발 충돌과 무관하게(포털 포함)·시설 소품 동반 이동·소품 반투명 우선순위 ±30 |
+| 62 | 푸시 전 | 공통 시스템 변경 합의 | 대기 | 0.7.1.1~0.7.1.3과 후속의 Health·Stats·Loadout 컴포넌트, Resource/Stats BP 라이브러리, CombatSubsystem 변경. 0.7.1.3 후속의 획득 회복 기본값(`ARStatsComponent.h`), 비네트 시간 칸(`ARHitFeedback.h`), 흡혈 P07 제외(`ARCombatPresentation`) 포함. 0.7.1.4: 아이템 DA 패시브 설명 칸·`GetCombinedDescription`(`ARItemDefinition`), 표시 구조체 칸(`ARItemTypes.h`)·복사(`ARLoadoutComponent.cpp`), 맵 방 DA OST 칸(`ARMapDefinition.h`, 맵 담당), 새 OST 재생 관리 `Audio/ARMusicSubsystem`(모듈 의존 `DeveloperSettings` 추가), 카메라 '추종 기준 보정' `FollowTargetOffset`(`ARCameraFollowComponent`, 기본 0, 다음 하체 판정 패치 준비). 0.8.0.1: Foundation 테스트 파일 `ARFoundationComponentTests.cpp`만 변경(HUD 보호막 테스트 기대값 갱신 #63, `DashDirections`에 속박·기절 중 구르기 거절 검사 추가) — 게임 동작 코드 변경 없음 0.8.0.2: 맵 런타임 `ARMapRuntimeComponent`(층 미리 읽기 소유, 이동 요청 수락 뒤 연출 대기, 알림 `방 준비 완료`·`방 전환 화면 끝`, `IsTransitionPresenting`, 입력 잠금을 페이드 인 끝까지 유지, 첫 웨이브 활성화를 페이드 인 시작으로), 새 `ARMapRoomPreloader`·`ARRoomTransitionSubsystem`(설정 `AR 방 전환`)·`ARRoomTransitionWidget`, 런 UI `ARRunUIComponent::CanOpenMap`(연출 중 M 거절) — 게임모드·플레이어·Foundation 변경 없음 0.8.0.3: 새 `Presentation/ARYSortComponent`(Y 정렬), `AARBaseCharacter` 생성자에 `YSortComponent` 추가(플레이어·모든 적), `AMapFacilityNPC`에 `YSort` 추가·`UpdateFacing` 플레이어 ±2 판정을 부품 값으로 교체. 캐릭터 그림 Z는 매 프레임 틱 동안 정렬 전 값(BP 영향 없음). 후속: `AARItemPickupBase`(`ARItemPickupActors.h/.cpp`)에 `YSortComponent` 추가, NPC는 이 부품 사용(`MapFacilityPresentation.h`의 `YSort` 제거), `UpdateFacing` 정렬을 발 충돌과 무관하게(포털 포함)·시설 소품 동반 이동·소품 반투명 우선순위 ±30. 0.8.0.4 구현: 기존 플레이어·런 UI·방 전환·음악 소스와 에셋을 유지하고 새 Menu의 GameInstance 서브시스템에서 공개 접점을 사용한다. 시작 맵·쿠킹 맵과 사용자 설정 클래스는 프로젝트 설정에서 바뀌었다. 푸시 전 공통 영향과 배포 검증을 공유한다. |
 | 64 | 정리 | 자동 테스트 `AR.Foundation.Items.AcquisitionMemory` 실패 | 대기 | 2026-11-25 확인. 'Delivered first event remains consumed', 'Aborted DA can be reacquired' 실패. 0.7.1.4 변경 전 코드에서도 실패. 최초 획득 이벤트·획득 취소 후 재획득 규칙이 실제로 깨졌는지, 0.7.1.1 무기 기억 변경으로 테스트가 낡았는지 원인 조사 필요 |
 | 67 | 밸런스 · 보상 | 패시브 유물 보유 수 증가를 강화가 아닌 보스 보상으로 | 결정 필요 | 2026-11-25 사용자 결정: 패시브 유물 보유 수(`최대 패시브 유물 수`, 스탯 `MaxPassiveRelicCount`, 기본 3) 증가는 강화에서 주지 않고 **일부 보스를 잡았을 때의 보상**으로 준다. 할 일: 지금 강화(스탯 강화 거래·강화소 등)에서 이 스탯을 올리는 경로를 찾아 제거, 보스 클리어 보상에 추가. 정할 것: 어느 보스에서 주는지, 한 번에 몇 칸인지, 보스 보상 지급 방식(상자 카드·즉시 지급 등) |
 | 68 | 무기 · 확인 | 마검(SwordThrow) 비행 경로 판정 | 확인 대기 | 2026-11-26 0.8.0.1 미확인 사항. 마검은 투사체라 벽 검사를 유지했는데, 그 경로 판정이 적 공격 판정·적 화살(WorldDynamic)을 벽처럼 볼 수 있는 설정이다. #66에서 2S가 같은 원인(적 공격 판정을 벽으로 처리)으로 빗나갔으므로 마검도 적이 공격하는 순간 막히는지 확인 필요 |
@@ -62,3 +59,5 @@
 | 71 | 보상 · 확인 | 보상 목록 비동기 준비(`ARRewardAssetCache`, 유물 BP 전체)가 에디터에서 프레임 40~45ms·100~700ms 끊김을 만듦 | 대기 | 0.8.0.2 측정(트레이스)에서 발견. 첫 방 클리어 뒤 시작, 그동안 첫 전투방이 '프레임 안정'을 기다려 약 1.1초 검은 화면+이동중 화면. 에디터 BP 컴파일 비용이 대부분이라 패키지에서 다시 측정. 보상 담당 범위 |
 | 72 | 연출 · 제안 | 이동중 화면을 별도 스레드(MoviePlayer, 순수 Slate)로 그려 동기 로드 렉 동안에도 달리기가 멈추지 않게 | 대기 | 0.8.0.2 후속 제안. 에디터 PIE에서는 확인 불가(Standalone·패키지만). 패키지 측정에서 멈춤이 보이면 진행 |
 | 73 | 표시 · 후속 | 0.8.0.3 Y 정렬 남은 범위 | 대기 | 2026-11-28 0.8.0.3 결과 점검에서 정리. ① 기둥(`BP_SquarePillar`)·가시 함정은 아직 기존 방식(플레이어 기준)이라 부품 적용 여부 결정 필요(맵 개발자의 기둥방 가시성 수정과 함께 보기). ② 실제 플레이로 아직 확인하지 않은 것: 구르기·넉백·방 이동 직후, 기둥방·시설방, 피격 점멸, 적 많은 방 프레임, 투사체 가림. Game 빌드 미실행. ③ 알려진 한계: 플레이어에서 화면 위아래로 5.4m 넘게 떨어진 적끼리는 앞뒤가 정해지지 않음(`cm당 깊이` 0.04로 6.75m까지 확장 가능), 적 도약 중에는 BP가 그림 Z를 올려 앞에 그려짐(기존 BP 동작). ④ 구현 주의: 정렬을 매 프레임 그림 월드 Z에 더했다 빼는 방식이라, 그 사이 Z를 읽는 새 코드·BP가 생기면 영향을 받을 수 있음. 문제 확인용 콘솔 `ar.YSort.Enabled 0` |
+| 74 | 메뉴 · 다음 패치 | 메인메뉴 시작곡 지정과 확인 | 후속 | 2026-11-29 사용자 결정으로 시작곡은 다음 패치. `Game/Menu/DA_MenuRoutes → 음악 → 메인메뉴 OST`에 곡을 지정하고 반복·음량·레벨 왕복과 배포 포함 여부를 확인한다. |
+| 75 | 메뉴 · 배포 확인 | 0.8.0.4 화면 모드·비율과 종료 추가 확인 | 확인 대기 | Windows에서 전체화면 전환과 취소, 지원 비율별 HUD·카메라 경계·조준, 타이틀 종료 버튼 및 Shipping을 별도 검증한다. Development에서 창 해상도 1280×720 적용·저장은 확인했다. |
