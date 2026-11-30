@@ -54,6 +54,9 @@ public:
 	/** DA-free stun/root. Duration is seconds (>0); tenacity is enabled by default. Respects CC immunity and same-tag longest-duration refresh. Stun requests action cancellation; Root cancels rolls only. Return Value is the status handle, usable with Remove Status Effect and On Status Removed. Applied Duration is this request's reduced duration, not the existing status's remaining time. */
 	UFUNCTION(BlueprintCallable, Category="AR|Combat|CC", meta=(DisplayName="Apply Crowd Control", Keywords="CC Stun Root", AutoCreateRefTerm="Source", AdvancedDisplay="Source,FailureReason,AppliedDuration", CPP_Default_CCType="Stun", CPP_Default_Duration="1.0", CPP_Default_bAffectedByTenacity="true"))
 	static FARStatusEffectHandle ApplyCrowdControl(AActor* Target, EARCrowdControlType CCType, float Duration, bool bAffectedByTenacity, bool& bSuccess, EARRequestResult& FailureReason, float& AppliedDuration, const FARSourceInfo& Source);
+	/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): CC를 걸기 직전(대상, 종류, 시간, 막기). bBlock을 참으로 하면 걸지 않음. C++ 전용 */
+	DECLARE_MULTICAST_DELEGATE_FourParams(FARPreApplyCrowdControlNative, AActor*, EARCrowdControlType, float, bool&);
+	static FARPreApplyCrowdControlNative OnPreApplyCrowdControl;
 
 	UFUNCTION(BlueprintCallable, Category="AR|Combat")
 	static FARStatusEffectResult ApplyStatusEffect(AActor* Target, const FARStatusEffectRequest& Request);

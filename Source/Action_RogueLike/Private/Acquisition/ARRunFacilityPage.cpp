@@ -1,3 +1,5 @@
+#include "Relics/ARRelicPresentation.h"
+#include "Acquisition/ARRunDesignerView.h"
 #include "Acquisition/ARRunUIWidget.h"
 #include "Acquisition/ARRunUIComponent.h"
 #include "Acquisition/ARFacilityServiceComponent.h"
@@ -404,7 +406,34 @@ bool UARRunUIWidget::DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revis
 		const auto Record=Facility->GetRecord(); const auto* O=Record.Offers.FindByPredicate([&](const auto& V){return V.Id==Id;});
 		const auto* G=O?Facility->Settings.Groups.FindByPredicate([&](const auto& V){return V.Id==O->GroupId;}):nullptr;
 		if (G && G->Kind==EARShopProduct::Removal) { SelectedOffer=Id; SelectedOfferRevision=Revision; bRemoving=true; RemovalTarget.Invalidate(); bDirty=true; }
-		else ShowResult(Facility->Buy(Id,Revision,{}));
+		else
+		{
+			// RelicRework: remember where the icon is and where the next passive slot will be, before the page rebuilds.
+			const UARItemDefinition* Bought=O?O->Reward.Relic.Get():nullptr;
+			UWidget* FromIcon=FacilityValues.FindRef(TEXT("OfferIcon")).Get();
+			auto* Owned=UsesDesigner()?Cast<UPanelWidget>(ARRunDesigner::Find(DesignerPage,TEXT("OwnedPassiveList"))):nullptr;
+			FVector2D ToAbs=FVector2D::ZeroVector,ToSize=FVector2D::ZeroVector;bool bTarget=false;
+			if (Owned && Bought && Bought->GetItemKind()==EARLoadoutItemKind::PassiveRelic)
+			{
+				const FGeometry ListGeometry=Owned->GetCachedGeometry();
+				if (UWidget* Last=Owned->GetChildrenCount()>0?Owned->GetChildAt(Owned->GetChildrenCount()-1):nullptr)
+				{
+					const FGeometry SlotGeometry=Last->GetCachedGeometry();ToSize=SlotGeometry.GetAbsoluteSize();const float Gap=ToSize.X*5.f/32.f;
+					ToAbs=SlotGeometry.GetAbsolutePosition()+FVector2D(ToSize.X+Gap,0);
+					if (ToAbs.X+ToSize.X>ListGeometry.GetAbsolutePosition().X+ListGeometry.GetAbsoluteSize().X+1.f) ToAbs=FVector2D(ListGeometry.GetAbsolutePosition().X,SlotGeometry.GetAbsolutePosition().Y+ToSize.Y+Gap);
+				}
+				else { ToAbs=ListGeometry.GetAbsolutePosition();ToSize=FVector2D(ListGeometry.GetAbsoluteSize().Y,ListGeometry.GetAbsoluteSize().Y); }
+				bTarget=ToSize.X>1.f;
+			}
+			const FARAcquisitionResult Result=Facility->Buy(Id,Revision,{});
+			ShowResult(Result);
+			if (Result.IsSuccess() && bTarget && FromIcon)
+				if (auto* Presentation=GetWorld()?GetWorld()->GetSubsystem<UARRelicPresentationSubsystem>():nullptr)
+				{
+					const FGeometry IconGeometry=FromIcon->GetCachedGeometry();
+					Presentation->FlyIcon(Bought->Icon.LoadSynchronous(),IconGeometry.GetAbsolutePosition(),IconGeometry.GetAbsoluteSize(),ToAbs,ToSize);
+				}
+		}
 		return true;
 	}
 	case EARRunUIAction::FacilityReroll: ShowResult(Facility->Reroll(Revision)); return true;

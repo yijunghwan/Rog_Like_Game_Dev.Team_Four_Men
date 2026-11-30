@@ -44,13 +44,22 @@ void UARRunHUDWidget::RefreshDesignerHUD()
  TArray<FARRegisteredSkillUIData> Main,Resource;for(const auto& S:Data.Skills){const auto* D=S.SourceDefinition.Get();if(S.InputTag==ARGameplayTags::Input_Skill_Primary||(D&&D->RunHUDHiddenSkills.Contains(S.SkillId)))continue;(!Compact&&D&&D->RunHUDResourceSkills.Contains(S.SkillId)?Resource:Main).Add(S);}
  Main.StableSort([](const auto& A,const auto& B){if((A.ActiveRelicSlot>0)!=(B.ActiveRelicSlot>0))return A.ActiveRelicSlot==0;return A.ActiveRelicSlot!=B.ActiveRelicSlot?A.ActiveRelicSlot<B.ActiveRelicSlot:A.HUDSortOrder<B.HUDSortOrder;});
  TMap<FName,UUserWidget*> SkillViews; TArray<FString> MainOrder,ActiveOrder,ResourceOrder,CounterOrder,PopupOrder,EffectOrder;
- int32 WeaponIndex=0,ActiveIndex=0;
+ int32 WeaponIndex=0,ActiveIndex=0;float WeaponX=0,ActiveX=0;TSet<FString> LiveNextSlots;
+ // Weapon UI states may choose a skill slot icon or a next-turn icon (FARUIStateDisplayDefinition::HUDSkillIcons).
+ TMap<FName,UTexture2D*> SkillIconOverride;TMap<FName,TPair<UTexture2D*,UTexture2D*>> SkillNextIcon;TSet<FName> SkillGlow;
+ if(const auto* WeaponDefinition=Data.bHasEquippedWeapon?Data.EquippedWeapon.Definition.Get():nullptr)for(const auto& S:Data.EquippedWeapon.UIStates)
+ {
+  const auto* D=WeaponDefinition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& X){return X.StateId==S.StateId;});if(!D||!D->IsHUDSkillDecoration()||D->Placement==EARItemUIStatePlacement::Details)continue;
+  if(!D->UsesHUDSkillIcon()){if(S.CurrentValue>0)SkillGlow.Add(D->HUDSkillId);continue;}
+  UTexture2D* Picked=D->HUDSkillIcons[D->HUDSkillIconIndex(S.CurrentValue)].LoadSynchronous();
+  if(D->bHUDNextSkillSlot)SkillNextIcon.Add(D->HUDSkillId,{D->HUDNextSlotFrame.LoadSynchronous(),Picked});else if(Picked)SkillIconOverride.Add(D->HUDSkillId,Picked);
+ }
  for(bool R:{false,true})for(const auto& S:R?Resource:Main)
  {
   const FString CellId=TEXT("skill:")+S.RegisteredHandle.Id.ToString();const bool Active=Compact&&S.ActiveRelicSlot>0; (R?ResourceOrder:Active?ActiveOrder:MainOrder).Add(CellId);
   auto* V=DesignerCell(CellId,Compact?TEXT("compact.skill"):R?TEXT("hud.resource.skill"):TEXT("hud.skill"),R?TEXT("ResourceSkillStrip"):Active?TEXT("ActiveSkillStrip"):TEXT("SkillStrip"));if(!V)continue;
   FString Input=S.ActiveRelicSlot?(S.ActiveRelicSlot==1?TEXT("E"):TEXT("R")):S.InputTag.GetTagName().ToString();int32 Dot;if(Input.FindLastChar('.',Dot))Input=Input.Mid(Dot+1);if(Input==TEXT("MouseRight"))Input=TEXT("RMB");
-  Image(V,TEXT("Icon"),S.Icon.LoadSynchronous());Text(V,TEXT("Input"),DesignerHUDText(Input));Text(V,TEXT("Cooldown"),DesignerHUDText(S.CooldownRemaining>0?DesignerHUDSeconds(S.CooldownRemaining):FString()));Show(V,TEXT("CooldownMask"),S.CooldownRemaining>0);Show(V,TEXT("Charges"),false);Show(V,TEXT("Recharge"),false);SkillViews.Add(S.SkillId,V);
+  UTexture2D* SlotIcon=SkillIconOverride.FindRef(S.SkillId);Image(V,TEXT("Icon"),SlotIcon?SlotIcon:S.Icon.LoadSynchronous());Text(V,TEXT("Input"),DesignerHUDText(Input));Text(V,TEXT("Cooldown"),DesignerHUDText(S.CooldownRemaining>0?DesignerHUDSeconds(S.CooldownRemaining):FString()));Show(V,TEXT("CooldownMask"),S.CooldownRemaining>0);Show(V,TEXT("Charges"),false);Show(V,TEXT("Recharge"),false);SkillViews.Add(S.SkillId,V);
   const bool Ready=IsSkillReadyForHUD(S);
   if(auto* Icon=Cast<UImage>(Find(V,TEXT("Icon"))))
   {Icon->SetIsEnabled(Ready);Icon->SetColorAndOpacity(Ready?FLinearColor::White:FLinearColor(.55f,.55f,.55f,1));}
@@ -77,7 +86,14 @@ void UARRunHUDWidget::RefreshDesignerHUD()
    Show(V,TEXT("ShiftSide"),Shift);
    if(auto* Side=Cast<UTextBlock>(Find(V,TEXT("ShiftSide"))))if(auto* KeyLabel=Cast<UTextBlock>(Find(V,TEXT("Input"))))
    {Side->SetFont(KeyLabel->GetFont());Side->SetColorAndOpacity(KeyLabel->GetColorAndOpacity());}
-   if(!R)DesignerHUDPosition(V,{24.f*(Active?ActiveIndex++:WeaponIndex++),0},{20,29});
+   if(!R)
+   {
+    float& X=Active?ActiveX:WeaponX;(Active?ActiveIndex:WeaponIndex)++;DesignerHUDPosition(V,{X,0},{20,29});
+    const auto* Next=SkillNextIcon.Find(S.SkillId);
+    const bool Glow=SkillGlow.Contains(S.SkillId);
+    if(Next||Glow||SlotIcon)UpdateSkillCardFx(Cast<UCanvasPanel>(Find(this,Active?TEXT("ActiveSkillStrip"):TEXT("SkillStrip"))),CellId,V,{X,0},S.SkillId,SlotIcon?SlotIcon:S.Icon.LoadSynchronous(),Next,Glow,LiveNextSlots);
+    X+=Next?35.f:24.f;
+   }
    if(auto* Mask=Cast<UProgressBar>(Find(V,TEXT("CooldownMask")))){Mask->SetBarFillType(EProgressBarFillType::BottomToTop);Mask->SetPercent(S.CooldownTotal>0?S.CooldownRemaining/S.CooldownTotal:0);}
   }
   FString Cost;if(S.ResourceCost.Mana>0)Cost=FString::Printf(TEXT("마나 %.0f"),S.ResourceCost.Mana);if(S.ResourceCost.Stamina>0)Cost+=(Cost.IsEmpty()?FString():TEXT(" · "))+FString::Printf(TEXT("스태미나 %.0f"),S.ResourceCost.Stamina);
@@ -87,6 +103,7 @@ void UARRunHUDWidget::RefreshDesignerHUD()
  if(Definition)for(const auto& S:Data.EquippedWeapon.UIStates)
  {
   const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& X){return X.StateId==S.StateId;});if(!D||D->Placement==EARItemUIStatePlacement::Details||(D->bHUDHideWhenZero&&S.CurrentValue<=0))continue;
+  if(D->IsHUDSkillDecoration())continue; // Drawn on the skill slot above.
   auto* Skill=SkillViews.FindRef(D->HUDSkillId);const float Ratio=S.MaximumValue>0?S.CurrentValue/S.MaximumValue:0;
   if(!D->bHUDTimeSeconds&&D->DisplayType==EARItemUIStateDisplayType::Gauge&&S.MaximumValue>6&&Skill)
   {
@@ -116,15 +133,15 @@ void UARRunHUDWidget::RefreshDesignerHUD()
   if(!CompactResources.IsEmpty())for(const auto& S:Main)if(S.ActiveRelicSlot==0)if(auto* Cell=SkillViews.FindRef(S.SkillId))UARRunTooltip::Attach(Cell,Style,DesignerHUDText(S.DisplayName.ToString()+FString::Printf(TEXT("\n마나 %.0f · 스태미나 %.0f\n"),S.ResourceCost.Mana,S.ResourceCost.Stamina)+S.Description.ToString()+TEXT("\n전용 자원")+CompactResources));
   Show(this,TEXT("ActiveSkillStrip"),ActiveIndex>0);Show(this,TEXT("SkillStrip"),WeaponIndex>0);
   const bool HasSkills=WeaponIndex+ActiveIndex>0;Show(this,TEXT("CompactBackdrop"),HasSkills);Show(this,TEXT("CompactDivider"),HasSkills);
-  FString Composition=Data.bHasEquippedWeapon?Data.EquippedWeapon.InstanceId.ToString():TEXT("none");for(const auto& S:Main)Composition+=S.RegisteredHandle.Id.ToString();for(const auto& S:Resource)Composition+=S.RegisteredHandle.Id.ToString();
+  FString Composition=Data.bHasEquippedWeapon?Data.EquippedWeapon.InstanceId.ToString():TEXT("none");for(const auto& S:Main)Composition+=S.RegisteredHandle.Id.ToString()+(SkillNextIcon.Contains(S.SkillId)?TEXT("+next"):TEXT(""));for(const auto& S:Resource)Composition+=S.RegisteredHandle.Id.ToString();
   if(Composition!=CompactComposition)
   {
    CompactComposition=Composition;
    auto At=[&](FName Name,FVector2D Fallback){auto* W=Find(this,Name);const auto* Slot=Cast<UCanvasPanelSlot>(W?W->Slot:nullptr);return Slot?Slot->GetPosition():Fallback;};
    const auto WeaponAt=At(TEXT("SkillStrip"),{12,68}),RelicAt=At(TEXT("ActiveSkillStrip"),{12,105});
    const auto First=WeaponIndex?WeaponAt:RelicAt;
-   float Left=First.X,Top=First.Y,Bottom=Top+32,Right=Left+FMath::Max(1,WeaponIndex?WeaponIndex:ActiveIndex)*24-8;
-   if(ActiveIndex){Left=FMath::Min(Left,RelicAt.X);Top=FMath::Min(Top,RelicAt.Y);Bottom=FMath::Max(Bottom,RelicAt.Y+32);Right=FMath::Max(Right,RelicAt.X+ActiveIndex*24-8);}
+   float Left=First.X,Top=First.Y,Bottom=Top+32,Right=Left+FMath::Max(24.f,WeaponIndex?WeaponX:ActiveX)-8;
+   if(ActiveIndex){Left=FMath::Min(Left,RelicAt.X);Top=FMath::Min(Top,RelicAt.Y);Bottom=FMath::Max(Bottom,RelicAt.Y+32);Right=FMath::Max(Right,RelicAt.X+ActiveX-8);}
    const float Divider=Right+15;
    DesignerHUDPosition(Find(this,TEXT("CompactDivider")),{Divider,Top-1},{1,FMath::Max(32.f,Bottom-Top-1)});
    DesignerHUDPosition(Find(this,TEXT("RunEffectIcons")),HasSkills?FVector2D(Divider+9,Top):WeaponAt,{106,62});
@@ -155,6 +172,7 @@ void UARRunHUDWidget::RefreshDesignerHUD()
   for(const auto& N:View.Nodes){auto* V=DesignerCell(TEXT("node:")+N.Coordinate.ToString(),TEXT("map.node"),TEXT("MapNodes"));DesignerHUDPosition(V,Pos(N.Coordinate),NodeSize);if(auto* CellSlot=Cast<UCanvasPanelSlot>(V->Slot))CellSlot->SetZOrder(1);Show(V,TEXT("Current"),N.bCurrent);Show(V,TEXT("MiniMapCurrentMarker"),N.bCurrent);UTexture2D* Icon=N.bVisited&&N.Definition?N.Definition->MiniMapIcon.LoadSynchronous():nullptr;FName Key=TEXT("map.unknown");if(N.bVisited&&N.Definition){switch(N.Definition->RoomKind){case EARMapRoomKind::Start:Key=TEXT("map.start");break;case EARMapRoomKind::Boss:Key=TEXT("map.boss");break;case EARMapRoomKind::Shop:Key=TEXT("map.shop");break;case EARMapRoomKind::Evolution:Key=TEXT("map.evolution");break;case EARMapRoomKind::Shrine:Key=TEXT("map.shrine");break;case EARMapRoomKind::Treasure:Key=TEXT("map.treasure");break;case EARMapRoomKind::Trap:Key=TEXT("map.trap");break;case EARMapRoomKind::Object:Key=TEXT("map.object");break;default:Key=TEXT("map.normal");break;}}if(!Icon&&Style->Images.Contains(Key))Icon=Style->Images[Key];Image(V,TEXT("Icon"),Icon);}
  }
  for(auto It=DesignerCells.CreateIterator();It;++It)if(!DesignerLiveCells.Contains(It.Key())){if(It.Value())It.Value()->RemoveFromParent();It.RemoveCurrent();}
+ HideUnusedSkillNextSlots(LiveNextSlots);
  // Source handles can change while active relic handles remain. Reorder retained
  // cells to the published snapshot order without replacing their Designer trees.
  auto Order=[&](FName Host,const TArray<FString>& Keys)

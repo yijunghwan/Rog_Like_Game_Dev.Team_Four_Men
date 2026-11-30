@@ -2,7 +2,9 @@
 
 보스 테스트맵: `/Game/Game/Tests/Maps/L_BossCrossTest` · [실행·수정 안내](Docs/Map/BOSS_CROSS_TEST_KO.md). 기존 전투 시험 맵 `L_CombatPresentation`에는 바닥 높이로 인한 이동 불가 문제가 남아 있으며, 상세 진단은 [작업 기록](Docs/History/작업_기록_검증.md)을 확인한다.
 
-현재 작업 버전 **0.8.0** · [버전 파일](VERSION) · [0.8.0 통합 패치노트](Docs/History/PATCH_NOTES_0_8_0_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [남은 작업](Docs/Plans/YJH/POST_0_6_0_WORK_KO.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 작업 버전 **0.9.0** · [버전 파일](VERSION) · [0.8.0 통합 패치노트](Docs/History/PATCH_NOTES_0_8_0_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [남은 작업](Docs/Plans/YJH/POST_0_6_0_WORK_KO.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+
+0.9.0은 유물 132종·세트 12개 재설계(v6)와 멀린의 지팡이, 2×2 기둥방 보강을 더합니다. 자세한 내용과 미검증 항목은 [변경 기록](Docs/History/CHANGELOG.md)에 있습니다.
 
 0.8.0은 1~3층 일반·정예 전투, 로완·엘린·알반의 새 대기 스프라이트와 초상화, 대화 UI, 전용 시설방과 층 이동 포탈을 포함합니다. 기둥과 NPC는 화면의 발 위치에 따라 앞뒤를 표시하며, 중간 강화소의 엘린 배치를 조정했습니다.
 

@@ -98,6 +98,8 @@ private:
 	void CompleteFacilityReveal();
 	UPROPERTY(Transient) TMap<FGuid,TObjectPtr<UARItemDefinition>> FacilityCandidates;
 	FGuid SelectedOffer,RemovalTarget;
+	/** RelicRework: the reward session whose card reveal already played (reveal plays once per session). */
+	FGuid PresentedRewardSession;
 	int32 SelectedOfferRevision=0;
 	bool bRemoving=false;
 	void RefreshFacility();

@@ -11,9 +11,15 @@ def ck(ok,label):assert ok,label;checks.append(label)
 B=u.BlueprintEditorLibrary;S=u.get_engine_subsystem(u.SubobjectDataSubsystem);L=u.SubobjectDataBlueprintFunctionLibrary
 def comps(bp):
     return {str(L.get_variable_name(L.get_data(h))):L.get_object_for_blueprint(L.get_data(h),bp) for h in S.k2_gather_subobject_data_for_blueprint(bp)}
-spec=json.loads((P/'ArtSource/Production/20261113/SquarePillar_Runtime_v2/layout.json').read_text())
-tm=u.load_asset(ART+'/TM_SquarePillar_3x3');ts=u.load_asset(ART+'/TS_SquarePillar32')
-ck((tm.map_width,tm.map_height)==(8,5),'Saved pillar tile grid8×5')
+# 2026-11-26: sizes come from the runtime layout (same folder as apply_square_pillars.py) and room_variant_layouts.
+spec=json.loads((P/'ArtSource/Production/20261113/SquarePillar_Runtime_v3/layout.json').read_text())
+fw,fd=spec.get('footprint',[3,3])
+tm=u.load_asset(ART+'/TM_SquarePillar_%dx%d'%(fw,fd));ts=u.load_asset(ART+'/TS_SquarePillar32')
+ck((tm.map_width,tm.map_height)==(len(spec['grid'][0]),len(spec['grid'])),'Saved pillar tile grid%d×%d'%(len(spec['grid'][0]),len(spec['grid'])))
+visual=comps(u.load_asset(ART+'/BP_SquarePillar'))['PillarTiles']
+ck(visual.get_editor_property('tile_map')==tm,'Pillar BP uses the %d×%d template'%(fw,fd))
+local=visual.get_editor_property('relative_location')
+ck(abs(local.x+(1+fd)/2*100)<.01 and abs(local.y+(1+fw)/2*100)<.01 and abs(local.z-200)<.01,'Pillar art offset centres the footprint')
 ck(abs(tm.get_editor_property('pixels_per_unreal_unit')-.32)<1e-6,'Saved32px/m')
 for y,row in enumerate(spec['grid']):
     for x,index in enumerate(row):
@@ -33,10 +39,15 @@ layout=u.load_asset(ROOT+'/BP_Layout_Cliff_0');cs=comps(layout)
 placements=[o for n,o in cs.items() if n.startswith('SquarePillar')]
 ck(len(placements)==8,'Saved eight placements')
 boxes=[o for n,o in cs.items() if isinstance(o,u.BoxComponent) and o.get_collision_enabled()!=u.CollisionEnabled.NO_COLLISION]
-pillars=[o for o in boxes if abs(o.get_editor_property('box_extent').x-150)<.01 and abs(o.get_editor_property('box_extent').y-150)<.01]
-ck(len(pillars)==8,'Saved eight3×3m navigation blockers')
+ck(all((w,h)==(fd,fw) for x,y,w,h in room['pillars']),'Room footprints match the pillar art')
+pillars=[o for o in boxes if abs(o.get_editor_property('box_extent').x-fd*50)<.01 and abs(o.get_editor_property('box_extent').y-fw*50)<.01]
+ck(len(pillars)==8,'Saved eight %d×%dm navigation blockers'%(fd,fw))
+for b in pillars:
+    ck(b.get_collision_object_type()==u.CollisionChannel.cast(20),'Pillar blocker is ARWorldObstacle (projectiles)')
+    ck(b.get_collision_response_to_channel(u.CollisionChannel.ECC_PAWN)==u.CollisionResponseType.ECR_BLOCK and b.get_collision_response_to_channel(u.CollisionChannel.ECC_WORLD_DYNAMIC)==u.CollisionResponseType.ECR_BLOCK,'Pillar blocker blocks Pawn and WorldDynamic projectiles')
+    ck(b.get_collision_response_to_channel(u.CollisionChannel.ECC_VISIBILITY)==u.CollisionResponseType.ECR_IGNORE,'Pillar blocker ignores cursor Visibility')
 for i,(x,y,w,h) in enumerate(room['pillars']):
-    at=u.Vector(*world_point(room,(x+1,y+1),0));placement=cs['SquarePillar'+str(i).zfill(2)]
+    at=u.Vector(*world_point(room,(x+(w-1)/2,y+(h-1)/2),0));placement=cs['SquarePillar'+str(i).zfill(2)]
     ck((placement.get_editor_property('relative_location')-at).length()<.01,'Saved pillar location '+str(i))
     ck(any(abs(b.get_editor_property('relative_location').x-at.x)<.01 and abs(b.get_editor_property('relative_location').y-at.y)<.01 for b in pillars),'Saved blocker centered without foot correction '+str(i))
 ck('PillarDepth' not in cs,'No room-local character depth controller placement')

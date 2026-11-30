@@ -501,6 +501,11 @@ if MODE == 'Rooms':
             blocker.set_editor_property('dynamic_obstacle', True)
             blocker.set_editor_property('use_system_default_obstacle_area_class', False)
             blocker.set_editor_property('area_class_override', u.NavArea_Null.static_class())
+            if any(x0 >= px and x1 <= px + pw and y0 >= py and y1 <= py + ph for px, py, pw, ph in room.get('pillars', [])):
+                # 2026-11-26: pillars stop projectiles like walls. Enemy projectile spheres (WorldDynamic) block
+                # ARWorldObstacle; player/relic sweeps query WorldStatic/WorldDynamic/ARWorldObstacle objects.
+                blocker.set_collision_object_type(u.CollisionChannel.cast(20))  # ECC_GameTraceChannel7 = ARWorldObstacle
+                blocker.set_collision_response_to_channel(u.CollisionChannel.ECC_WORLD_DYNAMIC, u.CollisionResponseType.ECR_BLOCK)
         for index, point in enumerate(room['spawn'], 1):
             marker = component(layout, 'Enemy' + str(index), u.ARMapSpawnPointComponent)
             marker.set_editor_property('marker_id', 'Goblin_' + str(index).zfill(2))
