@@ -5,8 +5,7 @@
 
 namespace
 {
-	inline double Lerp(double A, double B, double K) { return A + (B - A) * K; }
-	inline double Ease(double K) { const double C = FMath::Clamp(K, 0.0, 1.0); return 1.0 - FMath::Pow(1.0 - C, 3.0); }
+	inline double LerpCanvasValue(double A, double B, double K) { return A + (B - A) * K; }
 }
 
 void FARRelicPixelBuffer::Init(int32 InWidth, int32 InHeight)
@@ -106,7 +105,7 @@ void FARRelicPixelBuffer::ArcDots(double CX, double CY, double R, double A0, dou
 {
 	for (int32 I = 0; I < N; ++I)
 	{
-		const double A = Lerp(A0, A1, (double)I / (N - 1));
+		const double A = LerpCanvasValue(A0, A1, (double)I / (N - 1));
 		FillRectInt((int32)JsRound(CX + FMath::Cos(A) * R - S / 2), (int32)JsRound(CY + FMath::Sin(A) * R * Flat - S / 2), (int32)S, (int32)S, C);
 	}
 }
@@ -146,7 +145,7 @@ void FARRelicPixelBuffer::SolidLine(const FVector2D& A, const FVector2D& B, cons
 	const int32 L = FMath::Max(1, (int32)FMath::CeilToDouble(FVector2D::Distance(A, B)));
 	for (int32 I = 0; I <= L; ++I)
 	{
-		const double X = Lerp(A.X, B.X, (double)I / L), Y = Lerp(A.Y, B.Y, (double)I / L);
+		const double X = LerpCanvasValue(A.X, B.X, (double)I / L), Y = LerpCanvasValue(A.Y, B.Y, (double)I / L);
 		Rect(X, Y, W, W, C1);
 		if (C2) Rect(X, Y + W, W, 1, *C2);
 	}
@@ -292,7 +291,7 @@ void FARRelicPixelBuffer::ChainLine(const FVector2D& A, const FVector2D& B, cons
 {
 	const double L = FVector2D::Distance(A, B);
 	const int32 N = FMath::Max(1, (int32)FMath::FloorToDouble(L / 5));
-	for (int32 I = 0; I <= N; ++I) Rect(Lerp(A.X, B.X, (double)I / N) - 2, Lerp(A.Y, B.Y, (double)I / N) - 1, 4, 3, I % 2 ? C1 : C2);
+	for (int32 I = 0; I <= N; ++I) Rect(LerpCanvasValue(A.X, B.X, (double)I / N) - 2, LerpCanvasValue(A.Y, B.Y, (double)I / N) - 1, 4, 3, I % 2 ? C1 : C2);
 }
 
 // engine.js orb
