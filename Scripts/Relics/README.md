@@ -1,5 +1,7 @@
 # 유물 콘텐츠 구현·검증
 
+2026-11-30 현재 카탈로그는 N133 잿불 부채를 포함해 133종이다. N133의 BP·DA·제작 검증은 [별도 편집 안내](../../Docs/Content/Relics/N133_잿불부채_BP_DA_편집안내.md)를 참고한다. 아래 132종 HTML과 스냅샷은 기존 묶음의 기록이며 132종에 고정된 일괄 생성기를 현행 카탈로그 위에 실행하지 않는다.
+
 ## N002 사망 대상 참조 수정 — 2026-11-14
 
 저장된 N002 BP와 `create_effect_relic_batch.py`에서 처치 후 Actor 위치 조회를 사망 전 스냅샷으로 전환했다. 반경·벽 판정·연출 중심이 같은 저장 위치를 사용하며 효과 수치는 유지한다. 패치/재로딩 도구는 `fix_relic_n002_snapshot.py`(`--apply`만 저장), 실제 회귀 시험은 `test_relic_n002_snapshot_pie.py`다. 새 프로세스 컴파일·카탈로그 및 임시 PIE96개 성공, N002 외6685개 게임/Source/Config 파일 보존. [진단·검증 상세](../../Docs/Content/Relics/N002_DEAD_TARGET_DIAGNOSIS_KO.md).

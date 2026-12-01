@@ -1,4 +1,14 @@
-# 석조 기둥방 · 2026-11-25 갱신
+# 석조 기둥방 · 2026-11-26 갱신
+
+## 2026-11-26 · 2×2 기둥, 적 표시, 투사체 차단
+
+- **크기:** 바닥 점유를 3×3m에서 2×2m로 줄였다. 보이는 높이는 6칸(192px) 그대로다. 그림은 승인된 `SquarePillar_TileFirst_v6` 타일로 몸통 3행을 조립했다(`tile_plan(2,2,3)`, 화면 2×6칸, 캔버스 4×8칸). 런타임 아틀라스는 v2와 픽셀이 같아 텍스처를 다시 임포트하지 않았다. 배치 자료는 `ArtSource/Production/20261113/SquarePillar_Runtime_v3`, 템플릿은 `TM_SquarePillar_2x2`다. 이전 `TM_SquarePillar_3x3`는 쓰지 않는다.
+- **배치:** 각 기둥의 바깥 모서리를 유지했다. 화면 기준 기둥 좌상단은 열 4·11·20·27, 행 4·13이다. 벽 쪽 간격은 3m, 기둥 사이는 5m, 중앙 십자 통로는 7m다. 방 크기·문·소환점·보상 위치와 바닥 데이터는 그대로다.
+- **기둥 뒤의 적:** `ARMapSquarePillar`가 플레이어와 같은 기준(발 위치가 기둥 뒤 + 화면에서 그림이 겹침)으로 `ARBaseEnemy`를 검사한다. 겹치는 적은 기둥보다 카메라 쪽 층에 그리고, 기둥 뒤에 있으면 몸체 색을 `기둥 뒤 적 색`(기본 1, 0.4, 0.4)으로 바꾼다. 벗어나면 원래 색과 위치로 되돌린다. 여러 기둥이 같은 적을 한 번만 바꾸며, 방 비활성·종료 때도 복원한다. 적 BP·에셋·충돌·AI는 바꾸지 않는다. 맞을 때 번쩍임은 재질 교체 방식이라 색과 겹치지 않는다. 플레이어가 기둥 뒤로 갈 때의 45% 반투명은 그대로다.
+- **투사체:** `BP_Layout_Cliff_0`의 기둥 충돌 박스 8개를 `ARWorldObstacle` 종류로 바꾸고 `WorldDynamic`을 막게 했다. 적 투사체 충돌 구(WorldDynamic, WorldStatic·ARWorldObstacle 차단)가 기둥에서 멈춘다. 플레이어·유물·멀린 투사체의 장애물 검사(WorldStatic·WorldDynamic·ARWorldObstacle)도 기둥에 막힌다. 벽을 무시하도록 만든 아서의 거대 초승달은 기둥도 통과한다. 바깥 벽 박스 8개와 마우스 조준(Visibility)은 바꾸지 않았다.
+- 생성은 `room_variant_layouts.py`(배치), `prepare_pillar_tiles.py`(v3), `apply_square_pillars.py`(2×2 템플릿·그림 오프셋 -150cm), `create_room_variants.py`(기둥 박스 충돌) 순서로 다시 만들 수 있다. 이번 적용은 배치 BP의 충돌 박스만 다시 만드는 전용 스크립트로 했고, 방 BP와 DA는 다시 저장하지 않았다.
+- 실제 `LevelTestXY` 기둥방 PIE 검사 108개를 통과했다. 검증 내용은 다음과 같다. 기둥 8개 위치와 그림 정렬, 네 방향 캡슐 차단과 우회 경로, 7m 통로 이동, 장애물 스윕이 기둥 면에서 멈춤, 고블린 화살이 기둥 앞에서 사라지고 같은 조건의 열린 통로 화살은 통과, 기둥 뒤 적의 붉은 표시와 앞쪽 표시, 벗어날 때 색·위치 복원, 플레이어 반투명 유지. 검증 스크립트·캡처·백업은 `C:/rog_ai/Pillar2x2_v1`에 있다.
+- `validate_square_pillars_saved.py`와 `test_square_pillars_pie.py`는 크기를 `room_variant_layouts.py`와 런타임 `layout.json`의 `footprint`에서 읽도록 고쳤다. 저장 검사는 템플릿 이름, 타일 격자, 그림 오프셋, 박스 크기와 함께 투사체 차단 설정(ARWorldObstacle, Pawn·WorldDynamic 차단, Visibility 무시)을 확인한다. PIE 검사는 중심을 기둥 칸들의 평균으로 계산한다. 결과 폴더는 `AR_PILLAR_VALIDATION_OUT`으로 바꿀 수 있고, 기본값은 `Saved/PillarPlacement_20261113`이다. 새 프로세스 저장 검사 722개와 실제 기둥방 PIE 623개를 통과했다.
 
 ## 현재 기둥 표시
 

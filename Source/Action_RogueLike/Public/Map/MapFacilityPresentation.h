@@ -160,6 +160,7 @@ public:
 private:
 	void UpdateFacing(const AARPlayerCharacter* Player);
 	UPROPERTY(VisibleAnywhere, Category="Map|Facility") TObjectPtr<class UBoxComponent> FootCollision;
+	/** 0.8.0.3 Y 정렬: NPC 그림 앞뒤 값(액터 위치 기준). 그림 위치는 UpdateFacing이 정한다. */
 	UFUNCTION() void HandleScreenClosed(EARUIScreen Screen);
 	UFUNCTION() void HandleBack(EARUIScreen Screen);
 	UPROPERTY(Transient) TWeakObjectPtr<UARUIManagerComponent> ObservedUI;

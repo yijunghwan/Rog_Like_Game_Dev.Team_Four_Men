@@ -2,7 +2,8 @@
 from pathlib import Path
 import sys,json,time
 import unreal as u
-P=Path(u.Paths.project_dir());O=P/'Saved/PillarPlacement_20261113'
+import os
+P=Path(u.Paths.project_dir());O=P/os.environ.get('AR_PILLAR_VALIDATION_OUT','Saved/PillarPlacement_20261113');O.mkdir(parents=True,exist_ok=True)
 sys.path[:0]=[str(P/'Scripts/Acquisition'),str(P/'Scripts/MapDelivery')]
 import test_facility_dungeon_pie as dungeon
 from room_variant_layouts import layouts,world_point
@@ -35,21 +36,26 @@ def suite():
     for y in range(1,32):
         for x in range(1,18):
             h.ck(0<=tm.get_tile(x,y,0).get_editor_property('packed_tile_index')<=3,'예전 기둥 벽 고리 제거 '+str((x,y)))
+    # 2026-11-26: footprint size comes from room_variant_layouts (2×2 now; the centre may fall between tiles).
+    def centre(x,y,width,height,z=None):
+        return (point(x,y,z)+point(x+width-1,y+height-1,z))*.5
+    ax,ay=point(1,0)-point(0,0),point(0,1)-point(0,0)
     for i,(x,y,width,height) in enumerate(room['pillars']):
-        at=point(x+1,y+1,0);actor=min(actors,key=lambda a:(a.get_actor_location()-at).length())
+        at=centre(x,y,width,height,0);actor=min(actors,key=lambda a:(a.get_actor_location()-at).length())
         h.ck((actor.get_actor_location()-at).length()<.1,'기둥 발밑과 배치 좌표 일치 '+str(i))
         visual=actor.get_component_by_class(u.PaperTileMapComponent)
-        center=visual.get_tile_center_position(2,2,0,True)
-        evidence.setdefault('render_centers',[]).append(dict(index=i,actor=str(at),render=str(center),local=str(visual.get_tile_center_position(2,2,0,False)),rotation=str(visual.get_editor_property('relative_rotation')),location=str(visual.get_editor_property('relative_location')),tilemap=visual.get_editor_property('tile_map').get_path_name()))
+        # Pillar tile map: one padding tile, then the footprint at tiles 1..height (x) and 1..width (y).
+        center=(visual.get_tile_center_position(1,1,0,True)+visual.get_tile_center_position(height,width,0,True))*.5
+        evidence.setdefault('render_centers',[]).append(dict(index=i,actor=str(at),render=str(center),local=str((visual.get_tile_center_position(1,1,0,False)+visual.get_tile_center_position(height,width,0,False))*.5),rotation=str(visual.get_editor_property('relative_rotation')),location=str(visual.get_editor_property('relative_location')),tilemap=visual.get_editor_property('tile_map').get_path_name()))
         h.ck(abs(center.x-at.x)<.1 and abs(center.y-at.y)<.1,'그림 받침과 충돌 중심 정렬 '+str(i))
         h.ck(visual.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION,'그림 자체의 별도 충돌 없음 '+str(i))
         h.ck(abs(visual.get_editor_property('tile_map').get_editor_property('pixels_per_unreal_unit')-.32)<1e-6,'기둥32px/m '+str(i))
         for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]:
-            start,end=point(x+1+dx*3,y+1+dy*3),point(x+1,y+1)
+            end=centre(x,y,width,height);start=end+ax*(dx*3)+ay*(dy*3)
             p.get_component_by_class(u.CharacterMovementComponent).stop_movement_immediately()
             p.set_actor_location(start,False,True);p.set_actor_location(end,True,False)
             h.ck((p.get_actor_location()-end).length()>100,'실제 캡슐 네 방향 차단 '+str((i,dx,dy)))
-        start,end=point(x-2,y+1),point(x+4,y+1)
+        start,end=point(x-2,y),point(x+width+1,y)
         path=u.NavigationSystemV1.find_path_to_location_synchronously(w,start,end,p)
         h.ck(path is not None and path.is_valid() and not path.is_partial() and len(path.path_points)>2,'실제 내비 기둥 우회 '+str(i))
     for a,b in [((9,1),(9,31)),((1,16),(17,16))]:

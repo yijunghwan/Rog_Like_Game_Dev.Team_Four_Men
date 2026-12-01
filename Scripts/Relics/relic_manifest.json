@@ -2586,6 +2586,25 @@
       "short_description": "직접 처치 시 반경 260cm에 위력의 250% 물리 피해. 주변에 다른 적이 없으면 스태미나 25 회복. 간격 4초.",
       "ability_name": "멧돼지 사냥의 끝",
       "detailed_description": "<강조>멧돼지 사냥의 끝</>\n직접 피해로 적을 처치하면 그 위치에 반경 260cm의 칼날 파동이 터져 위력의 250% 물리 피해를 준다. 처치한 적 주변에 다른 적이 없으면 스태미나 25를 회복한다. 발동 간격 4초."
+    },
+    {
+      "id": "N133",
+      "name": "잿불 부채",
+      "tier": "T3",
+      "kind": "Active",
+      "set": "없음",
+      "effect": "전방 250°·250cm에 위력의 50% 마법 피해를 주고 구르기 거리의 85%만큼 뒤로 돌진한다. 판정 시점부터 Player 2초 확정 회피. 마나 0·기본 쿨타임 20초.",
+      "source_png": "ArtSource/Items/Relics/N133_v08/ember_fan_icon_32x32.png",
+      "sha256": "5e64e35836aa478906de6f43946674057994d70e24913b74417dcba31a7ba513",
+      "icon_asset": "/Game/Game/Art/Items/Relics/Active/Icons/T_Relic_N133",
+      "item_id": 133,
+      "definition_asset": "/Game/Game/Objects/Items/Relics/Active/N133/Data/DA_Relic_N133",
+      "runtime_asset": "/Game/Game/Objects/Items/Relics/Active/N133/Runtime/BP_Relic_N133",
+      "pickup_asset": "/Game/Game/Objects/Items/Relics/Active/N133/BP_Pickup_N133",
+      "sprite_asset": "/Game/Game/Art/Items/Relics/Active/Sprites/SPR_Relic_N133",
+      "short_description": "전방에 위력의 50% 마법 피해를 주고 뒤로 돌진합니다. 판정 시점부터 2초간 확정 회피합니다.",
+      "ability_name": "잿불 부채",
+      "detailed_description": "잿불 부채\n전방 250°·250cm에 위력의 50% 마법 피해를 줍니다.\n후퇴 거리: 구르기 거리의 85% / 마나 0 / 기본 쿨타임 20초.\n한 번 펼치면 부챗살 사이의 잿불이 되살아난다."
     }
   ],
   "extra_relic_short_descriptions": {

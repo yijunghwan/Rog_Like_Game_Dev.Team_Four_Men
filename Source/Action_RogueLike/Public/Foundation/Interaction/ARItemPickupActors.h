@@ -7,6 +7,7 @@
 
 class USphereComponent;
 class UARItemDefinition;
+class UARYSortComponent;
 
 UCLASS(Abstract, Blueprintable)
 class ACTION_ROGUELIKE_API AARItemPickupBase : public AActor, public IARInteractableInterface
@@ -26,6 +27,8 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Pickup") FText InteractionPrompt;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Pickup") int32 InteractionPriority = 0;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Pickup") bool bRequiresLineOfSight = false;
+	/** 0.8.0.3 Y 정렬: 줍기·상자·시설 NPC·포털 공통. 그림 기본 높이를 플레이어 높이로 맞추고 그림 발 기준으로 앞뒤를 정한다. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Pickup") TObjectPtr<UARYSortComponent> YSortComponent;
 };
 
 /** Place this actor for any item type; the common definition routes acquisition. */

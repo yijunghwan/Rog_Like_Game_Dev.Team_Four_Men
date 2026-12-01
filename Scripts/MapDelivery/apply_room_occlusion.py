@@ -67,10 +67,18 @@ if os.environ.get('AR_OCCLUSION_STAGE')=='assets':
  g.result(Result=V(g.call('/Script/Paper2D.TileMapBlueprintLibrary.MakeTile',TileIndex=0)));compile_save(bp)
 elif os.environ.get('AR_OCCLUSION_STAGE')=='exterior':
  bp=unreal.load_asset(PATH);black=unreal.load_asset(ROOT+'/TS_ExteriorBlack')
- stage('helper.exterior');g=F(bp,'EnsureExterior');w,h=g.input('Width'),g.input('Height');target=g.get('Tiles')
+ # 2026-11-26: the black exterior is its own tile map, EXTERIOR_LIFT cm above the floor so floor telegraphs
+ # (about 10-25 cm) are hidden behind it. The game camera is orthographic straight down (pitch -90), so the
+ # lift does not move it on screen. Bodies and anything drawn higher than the lift stay in front of it.
+ # Walls/floor/doors remain in Tiles at 0.5 cm.
+ EXTERIOR_LIFT=50.
+ ext=component(bp,'ExteriorTiles',unreal.PaperTileMapComponent);ext.set_editor_property('relative_location',unreal.Vector(-1600,EXTERIOR_LIFT,1600))
+ ext.set_editor_property('cast_shadow',False);ext.set_editor_property('can_ever_affect_navigation',False);ext.set_material(0,unreal.load_asset('/Paper2D/MaskedUnlitSpriteMaterial'))
+ body=ext.get_editor_property('body_instance');assert body.import_text('(CollisionEnabled=NoCollision,CollisionProfileName="NoCollision")');ext.set_editor_property('body_instance',body);compile_save(bp)
+ stage('helper.exterior');g=F(bp,'EnsureExterior');w,h=g.input('Width'),g.input('Height');room=g.get('Tiles');target=g.get('ExteriorTiles')
  other=g.branch(g.yes(g.math('EqualEqual_IntInt',A=w,B=g.get('CachedWidth')),g.math('EqualEqual_IntInt',A=h,B=g.get('CachedHeight'))));g.result();g.at(other)
  pw=g.math('Add_IntInt',A=w,B=32);ph=g.math('Add_IntInt',A=h,B=32)
- g.engine('PaperTileMapComponent.CreateNewTileMap',self=target,MapWidth=pw,MapHeight=ph,TileWidth=32,TileHeight=32,PixelsPerUnrealUnit=.32,bCreateLayer=True);g.engine('PaperTileMapComponent.AddNewLayer',self=target)
+ for t in [room,target]:g.engine('PaperTileMapComponent.CreateNewTileMap',self=t,MapWidth=pw,MapHeight=ph,TileWidth=32,TileHeight=32,PixelsPerUnrealUnit=.32,bCreateLayer=True);g.engine('PaperTileMapComponent.AddNewLayer',self=t)
  _,y,done=g.loop(g.math('Subtract_IntInt',A=ph,B=1));_,x,_=g.loop(g.math('Subtract_IntInt',A=pw,B=1))
  exterior=g.either(g.either(g.math('Less_IntInt',A=x,B=16),g.math('GreaterEqual_IntInt',A=x,B=g.math('Add_IntInt',A=w,B=16))),g.either(g.math('Less_IntInt',A=y,B=16),g.math('GreaterEqual_IntInt',A=y,B=g.math('Add_IntInt',A=h,B=16))))
  g.branch(exterior);tile=V(g.call('/Script/Paper2D.TileMapBlueprintLibrary.MakeTile',TileIndex=0,TileSet=black));g.engine('PaperTileMapComponent.SetTile',self=target,X=x,Y=y,Layer=0,NewValue=tile)

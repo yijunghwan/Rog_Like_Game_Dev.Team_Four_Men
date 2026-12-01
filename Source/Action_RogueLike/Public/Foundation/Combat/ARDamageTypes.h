@@ -102,6 +102,10 @@ struct ACTION_ROGUELIKE_API FARCombatDamageRequest
 	/** Bypasses the interval without consuming, clearing or extending its existing window. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bIgnoreDamageNameInterval = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FGameplayTag AttackTag;
+	/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 최종 피해에 곱하는 배율(1 = 변화 없음). 피해 요청 훅에서 유물이 정함 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ExtraDamageMultiplier = 1.0f;
+	/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 이 적중의 그로기 증폭에 더하는 %(0 = 변화 없음) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ExtraGroggyAmplification = 0.0f;
 
 	bool bUseOffensiveSnapshot = false;
 	FAROffensiveStatSnapshot OffensiveSnapshot;

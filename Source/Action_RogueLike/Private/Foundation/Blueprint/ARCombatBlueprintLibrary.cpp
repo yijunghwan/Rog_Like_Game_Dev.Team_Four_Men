@@ -136,6 +136,8 @@ bool UARCombatBlueprintLibrary::RemoveCCImmunity(AActor* Target, FARCCImmunityHa
 	return false;
 }
 
+UARCombatBlueprintLibrary::FARPreApplyCrowdControlNative UARCombatBlueprintLibrary::OnPreApplyCrowdControl;
+
 FARStatusEffectHandle UARCombatBlueprintLibrary::ApplyCrowdControl(AActor* Target, EARCrowdControlType CCType,
 	float Duration, bool bAffectedByTenacity, bool& bSuccess, EARRequestResult& FailureReason,
 	float& AppliedDuration, const FARSourceInfo& Source)
@@ -159,6 +161,12 @@ FARStatusEffectHandle UARCombatBlueprintLibrary::ApplyCrowdControl(AActor* Targe
 		return FARStatusEffectHandle();
 	}
 
+	// 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 유물이 막으면 걸지 않음
+	{
+		bool bBlock = false;
+		OnPreApplyCrowdControl.Broadcast(Target, CCType, Duration, bBlock);
+		if (bBlock) { FailureReason = EARRequestResult::Blocked; return FARStatusEffectHandle(); }
+	}
 	// Never mutate an asset/CDO. The active status keeps this transient definition
 	// alive via its reflected reference, and releases it on removal/expiry.
 	const bool bStun = CCType == EARCrowdControlType::Stun;

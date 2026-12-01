@@ -1,3 +1,4 @@
+#include "Relics/ARRelicPresentation.h"
 #include "Acquisition/ARRunUIWidget.h"
 #include "Acquisition/ARRunDesignerView.h"
 #include "Acquisition/ARRunUIComponent.h"
@@ -148,6 +149,8 @@ bool UARRunUIWidget::RefreshFacilityValues()
 				const FText Hover=FText::FromString(Name.ToString()+TEXT("\n")+(Offer.Reward.Relic?Offer.Reward.Relic->ShortDescription:Group->Description).ToString());
                 const auto* Old=FacilityTexts.Find(TooltipKey);
                 if (!Old || !Old->EqualTo(Hover)) { UARRunTooltip::Attach(Button,Style,Hover); FacilityTexts.Add(TooltipKey,Hover); }
+				// RelicRework: tier colour on the offer cell (edges + name); tier itself is never written as text.
+				if (UsesDesigner()) UARRelicPresentationLibrary::DecorateShopOffer(Button->GetTypedOuter<UUserWidget>(),Offer.bEmpty?nullptr:Offer.Reward.Relic.Get(),Style);
 			}
 		}
 		const auto* Offer=Record.Offers.FindByPredicate([&](const auto& O){return O.Id==SelectedOffer;});
@@ -160,8 +163,10 @@ bool UARRunUIWidget::RefreshFacilityValues()
 			if (!OldCopy || !OldCopy->EqualTo(Copy)) if (auto* Scroll=Cast<UScrollBox>(FacilityValues.FindRef(TEXT("OfferScroll")).Get())) Scroll->ScrollToStart();
 			SetFacilityImage(TEXT("OfferIcon"),Offer->Reward.Relic?Offer->Reward.Relic->Icon.LoadSynchronous():Group->Icon.LoadSynchronous());
 			SetFacilityText(TEXT("OfferTitle"),Offer->Reward.Relic?Offer->Reward.Relic->DisplayName:Group->Name);
-			SetFacilityText(TEXT("OfferType"),Offer->Reward.Relic?FText::FromString(TEXT("유물 · ")+Offer->GroupId.ToString()):FText::GetEmpty());
+			// RelicRework: no shop group id (it repeated the tier as text); set relics show their set pill in this row instead.
+			SetFacilityText(TEXT("OfferType"),Offer->Reward.Relic?FText::FromString(TEXT("유물")):FText::GetEmpty());
 			Visible(FacilityValues.FindRef(TEXT("OfferType")).Get(),Offer->Reward.Relic!=nullptr);
+			if (UsesDesigner()) UARRelicPresentationLibrary::DecorateShopDetail(DesignerPage,Offer->Reward.Relic,Connection?Connection->Player():nullptr,Style);
 			SetFacilityText(TEXT("OfferCopy"),Copy);
 			FText Reason; const bool Can=Facility->CanBuy(Offer->Id,Reason);
 			SetFacilityAction(TEXT("Buy"),Can?FText::FromString(FString::Printf(TEXT("구매 %d 골드"),Offer->Price)):Reason,Can,Offer->Id,Offer->Revision);

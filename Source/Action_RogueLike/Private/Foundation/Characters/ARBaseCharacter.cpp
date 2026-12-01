@@ -8,6 +8,7 @@
 #include "Foundation/Components/ARStatsComponent.h"
 #include "Foundation/Components/ARStatusEffectComponent.h"
 #include "Foundation/Status/ARStatusEffectDefinition.h"
+#include "Presentation/ARYSortComponent.h"
 
 AARBaseCharacter::AARBaseCharacter()
 {
@@ -18,6 +19,7 @@ AARBaseCharacter::AARBaseCharacter()
 	StaggerComponent = CreateDefaultSubobject<UARStaggerComponent>(TEXT("StaggerComponent"));
 	ActionComponent = CreateDefaultSubobject<UARActionComponent>(TEXT("ActionComponent"));
 	MovementControlComponent = CreateDefaultSubobject<UARMovementControlComponent>(TEXT("MovementControlComponent"));
+	YSortComponent = CreateDefaultSubobject<UARYSortComponent>(TEXT("YSortComponent"));
 
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationRoll = false;

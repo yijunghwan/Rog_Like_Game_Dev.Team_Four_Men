@@ -37,10 +37,11 @@ def layouts():
         spawn=[(6,7),(6,17),(7,28),(15,28)], reward=(7,27),
     )
     cliff = dict(
-        # Screen-space columns4/11/19/26 and rows4/12, with a5m central cross.
+        # 2026-11-26: 2x2 footprints (was 3x3), outer edges kept. Screen-space columns4/11/20/27 and rows4/13:
+        # 3m to the walls, 5m between pillars, 7m central cross.
         family='Cliff', label='석조 기둥방', size=(19,33),
-        floor=rectangle(1,1,17,31) - set().union(*(rectangle(x,y,3,3) for x in [4,12] for y in [4,11,19,26])),
-        pillars=[(x,y,3,3) for x in [4,12] for y in [4,11,19,26]],
+        floor=rectangle(1,1,17,31) - set().union(*(rectangle(x,y,2,2) for x in [4,13] for y in [4,11,20,27])),
+        pillars=[(x,y,2,2) for x in [4,13] for y in [4,11,20,27]],
         doors={0:(9,0),1:(9,32),2:(0,16),3:(18,16)},
         spawn=[(4,8),(4,24),(14,8),(14,24)], reward=(9,16),
     )
