@@ -68,6 +68,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Stagger")
 	float ResetGroggyGauge(float NewCurrentValue = -1.0f);
 
+	/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 체력 피해와 따로 고정 그로기 피해(소진이면 그로기 돌입 이벤트 그대로). 깎였으면 참 */
+	UFUNCTION(BlueprintCallable, Category="AR|Stagger")
+	bool ApplyFixedGroggyDamage(float Amount);
+	/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 게이지와 상관없이 바로 그로기 돌입(게이지를 0으로, 이벤트 그대로). 돌입했으면 참 */
+	UFUNCTION(BlueprintCallable, Category="AR|Stagger")
+	bool ForceGroggyDeplete();
+	/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 그로기 소진 뒤 게이지가 다시 채워지기 전(= 그로기 중) */
+	UFUNCTION(BlueprintPure, Category="AR|Stagger")
+	bool IsGroggyDepleted() const { return bUseGroggyGauge && bGroggyDepletedLocked; }
+
 	UPROPERTY(BlueprintAssignable, Category="AR|Stagger") FARStaggeredSignature OnStaggered;
 	UPROPERTY(BlueprintAssignable, Category="AR|Stagger") FARStaggerStateChangedSignature OnStaggerStateChanged;
 	FARStaggeredNativeSignature OnStaggeredNative;

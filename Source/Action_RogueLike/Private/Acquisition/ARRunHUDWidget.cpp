@@ -2,6 +2,7 @@
 #include "Acquisition/ARRunUIComponent.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Acquisition/ARRunTooltip.h"
+#include "Acquisition/ARRunDesignerView.h"
 #include "ARRunUIPrimitives.h"
 #include "Components/ProgressBar.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
@@ -203,6 +204,16 @@ void UARRunHUDWidget::RefreshRuntimeData()
 		(D && D->RunHUDResourceSkills.Contains(S.SkillId)?Resource:Main).Add(S);
 	}
 	Main.StableSort([](const auto& A,const auto& B) { if ((A.ActiveRelicSlot>0)!=(B.ActiveRelicSlot>0)) return A.ActiveRelicSlot==0; return A.ActiveRelicSlot!=B.ActiveRelicSlot?A.ActiveRelicSlot<B.ActiveRelicSlot:A.HUDSortOrder<B.HUDSortOrder; });
+	// Weapon UI states may choose a skill slot icon or a next-turn icon (FARUIStateDisplayDefinition::HUDSkillIcons).
+	TMap<FName,UTexture2D*> SkillIconOverride; TMap<FName,TPair<UTexture2D*,UTexture2D*>> SkillNextIcon; FString IconKey;
+	if (Definition) for (const auto& State:Data.EquippedWeapon.UIStates)
+	{
+		const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& V){return V.StateId==State.StateId;});
+		if (!D || !D->UsesHUDSkillIcon() || D->Placement==EARItemUIStatePlacement::Details) continue;
+		UTexture2D* Picked=D->HUDSkillIcons[D->HUDSkillIconIndex(State.CurrentValue)].LoadSynchronous();
+		if (D->bHUDNextSkillSlot) SkillNextIcon.Add(D->HUDSkillId,{D->HUDNextSlotFrame.LoadSynchronous(),Picked}); else if (Picked) SkillIconOverride.Add(D->HUDSkillId,Picked);
+		IconKey+=D->HUDSkillId.ToString()+(D->bHUDNextSkillSlot?TEXT(">"):TEXT("="))+GetNameSafe(Picked)+TEXT(";");
+	}
 	const int32 WeaponCount=Main.FilterByPredicate([](const auto& S){return S.ActiveRelicSlot==0;}).Num();
 	const bool Wrap=bNarrow && WeaponCount>0 && Main.Num()>WeaponCount;
 	float SkillWidth=0,CounterWidth=0;
@@ -215,13 +226,14 @@ void UARRunHUDWidget::RefreshRuntimeData()
 		const bool bRelic=Skill.ActiveRelicSlot>0;
 		if (bRelic && bFirstRelic) { RelicX=Wrap || !WeaponCount?0:WeaponX+2; bFirstRelic=false; }
 		const FVector2D At(bRelic?RelicX:WeaponX,bRelic && Wrap?38:0);
-		SkillPositions.Add(At); SkillWidths.Add(CellWidth); SkillWidth=FMath::Max(SkillWidth,float(At.X)+CellWidth);
-		(bRelic?RelicX:WeaponX)+=CellWidth+2;
+		const float NextRoom=SkillNextIcon.Contains(Skill.SkillId)?11.f:0.f;
+		SkillPositions.Add(At); SkillWidths.Add(CellWidth); SkillWidth=FMath::Max(SkillWidth,float(At.X)+CellWidth+NextRoom);
+		(bRelic?RelicX:WeaponX)+=CellWidth+2+NextRoom;
 	}
 	if (Definition) for (const auto& State:Data.EquippedWeapon.UIStates)
 	{
 		const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& V){return V.StateId==State.StateId;});
-		if (!D || D->Placement==EARItemUIStatePlacement::Details || (D->bHUDHideWhenZero && State.CurrentValue<=0)) continue;
+		if (!D || D->Placement==EARItemUIStatePlacement::Details || (D->bHUDHideWhenZero && State.CurrentValue<=0) || D->IsHUDSkillDecoration()) continue;
 		const bool SkillCharge=!D->bHUDTimeSeconds && !D->HUDSkillId.IsNone() && State.MaximumValue>0 && State.MaximumValue<=6;
 		const bool SkillRecharge=D->HUDLine==0 && D->bHUDTimeSeconds && !D->HUDSkillId.IsNone();
 		if (SkillCharge || SkillRecharge) continue;
@@ -249,7 +261,7 @@ void UARRunHUDWidget::RefreshRuntimeData()
 	for (bool bResource:{false,true}) if (auto* Host=Cast<UCanvasPanel>(GetWidgetFromName(bResource?TEXT("ResourceSkillStrip"):TEXT("SkillStrip"))))
 	{
 		const auto& Skills=bResource?Resource:Main; auto& Cached=bResource?CachedResourceSkills:CachedSkills; auto& Labels=bResource?ResourceSkillLabels:SkillLabels;
-		TArray<FGuid> Keys; for (const auto& S:Skills) Keys.Add(S.RegisteredHandle.Id); const bool Rebuild=bLayoutDirty || Keys!=Cached || CachedWeapon!=Data.EquippedWeapon.InstanceId;
+		TArray<FGuid> Keys; for (const auto& S:Skills) Keys.Add(S.RegisteredHandle.Id); const bool Rebuild=bLayoutDirty || Keys!=Cached || CachedWeapon!=Data.EquippedWeapon.InstanceId || (!bResource && IconKey!=CachedSkillIcons);
 		if (Rebuild) { Host->ClearChildren(); Labels.Reset(); Cached=Keys; if (!bResource) SkillMasks.Reset(); }
 		for (int32 I=0;I<Skills.Num();++I)
 		{
@@ -261,7 +273,8 @@ void UARRunHUDWidget::RefreshRuntimeData()
 				else
 				{
 					const float Inset=(SkillWidths[I]-20)*.5f;
-					HUDFrame(WidgetTree,Cell,{Inset,0},{20,20}); Picture(WidgetTree,Cell,{Inset+2,2},{16,16},Skill.Icon.LoadSynchronous());
+					UTexture2D* SlotIcon=SkillIconOverride.FindRef(Skill.SkillId);
+					HUDFrame(WidgetTree,Cell,{Inset,0},{20,20}); Picture(WidgetTree,Cell,{Inset+2,2},{16,16},SlotIcon?SlotIcon:Skill.Icon.LoadSynchronous());
 					auto* Mask=Solid(WidgetTree,Cell,{Inset+2,2},{16,16},FLinearColor(0,0,0,.72f)); SkillMasks.Add(Mask);
 					Cool=Label(WidgetTree,Style,Cell,{Inset+1,4},{18,12},FText::GetEmpty(),9,ETextJustify::Center); Label(WidgetTree,Style,Cell,{0,24},{SkillWidths[I],12},FText::FromString(Input(Skill)),9,ETextJustify::Center);
 				}
@@ -273,13 +286,13 @@ void UARRunHUDWidget::RefreshRuntimeData()
 			if (!bResource && SkillMasks.IsValidIndex(I) && SkillMasks[I].IsValid()) SkillMasks[I]->SetVisibility(!IsSkillReadyForHUD(Skill)?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
 		}
 	}
-	CachedWeapon=Data.EquippedWeapon.InstanceId; bLayoutDirty=false;
+	CachedWeapon=Data.EquippedWeapon.InstanceId; bLayoutDirty=false; CachedSkillIcons=IconKey;
 	auto* States=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("WeaponStateHost"))); auto* Counters=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("StateCounters"))); auto* Charges=Cast<UCanvasPanel>(GetWidgetFromName(TEXT("SkillCharges")));
 	FString StateKey=CachedWeapon.ToString()+FString::SanitizeFloat(PopupWidth),CounterKey=CachedWeapon.ToString()+FString::SanitizeFloat(Width);
 	if (Definition) for (const auto& State:Data.EquippedWeapon.UIStates)
 	{
 		const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& V){return V.StateId==State.StateId;});
-		if (!D || D->Placement==EARItemUIStatePlacement::Details || (D->bHUDHideWhenZero && State.CurrentValue<=0)) continue;
+		if (!D || D->Placement==EARItemUIStatePlacement::Details || (D->bHUDHideWhenZero && State.CurrentValue<=0) || D->IsHUDSkillDecoration()) continue;
 		if (D->HUDLine==2 && State.CurrentValue>0) StateKey+=State.StateId.ToString();
 		const bool SkillCharge=!D->bHUDTimeSeconds && !D->HUDSkillId.IsNone() && State.MaximumValue>0 && State.MaximumValue<=6;
 		const bool SkillRecharge=D->bHUDTimeSeconds && !D->HUDSkillId.IsNone();
@@ -288,9 +301,15 @@ void UARRunHUDWidget::RefreshRuntimeData()
 	const bool RebuildStates=StateKey!=CachedStateRows,RebuildCounters=CounterKey!=CachedCounters;
 	if (States && RebuildStates) States->ClearChildren(); if (Counters && RebuildCounters) Counters->ClearChildren();
 	CachedStateRows=StateKey; CachedCounters=CounterKey; if (Charges) Charges->ClearChildren(); int32 StateCount=0,CounterCount=0;
+	if (Charges) for (int32 I=0;I<Main.Num();++I) if (const auto* Next=SkillNextIcon.Find(Main[I].SkillId))
+	{
+		const FVector2D At=SkillPositions[I]+FVector2D((SkillWidths[I]-20)*.5f+21,11);
+		if (Next->Key) Picture(WidgetTree,Charges,At,{9,9},Next->Key,NAME_None,false);
+		if (Next->Value) Picture(WidgetTree,Charges,At,{9,9},Next->Value,NAME_None,false);
+	}
 	if (Definition) for (const auto& State:Data.EquippedWeapon.UIStates)
 	{
-		const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& V){return V.StateId==State.StateId;}); if (!D || D->Placement==EARItemUIStatePlacement::Details || (D->bHUDHideWhenZero && State.CurrentValue<=0)) continue;
+		const auto* D=Definition->UIStateDisplayDefinitions.FindByPredicate([&](const auto& V){return V.StateId==State.StateId;}); if (!D || D->Placement==EARItemUIStatePlacement::Details || (D->bHUDHideWhenZero && State.CurrentValue<=0) || D->IsHUDSkillDecoration()) continue;
 		const FString Name=D->HUDShortLabel.IsEmpty()?D->DisplayName.ToString():D->HUDShortLabel.ToString(); const FString Value=D->bHUDTimeSeconds?Seconds(State.CurrentValue)+TEXT("s"):D->HUDLine==2 && State.MaximumValue>0?FString::Printf(TEXT("%.0f%%"),100*State.CurrentValue/State.MaximumValue):State.MaximumValue>0?FString::Printf(TEXT("%.0f/%.0f"),State.CurrentValue,State.MaximumValue):FString::Printf(TEXT("%.0f"),State.CurrentValue);
 		if (!D->bHUDTimeSeconds && !D->HUDSkillId.IsNone() && Charges && State.MaximumValue>0 && State.MaximumValue<=6)
 		{
@@ -382,4 +401,101 @@ void UARRunHUDWidget::RefreshRuntimeData()
 			}
 		}
 	}
+}
+
+UImage* UARRunHUDWidget::ShowSkillOverlay(UCanvasPanel* Host,const FString& Key,FVector2D At,FVector2D Size,UTexture2D* Texture,FLinearColor Tint,int32 ZOrder,TSet<FString>& Live)
+{
+	if (!Host || !WidgetTree || !Texture) return nullptr;
+	Live.Add(Key);
+	TObjectPtr<UImage>& Image=SkillNextSlotImages.FindOrAdd(Key);
+	if (!Image) Image=WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
+	if (Image->GetParent()!=Host) { Image->RemoveFromParent(); Host->AddChildToCanvas(Image); }
+	if (Image->GetBrush().GetResourceObject()!=Texture) Image->SetBrushFromTexture(Texture,false);
+	Image->SetColorAndOpacity(Tint);
+	if (auto* CellSlot=Cast<UCanvasPanelSlot>(Image->Slot)) { CellSlot->SetAnchors(FAnchors(0,0)); CellSlot->SetPosition(At); CellSlot->SetSize(Size); CellSlot->SetZOrder(ZOrder); }
+	Image->SetVisibility(ESlateVisibility::HitTestInvisible);
+	return Image;
+}
+void UARRunHUDWidget::ShowSkillNextSlot(UCanvasPanel* Host,const FString& Key,FVector2D At,UTexture2D* Frame,UTexture2D* Icon,TSet<FString>& Live)
+{
+	ShowSkillOverlay(Host,Key+TEXT(".frame"),At,{9,9},Frame,FLinearColor::White,3,Live);
+	ShowSkillOverlay(Host,Key+TEXT(".icon"),At,{9,9},Icon,FLinearColor::White,3,Live);
+}
+void UARRunHUDWidget::UpdateSkillCardFx(UCanvasPanel* Host,const FString& CellId,UUserWidget* Cell,FVector2D CellAt,FName SkillId,UTexture2D* Current,const TPair<UTexture2D*,UTexture2D*>* Next,bool bGlow,TSet<FString>& Live)
+{
+	// Card motion for weapon-chosen slot icons (FARUIStateDisplayDefinition::HUDSkillIcons / bHUDSkillGlow).
+	//  advance: the next card flies into the slot and a new next card slides in (after a cast)
+	//  swap:    the two cards cross over
+	//  merge:   the next card flies in and fuses with the same card (glow turns on), then a new card slides in
+	if (!Host) return;
+	constexpr double Fly=.22,Slide=.18,Flash=.25;
+	const double Now=GetWorld()?GetWorld()->GetRealTimeSeconds():0;
+	UTexture2D* NextIcon=Next?Next->Value:nullptr; UTexture2D* NextFrame=Next?Next->Key:nullptr;
+	FSkillCardTrack& T=SkillCardTracks.FindOrAdd(SkillId);
+	if (!T.bInitialised) { T.Current=Current; T.Next=NextIcon; T.bGlow=bGlow; T.bInitialised=true; }
+	else if (T.Current.Get()!=Current || T.Next.Get()!=NextIcon || T.bGlow!=bGlow)
+	{
+		const bool bMerge=bGlow && !T.bGlow, bSwap=Current==T.Next.Get() && NextIcon==T.Current.Get() && Current!=NextIcon;
+		const bool bAdvance=!bSwap && T.Next.IsValid() && Current==T.Next.Get();
+		T.Kind=bMerge?3:bSwap?2:bAdvance?1:(T.Current.Get()!=Current?1:4);
+		T.PrevCurrent=T.Current; T.PrevNext=T.Next; T.ChangedAt=Now;
+		T.Current=Current; T.Next=NextIcon; T.bGlow=bGlow;
+	}
+	const double Age=Now-T.ChangedAt;
+	// Measure the template's icon in host space (designer cells differ); fall back to the 20px slot layout.
+	auto* Icon=Cast<UImage>(ARRunDesigner::Find(Cell,TEXT("Icon")));
+	FVector2D IconAt=CellAt+FVector2D(2,2),IconSize(16,16);
+	if (Icon)
+	{
+		const FGeometry& IG=Icon->GetCachedGeometry(); const FGeometry& HG=Host->GetCachedGeometry();
+		if (IG.GetLocalSize().X>1 && HG.GetLocalSize().X>1)
+		{
+			const FVector2D TL=HG.AbsoluteToLocal(IG.GetAbsolutePosition()),BR=HG.AbsoluteToLocal(IG.GetAbsolutePosition()+IG.GetAbsoluteSize());
+			if (BR.X>TL.X && BR.Y>TL.Y) { IconAt=TL; IconSize=BR-TL; }
+		}
+	}
+	const FVector2D NextAt=CellAt+FVector2D(21,11);
+	auto Ease=[](double A){ A=FMath::Clamp(A,0.,1.); return 1-(1-A)*(1-A); };
+	const bool Flying=T.Kind!=0 && T.Kind!=4 && Age<Fly;
+	// The real slot icon appears when the flying card arrives, then pops.
+	if (Icon)
+	{
+		Icon->SetRenderOpacity(Flying?0.f:1.f);
+		const double Pop=Age-Fly; const float Scale=(T.Kind!=0 && T.Kind!=4 && Pop>=0 && Pop<.18)?float(1+.35*(1-Pop/.18)):1.f;
+		Icon->SetRenderScale({Scale,Scale}); Icon->SetRenderTransformPivot({.5f,.5f});
+	}
+	if (Flying)
+	{
+		const float A=float(Ease(Age/Fly));
+		if (T.PrevNext.IsValid()) ShowSkillOverlay(Host,CellId+TEXT(".fly"),FMath::Lerp(NextAt,IconAt,A),FMath::Lerp(FVector2D(9,9),IconSize,A),T.PrevNext.Get(),FLinearColor::White,6,Live);
+		if (T.Kind==2 && T.PrevCurrent.IsValid()) ShowSkillOverlay(Host,CellId+TEXT(".back"),FMath::Lerp(IconAt,NextAt,A),FMath::Lerp(IconSize,FVector2D(9,9),A),T.PrevCurrent.Get(),FLinearColor::White,6,Live);
+	}
+	// Next slot: hidden while cards fly, then the new card slides in from the right.
+	if (NextIcon)
+	{
+		const double In=T.Kind==0?1.:FMath::Clamp((Age-(T.Kind==4?0.:Fly))/Slide,0.,1.);
+		const float Show=T.Kind==2?(Age<Fly?0.f:1.f):float(In);
+		const FVector2D At=NextAt+FVector2D(T.Kind==2?0.:8*(1-Ease(In)),0);
+		if (auto* F=ShowSkillOverlay(Host,CellId+TEXT(".frame"),NextAt,{9,9},NextFrame,FLinearColor::White,3,Live)) F->SetRenderOpacity(1);
+		if (auto* I=ShowSkillOverlay(Host,CellId+TEXT(".icon"),At,{9,9},NextIcon,FLinearColor::White,4,Live)) I->SetRenderOpacity(Show);
+	}
+	// Merge flash and the resonance border.
+	UTexture2D* White=LoadObject<UTexture2D>(nullptr,TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"));
+	if (T.Kind==3 && Age>=Fly && Age<Fly+Flash) ShowSkillOverlay(Host,CellId+TEXT(".flash"),IconAt,IconSize,White,FLinearColor(1.f,.93f,.6f,float(.85*(1-(Age-Fly)/Flash))),7,Live);
+	if (bGlow && !(T.Kind==3 && Age<Fly)) // the border lights up when the flying card arrives and fuses
+	{
+		const float Pulse=float(.55+.45*FMath::Sin(Now*7)); const float Burst=(T.Kind==3 && Age<.6)?1.f:Pulse;
+		const FLinearColor Gold(1.f,.78f,.28f,Burst); const float W=Age<.6 && T.Kind==3?2.f:1.f;
+		// Hug the icon: the border sits just outside the card art, inside the template's own slot frame.
+		const FVector2D G=IconAt-FVector2D(W,W),S=IconSize+FVector2D(2*W,2*W);
+		ShowSkillOverlay(Host,CellId+TEXT(".glowT"),G,{S.X,W},White,Gold,8,Live);
+		ShowSkillOverlay(Host,CellId+TEXT(".glowB"),G+FVector2D(0,S.Y-W),{S.X,W},White,Gold,8,Live);
+		ShowSkillOverlay(Host,CellId+TEXT(".glowL"),G,{W,S.Y},White,Gold,8,Live);
+		ShowSkillOverlay(Host,CellId+TEXT(".glowR"),G+FVector2D(S.X-W,0),{W,S.Y},White,Gold,8,Live);
+	}
+}
+void UARRunHUDWidget::HideUnusedSkillNextSlots(const TSet<FString>& Live)
+{
+	for (auto It=SkillNextSlotImages.CreateIterator();It;++It)
+		if (!Live.Contains(It.Key())) { if (It.Value()) It.Value()->RemoveFromParent(); It.RemoveCurrent(); }
 }

@@ -1,4 +1,5 @@
 #include "Foundation/Interaction/ARItemPickupActors.h"
+#include "Presentation/ARYSortComponent.h"
 
 #include "Components/SphereComponent.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
@@ -22,6 +23,7 @@ AARItemPickupBase::AARItemPickupBase()
 	InteractionVolume->SetCollisionObjectType(ARPickupInteractableChannel);
 	InteractionVolume->SetCollisionResponseToAllChannels(ECR_Ignore);
 	InteractionPrompt = NSLOCTEXT("ARInteraction", "PickupPrompt", "획득");
+	YSortComponent = CreateDefaultSubobject<UARYSortComponent>(TEXT("YSortComponent"));
 }
 
 bool AARItemPickupBase::CanInteract_Implementation(AARPlayerCharacter* Interactor, FText& FailureReason) const

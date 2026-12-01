@@ -1,6 +1,12 @@
 # OST 넣는 방법 (0.7.1.4)
 
-2026-11-25 · 로컬 0.7.1.4 기준. 곡은 아직 없다. 이 문서는 곡을 넣을 자리와 재생 규칙을 설명한다. 음량 옵션은 아직 없다.
+2026-12-01 갱신 · 0.9.0 통합본. 방마다 곡을 지정할 수 있고 타이틀·ESC 옵션에서 전체·배경음·효과음 볼륨을 조절한다.
+
+## 메인메뉴 곡 지정
+
+콘텐츠 브라우저에서 `Game/Menu/DA_MenuRoutes → 음악 → 메인메뉴 OST`를 열면 현재 `Game/Audio/menu_bgm`이 연결돼 있다.
+
+볼륨 0에서도 재생 위치를 유지할 루프 곡은 Sound Wave에서 **Looping**과 **Voice Management → Virtualization Mode → Play When Silent**를 설정한다. 현재 `menu_bgm`은 Looping 꺼짐, `Restart`이며 0에서 복원할 때의 동작이 후속 검증 대상이다.
 
 ## 방마다 곡 지정
 

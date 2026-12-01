@@ -1,4 +1,5 @@
 #include "Map/MapFacilityPresentation.h"
+#include "Presentation/ARYSortComponent.h"
 #include "Acquisition/ARFacilityServiceComponent.h"
 #include "Acquisition/ARDialogueComponent.h"
 #include "Acquisition/ARRunUIComponent.h"
@@ -66,6 +67,9 @@ AMapFacilityNPC::AMapFacilityNPC()
 	Dialogue=CreateDefaultSubobject<UARDialogueComponent>(TEXT("FacilityDialogue"));
 	Dialogue->DefaultLine=FText::FromString(TEXT("무엇을 도와드릴까요?"));
 	PrimaryActorTick.bCanEverTick = true;
+	YSortComponent->bUseSpriteFeet = false;
+	YSortComponent->bUseCapsuleBottom = false;
+	YSortComponent->bApplyToTargets = false;
 	FootCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("FootCollision"));
 	FootCollision->SetupAttachment(RootComponent);
 	FootCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -149,22 +153,32 @@ void AMapFacilityNPC::UpdateFacing(const AARPlayerCharacter* Player)
 	const FQuat SpriteRotation = FRotationMatrix::MakeFromXZ(Right, Up).ToQuat();
 	const FVector Offset = (Right * PropsTopLeftPixels.X - Up * PropsTopLeftPixels.Y) * 3.125f;
 	FVector SpriteLocation = GetActorLocation() + FVector(0, 0, 3);
-	BackSprite->SetWorldLocationAndRotation(GetActorLocation() + Offset + FVector(0, 0, 2), SpriteRotation);
-	FrontSprite->SetWorldLocationAndRotation(GetActorLocation() + Offset + FVector(0, 0, 4), SpriteRotation);
+	double NPCDepth = 0.0;
 	Prompt->SetWorldLocation(GetActorLocation() + Up * PromptHeightPixels * 3.125f + FVector(0, 0, 5));
 	if (FootCollision->GetCollisionEnabled() != ECollisionEnabled::NoCollision)
-	{
 		FootCollision->SetWorldRotation(FRotationMatrix::MakeFromX(Right.GetSafeNormal2D()).Rotator());
-		if (Player && Player->GetSprite())
-		{
-			// The masked player writes depth. Move only along the orthographic view axis to keep the NPC fixed on screen.
-			const FVector PlayerFeet = Player->GetActorLocation() - FVector::UpVector * Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-			const bool bPlayerInFront = FVector::DotProduct(PlayerFeet - GetActorLocation(), Up) <= 0.0;
-			const FVector ViewForward = Rotation.Vector();
-			const double PlayerDepthOffset = FVector::DotProduct(Player->GetSprite()->GetComponentLocation() - SpriteLocation, ViewForward);
-			SpriteLocation += ViewForward * (PlayerDepthOffset + (bPlayerInFront ? 2.0 : -2.0));
-		}
+	if (Player && Player->GetSprite())
+	{
+		// The masked player writes depth. Move only along the orthographic view axis to keep the NPC fixed on screen.
+		// 0.8.0.3: Y 정렬 값(플레이어 그림 발 vs NPC 위치)으로 플레이어 그림 높이 기준 앞뒤. 같은 깊이로 겹치지 않게 최소 2cm 차이.
+		// 포털(이동 NPC)도 포함. 소품(뒤·앞 그림)은 NPC 그림 기준 −1·+1로 함께 옮겨 기존 순서(뒤 < NPC < 앞)를 유지한다.
+		const double SortDepth = YSortComponent ? YSortComponent->GetDepthOffset() : 0.0;
+		NPCDepth = SortDepth > 0.0 ? FMath::Max(SortDepth, 2.0) : FMath::Min(SortDepth, -2.0);
+		const FVector ViewForward = Rotation.Vector();
+		const double PlayerDepthOffset = FVector::DotProduct(Player->GetSprite()->GetComponentLocation() - SpriteLocation, ViewForward);
+		SpriteLocation += ViewForward * (PlayerDepthOffset - NPCDepth);
 	}
+	const FVector PropsDepth = SpriteLocation - (GetActorLocation() + FVector(0, 0, 3));
+	BackSprite->SetWorldLocationAndRotation(GetActorLocation() + Offset + FVector(0, 0, 2) + PropsDepth, SpriteRotation);
+	FrontSprite->SetWorldLocationAndRotation(GetActorLocation() + Offset + FVector(0, 0, 4) + PropsDepth, SpriteRotation);
+	// 반투명 소품은 반투명끼리 우선순위가 먼저라, 플레이어 칼과도 층이 맞게 앞뒤에 따라 우선순위를 옮긴다(원래 10·11·12).
+	const int32 Shift = YSortComponent ? YSortComponent->TranslucentLayerShift : 30;
+	for (const TPair<UPrimitiveComponent*, int32>& Layer : {TPair<UPrimitiveComponent*, int32>(BackSprite, 10), TPair<UPrimitiveComponent*, int32>(NPCSprite, 11), TPair<UPrimitiveComponent*, int32>(FrontSprite, 12)})
+		if (Layer.Key)
+		{
+			const int32 Wanted = UARYSortComponent::LayeredPriority(Layer.Value, NPCDepth, Shift);
+			if (Layer.Key->TranslucencySortPriority != Wanted) Layer.Key->SetTranslucentSortPriority(Wanted);
+		}
 	NPCSprite->SetWorldLocationAndRotation(SpriteLocation, SpriteRotation);
 }
 

@@ -18,6 +18,7 @@
 #include "PaperFlipbookComponent.h"
 #include "PaperFlipbook.h"
 #include "Misc/Crc.h"
+#include "Relics/ARRelicPresentation.h"
 
 namespace ARWorldChest
 {
@@ -158,7 +159,12 @@ void AARRewardChest::SessionChanged()
 	}
 	if (Completed) { bFinishing=true; CompletionElapsed=0; SetActorEnableCollision(false); Prompt->SetVisibility(false); }
 	bRecorded=PersistState(); UpdatePresentation();
-	if (First) ReceiveFirstOpened();
+	if (First)
+	{
+		ReceiveFirstOpened();
+		int32 BestTier=0; for (const auto& Card:Value.Cards) if (Card.Relic) BestTier=FMath::Max(BestTier,UARRelicPresentationLibrary::GetRelicTier(Card.Relic));
+		if (auto* Presentation=GetWorld()?GetWorld()->GetSubsystem<UARRelicPresentationSubsystem>():nullptr) Presentation->NotifyChestOpened(this,BestTier);
+	}
 	if (Completed && !IsActorBeingDestroyed()) ReceiveConsumed();
 }
 void AARRewardChest::UpdatePresentation()

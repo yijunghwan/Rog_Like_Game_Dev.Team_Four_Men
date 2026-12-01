@@ -20,6 +20,7 @@
 #include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
+#include "Relics/ARRelicPresentation.h"
 
 namespace
 {
@@ -271,13 +272,20 @@ void UARRunUIWidget::RefreshDesignerReward()
  using namespace ARRunDesigner;if(!Reward)return;const auto Session=Reward->GetSession();auto* P=Connection->Player();
  ARRunDesigner::Text(DesignerPage,TEXT("RewardCapacity"),Txt(FString::Printf(TEXT("패시브 유물 %d/%s"),P->GetLoadoutComponent()->GetPassiveRelicCount(),P->GetMaxPassiveRelicCount()<0?TEXT("∞"):*FString::FromInt(P->GetMaxPassiveRelicCount()))));
  auto* Cards=Cast<UPanelWidget>(Find(DesignerPage,TEXT("RewardCards")));auto* Rerolls=Cast<UPanelWidget>(Find(DesignerPage,TEXT("RewardRerolls")));
+ TArray<TPair<UUserWidget*,const UARItemDefinition*>> RelicCards;
  for(const auto& Card:Session.Cards)
  {
   auto* V=DesignerPart(TEXT("reward.card"),Cards);FText Name=Txt(TEXT("골드")),Description=Txt(TEXT("이 골드를 획득합니다")),Kind=Name;UTexture2D* Icon=Style->Images.Contains(TEXT("service.money"))?Style->Images[TEXT("service.money")].Get():nullptr;
   if(Card.Relic){Name=Card.Relic->DisplayName;Description=Card.Relic->ShortDescription;Icon=Card.Relic->Icon.LoadSynchronous();Kind=Txt(TEXT("유물"));}else if(Card.Kind==EARRewardKind::Stat){Name=Card.Stat.Name;Description=Card.Stat.Description;Icon=Card.Stat.Icon.LoadSynchronous();Kind=Txt(TEXT("스탯 강화"));}
-  ARRunDesigner::Text(V,TEXT("Name"),Name);ARRunDesigner::Text(V,TEXT("Kind"),Kind);Image(V,TEXT("Icon"),Icon);Copy(V,TEXT("Copy"),Style,Description,P);UARRunTooltip::Attach(V,Style,Txt(Name.ToString()+TEXT("\n")+Description.ToString()));
+  ARRunDesigner::Text(V,TEXT("Name"),Name);ARRunDesigner::Text(V,TEXT("Kind"),Kind);Image(V,TEXT("Icon"),Icon);Copy(V,TEXT("Copy"),Style,Description,P);RelicCards.Emplace(V,Card.Relic.Get());UARRunTooltip::Attach(V,Style,Txt(Name.ToString()+TEXT("\n")+Description.ToString()));
   FText Reason;bool Can=Reward->CanChoose(Card.CardId,Reason);ARRunDesigner::Text(V,TEXT("ChooseLabel"),Can?Txt(FString::Printf(TEXT("+%d 골드"),Card.Gold)):Reason);DesignerBind(V,TEXT("Choose"),EARRunUIAction::ChooseReward,Card.CardId,Card.Revision,Can);ChoiceButtons.Add(Cast<UButton>(Find(V,TEXT("Choose"))));
   auto* R=DesignerPart(TEXT("reward.reroll"),Rerolls);DesignerBind(R,TEXT("Action"),EARRunUIAction::RerollReward,Card.CardId,Card.Revision,Session.RerollsRemaining>0&&!Session.bCompleted&&!Session.bOutcomeUncertain);RerollButtons.Add(Cast<UButton>(Find(R,TEXT("Action"))));
+ }
+ {// RelicRework: tier colour/chip/set line on every card; first showing of a session flips low tiers first, T3+ last.
+  const bool bReveal=Session.SessionId.IsValid()&&Session.SessionId!=PresentedRewardSession&&!Session.bCompleted;PresentedRewardSession=Session.SessionId;
+  TArray<int32> Order;for(int32 I=0;I<RelicCards.Num();++I)Order.Add(I);
+  Order.StableSort([&RelicCards](int32 A,int32 B){return UARRelicPresentationLibrary::GetRelicTier(RelicCards[A].Value)<UARRelicPresentationLibrary::GetRelicTier(RelicCards[B].Value);});
+  for(int32 K=0;K<Order.Num();++K){const auto& Item=RelicCards[Order[K]];const int32 Tier=UARRelicPresentationLibrary::GetRelicTier(Item.Value);UARRelicPresentationLibrary::DecorateRelicCard(Item.Key,Item.Value,P,bReveal?.25f+K*.17f+(Tier>=3?.22f:0.f):-1.f,Style);}
  }
  ARRunDesigner::Text(DesignerPage,TEXT("SkipLabel"),Txt(FString::Printf(TEXT("넘기기 +%d 골드"),Session.SkipGold)));DesignerBind(DesignerPage,TEXT("Skip"),EARRunUIAction::SkipReward,{},0,!Session.bCompleted&&!Session.bOutcomeUncertain);Message=Txt(FString::Printf(TEXT("리롤%d회 / 행운%.0f"),Session.RerollsRemaining,Session.Luck));
 }

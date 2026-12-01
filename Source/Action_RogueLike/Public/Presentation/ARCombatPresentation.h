@@ -63,6 +63,8 @@ struct FARPresentationWind
     UPROPERTY(EditAnywhere,BlueprintReadWrite,meta=(DisplayName="생성 구간(초)",ClampMin="0.001",ToolTip="이 구간만 공격 속도를 따르고 이후 잔류는 독립 시간으로 사라집니다.")) float GenerationSeconds=.2f;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,meta=(DisplayName="첫 타격 전 검풍 시작 간격(초)",ClampMin="0")) float LeadSeconds=.08f;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,meta=(DisplayName="월드 배율",ClampMin="0.01")) float WorldScale=1;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,meta=(DisplayName="앞층 애니메이션(선택)",ToolTip="지정하면 '검풍 애니메이션'은 플레이어 뒤, 이 애니메이션은 플레이어 앞에 그립니다. 화면 기준 앞/뒤 자르기를 쓰지 않습니다.")) TObjectPtr<UPaperFlipbook> FrontAnimation;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,meta=(DisplayName="플레이어 따라가기",ToolTip="켜면 검풍이 시전 위치에 남지 않고 플레이어를 따라 움직입니다.")) bool bFollowPlayer=false;
 };
 
 /** Replace references in one DA; game rules never depend on presentation assets. */
@@ -116,6 +118,7 @@ public:
     void StartHit(UPaperFlipbook* Animation,FVector Direction);
     void StartWind(const FARPresentationWind& Wind,AActor* Execution,FVector Direction,float Rate);
     void QueueWind(const FARPresentationWind& Wind,AActor* Execution,AActor* Player,AActor* Visual,FVector Direction);
+    void FollowPlayer(AActor* Player) { FollowingPlayer=Player; }
     void StartPhase(const FARPresentationPhase& Phase,AActor* Execution,AActor* Player,FVector Direction);
     void StartMagicMotes(AActor* Sword);
     uint64 GetNumberReadyFrame() const { return NumberReadyFrame; }

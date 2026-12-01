@@ -185,6 +185,7 @@ void AARCombatSpriteEffect::Tick(float DeltaSeconds)
         const double When=ARPresentation::Number(SourceExecution.Get(),TEXT("StartTime"))+FMath::Max(0.,ARPresentation::Number(SourceExecution.Get(),TEXT("HitAt"))-PendingWind.LeadSeconds)/Rate;
         if (ARPresentation::Now(this)<When) return;
         bWindPending=false;SetActorLocation(PendingPlayer->GetActorLocation()+FVector(0,0,5));
+        if (PendingWind.bFollowPlayer) FollowingPlayer=PendingPlayer;
         // InitializeExecution computes Aim after the BP entry hook. Read the
         // committed values now, rather than caching that entry's default +X.
         WindDirection=ARPresentation::Vector(SourceExecution.Get(),TEXT("Aim"),WindDirection);
@@ -444,9 +445,24 @@ void AARCombatSpriteEffect::StartWind(const FARPresentationWind& Wind,AActor* Ex
     if (!Wind.Animation) { Destroy();return; }
     bWind=true;SourceExecution=Execution;StartedAt=ARPresentation::Now(this);
     GenerationSeconds=FMath::Max(.001f,Wind.GenerationSeconds);GenerationRate=FMath::IsFinite(Rate)?FMath::Clamp(Rate,.01f,20.f):1;
-    Lifetime=GenerationSeconds/GenerationRate+FMath::Max(0.f,Wind.Animation->GetTotalDuration()-GenerationSeconds);
+    const float TotalDuration=FMath::Max(Wind.Animation->GetTotalDuration(),Wind.FrontAnimation?Wind.FrontAnimation->GetTotalDuration():0.f);
+    Lifetime=GenerationSeconds/GenerationRate+FMath::Max(0.f,TotalDuration-GenerationSeconds);
     SetActorScale3D(FVector(FMath::Max(.01f,Wind.WorldScale)));
     const FVector Up=UGameplayStatics::GetPlayerCameraManager(this,0)?UGameplayStatics::GetPlayerCameraManager(this,0)->GetCameraRotation().Quaternion().GetUpVector():FVector::ForwardVector;
+    if (Wind.FrontAnimation)
+    {
+        // Layered art: the base animation is drawn behind the player and the front animation in front of it.
+        // Each layer keeps its own flipbook material (no camera-plane clipping).
+        Flipbook->SetFlipbook(Wind.Animation);FrontWind->SetFlipbook(Wind.FrontAnimation);
+        for (UPaperFlipbookComponent* Component:{Flipbook.Get(),FrontWind.Get()})
+        {
+            Component->SetVisibility(true);Component->Stop();
+            Component->SetRelativeRotation(FRotator(0,Direction.Rotation().Yaw,90));
+            if (auto* Material=Component->GetFlipbook()->GetDefaultMaterial()) Component->SetMaterial(0,Material);
+        }
+        Flipbook->TranslucencySortPriority=-20;FrontWind->TranslucencySortPriority=2;
+        return;
+    }
     for (UPaperFlipbookComponent* Component:{Flipbook.Get(),FrontWind.Get()})
     {
         Component->SetFlipbook(Wind.Animation);Component->SetVisibility(true);Component->Stop();
@@ -583,7 +599,11 @@ void UARCombatPresentationLibrary::StartAttackWind(AActor* Execution,AActor* Pla
     if (!Effect) return;
     Execution->Tags.AddUnique(Scheduled);
     if (bPrepareOnly) Effect->QueueWind(*Wind,Execution,Player,Visual,Direction);
-    else { Effect->StartWind(*Wind,Execution,Direction,Rate);ARPresentation::SuppressLegacyWind(Visual,Execution); }
+    else
+    {
+        Effect->StartWind(*Wind,Execution,Direction,Rate);ARPresentation::SuppressLegacyWind(Visual,Execution);
+        if (Wind->bFollowPlayer) Effect->FollowPlayer(Player);
+    }
 }
 bool UARCombatPresentationLibrary::UsesReplacementWind(AActor* Execution)
 {

@@ -71,6 +71,14 @@ struct ACTION_ROGUELIKE_API FARUIStateDisplayDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="0일 때 숨김")) bool bHUDHideWhenZero=false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="충전을 표시할 스킬 식별자")) FName HUDSkillId;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="초 단위로 표시", ToolTip="표시 형식만 바꿉니다. 시간과 자원 값은 무기가 제공합니다.")) bool bHUDTimeSeconds=false;
+	/** Optional. With HUDSkillId set, the published value (rounded, clamped) picks one texture for that skill slot. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="스킬 칸 아이콘(값 순서)", ToolTip="비어 있으면 쓰지 않습니다. '충전을 표시할 스킬 식별자' 칸의 아이콘을 상태 값(0부터, 반올림)에 해당하는 그림으로 바꿉니다. 숫자·충전 칸으로는 표시하지 않습니다.")) TArray<TSoftObjectPtr<UTexture2D>> HUDSkillIcons;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="다음 차례 작은 칸으로 표시", ToolTip="켜면 스킬 칸 아이콘은 그대로 두고, 고른 그림을 스킬 칸 오른쪽의 작은 칸에 표시합니다.")) bool bHUDNextSkillSlot=false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="다음 차례 칸 틀", ToolTip="작은 칸 뒤에 깔리는 틀 그림입니다. 비워도 됩니다.")) TSoftObjectPtr<UTexture2D> HUDNextSlotFrame;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="런 HUD", meta=(DisplayName="스킬 칸 강조 테두리", ToolTip="켜면 상태 값이 0보다 클 때 '충전을 표시할 스킬 식별자' 칸에 깜빡이는 금색 테두리를 그립니다. 숫자·충전 칸으로는 표시하지 않습니다.")) bool bHUDSkillGlow=false;
+	bool UsesHUDSkillIcon() const { return !HUDSkillId.IsNone() && !HUDSkillIcons.IsEmpty(); }
+	bool IsHUDSkillDecoration() const { return UsesHUDSkillIcon() || (!HUDSkillId.IsNone() && bHUDSkillGlow); }
+	int32 HUDSkillIconIndex(float Value) const { return FMath::Clamp(FMath::RoundToInt(Value),0,FMath::Max(0,HUDSkillIcons.Num()-1)); }
 };
 
 USTRUCT(BlueprintType)
