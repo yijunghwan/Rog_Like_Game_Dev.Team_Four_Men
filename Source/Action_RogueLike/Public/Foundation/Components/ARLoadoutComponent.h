@@ -71,6 +71,8 @@ struct FARRememberedSkillCooldown
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FARLoadoutChangedSignature, int32, Revision);
+/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 스킬 비용을 쓰기 전에 고칠 수 있음(아이템, 스킬 이름, 비용). C++ 전용 */
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FARModifySkillCostNative, const class UARLoadoutItemInstance*, FName, struct FARResourceCost&);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FARRegisteredSkillsChangedSignature);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FARLoadoutItemUIStateChangedSignature, FGuid, ItemInstanceId, const FARItemUIState&, State, bool, bRemoved);
 
@@ -188,6 +190,8 @@ public:
 	UARLoadoutItemInstance* CommitWeaponEvolution(FAREvolutionToken Token, const UARItemDefinition* Candidate, FARRequestStatus& Status);
 
 	UPROPERTY(BlueprintAssignable, Category="AR|Loadout") FARLoadoutChangedSignature OnLoadoutChanged;
+	/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락) */
+	FARModifySkillCostNative OnModifySkillCost;
 	UPROPERTY(BlueprintAssignable, Category="AR|Loadout") FARRegisteredSkillsChangedSignature OnRegisteredSkillsChanged;
 	UPROPERTY(BlueprintAssignable, Category="AR|Loadout") FARLoadoutItemUIStateChangedSignature OnItemUIStateChanged;
 

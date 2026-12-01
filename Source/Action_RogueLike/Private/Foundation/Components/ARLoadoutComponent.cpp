@@ -465,7 +465,10 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 				bGroupValid = false;
 				break;
 			}
-			GroupMana += Skill->Definition.ResourceCost.Mana;
+			// 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 훅이 없으면 DA 비용 그대로
+			FARResourceCost Cost = Skill->Definition.ResourceCost;
+			OnModifySkillCost.Broadcast(Skill->Instance.Get(), Skill->Definition.SkillId, Cost);
+			GroupMana += FMath::Max(0.0f, Cost.Mana);
 			bool bCooldownValid = false;
 			const float Cooldown = UARStatsBlueprintLibrary::CalculateSkillCooldown(PlayerOwner,
 				Skill->Definition.BaseCooldown, Skill->Definition.MinimumCooldown, bCooldownValid,
@@ -477,7 +480,7 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 				break;
 			}
 			CalculatedCooldowns.Add(Skill->Handle.Id, Cooldown);
-			GroupStamina += Skill->Definition.ResourceCost.Stamina;
+			GroupStamina += FMath::Max(0.0f, Cost.Stamina);
 		}
 		if (bGroupValid && (!ManaComponent || ManaComponent->GetCurrent() + KINDA_SMALL_NUMBER < ReservedMana + GroupMana))
 		{

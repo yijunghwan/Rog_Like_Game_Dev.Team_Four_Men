@@ -208,7 +208,7 @@ bool UARRunUIComponent::CanOpenMap() const
 	auto* P=Player(); if (!bEnabled || !P || !IsValid(Map) || !Style || !Style->bUseDesignerViews || !Style->DesignerParts.Contains(TEXT("map.screen"))) return false;
 	if (P->GetUIManagerComponent()->IsScreenOpen() || P->GetHealthComponent()->IsDead()) return false;
 	// Not during a room transition, before the first floor, or in a checkpoint room (no grid map there).
-	return Map->GetFloorNumber()>0 && !Map->IsBusy() && Map->GetCurrentHost() && !Map->GetContext().RoomKey.bCheckpoint;
+	return Map->GetFloorNumber()>0 && !Map->IsBusy() && !Map->IsTransitionPresenting() && Map->GetCurrentHost() && !Map->GetContext().RoomKey.bCheckpoint;
 }
 bool UARRunUIComponent::ToggleMap()
 {

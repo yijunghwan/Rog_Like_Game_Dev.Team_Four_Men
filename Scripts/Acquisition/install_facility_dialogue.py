@@ -19,6 +19,7 @@ BLUEPRINTS = u.BlueprintEditorLibrary
 CONTENT = {
     "Fox": {
         "name": "로완", "kind": "shop", "portrait": "FoxMerchant",
+        "portrait_source": PROJECT / "ArtSource/Production/20261127/Rowan_Portrait_Eyes/FoxMerchant_Portrait_Rev01.png",
         "intro": [
             ("어서 와요. 등불 옆으로 오면 물건이 잘 보일 거예요.",),
             ("먼 길을 걸어오셨나 봐요.", "다음 길에 요긴할 만한 걸 좀 모아 뒀어요."),
@@ -155,7 +156,8 @@ def install():
     for short, spec in CONTENT.items():
         assert {len(sequence) for sequence in spec["intro"]} == {1, 2, 3}
         portrait = spec["portrait"]
-        image = texture(PORTRAITS / f"{portrait}_Portrait.png", f"T_DialoguePortrait_{portrait}", (288, 312))
+        source = spec.get("portrait_source", PORTRAITS / f"{portrait}_Portrait.png")
+        image = texture(source, f"T_DialoguePortrait_{portrait}", (288, 312))
         images[u.Name(f'npc.dialogue.{spec["kind"]}')] = image
         rules = [dialogue_rule(0, "첫인사", ["\n".join(lines) for lines in spec["intro"]])]
         rules += [dialogue_rule(i, event, lines) for i, (event, lines) in enumerate(spec["service"].items(), 1)]

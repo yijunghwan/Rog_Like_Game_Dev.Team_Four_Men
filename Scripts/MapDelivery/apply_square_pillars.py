@@ -7,7 +7,7 @@ TEXTURE_ONLY='-PillarTextureOnly' in u.SystemLibrary.get_command_line()
 SORT_ONLY='-PillarSortOnly' in u.SystemLibrary.get_command_line()
 if TEXTURE_ONLY:O=P/'Saved/PillarGap_20261113'
 if SORT_ONLY:O=P/'Saved/PillarSortAndCheckpoint_20261125'
-R=P/'ArtSource/Production/20261113/SquarePillar_Runtime_v2'
+R=P/'ArtSource/Production/20261113/SquarePillar_Runtime_v3'  # 2x2 footprint; v2 = old 3x3
 DEST='/Game/Game/Maps/Variants/Art/Pillars';ROOT='/Game/Game/Maps/Variants'
 B,E=u.BlueprintEditorLibrary,u.EditorAssetLibrary
 T=u.AssetToolsHelpers.get_asset_tools();S=u.get_engine_subsystem(u.SubobjectDataSubsystem);L=u.SubobjectDataBlueprintFunctionLibrary
@@ -73,27 +73,34 @@ elif SORT_ONLY:
     configure_pillar_sort(u.load_asset(DEST+'/BP_SquarePillar'))
 elif '-PillarPlacement' not in u.SystemLibrary.get_command_line():
     spec=json.loads((R/'layout.json').read_text())
-    texture=import_texture()
-    tile_set=asset('TS_SquarePillar32',u.PaperTileSet,u.PaperTileSetFactory())
-    tile_set.set_editor_property('tile_size',u.IntPoint(32,32));tile_set.set_editor_property('tile_sheet',texture)
-    tile_set.set_editor_property('per_tile_data',[u.PaperTileMetadata() for _ in range(24)]);save(tile_set)
+    # The v3 atlas is pixel-identical to v2 (same approved tiles, same order): keep the saved texture/tile set.
+    # Use -PillarTextureOnly to reimport when the atlas really changes.
+    tile_set=u.load_asset(DEST+'/TS_SquarePillar32') if E.does_asset_exist(DEST+'/TS_SquarePillar32') else None
+    if not tile_set:
+        texture=import_texture()
+        tile_set=asset('TS_SquarePillar32',u.PaperTileSet,u.PaperTileSetFactory())
+        tile_set.set_editor_property('tile_size',u.IntPoint(32,32));tile_set.set_editor_property('tile_sheet',texture)
+        tile_set.set_editor_property('per_tile_data',[u.PaperTileMetadata() for _ in range(24)]);save(tile_set)
+    fw,fd=spec.get('footprint',[3,3]);template='TM_SquarePillar_%dx%d'%(fw,fd)
     factory=u.BlueprintFactory();factory.set_editor_property('parent_class',u.ARMapSquarePillar)
     bp=asset('BP_SquarePillar',u.Blueprint,factory);compile_bp(bp)
     visual=component(bp,'PillarTiles',u.PaperTileMapComponent)
     visual.create_new_tile_map(len(spec['grid'][0]),len(spec['grid']),32,32,.32,True)
     for y,row in enumerate(spec['grid']):
         for x,index in enumerate(row):visual.set_tile(x,y,0,cell(index,tile_set))
-    transient=visual.get_editor_property('tile_map');tm=u.load_asset(DEST+'/TM_SquarePillar_3x3')
+    transient=visual.get_editor_property('tile_map');tm=u.load_asset(DEST+'/'+template) if E.does_asset_exist(DEST+'/'+template) else None
     if tm:
         for y,row in enumerate(spec['grid']):
             for x,index in enumerate(row):
                 existing=u.ARMapRuntimeTestLibrary.read_template_tile(tm,x,y,0)
                 assert existing.get_editor_property('tile_set')==tile_set and existing.get_editor_property('packed_tile_index')==index,'Saved pillar layout differs; author a new template first'
-    else:tm=T.duplicate_asset('TM_SquarePillar_3x3',DEST,transient)
+    else:tm=T.duplicate_asset(template,DEST,transient)
     save(tm);visual.set_tile_map(tm)
     # Native map tile coordinates are world+X/+Y; screen right is+Y, down is-X.
     visual.set_editor_property('relative_rotation',u.Rotator(roll=-90))
-    visual.set_editor_property('relative_location',u.Vector(-200,-200,200))
+    # Actor origin = footprint centre. World tile x runs up the screen from the bottom padding row, y = screen column;
+    # the footprint occupies world tiles 1..fd (x) and 1..fw (y): 3x3 -> (-200,-200), 2x2 -> (-150,-150).
+    visual.set_editor_property('relative_location',u.Vector(-(1+fd)/2*100,-(1+fw)/2*100,200))
     visual.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
     visual.set_editor_property('cast_shadow',False);visual.set_editor_property('can_ever_affect_navigation',False)
     configure_pillar_sort(bp)

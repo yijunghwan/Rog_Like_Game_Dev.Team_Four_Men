@@ -259,3 +259,23 @@ double UARStaggerComponent::GetNow() const
 {
 	return UARTimeSubsystem::OwnerNow(GetOwner());
 }
+
+// 유물 재설계 v6 훅(2026-11-29, 사용자 허락)
+bool UARStaggerComponent::ApplyFixedGroggyDamage(float Amount)
+{
+	if (!bUseGroggyGauge || bGroggyDepletedLocked || !FMath::IsFinite(Amount) || Amount <= 0.0f) return false;
+	const float Before = CurrentGroggy;
+	CurrentGroggy = FMath::Max(0.0f, CurrentGroggy - Amount);
+	LastGroggyDamageAt = GetNow();
+	const bool bDepleted = Before > 0.0f && CurrentGroggy <= 0.0f;
+	if (bDepleted) bGroggyDepletedLocked = true;
+	OnGroggyChanged.Broadcast(GetOwner(), CurrentGroggy, GetMaxGroggy(), CurrentGroggy - Before);
+	if (bDepleted && IsValid(GetOwner())) OnGroggyGaugeDepleted.Broadcast(GetOwner());
+	return true;
+}
+
+bool UARStaggerComponent::ForceGroggyDeplete()
+{
+	if (!bUseGroggyGauge || bGroggyDepletedLocked) return false;
+	return ApplyFixedGroggyDamage(FMath::Max(CurrentGroggy, 1.0f));
+}

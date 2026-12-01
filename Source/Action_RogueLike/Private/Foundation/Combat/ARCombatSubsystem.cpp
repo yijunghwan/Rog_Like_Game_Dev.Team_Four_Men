@@ -400,8 +400,11 @@ int32 UARCombatSubsystem::GetActiveDamageOverTimeCount(AActor* Target) const
 	return Count;
 }
 
-FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDamageRequest& Request, bool bSourceAlreadyValidated, double DamageTime)
+FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDamageRequest& InRequest, bool bSourceAlreadyValidated, double DamageTime)
 {
+	// 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 훅이 없으면 InRequest와 같다
+	FARCombatDamageRequest Request = InRequest;
+	OnModifyDamageRequest.Broadcast(Request);
 	FARCombatDamageResult Result;
 	if (!IsDamageNameIntervalValid(Request))
 	{
@@ -507,6 +510,15 @@ FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDa
 	Result.HitContext.StaggerPowerSnapshot = Offense.StaggerPower;
 	Result.HitContext.GroggyDamageAmplificationSnapshot = Offense.GroggyDamageAmplification;
 	Result.HitContext.GroggyDamageResistanceSnapshot = TargetStats->GetFinalStat(EARStatType::GroggyDamageResistance);
+	// 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 추가 배율(기본 1·0이면 그대로) → 적용 직전 훅
+	Result.HitContext.GroggyDamageAmplificationSnapshot += Request.ExtraGroggyAmplification;
+	if (Result.Outcome == EARDamageOutcome::Applied && !FMath::IsNearlyEqual(Request.ExtraDamageMultiplier, 1.0f) && FMath::IsFinite(Request.ExtraDamageMultiplier))
+		Result.FinalDamage = FMath::Max(0, FMath::RoundToInt(Result.FinalDamage * FMath::Max(0.0f, Request.ExtraDamageMultiplier)));
+	if (Result.Outcome == EARDamageOutcome::Applied)
+	{
+		OnPreApplyDamage.Broadcast(Request, Result);
+		if (Result.FinalDamage <= 0) { Result.Outcome = EARDamageOutcome::Blocked; Result.FailureReason = EARRequestResult::Blocked; }
+	}
 
 	if (Result.Outcome == EARDamageOutcome::Evaded)
 	{

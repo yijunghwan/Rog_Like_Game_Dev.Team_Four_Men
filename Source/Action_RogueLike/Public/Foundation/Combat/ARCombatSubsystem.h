@@ -58,13 +58,19 @@ public:
 	UFUNCTION(BlueprintPure, Category="AR|Combat")
 	int32 GetActiveDamageOverTimeCount(AActor* Target) const;
 
+	/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 피해 계산 전에 요청을 고칠 수 있음(확정 치명·추가 배율 등). C++ 전용 */
+	DECLARE_MULTICAST_DELEGATE_OneParam(FARModifyDamageRequestNative, FARCombatDamageRequest&);
+	FARModifyDamageRequestNative OnModifyDamageRequest;
+	/** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 피해를 적용하기 직전(계산 끝, 아직 체력 변화 없음). FinalDamage를 0 이하로 하면 막힌 것으로 처리. C++ 전용 */
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FARPreApplyDamageNative, const FARCombatDamageRequest&, FARCombatDamageResult&);
+	FARPreApplyDamageNative OnPreApplyDamage;
 	UPROPERTY(BlueprintAssignable, Category="AR|Combat") FARCombatResultEventSignature OnDamageReceived;
 	UPROPERTY(BlueprintAssignable, Category="AR|Combat") FARCombatResultEventSignature OnDamageHit;
 	UPROPERTY(BlueprintAssignable, Category="AR|Combat") FARCombatResultEventSignature OnDamageEvaded;
 	UPROPERTY(BlueprintAssignable, Category="AR|Combat") FARCombatResultEventSignature OnDamageBlocked;
 
 private:
-	FARCombatDamageResult ProcessDamageRequest(const FARCombatDamageRequest& Request, bool bSourceAlreadyValidated = false, double DamageTime = -1.0);
+	FARCombatDamageResult ProcessDamageRequest(const FARCombatDamageRequest& InRequest, bool bSourceAlreadyValidated = false, double DamageTime = -1.0);
 	void PruneDamageNameIntervals(double Now);
 	FAROffensiveStatSnapshot CaptureOffensiveSnapshot(const AActor* Attacker, EARDamageDelivery Delivery, EARDamageAttribute Attribute) const;
 	bool TryGetCombatTeam(const AActor* Actor, EARCombatTeam& OutTeam, bool& bOutCanBeTarget) const;
