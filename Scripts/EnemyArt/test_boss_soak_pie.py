@@ -383,8 +383,12 @@ def move(target):
     cur = coord(runtime().get_context().room_key.coord)
     d = target[0] - cur[0], target[1] - cur[1]
     di = [(0, 1), (0, -1), (-1, 0), (1, 0)].index(d)
-    res = runtime().request_adjacent_room(runtime().get_context().room_instance_id, di)
-    assert res.accepted, 'room request ' + str(target)
+    for _ in range(100):   # 2026-12-01 (0.9.0): the start room can still be busy (opening) for a few seconds
+        res = runtime().request_adjacent_room(runtime().get_context().room_instance_id, di)
+        if res.accepted or str(res.get_editor_property('failure').get_editor_property('code')) != 'Busy':
+            break
+        yield .2
+    assert res.accepted, 'room request ' + str(target) + ' ' + str(res)
     yield from settled()
     yield .1
 
@@ -405,6 +409,56 @@ def shot(tag):
     name = str(OUT / 'shots' / f'{state["shot"]:03d}_{tag}.png')
     u.AutomationLibrary.take_high_res_screenshot(1280, 720, name)
 
+
+
+HB = os.environ.get('HB_AUDIT') == '1'   # 2026-12-01: hit area vs drawn effect size, per mob
+HB_CLS = ('BP_EnemyHitbox', 'BP_EnemyFX', 'BP_EnemyLoopFX', 'BP_EnemyTelegraph', 'BP_WolfSlash', 'BP_GroundZone', 'BP_LingerBlast', 'BP_EnemyProjectile', 'BP_ShamanFireball', 'BP_ShamanWaterOrb', 'BP_EnemyLobShot', 'BP_Tornado', 'BP_WaterBounceBall')
+
+
+def hb_audit(mob, ident):
+    seen = state.setdefault('hb_seen', set())
+    rec = state.setdefault('hb', {}).setdefault(ident, [])
+    t0 = state.setdefault('hb_t0', {}).setdefault(ident, time.monotonic())
+    ml = mob.get_actor_location() if u.SystemLibrary.is_valid(mob) else u.Vector()
+    for a in u.GameplayStatics.get_all_actors_of_class(state['world'], u.Actor):
+        cn = a.get_class().get_name()
+        if not any(cn.startswith(k) for k in HB_CLS):
+            continue
+        key = a.get_path_name()
+        if key in seen:
+            continue
+        seen.add(key)
+        o, ext = a.get_actor_bounds(False)
+        item = {'t': round(time.monotonic() - t0, 2), 'cls': cn.replace('_C', ''), 'd': round((o - ml).length()),
+                'ext': [round(ext.x), round(ext.y), round(ext.z)]}
+        for pn in ('Radius', 'HalfAngle', 'Length', 'Width', 'Lifetime'):
+            try:
+                item[pn] = round(float(a.get_editor_property(pn)), 1)
+            except Exception:
+                pass
+        try:
+            sp = a.get_component_by_class(u.PaperFlipbookComponent)
+            if sp and sp.get_flipbook():
+                item['fb'] = sp.get_flipbook().get_name()
+                b = sp.bounds
+                item['fb_ext'] = [round(b.box_extent.x), round(b.box_extent.y), round(b.box_extent.z)]
+        except Exception:
+            pass
+        try:
+            sc = a.get_component_by_class(u.SphereComponent)
+            if sc:
+                item['sphere'] = round(sc.get_scaled_sphere_radius(), 1)
+        except Exception:
+            pass
+        rec.append(item)
+    if 'GiantStoneGolem' in ident and u.SystemLibrary.is_valid(mob) and not state.get('parry_hit'):
+        try:
+            if mob.get_editor_property('bGuarding'):
+                state['parry_hit'] = True
+                damage(mob, 10.)
+                rec.append({'t': round(time.monotonic() - t0, 2), 'cls': 'PLAYER_HIT_DURING_GUARD'})
+        except Exception as ex:
+            rec.append({'err': str(ex)})
 
 def watch(boss, ident, seconds, used, tag):
     end = time.monotonic() + seconds
@@ -434,6 +488,8 @@ def watch(boss, ident, seconds, used, tag):
             fx_check()
             z_check()
             zone_shot()
+        if HB:
+            hb_audit(boss, tag)
         if SHOTS and time.monotonic() - state['last_shot'] >= SHOT_EVERY:
             state['last_shot'] = time.monotonic()
             shot(f'{tag}')
@@ -573,6 +629,34 @@ def suite():
                 ratios.append(round(hc.get_current_health() / mxh, 3))
             visit['core_waves'] = seen_cls
             visit['core_health_ratio_after_waves'] = ratios
+        if 'DungeonCore' in ident and os.environ.get('CORE_KILL') == '1':   # 2026-12-01: core death must take its wave monsters
+            for _ in range(80):
+                alive = [e for e in u.GameplayStatics.get_all_actors_of_class(state['world'], u.ARBaseEnemy)
+                         if e != boss and not e.get_health_component().is_dead()]
+                if alive:
+                    break
+                yield .1
+            yield 1.0
+            visit['core_kill_before'] = len(alive)
+            visit['core_summons_before'] = len(boss.get_editor_property('SummonedActors'))
+            visit['core_parent'] = str(boss.get_class().get_super_class().get_name()) if hasattr(boss.get_class(), 'get_super_class') else '?'
+            cores = [e for e in u.GameplayStatics.get_all_actors_of_class(state['world'], u.ARBaseEnemy) if 'DungeonCore' in e.get_class().get_name()]
+            visit['core_count'] = [(c_.get_name(), c_ == boss, len(c_.get_editor_property('SummonedActors')),
+                                    [x.get_name() for x in c_.get_editor_property('SummonedActors')][:3]) for c_ in cores]
+            visit['alive_names'] = [e.get_name() for e in alive][:8]
+            if os.environ.get('CORE_KILL_DIRECT') == '1':
+                boss.call_method('KillSummons')
+                yield .2
+                visit['core_after_direct'] = len([e for e in u.GameplayStatics.get_all_actors_of_class(state['world'], u.ARBaseEnemy) if e != boss])
+            damage(boss, 100000000.)
+            yield .1
+            if u.SystemLibrary.is_valid(boss):
+                visit['core_summons_after'] = len(boss.get_editor_property('SummonedActors'))
+                visit['core_dead_handled'] = str(boss.get_editor_property('bDeadHandled'))
+            yield 2.0
+            left = [e for e in u.GameplayStatics.get_all_actors_of_class(state['world'], u.ARBaseEnemy) if e != boss]
+            visit['core_kill_left'] = [(e.get_class().get_name(), e.get_health_component().is_dead()) for e in left]
+            visit['core_dead'] = (not u.SystemLibrary.is_valid(boss)) or boss.get_health_component().is_dead()
         if os.environ.get('GROGGY_CHECK') == '1' and u.SystemLibrary.is_valid(boss):   # force the groggy gauge to break
             sc = boss.get_component_by_class(u.ARStaggerComponent)
             sc.reset_groggy_gauge(1.0)
@@ -679,7 +763,7 @@ def suite():
 
 def finish(ok, err=None):
     state['phase'] = 'ending'
-    (OUT / 'report.json').write_text(json.dumps({'success': ok, 'error': err, 'visits': state['visits'], 'log': state['log'],
+    (OUT / 'report.json').write_text(json.dumps({'success': ok, 'hb': state.get('hb', {}), 'error': err, 'visits': state['visits'], 'log': state['log'],
                                                  'projectiles': state['proj'], 'fx': state.get('fx', {}), 'frames': state.get('frames', {}), 'enemy_z': state.get('enemy_z', {}), 'swords': state.get('swords', {}), 'anim': state.get('anim', {}), 'anim_err': state.get('anim_err')},
                                                 ensure_ascii=False, indent=2), encoding='utf-8')
     LEVEL.editor_request_end_play()
