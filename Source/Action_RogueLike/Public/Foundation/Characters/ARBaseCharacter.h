@@ -14,6 +14,7 @@ class UARMovementControlComponent;
 class UARStaggerComponent;
 class UARStatsComponent;
 class UARStatusEffectComponent;
+class UARYSortComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FARCharacterDeathSignature, AARBaseCharacter*, Character, const FARCombatDamageResult&, KillingDamage);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FARAimDirectionChangedSignature, AARBaseCharacter*, Character, FVector, AimDirection);
@@ -80,6 +81,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARStaggerComponent> StaggerComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARActionComponent> ActionComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARMovementControlComponent> MovementControlComponent;
+	/** 0.8.0.3 Y 정렬: 캡슐 화면 아래 끝(X − 반지름) 기준으로 몸 그림의 앞뒤를 정한다. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARYSortComponent> YSortComponent;
 
 private:
 	UPROPERTY(Transient) FVector AimDirection = FVector::ForwardVector;

@@ -8,6 +8,9 @@ UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coor
 #include "Map/ARMapRoomHostComponent.h"
 #include "Map/ARMapEncounterComponent.h"
 #include "Map/ARMapGenerationTask.h"
+#include "Map/ARMapRoomPreloader.h"
+#include "Map/ARRoomTransitionSubsystem.h"
+#include "HAL/PlatformTime.h"
 #include "ARMapLegacyBridge.h"
 #include "Components/InputComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -48,7 +51,7 @@ FARMapRequestResult UARMapRuntimeComponent::Reject(FName Code,const TCHAR* Text)
 { FARMapRequestResult R; R.Failure = FARMapFailure::Make(Code,Text); return R; }
 bool UARMapRuntimeComponent::CanRequest(FARMapFailure& F) const
 {
-	if (bEnding || IsBusy()) { F = FARMapFailure::Make(TEXT("Busy"),TEXT("맵 이동이 진행 중입니다.")); return false; }
+	if (bEnding || IsBusy() || bPresenting) { F = FARMapFailure::Make(TEXT("Busy"),TEXT("맵 이동이 진행 중입니다.")); return false; }
 	if (!GetWorld() || UGameplayStatics::IsGamePaused(this)) { F = FARMapFailure::Make(TEXT("Paused"),TEXT("일시정지를 정상 종료한 뒤 이동하세요.")); return false; }
 	const auto* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this,0));
 	if (!Player) { F = FARMapFailure::Make(TEXT("PlayerUnavailable"),TEXT("기존 플레이어를 찾을 수 없습니다.")); return false; }
@@ -67,6 +70,7 @@ FARMapRequestResult UARMapRuntimeComponent::StartMapRun(UARMapFloorDefinition* F
 	if (CurrentFloor) return Reject(TEXT("AlreadyStarted"),TEXT("맵 실행이 이미 시작됐습니다."));
 	if (!Floor) return Reject(TEXT("InputInvalid"),TEXT("시작 층 설정이 없습니다."));
 	auto Result = Accept(); RunId = FGuid::NewGuid(); MasterSeed = Seed;
+	bFloorChange = true; PendingFloorNumber = 1; BeginPresentation(true); // First room: start black, fade in when ready.
 	GenerateFloor(Floor,1); return Result;
 }
 void UARMapRuntimeComponent::GenerateFloor(UARMapFloorDefinition* Floor,int32 Number)
@@ -80,6 +84,7 @@ void UARMapRuntimeComponent::GenerateFloor(UARMapFloorDefinition* Floor,int32 Nu
 		GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this,Id,F]() { if (RequestId == Id) Finish(false,F); })); return;
 	}
 	PendingVariants.Empty(); for (auto* Asset : Assets) PendingVariants.Add(Asset);
+	RequestFloorPreload(Floor,Assets);
 	Generation = NewObject<UARMapGenerationTask>(this);
 	Generation->Start(RequestId,MoveTemp(Input),FARMapGenerationCompleted::CreateUObject(this,&ThisClass::GenerationFinished));
 }
@@ -90,7 +95,7 @@ void UARMapRuntimeComponent::GenerationFinished(FGuid Id,FARMapLayoutResult Resu
 	PendingLayout = MoveTemp(Result); PendingRecord = {}; PendingRecord.Definition = PendingFloor->StartRoom;
 	PendingContext = {}; PendingContext.RunId = RunId; PendingContext.FloorRunId = FGuid::NewGuid();
 	PendingContext.RoomInstanceId = FGuid::NewGuid(); PendingContext.EncounterId = FGuid::NewGuid();
-	PendingRecord.Key = PendingContext.RoomKey; StageRoom();
+	PendingRecord.Key = PendingContext.RoomKey; TryStage();
 }
 
 FARMapRequestResult UARMapRuntimeComponent::RequestAdjacentRoom(FGuid RoomId,uint8 Direction)
@@ -106,7 +111,7 @@ FARMapRequestResult UARMapRuntimeComponent::RequestAdjacentRoom(FGuid RoomId,uin
 	PendingContext = CurrentContext; PendingContext.RoomKey.Coord = Coord; PendingContext.RoomInstanceId = FGuid::NewGuid(); PendingContext.EncounterId = FGuid::NewGuid(); PendingContext.WaveId = NAME_None;
 	PendingRecord = Records.FindRef(PendingContext.RoomKey.ToName()); PendingRecord.Key = PendingContext.RoomKey; PendingRecord.Definition = Variants[Slot->VariantIndex];
 	EntryDirection = Opposite(Direction); const FGuid Id = RequestId;
-	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this,Id]() { if (RequestId == Id) StageRoom(); })); return Result;
+	QueueStage(Id); return Result;
 }
 
 FARMapRequestResult UARMapRuntimeComponent::RequestCheckpointRoom(FGuid RoomId)
@@ -120,14 +125,15 @@ FARMapRequestResult UARMapRuntimeComponent::RequestCheckpointRoom(FGuid RoomId)
 	PendingContext.RoomInstanceId = FGuid::NewGuid(); PendingContext.EncounterId = FGuid::NewGuid(); PendingContext.WaveId = NAME_None;
 	PendingRecord = Records.FindRef(PendingContext.RoomKey.ToName()); PendingRecord.Key = PendingContext.RoomKey; PendingRecord.Definition = CurrentFloor->CheckpointRoom;
 	EntryDirection = 4; const FGuid Id = RequestId;
-	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this,Id]() { if (RequestId == Id) StageRoom(); })); return Result;
+	QueueStage(Id); return Result;
 }
 FARMapRequestResult UARMapRuntimeComponent::RequestNextFloor(FGuid RoomId)
 {
 	FARMapFailure F; if (!CanRequest(F)) { FARMapRequestResult R; R.Failure = F; return R; }
 	if (RoomId != CurrentContext.RoomInstanceId || !CurrentContext.RoomKey.bCheckpoint || !CurrentFloor) return Reject(TEXT("NotCheckpoint"),TEXT("중간 점검방에서 다음 계층으로 이동하세요."));
 	if (!CurrentFloor->NextFloor) return Reject(TEXT("MissingNextFloor"),TEXT("다음 계층 설정이 없습니다. 자동 엔딩은 실행하지 않습니다."));
-	auto Result = Accept(); GenerateFloor(CurrentFloor->NextFloor,FloorNumber + 1); return Result;
+	auto Result = Accept(); bFloorChange = true; PendingFloorNumber = FloorNumber + 1; BeginPresentation(false);
+	GenerateFloor(CurrentFloor->NextFloor,FloorNumber + 1); return Result;
 }
 bool UARMapRuntimeComponent::CancelMapRequest(FGuid Id)
 {
@@ -140,6 +146,7 @@ void UARMapRuntimeComponent::StageRoom()
 	if (bEnding) return;
 	TGuardValue<bool> StagingGuard(bStaging,true);
 	const bool HadOldRoom = CurrentHost != nullptr;
+	if (bPresenting) if (auto* Transition = UARRoomTransitionSubsystem::Get(this)) Transition->NotifyStageStarted(RequestId);
 	if (UGameplayStatics::IsGamePaused(this)) { Finish(false,FARMapFailure::Make(TEXT("Paused"),TEXT("방 교체 전에 일시정지가 시작됐습니다."))); return; }
 	auto* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this,0));
 	if (!Player || (Player->GetUIManagerComponent() && Player->GetUIManagerComponent()->IsScreenOpen()))
@@ -149,6 +156,8 @@ void UARMapRuntimeComponent::StageRoom()
 	if (!PendingRecord.Definition || !PendingRecord.Definition->ValidateDefinition(Failure)) { Finish(false,Failure); return; }
 	PendingCaptured.Empty();
 	if (CurrentHost && !CurrentHost->Capture(PendingCaptured,Failure)) { Finish(false,Failure); return; }
+	// 0.8.0.2: finish this room's background load (only the remainder blocks; same as the old synchronous path).
+	if (Preloader) AssetWaitSeconds += Preloader->WaitForRoom(PendingRecord.Definition);
 	UClass* Class = PendingRecord.Definition->RoomHostClass.LoadSynchronous();
 	if (!Class) { Finish(false,FARMapFailure::Make(TEXT("MissingRoomHost"),TEXT("방 호스트 클래스를 불러올 수 없습니다."))); return; }
 	Candidate = GetWorld()->SpawnActorDeferred<AActor>(Class,FTransform::Identity,GetOwner(),nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
@@ -214,6 +223,7 @@ void UARMapRuntimeComponent::StageRoom()
 		CurrentHost->Cleanup(TEXT("RoomUnloaded")); CurrentHost->GetOwner()->Destroy();
 	}
 	if (bFloorChange) { Records.Empty(); CurrentLayout = PendingLayout; Variants = PendingVariants; LastSafeCoord = FIntPoint::ZeroValue; Deliveries.Empty(); }
+	if (bFloorChange && Preloader && PendingFloorTag != 0) { Preloader->ReleaseOtherFloors(PendingFloorTag); CurrentFloorTag = PendingFloorTag; }
 	CurrentFloor = PendingFloor; FloorNumber = PendingFloorNumber; CurrentContext = PendingContext; CurrentHost = Host;
 	if (auto* Follow = Player->FindComponentByClass<UARCameraFollowComponent>())
 		Follow->SetCameraBounds(Host->GetOwner()->FindComponentByClass<UARCameraBoundsComponent>());
@@ -230,7 +240,9 @@ void UARMapRuntimeComponent::StageRoom()
 	if (bEnding || RequestId != Id) return;
 	if (bFloorChange) OnFloorChanged.Broadcast(FloorNumber,CurrentFloor);
 	if (bEnding || RequestId != Id) return;
-	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this,RoomId]() { StartPreparedEncounter(RoomId); }));
+	// 0.8.0.2: with the fade, the first wave starts when the fade-in starts (room ready); the DA wave delay counts from then.
+	if (bPresenting) bEncounterDeferred = true;
+	else GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this,RoomId]() { StartPreparedEncounter(RoomId); }));
 	Finish(true,{});
 }
 void UARMapRuntimeComponent::Finish(bool bSuccess,FARMapFailure F)
@@ -258,13 +270,37 @@ void UARMapRuntimeComponent::Finish(bool bSuccess,FARMapFailure F)
 		if (GuardViewTarget.IsValid() && GuardViewTarget != Player) GuardViewTarget->SetActorTransform(GuardViewTransform,false,nullptr,ETeleportType::TeleportPhysics);
 	}
 	const FGuid FinishedId = RequestId;
+	if (!bSuccess && bFloorChange && Preloader && PendingFloorTag != 0 && PendingFloorTag != CurrentFloorTag) Preloader->ReleaseFloor(PendingFloorTag);
+	const FARMapRoomRecord* StagedRecord = bSuccess ? FindCurrentRecord() : nullptr;
+	const FString StagedRoom = StagedRecord && StagedRecord->Definition ? StagedRecord->Definition->GetName() : FString();
 	Generation = nullptr; PendingFloor = nullptr; PendingVariants.Empty(); PendingCaptured.Empty(); PendingRecord = {};
 	const TWeakObjectPtr<AARPlayerCharacter> GroundedPlayer = GuardedPlayer;
-	PendingLayout = {}; PendingContext = {}; RequestId.Invalidate(); TransitionState = EARMapTransitionState::Idle; SetInputGuard(false);
-	if (bSuccess && bGroundedPlacement) if (auto* Player = GroundedPlayer.Get())
-		if (Player->GetMovementControlComponent()->CanMoveAtAll()) { Player->GetCharacterMovement()->StopMovementImmediately(); Player->GetCharacterMovement()->SetMovementMode(MOVE_Walking); }
-	bGroundedPlacement = false;
+	auto* Transition = bPresenting ? UARRoomTransitionSubsystem::Get(this) : nullptr;
+	if (bPresenting && (!Transition || bEnding)) bPresenting = false; // No presenter left: never leave input locked.
+	const bool bKeepGuard = bSuccess && bPresenting; // 0.8.0.2: input stays locked until the fade-in ends.
+	PendingLayout = {}; PendingContext = {}; RequestId.Invalidate(); TransitionState = EARMapTransitionState::Idle;
+	if (!bKeepGuard) SetInputGuard(false);
+	if (bSuccess && bGroundedPlacement)
+	{
+		if (bKeepGuard) bGroundedPending = true;
+		else if (auto* Player = GroundedPlayer.Get())
+			if (Player->GetMovementControlComponent()->CanMoveAtAll()) { Player->GetCharacterMovement()->StopMovementImmediately(); Player->GetCharacterMovement()->SetMovementMode(MOVE_Walking); }
+	}
+	bGroundedPlacement = false; bAwaitingCover = false; bStageRequested = false; AssetWaitStart = 0;
+	if (!bSuccess) bEncounterDeferred = false;
+	const double AssetWait = AssetWaitSeconds; AssetWaitSeconds = 0;
 	ARMapLegacy::Bool(GetOwner(),TEXT("blsChangingRoom"),false);
+	if (Transition && bPresenting)
+	{
+		if (bSuccess) Transition->NotifyStaged(FinishedId,true,StagedRoom,AssetWait);
+		else Transition->NotifyRequestFinished(FinishedId,false);
+	}
+	else if (bSuccess && !bEnding)
+		if (auto* Record = FindCurrentRecord())
+		{
+			const FARMapContext Ctx = CurrentContext; UARMapRoomDefinition* Room = Record->Definition;
+			OnRoomReady.Broadcast(Ctx,Room); if (IsCurrent(Ctx)) OnRoomRevealed.Broadcast(Ctx,Room);
+		}
 	if (!bEnding) OnRequestFinished.Broadcast(FinishedId,bSuccess,F); // Last external call; callbacks may start the next request.
 }
 void UARMapRuntimeComponent::SetInputGuard(bool bEnabled)
@@ -291,6 +327,90 @@ void UARMapRuntimeComponent::SetInputGuard(bool bEnabled)
 		}
 		InputGuard->DestroyComponent(); InputGuard = nullptr; GuardedPlayer.Reset(); GuardViewTarget.Reset(); MovementGuard = {};
 	}
+}
+bool UARMapRuntimeComponent::BeginPresentation(bool bInstant)
+{
+	auto* Transition = UARRoomTransitionSubsystem::Get(this);
+	if (bEnding || !Transition || !Transition->CanPresent()) return false;
+	bPresenting = true; bAwaitingCover = true; bStageRequested = false; bEncounterDeferred = false; bGroundedPending = false;
+	PresentationId = RequestId; AssetWaitStart = 0; AssetWaitSeconds = 0;
+	SetInputGuard(true); // Lock from acceptance: the player stops at the door while the screen fades out.
+	Transition->BeginTransition(this,RequestId,bFloorChange ? PendingFloorNumber : FloorNumber,bInstant,bFloorChange);
+	return true;
+}
+void UARMapRuntimeComponent::QueueStage(FGuid Id)
+{
+	if (BeginPresentation(false)) { bStageRequested = true; return; }
+	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this,Id]() { if (RequestId == Id) StageRoom(); }));
+}
+void UARMapRuntimeComponent::TryStage()
+{
+	if (bPresenting && bAwaitingCover) { bStageRequested = true; return; }
+	if (bPresenting) StageWhenAssetsReady(RequestId); else StageRoom();
+}
+void UARMapRuntimeComponent::NotifyScreenCovered(FGuid Id)
+{
+	if (!bPresenting || Id != PresentationId || Id != RequestId) return;
+	bAwaitingCover = false;
+	if (bStageRequested) StageWhenAssetsReady(Id);
+}
+void UARMapRuntimeComponent::StageWhenAssetsReady(FGuid Id)
+{
+	if (bEnding || Id != RequestId) return;
+	bStageRequested = false;
+	// While the screen is black, wait for this room's background load without blocking (the moving screen can animate).
+	// After the configured wait the remainder is loaded synchronously inside StageRoom, as before.
+	UARMapRoomDefinition* Definition = PendingRecord.Definition;
+	const double Now = FPlatformTime::Seconds();
+	// Floor entry (first floor, next floor): wait until every room of the new floor is loaded, so rooms inside the floor
+	// become ready without loading (2026-11-27 user decision). Other moves wait only for the target room, briefly.
+	const auto* Settings = GetDefault<UARRoomTransitionSettings>();
+	const bool bWholeFloor = bFloorChange && Settings->bWaitWholeFloorOnEntry;
+	const bool bPending = Preloader && (bWholeFloor ? Preloader->GetPendingCount() > 0 : (Definition && Preloader->IsRoomPending(Definition)));
+	if (bPending)
+	{
+		if (AssetWaitStart <= 0) AssetWaitStart = Now;
+		if (Now - AssetWaitStart < (bWholeFloor ? Settings->FloorEntryWaitMaxSeconds : Settings->PreloadWaitMaxSeconds))
+		{
+			GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this,Id]() { StageWhenAssetsReady(Id); }));
+			return;
+		}
+	}
+	if (AssetWaitStart > 0) AssetWaitSeconds += Now - AssetWaitStart;
+	AssetWaitStart = 0;
+	StageRoom();
+}
+void UARMapRuntimeComponent::NotifyPresentationReady(FGuid Id)
+{
+	if (Id != PresentationId || bEnding) return;
+	if (bEncounterDeferred) { bEncounterDeferred = false; StartPreparedEncounter(CurrentContext.RoomInstanceId); }
+	if (auto* Record = FindCurrentRecord()) OnRoomReady.Broadcast(CurrentContext,Record->Definition);
+}
+void UARMapRuntimeComponent::NotifyPresentationRevealed(FGuid Id,bool bSucceeded)
+{
+	if (Id != PresentationId) return;
+	bPresenting = false; PresentationId.Invalidate();
+	ReleasePresentationGuard();
+	if (bSucceeded && !bEnding) if (auto* Record = FindCurrentRecord()) OnRoomRevealed.Broadcast(CurrentContext,Record->Definition);
+}
+void UARMapRuntimeComponent::ReleasePresentationGuard()
+{
+	const TWeakObjectPtr<AARPlayerCharacter> Player = GuardedPlayer;
+	SetInputGuard(false);
+	if (bGroundedPending) if (auto* P = Player.Get())
+		if (P->GetMovementControlComponent()->CanMoveAtAll()) { P->GetCharacterMovement()->StopMovementImmediately(); P->GetCharacterMovement()->SetMovementMode(MOVE_Walking); }
+	bGroundedPending = false;
+}
+int32 UARMapRuntimeComponent::GetPendingPreloadCount() const { return Preloader ? Preloader->GetPendingCount() : 0; }
+void UARMapRuntimeComponent::RequestFloorPreload(UARMapFloorDefinition* Floor,const TArray<UARMapRoomDefinition*>& Rooms)
+{
+	if (!Floor || !GetDefault<UARRoomTransitionSettings>()->bPreloadFloorRooms) return;
+	if (!Preloader) Preloader = NewObject<UARMapRoomPreloader>(this);
+	TArray<UARMapRoomDefinition*> Ordered; Ordered.Add(Floor->StartRoom);
+	for (auto* Room : Rooms) Ordered.AddUnique(Room);
+	Ordered.AddUnique(Floor->CheckpointRoom);
+	PendingFloorTag = ++FloorTag;
+	Preloader->RequestRooms(Ordered,PendingFloorTag);
 }
 void UARMapRuntimeComponent::StartPreparedEncounter(FGuid RoomId)
 {
@@ -356,7 +476,7 @@ FARMapRequestResult UARMapRuntimeComponent::RequestSafeReturn(FGuid RoomId)
 	PendingContext.RoomInstanceId = FGuid::NewGuid(); PendingContext.EncounterId = FGuid::NewGuid(); PendingContext.WaveId = NAME_None;
 	PendingRecord = Records.FindRef(PendingContext.RoomKey.ToName()); PendingRecord.Key = PendingContext.RoomKey; PendingRecord.Definition = Variants[Slot->VariantIndex];
 	EntryDirection = 4; const FGuid Id = RequestId;
-	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this,Id]() { if (Id == RequestId) StageRoom(); })); return Result;
+	QueueStage(Id); return Result;
 }
 bool UARMapRuntimeComponent::TryBeginRewardDelivery(const FARMapContext& C,FName Reward,FGuid& Id)
 {
@@ -405,7 +525,7 @@ FARMapRequestResult UARMapRuntimeComponent::RequestEncounterRetry(FGuid RoomId)
 	auto Result = Accept(); bFloorChange = false; PendingFloor = CurrentFloor; PendingFloorNumber = FloorNumber;
 	PendingContext = CurrentContext; PendingContext.RoomInstanceId = FGuid::NewGuid(); PendingContext.EncounterId = FGuid::NewGuid(); PendingContext.WaveId = NAME_None;
 	PendingRecord = *FindCurrentRecord(); EntryDirection = 4; const FGuid Id = RequestId;
-	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this,Id]() { if (Id == RequestId) StageRoom(); })); return Result;
+	QueueStage(Id); return Result;
 }
 bool UARMapRuntimeComponent::ReportRewardOutcome(FGuid Id,bool bApplied,bool bKnown)
 {
@@ -468,7 +588,8 @@ void UARMapRuntimeComponent::SyncLegacyView()
 }
 void UARMapRuntimeComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
-	bEnding = true; if (Generation) Generation->Cancel(); SetInputGuard(false);
+	bEnding = true; if (Generation) Generation->Cancel(); SetInputGuard(false); bPresenting = false;
+	if (Preloader) Preloader->ReleaseAll();
 	if (CurrentHost) { if (auto* E = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>()) E->Shutdown(); CurrentHost->Cleanup(TEXT("MapEnded")); }
 	if (Candidate) { if (auto* H = Candidate->FindComponentByClass<UARMapRoomHostComponent>()) H->Cleanup(TEXT("MapEnded")); Candidate->Destroy(); }
 	Super::EndPlay(Reason);

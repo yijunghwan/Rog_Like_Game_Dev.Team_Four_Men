@@ -11,6 +11,7 @@ class UARMapRoomHostComponent;
 class UARMapEncounterComponent;
 class UInputComponent;
 class AARPlayerCharacter;
+class UARMapRoomPreloader;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FARMapRoomEvent,const FARMapContext&,Context,UARMapRoomDefinition*,Room);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FARMapFloorEvent,int32,FloorNumber,UARMapFloorDefinition*,Floor);
@@ -27,6 +28,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category="맵|이벤트", meta=(DisplayName="방 클리어")) FARMapRoomEvent OnRoomCleared;
 	UPROPERTY(BlueprintAssignable, Category="맵|이벤트", meta=(DisplayName="층 변경 완료")) FARMapFloorEvent OnFloorChanged;
 	UPROPERTY(BlueprintAssignable, Category="맵|이벤트", meta=(DisplayName="요청 최종 완료")) FARMapRequestEvent OnRequestFinished;
+	/** 0.8.0.2: room created + first-wave plan and enemy classes loaded + room assets loaded + frames stable. The fade-in starts now. */
+	UPROPERTY(BlueprintAssignable, Category="맵|이벤트", meta=(DisplayName="방 준비 완료", ToolTip="방 생성·첫 웨이브 준비·미리 읽기·프레임 안정이 끝난 순간. 이때 페이드 인이 시작되고 웨이브가 활성화됩니다. 페이드가 없으면 방 진입 완료 직후입니다.")) FARMapRoomEvent OnRoomReady;
+	/** 0.8.0.2: fade-in finished and input is back. */
+	UPROPERTY(BlueprintAssignable, Category="맵|이벤트", meta=(DisplayName="방 전환 화면 끝", ToolTip="페이드 인이 끝나 조작이 돌아온 순간입니다.")) FARMapRoomEvent OnRoomRevealed;
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="맵 실행 시작")) FARMapRequestResult StartMapRun(UARMapFloorDefinition* Floor,int64 Seed);
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="연결 방 이동 요청", ToolTip="상=0, 하=1, 좌=2, 우=3. 원래 방 인스턴스 ID가 필요합니다.")) FARMapRequestResult RequestAdjacentRoom(FGuid RoomInstanceId,uint8 Direction);
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="중간 점검방 이동 요청")) FARMapRequestResult RequestCheckpointRoom(FGuid RoomInstanceId);
@@ -49,6 +54,16 @@ public:
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 방 문맥")) FARMapContext GetContext() const { return CurrentContext; }
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 방 호스트")) UARMapRoomHostComponent* GetCurrentHost() const { return CurrentHost; }
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="전환 진행 중")) bool IsBusy() const { return TransitionState != EARMapTransitionState::Idle; }
+	/** 0.8.0.2: fade/black/moving screen in progress (also after the room swap until the fade-in ends). New requests are rejected. */
+	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="방 전환 화면 진행 중")) bool IsTransitionPresenting() const { return bPresenting; }
+	/** 0.8.0.2: rooms of the current/next floor still loading in the background. */
+	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="층 미리 읽기 남은 방 수")) int32 GetPendingPreloadCount() const;
+	/** True while the screen is black and staging waits for this room's background load. */
+	bool IsWaitingForRoomAssets() const { return AssetWaitStart > 0; }
+	// Called by UARRoomTransitionSubsystem.
+	void NotifyScreenCovered(FGuid RequestId);
+	void NotifyPresentationReady(FGuid RequestId);
+	void NotifyPresentationRevealed(FGuid RequestId,bool bSucceeded);
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="원래 맵 문맥 사용 가능", ToolTip="지연 피해·소환 직전에 검사합니다. 이전 방/물리 교체 중 문맥과 종료한 적 전투 문맥은 거절하며 상시 환경은 클리어 후에도 허용합니다.")) bool CanUseMapContext(const FARMapContext& Context) const;
 	UFUNCTION(BlueprintCallable, Category="맵|보상", meta=(DisplayName="처치 보상 지급 시작")) bool TryBeginRewardDelivery(const FARMapContext& Context,FName LogicalRewardId,FGuid& DeliveryId);
 	UFUNCTION(BlueprintCallable, Category="맵|보상", meta=(DisplayName="처치 보상 지급 결과", ToolTip="지급됨/지급되지 않음/알 수 없음을 구분합니다. 알 수 없음은 재지급하지 않습니다.")) bool ReportRewardOutcome(FGuid DeliveryId,bool bApplied,bool bKnown);
@@ -79,6 +94,7 @@ private:
 	UPROPERTY() TObjectPtr<AActor> Candidate;
 	UPROPERTY() TObjectPtr<UARMapGenerationTask> Generation;
 	UPROPERTY() TObjectPtr<UInputComponent> InputGuard;
+	UPROPERTY() TObjectPtr<UARMapRoomPreloader> Preloader;
 	UPROPERTY() TWeakObjectPtr<AARPlayerCharacter> GuardedPlayer;
 	FARMovementLockHandle MovementGuard;
 	EARMapTransitionState TransitionState = EARMapTransitionState::Idle;
@@ -92,6 +108,15 @@ private:
 	bool bEnding = false;
 	bool bStaging = false;
 	bool bGroundedPlacement = false;
+	// 0.8.0.2 presentation state.
+	bool bPresenting = false;      // fade sequence owns this request (input stays locked until the fade-in ends)
+	bool bAwaitingCover = false;   // stage must wait until the screen is black
+	bool bStageRequested = false;  // a stage was asked for while covering
+	bool bEncounterDeferred = false;
+	bool bGroundedPending = false;
+	FGuid PresentationId;
+	double AssetWaitStart = 0, AssetWaitSeconds = 0;
+	int32 FloorTag = 0, CurrentFloorTag = 0, PendingFloorTag = 0;
 	FTransform GuardTransform, GuardViewTransform;
 	FVector GuardVelocity = FVector::ZeroVector, GuardPlane = FVector::ZeroVector;
 	TWeakObjectPtr<AActor> GuardViewTarget;
@@ -106,4 +131,10 @@ private:
 	void Finish(bool bSuccess,FARMapFailure Failure);
 	void SetInputGuard(bool bEnabled);
 	void StartPreparedEncounter(FGuid RoomId);
+	bool BeginPresentation(bool bInstant);
+	void QueueStage(FGuid Id);
+	void TryStage();
+	void StageWhenAssetsReady(FGuid Id);
+	void ReleasePresentationGuard();
+	void RequestFloorPreload(UARMapFloorDefinition* Floor,const TArray<UARMapRoomDefinition*>& Rooms);
 };
