@@ -3167,6 +3167,42 @@ bool FARActionFullCleanupTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARActionDisplacementTest,
+	"AR.Foundation.Movement.ActionDisplacement",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARActionDisplacementTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld TestWorld;
+	AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
+	TestNotNull(TEXT("Player spawned"), Player);
+	UARMovementControlComponent* Movement = Player->GetMovementControlComponent();
+	UARActionComponent* Action = Player->GetActionComponent();
+	Movement->BeginPlay();
+	Action->BeginPlay();
+
+	FARActionRequest Request;
+	FARRequestStatus StartStatus;
+	const FARActionHandle Handle = Action->TryStartAction(Request, StartStatus);
+	TestTrue(TEXT("Action starts"), StartStatus.IsSuccess() && Handle.IsValid());
+	TestFalse(TEXT("Zero distance is rejected"), Movement->RequestActionDisplacement(Handle, FVector::ForwardVector, 0.0f, 0.2f));
+	TestFalse(TEXT("Zero duration is rejected"), Movement->RequestActionDisplacement(Handle, FVector::ForwardVector, 30.0f, 0.0f));
+	TestFalse(TEXT("Vertical-only direction is rejected"), Movement->RequestActionDisplacement(Handle, FVector::UpVector, 30.0f, 0.2f));
+	TestFalse(TEXT("Invalid handle is rejected"), Movement->RequestActionDisplacement(FARActionHandle(), FVector::ForwardVector, 30.0f, 0.2f));
+	TestTrue(TEXT("Owned action starts a displacement"), Movement->RequestActionDisplacement(Handle, FVector::ForwardVector, 30.0f, 0.2f));
+	TestTrue(TEXT("Displacement is active"), Movement->IsActionDisplacementActive(Handle));
+	TestTrue(TEXT("A second request replaces the first"), Movement->RequestActionDisplacement(Handle, FVector::RightVector, 15.0f, 0.1f));
+	TestTrue(TEXT("Replacement is active"), Movement->IsActionDisplacementActive(Handle));
+	TestTrue(TEXT("Explicit cancel removes it"), Movement->CancelActionDisplacement(Handle));
+	TestFalse(TEXT("Cancelled displacement is inactive"), Movement->IsActionDisplacementActive(Handle));
+
+	TestTrue(TEXT("Displacement starts again"), Movement->RequestActionDisplacement(Handle, FVector::ForwardVector, 30.0f, 0.2f));
+	Action->EndAction(Handle);
+	TestFalse(TEXT("Ending the action removes the displacement"), Movement->IsActionDisplacementActive(Handle));
+	TestFalse(TEXT("An ended action cannot request displacement"), Movement->RequestActionDisplacement(Handle, FVector::ForwardVector, 30.0f, 0.2f));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARPlayerUISnapshotAndBlockingTest,
 	"AR.Foundation.UI.SnapshotAndInputBlocking",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

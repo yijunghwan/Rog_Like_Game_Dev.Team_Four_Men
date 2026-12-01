@@ -1,6 +1,7 @@
 #include "Foundation/Components/ARMovementControlComponent.h"
 
 #include "GameFramework/Character.h"
+#include "GameFramework/RootMotionSource.h"
 #include "Foundation/Components/ARActionComponent.h"
 #include "Foundation/Core/ARLogChannels.h"
 
@@ -18,6 +19,11 @@ void UARMovementControlComponent::BeginPlay()
 	if (!CharacterOwner || !CharacterMovement)
 	{
 		UE_LOG(LogARFoundation, Error, TEXT("MovementControlComponent requires an ACharacter owner: %s"), *GetNameSafe(GetOwner()));
+	}
+	if (ActionComponent)
+	{
+		ActionComponent->OnActionEnded.AddUniqueDynamic(this, &UARMovementControlComponent::HandleOwnerActionEnded);
+		ActionComponent->OnActionCancelled.AddUniqueDynamic(this, &UARMovementControlComponent::HandleOwnerActionCancelled);
 	}
 }
 
@@ -52,6 +58,79 @@ bool UARMovementControlComponent::RequestActionVelocity(FARActionHandle ActionHa
 	Direction.Z = 0.0f;
 	CharacterMovement->Velocity = Direction.GetSafeNormal() * Speed;
 	return true;
+}
+
+bool UARMovementControlComponent::RequestActionDisplacement(FARActionHandle ActionHandle, FVector Direction, float Distance, float Duration)
+{
+	if (!IsActiveOwnedAction(ActionHandle) || !CharacterMovement || !CanMoveAtAll() || Direction.IsNearlyZero()
+		|| !FMath::IsFinite(Distance) || !FMath::IsFinite(Duration) || Distance <= 0.0f || Duration <= 0.0f)
+	{
+		return false;
+	}
+	Direction.Z = 0.0f;
+	Direction = Direction.GetSafeNormal();
+	if (Direction.IsNearlyZero())
+	{
+		return false;
+	}
+	ClearDisplacement();
+	TSharedPtr<FRootMotionSource_ConstantForce> Motion = MakeShared<FRootMotionSource_ConstantForce>();
+	Motion->InstanceName = TEXT("AR.ActionDisplacement");
+	Motion->Priority = 900;
+	Motion->AccumulateMode = ERootMotionAccumulateMode::Override;
+	Motion->Duration = Duration;
+	// Keep only the remaining travel on the final tick so the distance does not depend on frame time.
+	Motion->Settings.UnSetFlag(ERootMotionSourceSettingsFlags::DisablePartialEndTick);
+	Motion->Force = Direction * (Distance / Duration);
+	Motion->FinishVelocityParams.Mode = ERootMotionFinishVelocityMode::SetVelocity;
+	Motion->FinishVelocityParams.SetVelocity = FVector::ZeroVector;
+	DisplacementRootMotionId = CharacterMovement->ApplyRootMotionSource(Motion);
+	if (DisplacementRootMotionId == 0)
+	{
+		return false;
+	}
+	DisplacementHandle = ActionHandle;
+	return true;
+}
+
+bool UARMovementControlComponent::CancelActionDisplacement(FARActionHandle ActionHandle)
+{
+	if (!ActionHandle.IsValid() || !(ActionHandle == DisplacementHandle) || DisplacementRootMotionId == 0)
+	{
+		return false;
+	}
+	const bool bWasActive = IsActionDisplacementActive(ActionHandle);
+	ClearDisplacement();
+	return bWasActive;
+}
+
+bool UARMovementControlComponent::IsActionDisplacementActive(FARActionHandle ActionHandle) const
+{
+	return CharacterMovement && DisplacementRootMotionId != 0 && ActionHandle.IsValid() && ActionHandle == DisplacementHandle
+		&& CharacterMovement->GetRootMotionSourceByID(DisplacementRootMotionId).IsValid();
+}
+
+void UARMovementControlComponent::ClearDisplacement()
+{
+	if (CharacterMovement && DisplacementRootMotionId != 0)
+	{
+		CharacterMovement->RemoveRootMotionSourceByID(DisplacementRootMotionId);
+	}
+	DisplacementRootMotionId = 0;
+	DisplacementHandle = FARActionHandle();
+}
+
+void UARMovementControlComponent::HandleOwnerActionEnded(FARActionHandle Handle)
+{
+	if (DisplacementRootMotionId != 0 && Handle == DisplacementHandle)
+	{
+		ClearDisplacement();
+	}
+}
+
+void UARMovementControlComponent::HandleOwnerActionCancelled(FARActionHandle Handle, EARActionCancelReason Reason)
+{
+	HandleOwnerActionEnded(Handle);
 }
 
 bool UARMovementControlComponent::IsActiveOwnedAction(FARActionHandle ActionHandle) const
