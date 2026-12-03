@@ -36,6 +36,12 @@ __pycache__/
 
 # Separately shared original art; do not upload it to the team repository.
 /ArtSource/
+# Image originals anywhere (2026-11-26: keep art sources out of git even outside ArtSource).
+*.aseprite
+*.ase
+*.psd
+*.kra
+*.clip
 
 # Local release/audit copies and generated archives.
 /dist/
