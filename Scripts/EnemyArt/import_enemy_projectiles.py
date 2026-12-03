@@ -15,6 +15,7 @@ T = u.AssetToolsHelpers.get_asset_tools()
 MAT = u.load_asset('/Paper2D/MaskedUnlitSpriteMaterial')
 # name, art dir (Ch/Enemy), source folder, file pattern ({i} frame), frames (None = single), manifest
 ITEMS = [
+    ('GoblinArrow', 'Ch1/GoblinArcher', 'Projectiles/GoblinArrow', 'GoblinArrow_Flight_E.png', None, 'Asset_Manifest.json'),  # 11-26 outline
     ('OrcArrow', 'Ch2/OrcArcher', 'Projectiles/OrcArrow', 'OrcArrow_Flight_E.png', None, 'OrcArrow_Manifest.json'),
     ('GolemBolt', 'Ch3/GolemArcher', 'Projectiles/GolemBolt', 'GolemBolt_Flight_E.png', None, 'GolemBolt_Manifest.json'),
     ('ShamanFireball', 'Ch2/OrcShaman', 'Effects/Fire/Projectile', 'OrcShaman_Fireball_R_{i:02}.png', 8, 'Current_Manifest.json'),
