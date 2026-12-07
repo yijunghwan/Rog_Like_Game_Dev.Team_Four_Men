@@ -382,6 +382,8 @@ def move(target):
     state['cur_room'] = 'ENTER ' + str(target)
     cur = coord(runtime().get_context().room_key.coord)
     d = target[0] - cur[0], target[1] - cur[1]
+    if d == (0, 0):   # 2026-12-04: already in that room (wolf phase-2 re-entry)
+        return
     di = [(0, 1), (0, -1), (-1, 0), (1, 0)].index(d)
     for _ in range(100):   # 2026-12-01 (0.9.0): the start room can still be busy (opening) for a few seconds
         res = runtime().request_adjacent_room(runtime().get_context().room_instance_id, di)
@@ -460,17 +462,154 @@ def hb_audit(mob, ident):
         except Exception as ex:
             rec.append({'err': str(ex)})
 
+
+TELE = os.environ.get('TELE_AUDIT') == '1'   # 2026-12-04: every telegraph / warning visual still drawn by an engine material
+
+
+def tele_audit():
+    w = state['world']
+    seen = state.setdefault('tele_seen', set())
+    agg = state.setdefault('tele', {})
+    for a in u.GameplayStatics.get_all_actors_of_class(w, u.Actor):
+        an = a.get_name()
+        if an in seen:
+            continue
+        cn = a.get_class().get_name().replace('_C', '')
+        mats = []
+        for c in a.get_components_by_class(u.MeshComponent):
+            try:
+                if not c.is_visible():
+                    continue
+                for i in range(c.get_num_materials()):
+                    m = c.get_material(i)
+                    if m:
+                        mats.append(m.get_path_name().split('.')[-1])
+            except Exception:
+                pass
+        if 'Telegraph' not in cn and not any('Telegraph' in m or 'Warn' in m for m in mats):
+            continue
+        if a.get_game_time_since_creation() < 0.06:   # let BeginPlay finish (art spawn / plane hide)
+            continue
+        seen.add(an)
+        prm = []
+        for v in ('Radius', 'HalfAngle', 'Shape', 'InnerRadius', 'Length', 'Width', 'Duration'):
+            try:
+                x = a.get_editor_property(v)
+                prm.append(f'{v}={round(x, 1) if isinstance(x, float) else x}')
+            except Exception:
+                pass
+        art = None
+        try:
+            art = a.get_editor_property('ArtActor')
+        except Exception:
+            pass
+        has_art = bool(art) and u.SystemLibrary.is_valid(art)
+        own = ''
+        for g in ('get_owner', 'get_instigator'):
+            try:
+                o = getattr(a, g)()
+                if o:
+                    own = o.get_class().get_name().replace('_C', '')
+                    break
+            except Exception:
+                pass
+        aid = ''
+        try:
+            oo = a.get_owner() or a.get_instigator()
+            idx = oo.get_editor_property('CurrentAttackIndex')
+            if idx is not None and idx >= 0:
+                import re
+                m = re.search(r'AttackId_[^=]*="?([^",)]+)', oo.get_editor_property('Attacks')[idx].export_text())
+                aid = m.group(1) if m else ''
+        except Exception:
+            pass
+        k = f"{state.get('cur_room')} | {own}:{aid} | {cn} | {' '.join(prm)} | art={has_art} | mats={','.join(sorted(set(mats)))}"
+        if not has_art:   # 2026-12-06: age at first sight (slow PIE frames can skip past a short telegraph's art life)
+            state.setdefault('tele_noart', []).append(f"{own}:{aid} {cn} age={a.get_game_time_since_creation():.2f}")
+        agg[k] = agg.get(k, 0) + 1
+
+
+
+WATER = os.environ.get('WATER_CHECK') == '1'   # 2026-12-04: ork lord water chain - spawn time of each ball and its aim vs the player
+
+
+def water_check():
+    w = state['world']
+    seen = state.setdefault('water_seen', set())
+    log = state.setdefault('water', [])
+    for a in u.GameplayStatics.get_all_actors_of_class(w, u.Actor):
+        cn = a.get_class().get_name()
+        if a.get_name() in seen:
+            continue
+        if 'LoopFX' in cn:
+            fbn = ''
+            for c in a.get_components_by_class(u.PaperFlipbookComponent):
+                if c.get_flipbook():
+                    fbn = c.get_flipbook().get_name()
+            if 'Lightning' in fbn or 'GiantGolemKnight_Guard' in fbn or 'GiantGolemKnight_Parry' in fbn:
+                seen.add(a.get_name())
+                log.append([fbn, round(u.GameplayStatics.get_time_seconds(w), 2), None])
+            continue
+        if 'GiantStoneGolem' in cn:
+            try:
+                g_ = a.get_editor_property('bGuarding')
+            except Exception:
+                g_ = False
+            k_ = 'gg_hit_' + a.get_name()
+            if g_ and not state.get(k_):
+                state[k_] = u.GameplayStatics.get_time_seconds(w)
+            if g_ and state.get(k_) and u.GameplayStatics.get_time_seconds(w) - state[k_] > 0.6 and not state.get(k_ + 'done'):
+                state[k_ + 'done'] = True
+                damage(a, 5.0)
+                log.append(['player hits guarding golem', round(u.GameplayStatics.get_time_seconds(w), 2), None])
+            if not g_:
+                state.pop(k_, None)
+                state.pop(k_ + 'done', None)
+            continue
+        if 'LordWaterOrb' not in cn and 'EarthStone' not in cn and 'GolemBolt' not in cn:
+            continue
+        seen.add(a.get_name())
+        try:
+            v = a.get_velocity()
+            pl = state['player'].get_actor_location() - a.get_actor_location()
+            import math
+            ang = math.degrees(math.atan2(v.y, v.x) - math.atan2(pl.y, pl.x))
+            ang = (ang + 180) % 360 - 180
+        except Exception:
+            ang = None
+        log.append([cn.replace('_C', ''), round(u.GameplayStatics.get_time_seconds(w), 2), None if ang is None else round(ang, 1)])
+
+
 def watch(boss, ident, seconds, used, tag):
     end = time.monotonic() + seconds
+    if os.environ.get('ONLY_ATK') and u.SystemLibrary.is_valid(boss):   # 2026-12-06: keep only these attack ids on the boss instance
+        try:
+            keep = os.environ['ONLY_ATK'].split(',')
+            al = [a for a in boss.get_editor_property('Attacks') if any(f'"{k}"' in a.export_text() for k in keep)]
+            if al:
+                boss.set_editor_property('Attacks', al)
+                note(f'{ident} attacks limited to {keep} ({len(al)})')
+        except Exception as ex:
+            note('ONLY_ATK error ' + str(ex))
     while time.monotonic() < end:
         if not u.SystemLibrary.is_valid(boss):
+            note(f'{ident} watch end: boss invalid')   # 2026-12-06 diagnose early ends
             break
         try:
             idx = boss.get_editor_property('CurrentAttackIndex')
+            if idx is not None and idx < 0:
+                if os.environ.get('ATK_TIMELINE') == '1' and state.get('last_idx', -1) >= 0:
+                    state.setdefault('timeline', {}).setdefault(ident + tag, []).append([round(u.GameplayStatics.get_time_seconds(state['world']), 2), 'END'])
+                state['last_idx'] = idx   # 2026-12-04: the same attack again after idle is a new start
             if idx is not None and idx >= 0:
                 import re
                 m = re.search(r'AttackId_[^=]*="?([^",)]+)', boss.get_editor_property('Attacks')[idx].export_text())
                 aid = m.group(1) if m else str(idx)
+                if os.environ.get('ATK_TIMELINE') == '1':   # 2026-12-04: every attack start with game time (SafeBlast charge check)
+                    tl = state.setdefault('timeline', {}).setdefault(ident + tag, [])
+                    if not tl or tl[-1][1] != aid or state.get('last_idx') != idx:
+                        tl.append([round(u.GameplayStatics.get_time_seconds(state['world']), 2), aid])
+                state['last_idx'] = idx
                 if aid not in used:
                     used.append(aid)
                     note(f'{ident} uses {aid}')
@@ -478,6 +617,151 @@ def watch(boss, ident, seconds, used, tag):
             if 'aid_err' not in state:
                 state['aid_err'] = str(ex)
                 note('attack read error ' + str(ex))
+        if os.environ.get('MOVE_CHECK') == '1':   # 2026-12-04: boss speed while a skill chain still runs (still skills / no overlap)
+            try:
+                wt = u.GameplayStatics.get_time_seconds(state['world'])
+                v = boss.get_velocity()
+                sp = round((v.x * v.x + v.y * v.y) ** 0.5, 1)
+                act = [str(n) for n in boss.get_editor_property('GroggyCancelEvents')
+                       if u.SystemLibrary.is_timer_active(boss, str(n))]
+                bu = boss.get_editor_property('SkillBusyUntil')
+                cur = boss.get_editor_property('CurrentAttackIndex')
+                ca = ''
+                if cur is not None and cur >= 0:
+                    import re
+                    m = re.search(r'AttackId_[^=]*="?([^",)]+)', boss.get_editor_property('Attacks')[cur].export_text())
+                    ca = m.group(1) if m else str(cur)
+                state.setdefault('move', {}).setdefault(ident + tag, []).append(
+                    [round(wt, 2), ca, sp, act, round(bu - wt, 2) if bu > wt else 0])
+            except Exception as ex:
+                if 'move_err' not in state:
+                    state['move_err'] = str(ex)
+                    note('move check error ' + str(ex))
+        if os.environ.get('LEAP_TRACE') == '1':   # 2026-12-04: wolf leap / dash feel - every frame position, body picture, move mode
+            try:
+                wt = u.GameplayStatics.get_time_seconds(state['world'])
+                cur = boss.get_editor_property('CurrentAttackIndex')
+                ca = ''
+                if cur is not None and cur >= 0:
+                    import re
+                    m = re.search(r'AttackId_[^=]*="?([^",)]+)', boss.get_editor_property('Attacks')[cur].export_text())
+                    ca = m.group(1) if m else str(cur)
+                if ca in os.environ.get('TRACE_IDS', 'Leap,Dash,Bite').split(',') or state.get('lt_tail', 0) > wt:
+                    if os.environ.get('BITE_MOVE') == '1' and ca == 'Bite':   # 2026-12-06: after bite 1 lands, side-step the player 3 m once
+                        hl = boss.get_editor_property('ComboHitsLeft')
+                        pend = boss.get_editor_property('bComboHitPending')
+                        if pend:
+                            state['bite_seen_pend'] = True
+                        elif state.get('bite_seen_pend') and hl and hl >= 1 and not state.get('bite_moved'):
+                            state['bite_moved'] = True
+                            pl = state['player']
+                            d = boss.get_editor_property('AttackDirection')
+                            side = u.Vector(-d.y, d.x, 0.) * 300.
+                            pl.set_actor_location(pl.get_actor_location() + side, False, False)
+                            note(f'BITE_MOVE t {wt:.2f} hits left {hl} dir {d.x:.2f},{d.y:.2f} side {side.x:.0f},{side.y:.0f}')
+                    elif os.environ.get('BITE_MOVE') == '1' and not ca:
+                        state['bite_seen_pend'] = state['bite_moved'] = False
+                    if ca:
+                        state['lt_tail'] = wt + 0.6
+                    lo = boss.get_actor_location()
+                    sp = boss.get_editor_property('Sprite')
+                    fb = sp.get_flipbook()
+                    mv = boss.get_component_by_class(u.CharacterMovementComponent).get_editor_property('movement_mode')
+                    lp = None
+                    try:
+                        lp = boss.get_editor_property('bLeaping')
+                    except Exception:
+                        pass
+                    extra = []
+                    for fn in (lambda: boss.get_editor_property('ActionComp').is_action_active(boss.get_editor_property('CurrentAttackHandle')),
+                               lambda: boss.get_editor_property('LeapIndex'),
+                               lambda: (lambda d: [round(d.x, 2), round(d.y, 2)])(boss.get_editor_property('AttackDirection')),
+                               lambda: boss.get_editor_property('DashRemaining'),
+                               lambda: [str(n) for n in boss.get_editor_property('GroggyCancelEvents') if u.SystemLibrary.is_timer_active(boss, str(n))]):
+                        try:
+                            extra.append(fn())
+                        except Exception as ex2:
+                            extra.append('err ' + str(ex2)[:60])
+                    state.setdefault('leap', {}).setdefault(ident + tag, []).append(
+                        [round(wt, 3), ca, round(lo.x), round(lo.y), round(lo.z), str(mv).split('.')[-1], fb.get_name() if fb else None,
+                         round(sp.get_playback_position(), 3), lp] + extra)
+            except Exception as ex:
+                if 'leap_err' not in state:
+                    state['leap_err'] = str(ex)
+                    note('leap trace error ' + str(ex))
+        if os.environ.get('BEAM_FB') == '1' and 'Arthur' in ident:   # 2026-12-06f: '난도질 이미지가 레이저를 사용하는거 같은데' - beam actors' shown flipbooks
+            try:
+                wt = u.GameplayStatics.get_time_seconds(state['world'])
+                if wt - state.get('bfb_t', -9) >= 0.1:
+                    state['bfb_t'] = wt
+                    cur = boss.get_editor_property('CurrentAttackIndex')
+                    ca = ''
+                    if cur is not None and cur >= 0:
+                        import re
+                        m = re.search(r'AttackId_[^=]*="?([^",)]+)', boss.get_editor_property('Attacks')[cur].export_text())
+                        ca = m.group(1) if m else str(cur)
+                    bc = u.load_class(None, '/Game/Game/Objects/Characters/Enemies/Blueprints/Final/BP_ArthurBeam.BP_ArthurBeam_C')
+                    seen = state.setdefault('beamfb', {})
+                    for a in u.GameplayStatics.get_all_actors_of_class(state['world'], bc):
+                        for c in a.get_components_by_class(u.PaperFlipbookComponent):
+                            f = c.get_flipbook()
+                            key = f"{ca}|{c.get_name()}|{f.get_name() if f else None}|{c.is_visible()}|{not a.is_hidden_ed()}"
+                            seen[key] = seen.get(key, 0) + 1
+                        for c in a.get_components_by_class(u.PrimitiveComponent):
+                            if not isinstance(c, u.PaperFlipbookComponent) and c.is_visible():
+                                key = f"{ca}|PRIM {c.get_class().get_name()} {c.get_name()}"
+                                seen[key] = seen.get(key, 0) + 1
+            except Exception as ex:
+                if 'bfb_err' not in state:
+                    state['bfb_err'] = str(ex)
+                    note('beam fb error ' + str(ex))
+        if os.environ.get('WOLF_CHECK') == '1' and 'Wolf' in ident:   # 2026-12-06c: bite telegraph place vs hitbox place, roar buff on summons
+            try:
+                wt = u.GameplayStatics.get_time_seconds(state['world'])
+                wc = state.setdefault('wolfchk', {'tele': [], 'hit': [], 'spd': [], 'seen': []})
+                at = boss.get_editor_property('ActiveTelegraph')
+                if at and u.SystemLibrary.is_valid(at):
+                    nm = at.get_name()
+                    lo = at.get_actor_location()
+                    if not wc['tele'] or wc['tele'][-1][1] != nm:
+                        wc['tele'].append([round(wt, 3), nm, round(lo.x), round(lo.y), boss.get_editor_property('ComboHitsLeft')])
+                    else:
+                        wc['tele'][-1][5:] = [round(wt, 3)]
+                hbc = u.load_class(None, '/Game/Game/Objects/Characters/Enemies/Blueprints/Base/BP_EnemyHitbox.BP_EnemyHitbox_C')
+                for h in u.GameplayStatics.get_all_actors_of_class(state['world'], hbc):
+                    if h.get_name() not in wc['seen']:
+                        wc['seen'].append(h.get_name())
+                        lo = h.get_actor_location()
+                        wc['hit'].append([round(wt, 3), h.get_name(), round(lo.x), round(lo.y)])
+                if wt - state.get('wspd_t', -9) >= 0.5:
+                    state['wspd_t'] = wt
+                    ebc = u.load_class(None, '/Game/Game/Objects/Characters/Enemies/Blueprints/Base/BP_EnemyBase.BP_EnemyBase_C')
+                    row = [round(wt, 2)]
+                    for e in u.GameplayStatics.get_all_actors_of_class(state['world'], ebc):
+                        cm = e.get_component_by_class(u.CharacterMovementComponent)
+                        row.append([e.get_name()[-22:], round(cm.get_editor_property('max_walk_speed'))])
+                    wc['spd'].append(row)
+            except Exception as ex:
+                if 'wolfchk_err' not in state:
+                    state['wolfchk_err'] = str(ex)
+                    note('wolf check error ' + str(ex))
+        if os.environ.get('LISTEN_CHECK') == '1' and not state.get('listen_done'):   # 2026-12-04: listener (camera) vs enemy distance
+            try:
+                pc = u.GameplayStatics.get_player_controller(state['world'], 0)
+                lp = cm0 = u.GameplayStatics.get_player_camera_manager(state['world'], 0).get_camera_location()
+                cm = u.GameplayStatics.get_player_camera_manager(state['world'], 0).get_camera_location()
+                el = boss.get_actor_location()
+                pl = state['player'].get_actor_location()
+                state['listen'] = {'listener': str(lp), 'camera': str(cm), 'enemy': str(el), 'player': str(pl),
+                                   'listener_override': str(getattr(pc, 'get_editor_property')('bOverrideAudioListener') if False else ''),
+                                   'camera_to_enemy_cm': round((cm - el).length(), 1), 'camera_to_player_cm': round((cm - pl).length(), 1)}
+            except Exception as ex:
+                state['listen'] = {'err': str(ex)}
+            state['listen_done'] = True
+            u.log_warning('[Listen] ' + json.dumps(state['listen']))
+        if os.environ.get('SND_DUMP') == '1' and time.monotonic() - state.get('last_snd', 0.) >= float(os.environ.get('SND_EVERY', '0.3')):   # 2026-12-04 active sounds -> log
+            state['last_snd'] = time.monotonic()
+            u.SystemLibrary.execute_console_command(state['world'], 'au.DumpActiveSounds')
         if PROJ and time.monotonic() - state['last_proj'] >= 0.25:
             state['last_proj'] = time.monotonic()
             proj_check()
@@ -495,7 +779,36 @@ def watch(boss, ident, seconds, used, tag):
             shot(f'{tag}')
         try:
             hc = state['player'].get_health_component()
-            if hc.get_current_health() < hc.get_max_health() * 0.8:
+            if os.environ.get('BIGHP') == '1':   # 2026-12-04: balance table 1 - player survives bursts, record the biggest 0.1 s loss
+                if not state.get('bighp_done'):
+                    state['bighp_done'] = True
+                    state['player_base_max'] = hc.get_max_health()
+                    spec = u.ARStatModifierSpec()
+                    spec.set_editor_property('stat_type', u.ARStatType.MAX_HEALTH)
+                    spec.set_editor_property('operation', u.ARStatModifierOperation.FLAT)
+                    spec.set_editor_property('value', 1000000.0)
+                    u.ARStatsBlueprintLibrary.apply_stat_modifier(state['player'], spec)
+                    hc.restore_health(hc.get_max_health(), u.ARSourceInfo())
+                    state['last_hp'] = hc.get_current_health()
+                cur = hc.get_current_health()
+                drop = state.get('last_hp', cur) - cur
+                bd = state.setdefault('burst', {}).setdefault(ident + tag, [0, 0.0])
+                if drop > bd[1]:
+                    bd[0], bd[1] = round(u.GameplayStatics.get_time_seconds(state['world']), 2), round(drop, 1)
+                state.setdefault('dmg_total', {}).setdefault(ident + tag, 0.0)
+                if drop > 0:
+                    state['dmg_total'][ident + tag] += drop
+                    if os.environ.get('DROP_LOG') == '1':   # 2026-12-06: every player HP loss with the boss attack / whirl tick / distance
+                        try:
+                            wh = boss.get_editor_property('WhirlHit')
+                        except Exception:
+                            wh = None
+                        state.setdefault('drops', []).append([round(u.GameplayStatics.get_time_seconds(state['world']), 2), round(drop, 1),
+                                                              state.get('last_idx'), wh, round(boss.get_distance_to(state['player']), 0)])
+                if cur < hc.get_max_health() * 0.8:
+                    hc.restore_health(hc.get_max_health(), u.ARSourceInfo())
+                state['last_hp'] = hc.get_current_health()
+            elif hc.get_current_health() < hc.get_max_health() * 0.8:
                 if hasattr(hc, 'restore_health'):
                     hc.restore_health(hc.get_max_health(), u.ARSourceInfo())
                 else:
@@ -515,11 +828,31 @@ def watch(boss, ident, seconds, used, tag):
 
 
 def suite():
+    u.log_warning('[Soak] suite start')   # 2026-12-06 diagnose early ends
     for _ in range(200):
         if runtime().get_current_host() and not runtime().is_busy():
             break
         yield .05
     r = runtime()
+    if os.environ.get('DMG_LOG') == '1':   # 2026-12-06: every damage the player receives (name, time) -> same-name gap check
+        try:
+            sub = state['player'].get_health_component()   # OnDamageApplied(Target, Result)
+            dl = state.setdefault('dmglog', [])
+
+            def _on_recv(subject, res):
+                try:
+                    if subject != state['player']:
+                        return
+                    hc = res.get_editor_property('hit_context')
+                    dl.append([round(u.GameplayStatics.get_time_seconds(state['world']), 3), str(hc.get_editor_property('damage_name_snapshot')),
+                               str(res.get_editor_property('outcome')).split('.')[-1], res.get_editor_property('final_damage')])
+                except Exception as ex:
+                    state.setdefault('dmglog_err', str(ex))
+            state['_dmg_cb'] = _on_recv
+            sub.on_damage_applied.add_callable(_on_recv)
+            note('dmg log bound')
+        except Exception as ex:
+            note('dmg log bind error ' + str(ex))
     if os.environ.get('HITCH_DUMP') == '1':
         for cmd in ('t.HitchFrameTimeThreshold 60', 'stat dumphitches'):
             u.SystemLibrary.execute_console_command(state['world'], cmd)
@@ -544,14 +877,55 @@ def suite():
             state['cur_room'] = 'MOB ' + ident
             note(ident + ' gallery start')
             used = []
+            if os.environ.get('TOR_TEST') == '1':   # 2026-12-04: tornado contact damage - player inside the body vs outside
+                tcls = u.load_class(None, '/Game/Game/Objects/Characters/Enemies/Blueprints/Base/BP_Tornado.BP_Tornado_C')
+                hc = state['player'].get_health_component()
+                tres = []
+                end = time.monotonic() + secs
+                while time.monotonic() < end and len(tres) < 2:
+                    ts = list(u.GameplayStatics.get_all_actors_of_class(state['world'], tcls))
+                    if not ts:
+                        yield .05
+                        continue
+                    tor = ts[0]
+                    for mode in ('inside', 'outside'):
+                        h0 = hc.get_current_health()
+                        t_end = time.monotonic() + 1.6
+                        while time.monotonic() < t_end and u.SystemLibrary.is_valid(tor):
+                            tl = tor.get_actor_location()
+                            off = u.Vector(0, 0, 0) if mode == 'inside' else u.Vector(0, 330, 0)
+                            state['player'].set_actor_location(u.Vector(tl.x + off.x, tl.y + off.y, state['player'].get_actor_location().z), False, True)
+                            yield .02
+                        tres.append([mode, round(h0 - hc.get_current_health(), 1), round(float(tor.get_editor_property('BaseDamage')), 2)])
+                    break
+                note('TORNADO ' + ident + ' ' + str(tres))
+                state.setdefault('tor', {})[ident] = tres
             yield from watch(mob, ident, secs, used, ident)
             state['visits'].append({'boss': ident, 'attacks_p1': used})
+            if os.environ.get('KILL_END') == '1' and u.SystemLibrary.is_valid(mob):   # 2026-12-04: mob death sounds
+                try:
+                    damage(mob, 1000000000.)
+                except Exception as e:   # 2026-12-04: probe-spawned actor may not nativize -> use the world copy
+                    note('kill direct failed ' + str(e)[:80])
+                    for w in u.GameplayStatics.get_all_actors_of_class(state['world'], c):
+                        damage(w, 1000000000.)
+                end = time.monotonic() + 2.5
+                while time.monotonic() < end:
+                    if time.monotonic() - state.get('last_snd', 0.) >= 0.3:
+                        state['last_snd'] = time.monotonic()
+                        u.SystemLibrary.execute_console_command(state['world'], 'au.DumpActiveSounds')
+                    yield .05
             if u.SystemLibrary.is_valid(mob):
                 mob.destroy_actor()
             yield .3
         return
-    layout = r.get_layout()
-    rooms = [(coord(x.coord), r.get_room_definition_at(x.coord)) for x in layout.rooms if x.distance == 1]
+    for _ in range(600):   # 2026-12-06: the layout can still be empty right after the host is ready -> wait (was: 0 visits)
+        layout = r.get_layout()
+        rooms = [(coord(x.coord), r.get_room_definition_at(x.coord)) for x in layout.rooms if x.distance == 1]
+        if rooms:
+            break
+        yield .05
+    note('rooms ' + str([str(rm.get_editor_property('VariantId')) for _, rm in rooms]))   # 2026-12-06 diagnose empty visits
     for target, room in sorted(rooms):
         ident = str(room.get_editor_property('VariantId'))
         if ONLY and not any(o in ident for o in ONLY):
@@ -566,12 +940,51 @@ def suite():
                 boss = alive[0]
                 break
             yield .05
+        note('BGM room ' + (lambda m: m.get_name() if m else 'None')(u.ARMusicLibrary.get_requested_music(state['world'])))
         if boss is None:
             note(ident + ' NO BOSS')
             continue
         note(ident + ' fight start')
+        yield .6
+        note('BGM ' + (lambda m: m.get_name() if m else 'None')(u.ARMusicLibrary.get_requested_music(state['world'])))
         state['cur_room'] = ident
         used = []
+        if 'Arthur' in ident and os.environ.get('WHIRL_TEST') == '1':   # 2026-12-06 '아서 회전배기 데미지가 안 입는 거 같고'
+            import re
+            wt = state.setdefault('whirl', [])
+            atk = [a for a in boss.get_editor_property('Attacks') if '"Backstab"' in a.export_text()][0]
+            hc = state['player'].get_health_component()
+            for rnd in range(3):
+                for _ in range(200):   # wait until the boss is between attacks
+                    if boss.get_editor_property('CurrentAttackIndex') < 0:
+                        break
+                    yield .05
+                hc.restore_health(hc.get_max_health(), u.ARSourceInfo())
+                if rnd == 0:   # the damage function alone, player 1.5 m away
+                    pl = boss.get_actor_location() + u.Vector(150, 0, 0)
+                    state['player'].set_actor_location(pl, False, True)
+                    yield .1
+                    h0 = hc.get_current_health()
+                    boss.call_method('DamageCircleAt', (atk, boss.get_actor_location(), 280.0))
+                    yield .1
+                    wt.append(['direct DamageCircleAt', round(h0 - hc.get_current_health(), 1), round(boss.get_distance_to(state['player']))])
+                    hc.restore_health(hc.get_max_health(), u.ARSourceInfo())
+                boss.call_method('CastWhirl', (atk,))
+                t0 = time.monotonic()
+                last = hc.get_current_health()
+                while time.monotonic() - t0 < 6.0:
+                    state['player'].set_actor_location(boss.get_actor_location() + u.Vector(150, 0, 0), False, True)
+                    cur = hc.get_current_health()
+                    if cur < last:
+                        wt.append([rnd, round(time.monotonic() - t0, 2), round(last - cur, 1), boss.get_editor_property('WhirlHit'),
+                                   round(boss.get_distance_to(state['player']))])
+                    if cur < hc.get_max_health() * 0.5:
+                        hc.restore_health(hc.get_max_health(), u.ARSourceInfo())
+                        cur = hc.get_current_health()
+                    last = cur
+                    yield .03
+                wt.append([rnd, 'end WhirlHit', boss.get_editor_property('WhirlHit'), 'hp', round(hc.get_current_health(), 1)])
+            note('whirl test ' + str(wt))
         yield from watch(boss, ident, SOAK, used, ident)
         visit = {'boss': ident, 'attacks_p1': list(used)}
         try:
@@ -625,7 +1038,27 @@ def suite():
                 for e in alive:
                     if u.SystemLibrary.is_valid(e):
                         damage(e, 10000000.)
-                yield 1.5
+                visit.setdefault('core_kill_t', []).append(round(u.GameplayStatics.get_time_seconds(state['world']), 2))   # 2026-12-06 stun length
+                gs = []   # 2026-12-04: core must be groggy (stunned, no attack) from the clear until the next wave spawns
+                for k in range(int(os.environ.get('CORE_GS_N', '10'))):
+                    for _k in range(5):   # 2026-12-04: wave-clear crack / final collapse sounds
+                        if os.environ.get('SND_DUMP') == '1':
+                            u.SystemLibrary.execute_console_command(state['world'], 'au.DumpActiveSounds')
+                        if os.environ.get('CORE_FB') == '1':   # 2026-12-06 stun dim / awaken art: shown flipbook every 0.1 s
+                            spc = boss.get_editor_property('Sprite')
+                            fbn = spc.get_flipbook().get_name() if spc and spc.get_flipbook() else None
+                            visit.setdefault('core_fb', []).append([wave, round(u.GameplayStatics.get_time_seconds(state['world']), 2), fbn,
+                                                                    round(spc.get_playback_position(), 2) if spc else None])
+                            if os.environ.get('CORE_FB_HIT') == '1' and k == 4 and _k == 0:   # a player hit in the middle of the stun
+                                rq = u.ARCombatDamageRequest()
+                                for kk, vv in {'Attacker': state['player'], 'Target': boss, 'BaseDamage': 10.0}.items():
+                                    rq.set_editor_property(kk, vv)
+                                u.ARCombatBlueprintLibrary.apply_combat_damage(state['world'], rq)
+                                visit.setdefault('core_fb', []).append([wave, 'HIT'])
+                        yield .1
+                    gs.append([bool(boss.get_stagger_component().is_groggy_depleted()), int(boss.get_editor_property('CurrentAttackIndex'))]
+                              + ([round(u.GameplayStatics.get_time_seconds(state['world']), 2), round(boss.get_editor_property('GroggyStunTime'), 2)] if os.environ.get('CORE_GS_T') == '1' else []))
+                visit.setdefault('core_groggy_after_clear', []).append(gs)
                 ratios.append(round(hc.get_current_health() / mxh, 3))
             visit['core_waves'] = seen_cls
             visit['core_health_ratio_after_waves'] = ratios
@@ -675,9 +1108,21 @@ def suite():
                     nm = '?'
                 if not seq or seq[-1].split(' ', 1)[1] != nm:
                     seq.append(f'{time.monotonic() - t0:.1f}s {nm}')
+                if os.environ.get('SND_DUMP') == '1' and time.monotonic() - state.get('last_snd', 0.) >= 0.3:
+                    state['last_snd'] = time.monotonic()
+                    u.SystemLibrary.execute_console_command(state['world'], 'au.DumpActiveSounds')
                 yield .05
             visit['groggy_anims'] = seq
             visit['groggy_now'] = round(sc.get_current_groggy(), 1)
+        if os.environ.get('KILL_END') == '1' and u.SystemLibrary.is_valid(boss):   # 2026-12-04: death / landing sounds
+            damage(boss, 1000000000.)
+            end = time.monotonic() + 4.0
+            while time.monotonic() < end:
+                if time.monotonic() - state.get('last_snd', 0.) >= 0.3:
+                    state['last_snd'] = time.monotonic()
+                    u.SystemLibrary.execute_console_command(state['world'], 'au.DumpActiveSounds')
+                yield .05
+            visit['killed_end'] = (not u.SystemLibrary.is_valid(boss)) or boss.get_health_component().is_dead()
         if os.environ.get('KNOCK_CHECK') == '1' and 'Arthur' in ident:   # fire the phase-2 knockback directly and trace the player
             pl = state['player']
             pl.set_actor_location(boss.get_actor_location() + u.Vector(0, 250, 0), False, True)
@@ -698,8 +1143,64 @@ def suite():
         if 'Arthur' in ident and u.SystemLibrary.is_valid(boss):
             hc = boss.get_health_component()
             mx = hc.get_max_health() if hasattr(hc, 'get_max_health') else 10000
+            if os.environ.get('P2_SIDE'):   # 2026-12-06f: player on one side before the transform (facing / mirror check)
+                bl = boss.get_actor_location()
+                state['player'].set_actor_location(bl + u.Vector(*[float(v) for v in (os.environ['P2_SIDE'] + ',0').split(',')[:2]], 0.), False, True)
+                for _ in range(10):
+                    yield 0
+                note(f"P2_SIDE {os.environ['P2_SIDE']} bFacingRight {boss.get_editor_property('bFacingRight')} fb {boss.get_editor_property('Sprite').get_flipbook().get_name()}")
             damage(boss, max(1.0, hc.get_current_health() - mx * 0.45) if hasattr(hc, 'get_current_health') else mx * 0.55)
             note('Arthur damaged to 45 %')
+            if os.environ.get('P2_FB') == '1':   # 2026-12-06 '2페이즈 전환 연출 … 그림이 끊기거나 튐': body flipbook every frame
+                gt = lambda: u.GameplayStatics.get_time_seconds(state['world'])
+                t0, seg, sp = gt(), [], boss.get_editor_property('Sprite')
+                state['p2hit_t'] = -1
+                while gt() - t0 < 9.0:
+                    fb = sp.get_flipbook()
+                    nm = fb.get_name() if fb else 'None'
+                    pos = sp.get_playback_position()
+                    vis = sp.is_visible()
+                    tt = round(gt() - t0, 3)
+                    if os.environ.get('P2_HIT') == '1' and tt - state.get('p2hit_t', -1) >= 0.3:   # player keeps hitting during the transform
+                        state['p2hit_t'] = tt
+                        damage(boss, 1.0)
+                    scx = round(sp.get_editor_property('relative_scale3d').x, 2)
+                    if not seg or seg[-1][1] != nm or pos + 1e-3 < seg[-1][3] or seg[-1][5] != vis or seg[-1][7] != scx:
+                        seg.append([tt, nm, round(pos, 3), round(pos, 3), tt, vis, round(fb.get_total_duration(), 3) if fb else 0, scx])
+                    else:
+                        seg[-1][3], seg[-1][4] = round(pos, 3), tt
+                    yield 0
+                visit['p2_fb'] = seg
+                note('p2 fb segments ' + str(len(seg)))
+            yield .5
+            note('BGM after phase2 ' + (lambda m: m.get_name() if m else 'None')(u.ARMusicLibrary.get_requested_music(state['world'])))
+            if os.environ.get('AURA_SHOTS') == '1':   # 2026-12-03: transform aura / knock wave screenshots + live FX flipbooks
+                pl = state['player']
+                pl.set_actor_location(boss.get_actor_location() + u.Vector(0, 300, 0), False, True)
+                gt = lambda: u.GameplayStatics.get_time_seconds(state['world'])
+                t0 = gt()
+                marks = [0.4, 1.2, 2.6, 3.6, 3.9, 4.0, 4.1, 4.25, 4.45, 5.5, 7.2]
+                fxs, seen = [], {}
+                lfx = u.load_class(None, '/Game/Game/Objects/Characters/Enemies/Blueprints/Base/BP_EnemyLoopFX.BP_EnemyLoopFX_C')
+                end_wall = time.monotonic() + 60
+                while gt() - t0 < 8.0 and time.monotonic() < end_wall:
+                    el = gt() - t0
+                    names = []
+                    for a in u.GameplayStatics.get_all_actors_of_class(state['world'], lfx):
+                        for c in a.get_components_by_class(u.PaperFlipbookComponent):
+                            fb = c.get_flipbook()
+                            if fb:
+                                names.append(fb.get_name().replace('FB_Arthur_P2_', ''))
+                    for nm in names:
+                        seen.setdefault(nm, round(el, 2))
+                    if marks and el >= marks[0]:
+                        shot(f'aura_{marks.pop(0):.2f}')
+                        fxs.append(f'{el:.2f}s ' + ','.join(sorted(names)))
+                    yield .0
+                fxs.append('first seen: ' + str(seen))
+                pc = state['player'].get_actor_location()
+                fxs.append(f'player dist after {(pc - boss.get_actor_location()).length():.0f}')
+                visit['aura_fx'] = fxs
             used2 = []
             trace = []
             for _ in range(30):   # the transform knockback: player movement mode / speed for 3 s
@@ -711,6 +1212,19 @@ def suite():
             cm = state['player'].get_movement_component()
             visit['player_after_p2'] = str(cm.get_editor_property('movement_mode'))
             visit['attacks_p2'] = used2
+            if os.environ.get('GROGGY_CHECK2') == '1' and u.SystemLibrary.is_valid(boss):   # 2026-12-04: phase-2 (winged) groggy sound
+                sc = boss.get_component_by_class(u.ARStaggerComponent)
+                sc.reset_groggy_gauge(1.0)
+                rq = u.ARCombatDamageRequest()
+                for k, v in {'Attacker': state['player'], 'Target': boss, 'BaseDamage': 20.0, 'bGuaranteedHit': True,
+                             'bApplyEvasion': False, 'bCanCrit': False, 'bApplyGroggyDamage': True}.items():
+                    rq.set_editor_property(k, v)
+                u.ARCombatBlueprintLibrary.apply_combat_damage(state['world'], rq)
+                end = time.monotonic() + 4.0
+                while time.monotonic() < end:
+                    u.SystemLibrary.execute_console_command(state['world'], 'au.DumpActiveSounds')
+                    yield .1
+                visit['groggy2_now'] = round(sc.get_current_groggy(), 1)
             pv = {}
             for vn in ('CrescentShots', 'CrescentInterval', 'FeatherVolleys', 'FeatherCount', 'FeatherVolleyInterval', 'FeatherWarn',
                        'SlashLines', 'SlashRounds', 'SlashStagger', 'SlashRoundGap', 'SlashFinalWarn', 'SpikeCount', 'SpikeInterval',
@@ -745,6 +1259,7 @@ def suite():
         note(ident + ' cleared=' + str(enc.get_encounter_state() == u.ARMapRoomState.CLEARED))
         state['cur_room'] = None
         yield 1.0
+        note('BGM after death ' + (lambda m: m.get_name() if m else 'None')(u.ARMusicLibrary.get_requested_music(state['world'])))
         left = []
         for a in u.GameplayStatics.get_all_actors_of_class(state['world'], u.Actor):
             cn = a.get_class().get_name()
@@ -763,8 +1278,10 @@ def suite():
 
 def finish(ok, err=None):
     state['phase'] = 'ending'
-    (OUT / 'report.json').write_text(json.dumps({'success': ok, 'hb': state.get('hb', {}), 'error': err, 'visits': state['visits'], 'log': state['log'],
-                                                 'projectiles': state['proj'], 'fx': state.get('fx', {}), 'frames': state.get('frames', {}), 'enemy_z': state.get('enemy_z', {}), 'swords': state.get('swords', {}), 'anim': state.get('anim', {}), 'anim_err': state.get('anim_err')},
+    u.log_warning('[Soak] finish ok=%s err=%s log=%d visits=%d stack=%s' % (ok, (err or '')[:300], len(state.get('log', [])), len(state.get('visits', [])),
+                  ' / '.join(traceback.format_stack(limit=6)).replace(chr(10), ' ')[:900]))   # 2026-12-06 diagnose early ends
+    (OUT / 'report.json').write_text(json.dumps({'success': ok, 'hb': state.get('hb', {}), 'timeline': state.get('timeline', {}), 'move': state.get('move', {}), 'leap': state.get('leap', {}), 'move_err': state.get('move_err'), 'burst': state.get('burst', {}), 'dmg_total': state.get('dmg_total', {}), 'player_base_max': state.get('player_base_max'), 'error': err, 'visits': state['visits'], 'log': state['log'],
+                                                 'projectiles': state['proj'], 'fx': state.get('fx', {}), 'frames': state.get('frames', {}), 'enemy_z': state.get('enemy_z', {}), 'swords': state.get('swords', {}), 'anim': state.get('anim', {}), 'anim_err': state.get('anim_err'), 'tele': state.get('tele', {}), 'tele_noart': state.get('tele_noart', []), 'drops': state.get('drops', []), 'whirl': state.get('whirl', []), 'dmglog': state.get('dmglog', []), 'dmglog_err': state.get('dmglog_err'), 'wolfchk': {k: v for k, v in state.get('wolfchk', {}).items() if k != 'seen'}, 'wolfchk_err': state.get('wolfchk_err'), 'beamfb': state.get('beamfb', {}), 'bfb_err': state.get('bfb_err'), 'water': state.get('water', []), 'water_err': state.get('water_err'), 'tele_err': state.get('tele_err')},
                                                 ensure_ascii=False, indent=2), encoding='utf-8')
     LEVEL.editor_request_end_play()
 
@@ -783,6 +1300,19 @@ def tick(dt):
                 fr['actors'] = max(fr['actors'], len(u.GameplayStatics.get_all_actors_of_class(state['world'], u.Actor)))
             except Exception:
                 pass
+    if WATER and state.get('phase') == 'running' and state.get('world') and state.get('cur_room'):
+        try:
+            water_check()
+        except Exception as ex:
+            if 'water_err' not in state:
+                state['water_err'] = str(ex)
+    if TELE and state.get('phase') == 'running' and state.get('world') and state.get('cur_room'):
+        try:
+            tele_audit()
+        except Exception as ex:
+            if 'tele_err' not in state:
+                state['tele_err'] = traceback.format_exc()
+                note('tele audit error ' + str(ex))
     if ANIM and state.get('phase') == 'running' and state.get('world') and state.get('cur_room'):
         try:
             anim_audit()
