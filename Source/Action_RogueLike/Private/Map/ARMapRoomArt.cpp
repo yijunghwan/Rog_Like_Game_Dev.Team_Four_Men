@@ -16,7 +16,7 @@
 namespace
 {
 constexpr double CmPerPx = 100.0 / 32.0;
-const FRotator SpriteRotation(0.0, 90.0, -90.0);         // 플레이어 그림과 같다: 그림 오른쪽 = 월드 +Y, 그림 위 = 월드 +X
+const FRotator RoomArtSpriteRotation(0.0, 90.0, -90.0);         // 플레이어 그림과 같다: 그림 오른쪽 = 월드 +Y, 그림 위 = 월드 +X
 const TCHAR* DirectionNames[4] = { TEXT("Up"), TEXT("Down"), TEXT("Left"), TEXT("Right") };
 const TCHAR* ConnectedNames[4] = { TEXT("ConnectedUp"), TEXT("ConnectedDown"), TEXT("ConnectedLeft"), TEXT("ConnectedRight") };
 constexpr int32 NoDirection = 4;
@@ -111,7 +111,7 @@ bool UARMapRoomArtComponent::Setup(UARMapRoomArt* InArt, FARMapFailure& Failure)
 		return NewPart<UPaperSpriteComponent>(Owner, Name, [&](UPaperSpriteComponent* Part)
 		{
 			Part->SetSprite(Image);
-			Part->SetRelativeLocationAndRotation(PixelToLocal(X, Y, Z), SpriteRotation);
+			Part->SetRelativeLocationAndRotation(PixelToLocal(X, Y, Z), RoomArtSpriteRotation);
 			Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Part->SetCanEverAffectNavigation(false);
 			Part->SetCastShadow(false);
@@ -132,7 +132,7 @@ bool UARMapRoomArtComponent::Setup(UARMapRoomArt* InArt, FARMapFailure& Failure)
 			NewPart<UPaperFlipbookComponent>(Owner, TEXT("ArtFlame"), [&](UPaperFlipbookComponent* Part)
 			{
 				Part->SetFlipbook(Art->Flame);
-				Part->SetRelativeLocationAndRotation(PixelToLocal(At.X, At.Y, 0.8), SpriteRotation);
+				Part->SetRelativeLocationAndRotation(PixelToLocal(At.X, At.Y, 0.8), RoomArtSpriteRotation);
 				Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 				Part->SetCanEverAffectNavigation(false);
 				Part->SetCastShadow(false);
@@ -149,7 +149,7 @@ bool UARMapRoomArtComponent::Setup(UARMapRoomArt* InArt, FARMapFailure& Failure)
 			NewPart<UPaperSpriteComponent>(Owner, TEXT("ArtExterior"), [&](UPaperSpriteComponent* Part)
 			{
 				Part->SetSprite(Art->Black);
-				Part->SetRelativeLocationAndRotation(FVector(R[0], R[1], 50.0), SpriteRotation);
+				Part->SetRelativeLocationAndRotation(FVector(R[0], R[1], 50.0), RoomArtSpriteRotation);
 				Part->SetRelativeScale3D(FVector(R[3] / 100.0, 1.0, R[2] / 100.0));
 				Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 				Part->SetCanEverAffectNavigation(false);
@@ -275,7 +275,7 @@ bool UARMapRoomArtComponent::Setup(UARMapRoomArt* InArt, FARMapFailure& Failure)
 			ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 		if (!Actor) return Fail(TEXT("몸 그림 생성에 실패했습니다."));
 		Actor->Sprite->SetSprite(Body.Sprite);
-		Actor->Sprite->SetRelativeLocationAndRotation(FVector((Body.FrontY - Body.PixelMin.Y) * CmPerPx, 0.0, 0.0), SpriteRotation);
+		Actor->Sprite->SetRelativeLocationAndRotation(FVector((Body.FrontY - Body.PixelMin.Y) * CmPerPx, 0.0, 0.0), RoomArtSpriteRotation);
 		UGameplayStatics::FinishSpawningActor(Actor, At);
 		Actor->AttachToActor(Owner, FAttachmentTransformRules::KeepWorldTransform);
 		Bodies.Add(Actor);
