@@ -90,7 +90,7 @@ namespace ARPresentation
             const float Range=FMath::IsFinite(Profile->CutAngleRandomRange)?FMath::Clamp(Profile->CutAngleRandomRange,0.f,90.f):0;
             Direction=Aim.RotateAngleAxis((FMath::IsFinite(Base)?Base:0)+FMath::FRandRange(-Range,Range),FVector::UpVector);
         }
-        FVector Location=Result.HitContext.TargetLocationSnapshot;Location.Z+=10;
+        FVector Location=Result.HitContext.TargetLocationSnapshot+ARPresentation::VisualOffset(Result.HitContext.Target.Get());Location.Z+=10;
         if (auto* Effect=Owner->GetWorld()->SpawnActor<AARCombatSpriteEffect>(Location,FRotator::ZeroRotator)) Effect->StartHit(*Animation,Direction);
     }
 }
@@ -172,7 +172,7 @@ void AARCombatSpriteEffect::Tick(float DeltaSeconds)
     if (bEndWithSource && (!SourceExecution.IsValid() || ARPresentation::Flag(SourceExecution.Get(),TEXT("Finished")))) { Destroy();return; }
     if (FollowingPlayer.IsValid())
     {
-        SetActorLocation(FollowingPlayer->GetActorLocation()+FVector(0,0,5));
+        SetActorLocation(ARBody::Center(FollowingPlayer.Get())+FVector(0,0,5));
         if (const auto* Camera=UGameplayStatics::GetPlayerCameraManager(this,0))
             for (auto* C:{Flipbook.Get(),FrontWind.Get()}) if (auto* M=Cast<UMaterialInstanceDynamic>(C->GetMaterial(0)))
                 M->SetScalarParameterValue(TEXT("ClipDistance"),float(FVector::DotProduct(GetActorLocation(),Camera->GetCameraRotation().Quaternion().GetUpVector())));
@@ -184,7 +184,7 @@ void AARCombatSpriteEffect::Tick(float DeltaSeconds)
         const double Rate=FMath::Max(.01,ARPresentation::Number(SourceExecution.Get(),TEXT("TimeScale")));
         const double When=ARPresentation::Number(SourceExecution.Get(),TEXT("StartTime"))+FMath::Max(0.,ARPresentation::Number(SourceExecution.Get(),TEXT("HitAt"))-PendingWind.LeadSeconds)/Rate;
         if (ARPresentation::Now(this)<When) return;
-        bWindPending=false;SetActorLocation(PendingPlayer->GetActorLocation()+FVector(0,0,5));
+        bWindPending=false;SetActorLocation(ARBody::Center(PendingPlayer.Get())+FVector(0,0,5));
         if (PendingWind.bFollowPlayer) FollowingPlayer=PendingPlayer;
         // InitializeExecution computes Aim after the BP entry hook. Read the
         // committed values now, rather than caching that entry's default +X.
@@ -405,7 +405,7 @@ void UARCombatPresentationLibrary::PlayAttackPhase(AActor* Owner,int32 PatternKi
     if (const auto* Vfx=Profile->PhaseEffects.Find(Key);Vfx && Vfx->Animation && IsValid(Owner))
     {
         auto* Player=ARPresentation::Actor(Owner,TEXT("Player"));if (!IsValid(Player)) return;
-        const FVector Position=Vfx->Anchor==TEXT("Player")?Player->GetActorLocation():ARPresentation::Vector(Owner,Vfx->Anchor,Player->GetActorLocation());
+        const FVector Position=Vfx->Anchor==TEXT("Player")?ARBody::Center(Player):ARPresentation::Vector(Owner,Vfx->Anchor,ARBody::Center(Player));
         FVector Aim=ARPresentation::Vector(Owner,TEXT("Aim"),FVector::ForwardVector);
         if (Vfx->bScreenAligned) if (auto* Camera=UGameplayStatics::GetPlayerCameraManager(Owner,0)) Aim=Camera->GetCameraRotation().Quaternion().GetRightVector();
         if (auto* Effect=Owner->GetWorld()->SpawnActor<AARCombatSpriteEffect>(Position+FVector(0,0,5),FRotator::ZeroRotator)) Effect->StartPhase(*Vfx,Owner,Player,Aim);
@@ -594,7 +594,7 @@ void UARCombatPresentationLibrary::StartAttackWind(AActor* Execution,AActor* Pla
     }
     static const FName Scheduled(TEXT("AR.Presentation.WindScheduled"));
     if (Execution->ActorHasTag(Scheduled)) return;
-    FVector Location=Player->GetActorLocation();Location.Z+=5;
+    FVector Location=ARBody::Center(Player);Location.Z+=5;
     auto* Effect=Execution->GetWorld()->SpawnActor<AARCombatSpriteEffect>(Location,FRotator::ZeroRotator);
     if (!Effect) return;
     Execution->Tags.AddUnique(Scheduled);

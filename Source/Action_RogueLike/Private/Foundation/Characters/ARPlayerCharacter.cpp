@@ -11,7 +11,10 @@
 #include "InputActionValue.h"
 #include "UObject/StrongObjectPtr.h"
 #include "Foundation/Components/ARActionComponent.h"
+#include "Foundation/Components/ARBodyCenterComponent.h"
 #include "Foundation/Components/ARCameraFollowComponent.h"
+#include "Foundation/Core/ARBodyCenter.h"
+#include "PaperFlipbookComponent.h"
 #include "Foundation/Components/ARConsumableComponent.h"
 #include "Foundation/Components/ARHealthComponent.h"
 #include "Foundation/Components/ARInteractionComponent.h"
@@ -37,6 +40,10 @@ AARPlayerCharacter::AARPlayerCharacter()
 	UIManagerComponent = CreateDefaultSubobject<UARUIManagerComponent>(TEXT("UIManagerComponent"));
 	AcquisitionComponent = CreateDefaultSubobject<UARAcquisitionComponent>(TEXT("AcquisitionComponent"));
 	RunUIComponent = CreateDefaultSubobject<UARRunUIComponent>(TEXT("RunUIComponent"));
+	// 0.10.0.1: 액터 원점 = 발 쪽 판정 중심. 보이는 몸은 BodyCenter(BP에서 화면 위 오프셋)에 붙는다.
+	BodyCenter = CreateDefaultSubobject<UARBodyCenterComponent>(TEXT("BodyCenter"));
+	BodyCenter->SetupAttachment(RootComponent);
+	if (GetSprite()) GetSprite()->SetupAttachment(BodyCenter);
 	CameraAnchor = CreateDefaultSubobject<USceneComponent>(TEXT("CameraAnchor"));
 	CameraAnchor->SetupAttachment(RootComponent);
 	CameraAnchor->SetUsingAbsoluteLocation(true);
@@ -183,7 +190,8 @@ bool AARPlayerCharacter::SetAimWorldLocation(FVector WorldLocation)
 		return false;
 	}
 	WorldLocation.Z = GetActorLocation().Z;
-	const FVector Direction = WorldLocation - GetActorLocation();
+	// 0.10.0.1 Q2: 조준은 보이는 몸 가운데에서(발사 원점과 같은 점).
+	const FVector Direction = WorldLocation - ARBody::Center(this);
 	if (Direction.IsNearlyZero())
 	{
 		return false;

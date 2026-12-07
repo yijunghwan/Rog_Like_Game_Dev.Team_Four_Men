@@ -6,6 +6,7 @@
 #include "ARPlayerCharacter.generated.h"
 
 class UARCameraFollowComponent;
+class UARBodyCenterComponent;
 class UARManaComponent;
 class UARStaminaComponent;
 class UARLoadoutComponent;
@@ -94,6 +95,8 @@ public:
 	UFUNCTION(BlueprintPure, Category="AR|Player") UARUIManagerComponent* GetUIManagerComponent() const { return UIManagerComponent; }
 	UFUNCTION(BlueprintPure, Category="획득", meta=(DisplayName="획득·거래 컴포넌트 조회")) UARAcquisitionComponent* GetAcquisitionComponent() const { return AcquisitionComponent; }
 	UFUNCTION(BlueprintPure, Category="AR|Player") UCameraComponent* GetTopDownCamera() const { return TopDownCamera; }
+	/** 보이는 몸 가운데 부품. 액터 원점은 발 쪽 판정 중심이다(0.10.0.1). */
+	UFUNCTION(BlueprintPure, Category="AR|Player", meta=(DisplayName="몸 중심 부품 조회")) UARBodyCenterComponent* GetBodyCenterComponent() const { return BodyCenter; }
 	UFUNCTION(BlueprintPure, Category="AR|Player|Aim") FVector GetAimWorldLocation() const { return AimWorldLocation; }
 	UFUNCTION(BlueprintPure, Category="AR|Player|Aim") bool HasAimWorldLocation() const { return bHasAimWorldLocation; }
 	UFUNCTION(BlueprintCallable, Category="AR|Player|Aim") bool SetAimWorldLocation(FVector WorldLocation);
@@ -161,6 +164,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARUIManagerComponent> UIManagerComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="획득", meta=(DisplayName="획득·거래 처리")) TObjectPtr<UARAcquisitionComponent> AcquisitionComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="런 UI", meta=(DisplayName="런 UI 연결")) TObjectPtr<UARRunUIComponent> RunUIComponent;
+	/** 몸 중심(0.10.0.1). 루트(발 쪽 판정)에 붙고 몸 그림(Sprite0)이 이 부품에 붙는다. 상대 위치는 BP에서 정한다(C++ 기본 0). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components", meta=(DisplayName="몸 중심")) TObjectPtr<UARBodyCenterComponent> BodyCenter;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<USceneComponent> CameraAnchor;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UCameraComponent> TopDownCamera;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARCameraFollowComponent> CameraFollowComponent;

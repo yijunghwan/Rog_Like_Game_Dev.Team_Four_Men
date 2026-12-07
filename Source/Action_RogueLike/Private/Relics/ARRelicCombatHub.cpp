@@ -4,6 +4,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Foundation/Blueprint/ARCombatBlueprintLibrary.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Core/ARBodyCenter.h"
 #include "Foundation/Combat/ARCombatSubsystem.h"
 #include "Foundation/Interfaces/ARCombatTargetInterface.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
@@ -158,7 +159,7 @@ void UARRelicCombatHub::Tick(float DeltaTime)
 		{
 			FVector Dir = Player->GetVelocity().GetSafeNormal2D();
 			if (Dir.IsNearlyZero()) Dir = Player->GetActorForwardVector().GetSafeNormal2D();
-			RollStartLoc = Player->GetActorLocation(); RollDir = Dir;
+			RollStartLoc = ARBody::Center(Player); RollDir = Dir;
 			OnRollStarted.Broadcast(Dir);
 		}
 		else if (!bRolling && bWasRolling)
@@ -236,6 +237,7 @@ FARRelicHitInfo UARRelicCombatHub::MakeHitInfo(const FARCombatDamageResult& Resu
 	Info.Target = Result.HitContext.Target;
 	Info.Location = Result.HitContext.bHasTargetSpatialSnapshot ? Result.HitContext.TargetLocationSnapshot
 		: (IsValid(Info.Target) ? Info.Target->GetActorLocation() : FVector::ZeroVector);
+	Info.Location += ARBody::Offset(Info.Target); // 0.10.0.1: 대상이 플레이어면 몸 중심(적은 0)
 	Info.bCritical = Result.bCritical;
 	Info.bKilled = Result.bKilledTarget;
 	Info.Attribute = Result.HitContext.Attribute;
@@ -645,7 +647,7 @@ TArray<AActor*> UARRelicCombatHub::GetPreys() const
 FVector2D UARRelicCombatHub::PlayerDemo() const
 {
 	const AARPlayerCharacter* Player = GetPlayer();
-	return Player ? WorldToDemo(Player->GetActorLocation()) : FallbackPlayerDemo;
+	return Player ? WorldToDemo(ARBody::Center(Player)) : FallbackPlayerDemo;
 }
 
 FVector UARRelicCombatHub::DemoToWorld(const FVector2D& Demo) const
@@ -1168,7 +1170,7 @@ void UARRelicCombatHub::GainShieldPercent(float Percent, FName RelicId)
 	TrackRelic(RelicId, 2, Percent);
 	if (Percent > 0) UARResourceBlueprintLibrary::ApplyShield(P, Spec, bOk, Total);  // 시연 gainShield(0)도 고리는 보인다
 	// engine.js gainShield: fxRing(P.x, P.y - 4, 8, 16, '#e6f0ff', .3, 14, 1.1)
-	if (UARRelicVfxSubsystem* V = GetWorld()->GetSubsystem<UARRelicVfxSubsystem>()) V->FxRing(P->GetActorLocation(), 0, -4, 8, 16, TEXT("#e6f0ff"), .3f, 14, 1.1f);
+	if (UARRelicVfxSubsystem* V = GetWorld()->GetSubsystem<UARRelicVfxSubsystem>()) V->FxRing(ARBody::Center(P), 0, -4, 8, 16, TEXT("#e6f0ff"), .3f, 14, 1.1f);
 }
 
 FARCombatDamageResult UARRelicCombatHub::ApplyRelicFlatDamage(AActor* Target, float Amount, EARDamageAttribute Attribute, FName RelicId, EARRelicDamageKind Kind)
@@ -1219,7 +1221,7 @@ bool UARRelicCombatHub::IsPlayerRolling() const
 bool UARRelicCombatHub::IsPlayerInside(FVector Center, float RadiusPixels) const
 {
 	const AARPlayerCharacter* P = GetPlayer();
-	return P && FVector::Dist2D(P->GetActorLocation(), Center) < RadiusPixels * UnitsPerPixel;
+	return P && FVector::Dist2D(ARBody::Center(P), Center) < RadiusPixels * UnitsPerPixel;
 }
 
 float UARRelicCombatHub::GetPlayerMaxHealth() const
@@ -1442,7 +1444,7 @@ int32 UARRelicCombatHub::AddSongNotes(int32 Amount)
 	if (GetSetCount(TEXT("S11")) >= 5 && Notes.Num() >= 6 && !IsChorusActive() && TryCooldown(TEXT("S11.Chorus"), 8))
 	{
 		ChorusUntil = Now() + 5;
-		if (V && P) { V->FxRing(P->GetActorLocation(), 0, 6, 8, 60, TEXT("#f2e6b8"), .5f, 24, .45f); V->Punch(.05f, .15f, .08f, TEXT("#f2e6b8")); }
+		if (V && P) { V->FxRing(ARBody::Center(P), 0, 6, 8, 60, TEXT("#f2e6b8"), .5f, 24, .45f); V->Punch(.05f, .15f, .08f, TEXT("#f2e6b8")); }
 	}
 	if (GetSetCount(TEXT("S11")) >= 2 && Notes.Num() >= Cap && TryCooldown(TEXT("S11.AutoWave"), .25f)) NoteWave();
 	return Notes.Num();
@@ -1650,7 +1652,7 @@ void UARRelicCombatHub::HandleSkillsChanged()
 			if (UARRelicVfxSubsystem* V = GetWorld()->GetSubsystem<UARRelicVfxSubsystem>())
 			{
 				AARPlayerCharacter* P = GetPlayer();
-				const TArray<AActor*> Tg = P ? GetNearestEnemies(P->GetActorLocation(), 3, 200, TArray<AActor*>()) : TArray<AActor*>();
+				const TArray<AActor*> Tg = P ? GetNearestEnemies(ARBody::Center(P), 3, 200, TArray<AActor*>()) : TArray<AActor*>();
 				if (Tg.Num()) { const int32 N = BloodBlades; BloodBlades = 0; V->BloodBladeVolley(Tg, N); }
 			}
 		OnPlayerAttack.Broadcast(GetPlayerFacing());

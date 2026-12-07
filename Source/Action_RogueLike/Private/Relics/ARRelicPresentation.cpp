@@ -26,6 +26,7 @@
 #include "Engine/World.h"
 #include "Foundation/Blueprint/ARItemCatalogBlueprintLibrary.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Core/ARBodyCenter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "GameFramework/PlayerController.h"
@@ -456,7 +457,7 @@ void AARRelicFxActor::Place()
 	// Pixel-art blink instead of fading: hide every other 0.05 s in the last quarter.
 	const bool bBlinkOff = K > .75f && FMath::FloorToInt(Local / .05f) % 2 == 1;
 	const bool bFlickerDim = Flicker > 0 && FMath::FloorToInt(Local / Flicker) % 2 == 1;
-	const FVector Base = Follow.IsValid() ? Follow->GetActorLocation() : From;
+	const FVector Base = Follow.IsValid() ? ARBody::Center(Follow.Get()) : From; // 0.10.0.1: 몸 중심
 	if (!bRing)
 	{
 		const FVector Start = From + (Right * FromPx.X + Up * FromPx.Y) * UnitsPerPixel;
@@ -639,7 +640,7 @@ void UARRelicPresentationSubsystem::PlayAcquire(const UARItemDefinition* Definit
 	const FLinearColor Color = Settings->TierColor(Tier);
 	const double Now = GetWorld()->GetRealTimeSeconds();
 	const bool bFromChest = LastChest.IsValid() && Now - LastChestTime < 600;
-	const FVector From = bFromChest ? LastChest->GetActorLocation() : Current->GetActorLocation();
+	const FVector From = bFromChest ? LastChest->GetActorLocation() : ARBody::Center(Current);
 	const bool bPaused = UGameplayStatics::IsGamePaused(GetWorld());
 	if (bPaused) { ShowBanner(false, FText::GetEmpty(), Definition->DisplayName, Definition->ShortDescription, Color, Tier >= 3 ? 2.8f : 2.2f); return; }
 	if (UPaperSprite* Icon = UARRelicPresentationLibrary::FindRelicSprite(Definition))
@@ -649,9 +650,9 @@ void UARRelicPresentationSubsystem::PlayAcquire(const UARItemDefinition* Definit
 	const int32 I = Tier - 1;
 	if (Settings->DotSprite)
 	{
-		if (auto* Ring = Spawn(Current->GetActorLocation())) Ring->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Color, FVector::ZeroVector, Current, FVector2D(0, -10), Dots[I], 6, Radius[I], .55f, 0, Seconds[I], 0, 2);
+		if (auto* Ring = Spawn(ARBody::Center(Current))) Ring->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Color, FVector::ZeroVector, Current, FVector2D(0, -10), Dots[I], 6, Radius[I], .55f, 0, Seconds[I], 0, 2);
 		if (Tier >= 3)
-			if (auto* Inner = Spawn(Current->GetActorLocation())) Inner->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Color * FLinearColor(.6f, .6f, .6f, 1), FVector::ZeroVector, Current, FVector2D(0, -10), Dots[I], 6, Radius[I] * .7f, .55f, 3, Seconds[I], .1f, 2);
+			if (auto* Inner = Spawn(ARBody::Center(Current))) Inner->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Color * FLinearColor(.6f, .6f, .6f, 1), FVector::ZeroVector, Current, FVector2D(0, -10), Dots[I], 6, Radius[I] * .7f, .55f, 3, Seconds[I], .1f, 2);
 	}
 	if (Tier >= 3) Shake(Tier == 4 ? 1.f : .5f);
 	ShowBanner(false, FText::FromString(Tier >= 4 ? FString(TEXT("T4 전설")) : FString::Printf(TEXT("T%d"), Tier)), Definition->DisplayName, Definition->ShortDescription, Color, Tier >= 3 ? 2.8f : 2.2f);
@@ -669,9 +670,9 @@ void UARRelicPresentationSubsystem::PlayStage(FName SetId, int32 Stage)
 	const bool bPaused = UGameplayStatics::IsGamePaused(GetWorld());
 	if (Settings->DotSprite && !bPaused)
 	{
-		if (auto* Ring = Spawn(Current->GetActorLocation())) Ring->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Set->Color, FVector::ZeroVector, Current, FVector2D(0, -10), bFinal ? 48 : 32, 10, bFinal ? 120 : 70, .55f, 2, bFinal ? .7f : .5f, 0, 2);
+		if (auto* Ring = Spawn(ARBody::Center(Current))) Ring->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Set->Color, FVector::ZeroVector, Current, FVector2D(0, -10), bFinal ? 48 : 32, 10, bFinal ? 120 : 70, .55f, 2, bFinal ? .7f : .5f, 0, 2);
 		if (bFinal)
-			if (auto* White = Spawn(Current->GetActorLocation())) White->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, FLinearColor::White, FVector::ZeroVector, Current, FVector2D(0, -10), 32, 10, 80, .55f, 4, .6f, .12f, 2);
+			if (auto* White = Spawn(ARBody::Center(Current))) White->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, FLinearColor::White, FVector::ZeroVector, Current, FVector2D(0, -10), 32, 10, 80, .55f, 4, .6f, .12f, 2);
 	}
 	if (bFinal && !bPaused) Shake(.4f);
 	const FARRelicSetStage* Info = UARRelicPresentationLibrary::FindStage(*Set, Stage);

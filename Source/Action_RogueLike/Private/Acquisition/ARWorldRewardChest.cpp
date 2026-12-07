@@ -4,6 +4,7 @@
 #include "Acquisition/ARAcquisitionLibrary.h"
 #include "Acquisition/ARRewardAssetCache.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Core/ARBodyCenter.h"
 #include "Foundation/Components/ARHealthComponent.h"
 #include "Foundation/Components/ARInteractionComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
@@ -101,7 +102,7 @@ bool AARRewardChest::CanOpenFor(AARPlayerCharacter* Player,FText& Reason) const
 	const auto Value=RewardSession->GetSession();
 	if (Value.bCompleted || Value.bOutcomeUncertain) return false;
 	const auto* Interaction=Player->GetInteractionComponent();
-	return Interaction && FVector::DistSquared2D(Player->GetActorLocation(),GetActorLocation())<=FMath::Square(Interaction->InteractionRadius+InteractionVolume->GetScaledSphereRadius());
+	return Interaction && FVector::DistSquared2D(ARBody::Center(Player),GetActorLocation())<=FMath::Square(Interaction->InteractionRadius+InteractionVolume->GetScaledSphereRadius());
 }
 FARRequestStatus AARRewardChest::Interact_Implementation(AARPlayerCharacter* Player)
 {

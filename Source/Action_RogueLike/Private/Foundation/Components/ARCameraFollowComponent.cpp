@@ -6,6 +6,7 @@
 #include "Camera/ARCameraBoundsMath.h"
 #include "Engine/World.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
+#include "Foundation/Core/ARBodyCenter.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -31,7 +32,7 @@ void UARCameraFollowComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 		return;
 	}
 	UpdateZoom(DeltaTime);
-	const FVector DesiredTarget = GetOwner()->GetActorLocation() + FollowTargetOffset + FVector(0.0f, 0.0f, CameraHeight);
+	const FVector DesiredTarget = ARBody::Center(GetOwner()) + FollowTargetOffset + FVector(0.0f, 0.0f, CameraHeight);
 	const FVector CenterTarget = ConstrainLocation(DesiredTarget);
 	const FVector Current = CameraAnchor->GetComponentLocation();
 	if (SnapDistance > 0.0f && FVector::Dist2D(Current, CenterTarget) >= SnapDistance)
@@ -61,7 +62,7 @@ void UARCameraFollowComponent::SnapToTarget()
 	if (CameraAnchor && GetOwner())
 	{
 		UpdateZoom(0.f);
-		CameraAnchor->SetWorldLocation(ConstrainLocation(GetOwner()->GetActorLocation() + FollowTargetOffset + FVector(0.0f, 0.0f, CameraHeight)));
+		CameraAnchor->SetWorldLocation(ConstrainLocation(ARBody::Center(GetOwner()) + FollowTargetOffset + FVector(0.0f, 0.0f, CameraHeight)));
 	}
 }
 

@@ -5,6 +5,7 @@
 #include "PaperFlipbook.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Relics/ARRelicCombatHub.h"
+#include "Foundation/Core/ARBodyCenter.h"
 #include "Relics/ARRelicPixelSprites.h"
 #include "Relics/ARRelicPunchShake.h"
 #include "Foundation/Blueprint/ARStatsBlueprintLibrary.h"
@@ -165,7 +166,7 @@ double UARRelicVfxSubsystem::Now() const
 FVector2D UARRelicVfxSubsystem::PlayerDemo() const
 {
 	const APawn* P = UGameplayStatics::GetPlayerPawn(this, 0);
-	return P ? Demo(P->GetActorLocation()) : FVector2D::ZeroVector;
+	return P ? Demo(ARBody::Center(P)) /* 0.10.0.1: 몸 중심 */ : FVector2D::ZeroVector;
 }
 
 double UARRelicVfxSubsystem::ZOf(const FVector& Hint) const
@@ -1697,7 +1698,7 @@ int32 UARRelicVfxSubsystem::ChainBolts(int32 Count, float FirstRangePixels, floa
 	const APawn* P = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Hb || !P) return 0;
 	TArray<AActor*> Vis;
-	FVector Cur = P->GetActorLocation();
+	FVector Cur = ARBody::Center(P);
 	FVector2D From = Demo(Cur) + FVector2D(0, -8);
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	int32 N = 0;
@@ -2028,7 +2029,7 @@ void UARRelicVfxSubsystem::BrickReturn()
 	// builds.js S05_3: 8개가 (P.x + cos·50, P.y + sin·30)에서 플레이어로, 0.3초 h6
 	const APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Pl) return;
-	const FVector2D P = Demo(Pl->GetActorLocation());
+	const FVector2D P = Demo(ARBody::Center(Pl));
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	for (int32 I = 0; I < 8; ++I)
 	{
@@ -2853,7 +2854,7 @@ void UARRelicVfxSubsystem::DashPlayerTo(FVector To, float Duration, float Invuln
 	APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Pl) return;
 	if (UARRelicCombatHub* Hb = Hub.Get()) Hb->SetPlayerInvulnerable(TEXT("RelicDash"), FMath::Max(InvulnerableSeconds, Duration));
-	FDash D; D.Start = Pl->GetActorLocation(); D.To = To; D.D = FMath::Max(.01f, Duration); D.Every = AfterInterval; D.After = FLinearColor(FPB::Hex(*AfterColor));
+	FDash D; D.Start = Pl->GetActorLocation(); D.To = To - ARBody::Offset(Pl); /* 0.10.0.1 Q7: 몸 기준 목표 → 액터(발) 목표 */ D.D = FMath::Max(.01f, Duration); D.Every = AfterInterval; D.After = FLinearColor(FPB::Hex(*AfterColor));
 	D.OnEnd = [OnArrive, To]() { OnArrive.ExecuteIfBound(To); };
 	Dashes.Add(MoveTemp(D));
 }
@@ -2876,9 +2877,9 @@ void UARRelicVfxSubsystem::RazorNext(AActor* From, int32 N)
 	bRazor = true;
 	const FVector2D Od = Demo(GetVisualCenter(O)), P = PlayerDemo(); const double A = FMath::Atan2(P.Y - Od.Y, P.X - Od.X);
 	const FVector To = World(FVector2D(Od.X + FMath::Cos(A) * 14, Od.Y + FMath::Sin(A) * 8), 0);
-	if (N > 0) FloatText(Pl->GetActorLocation(), 0, -34, FName(*FString::Printf(TEXT("Text_Chain%d"), FMath::Min(N + 1, 12))), .8f);
+	if (N > 0) FloatText(ARBody::Center(Pl), 0, -34, FName(*FString::Printf(TEXT("Text_Chain%d"), FMath::Min(N + 1, 12))), .8f);
 	Hb->SetPlayerInvulnerable(TEXT("RelicRazor"), .12f + .1f);
-	FDash D; D.Start = Pl->GetActorLocation(); D.To = To; D.D = .12; D.Every = .025; D.After = FLinearColor(FColor::FromHex(TEXT("#ffe9b0")));
+	FDash D; D.Start = Pl->GetActorLocation(); D.To = To - ARBody::Offset(Pl); /* 0.10.0.1 Q7 */ D.D = .12; D.Every = .025; D.After = FLinearColor(FColor::FromHex(TEXT("#ffe9b0")));
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this); TWeakObjectPtr<AActor> WO(O);
 	D.OnEnd = [Self, WO, N]()
 	{
