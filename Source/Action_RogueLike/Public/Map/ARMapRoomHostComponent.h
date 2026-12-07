@@ -5,6 +5,7 @@
 #include "ARMapRoomHostComponent.generated.h"
 
 class UARMapRuntimeComponent;
+class UARMapRoomArtComponent;
 
 USTRUCT()
 struct FARMapOwnedActor
@@ -46,6 +47,7 @@ private:
 	UPROPERTY() TObjectPtr<UARMapRoomDefinition> RoomDefinition;
 	UPROPERTY() FARMapContext RoomContext;
 	UPROPERTY() TObjectPtr<AActor> Layout;
+	UPROPERTY() TObjectPtr<UARMapRoomArtComponent> Art;
 	UPROPERTY() TArray<FARMapOwnedActor> Owned;
 	TMap<FName,FTransform> Markers;
 	TMap<FName,FName> MarkerRules;

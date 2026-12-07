@@ -15,6 +15,9 @@
 #include "Foundation/Items/ARLoadoutItemInstance.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Engine/Texture2D.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundBase.h"
+#include "Relics/ARRelicSounds.h"
 
 // 이 파일의 연출은 유물 연출 시연 HTML(EffectDemo_v16/src)의 같은 이름 함수를 옮긴 것이다(괄호 안 = 시연 파일·함수).
 // 시연의 Math.random은 FMath::FRand로 바꿨다(모양·시간표·색은 같고, 흩어지는 방향만 매번 다르다 — 시연도 매번 다르다).
@@ -102,6 +105,7 @@ void UARRelicVfxSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
 	SpriteSet = LoadObject<UARRelicPixelSpriteSet>(nullptr, UARRelicPixelSpriteSet::DefaultPath);
+	SoundTable = LoadObject<UARRelicSoundTable>(nullptr, UARRelicSoundTable::DefaultPath);
 	TintMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Game/Objects/Items/Relics/Presentation/PixelCanvas/M_RelicSilhouetteTint.M_RelicSilhouetteTint"));
 	EnemyProjectileClass = LoadObject<UClass>(nullptr, TEXT("/Game/Game/Objects/Characters/Enemies/Blueprints/Base/BP_EnemyProjectile.BP_EnemyProjectile_C"));
 	GhostMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Game/Objects/Items/Relics/Presentation/PixelCanvas/M_RelicGhostTint.M_RelicGhostTint"));
@@ -134,6 +138,22 @@ FVector UARRelicVfxSubsystem::GetVisualCenter(const AActor* Actor)
 		}
 	}
 	return Actor->GetActorLocation();
+}
+
+void UARRelicVfxSubsystem::PlayRelicSound(FName Id)
+{
+	// 유물 효과음(2026-11-30): 2D 재생. 같은 ID는 최소 간격, 전체는 동시 재생 상한을 지킨다
+	if (!SoundTable) SoundTable = LoadObject<UARRelicSoundTable>(nullptr, UARRelicSoundTable::DefaultPath);
+	if (!SoundTable || !GetWorld()) return;
+	const FARRelicSound* S = SoundTable->Sounds.Find(Id);
+	if (!S || !S->Sound) return;
+	const double T = FPlatformTime::Seconds();
+	if (const double* Last = SoundLastPlayed.Find(Id); Last && T - *Last < S->MinimumInterval) return;
+	ActiveSounds.RemoveAll([](const TWeakObjectPtr<UAudioComponent>& A) { return !A.IsValid() || !A->IsPlaying(); });
+	if (ActiveSounds.Num() >= FMath::Max(1, SoundTable->MaxConcurrent)) return;
+	SoundLastPlayed.Add(Id, T);
+	const float Pitch = S->Pitch * (1.f + FMath::FRandRange(-S->PitchJitter, S->PitchJitter));
+	if (UAudioComponent* A = UGameplayStatics::SpawnSound2D(this, S->Sound, S->Volume * SoundTable->MasterVolume, Pitch)) ActiveSounds.Add(A);
 }
 
 double UARRelicVfxSubsystem::Now() const
@@ -1113,6 +1133,7 @@ void UARRelicVfxSubsystem::PaintOver(AARRelicPixelLayer& Layer)
 
 void UARRelicVfxSubsystem::HandleIgnited(AActor* Target, FVector Location)
 {
+	PlayRelicSound(TEXT("R01")); // 유물 효과음(2026-11-30)
 	// builds.js addEmber: 점화 → fireBurst(흰 불 세트면 흰 불)
 	FireBurstAt(Demo(Target && !Target->HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed) ? GetVisualCenter(Target) : Location), bWhiteFire);
 	Punch(.03f, 0);  // builds.js addEmber 점화
@@ -1120,6 +1141,7 @@ void UARRelicVfxSubsystem::HandleIgnited(AActor* Target, FVector Location)
 
 void UARRelicVfxSubsystem::HandleFrozen(AActor* Target, FVector Location)
 {
+	PlayRelicSound(TEXT("R06")); // 유물 효과음(2026-11-30)
 	// 서리 강화안(결정 v4)의 최종 시연: 냉기 5 → freezeNow(v10: 냉기 불티, 얼음은 drawIceBlock이 발밑부터 차오름)
 	IceCracks.Remove(Target);
 	if (Target && !Target->HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed)) Location = GetVisualCenter(Target);
@@ -1200,11 +1222,13 @@ void UARRelicVfxSubsystem::FireBurstAt(const FVector2D& P, bool bWhite)
 
 void UARRelicVfxSubsystem::FireBurst(FVector Location, bool bWhite)
 {
+	PlayRelicSound(TEXT("R01")); // 유물 효과음(2026-11-30)
 	FireBurstAt(Demo(Location), bWhite);
 }
 
 void UARRelicVfxSubsystem::IgnitedExplosion(FVector Location)
 {
+	PlayRelicSound(TEXT("R02")); // 유물 효과음(2026-11-30)
 	// builds.js S01_2.hit
 	FxFlash(Location, 0, -6, 16, 14, TEXT("#fff3c8"), .15f);
 	FxRing(Location, 0, -4, 4, 40, TEXT("#ffd77a"), .3f, 16, .7f);
@@ -1212,6 +1236,7 @@ void UARRelicVfxSubsystem::IgnitedExplosion(FVector Location)
 
 void UARRelicVfxSubsystem::LaunchFireballs(FVector From, const TArray<AActor*>& Targets, FARRelicFxTargetDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R03")); // 유물 효과음(2026-11-30)
 	// builds.js N002.kill
 	const FVector2D E = Demo(From);
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -1245,6 +1270,7 @@ void UARRelicVfxSubsystem::LaunchFireballs(FVector From, const TArray<AActor*>& 
 
 void UARRelicVfxSubsystem::CometStrike(FVector TargetLocation, FARRelicFxLocationDelegate OnImpact, FARRelicFxLocationDelegate OnCraterTick)
 {
+	PlayRelicSound(TEXT("R30")); // 유물 효과음(2026-11-30)
 	// vfx_v11 N115.tick
 	const FVector2D E = Demo(TargetLocation);
 	// 시연: sx = x + 150, sy = -20(캔버스 위 끝, 시작 플레이어 y = H/2 + 40 = 248에서 268px 위). 게임 화면도 플레이어 기준으로 같은 거리
@@ -1288,6 +1314,7 @@ void UARRelicVfxSubsystem::CometStrike(FVector TargetLocation, FARRelicFxLocatio
 
 int32 UARRelicVfxSubsystem::OilPool(FVector Location, float Seconds)
 {
+	PlayRelicSound(TEXT("R04")); // 유물 효과음(2026-11-30)
 	// relics_v7 N083.q: 웅덩이 + 검은 기름 튐
 	const FVector2D E = Demo(Location);
 	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::OilPool; Z.P = FVector2D(E.X, E.Y + 8); Z.D = Seconds; Z.R = 44; Z.Every = 1e9;
@@ -1298,6 +1325,7 @@ int32 UARRelicVfxSubsystem::OilPool(FVector Location, float Seconds)
 
 void UARRelicVfxSubsystem::OilBoom(int32 ZoneId)
 {
+	PlayRelicSound(TEXT("R02")); // 유물 효과음(2026-11-30)
 	// relics_v7 oilBoom
 	const int32 Idx = Zones.IndexOfByPredicate([ZoneId](const FARRelicZone& Z) { return Z.Id == ZoneId; });
 	if (Idx == INDEX_NONE) return;
@@ -1338,6 +1366,7 @@ void UARRelicVfxSubsystem::IceBreakAt(const FVector2D& P, bool bBig)
 
 void UARRelicVfxSubsystem::IceBreathCone(FVector Origin, FVector Direction)
 {
+	PlayRelicSound(TEXT("R05")); // 유물 효과음(2026-11-30)
 	// vfx_v13 N004.q: 부채꼴로 얼음 결정 조각이 바닥에서 솟으며 뻗어 나감
 	const FVector2D P = Demo(Origin);
 	const double Ang = FMath::Atan2(-Direction.X, Direction.Y), X0 = P.X, Y0 = P.Y + 6;
@@ -1359,6 +1388,7 @@ void UARRelicVfxSubsystem::IceBreathCone(FVector Origin, FVector Direction)
 
 void UARRelicVfxSubsystem::IceShardBurst(FVector Location, AActor* Exclude, FARRelicFxTargetDelegate OnHit)
 {
+	PlayRelicSound(TEXT("R06")); // 유물 효과음(2026-11-30)
 	// relics_v7 S02_2.shatter: 파편 8개
 	const FVector2D S = Demo(Location);
 	for (int32 K = 0; K < 8; ++K)
@@ -1374,6 +1404,7 @@ void UARRelicVfxSubsystem::IceShardBurst(FVector Location, AActor* Exclude, FARR
 
 void UARRelicVfxSubsystem::IceSpikes(FVector Location, float RadiusPixels)
 {
+	PlayRelicSound(TEXT("R06")); // 유물 효과음(2026-11-30)
 	// vfx_v10 iceSpikes
 	const FVector2D S = Demo(Location);
 	const FPal I = Pal(TEXT("ice"));
@@ -1582,6 +1613,7 @@ void UARRelicVfxSubsystem::AddGroundFx(double Duration, TFunction<void(FARRelicP
 
 void UARRelicVfxSubsystem::Zap(FVector Location, float OffsetX, float OffsetY)
 {
+	PlayRelicSound(TEXT("R07")); // 유물 효과음(2026-11-30)
 	// sets.js zap(끝점 터짐 스프라이트는 시연 기본값 꺼짐)
 	FxFlash(Location, OffsetX, OffsetY, 10, 12, TEXT("#e6f0ff"), .1f);
 	FxRing(Location, OffsetX, OffsetY, 5, 19, TEXT("#bfe0ff"), .25f, 10, .9f);
@@ -1598,6 +1630,7 @@ namespace
 
 void UARRelicVfxSubsystem::BoltFx(FVector From, float FromOffsetY, AActor* ToActor, FVector ToLocation, float ToOffsetY, float Duration, int32 Segments, float Jag, bool bThick)
 {
+	PlayRelicSound(TEXT("R07")); // 유물 효과음(2026-11-30)
 	const FVector2D A = Demo(From) + FVector2D(0, FromOffsetY);
 	TWeakObjectPtr<AActor> To(ToActor);
 	const FVector2D Fixed = Demo(ToLocation) + FVector2D(0, ToOffsetY);
@@ -1612,6 +1645,7 @@ void UARRelicVfxSubsystem::BoltFx(FVector From, float FromOffsetY, AActor* ToAct
 
 void UARRelicVfxSubsystem::ChainLightning(AActor* From, int32 Branches, int32 Hops, float RangePixels, FARRelicFxStepDelegate OnHit)
 {
+	PlayRelicSound(TEXT("R08")); // 유물 효과음(2026-11-30)
 	// relics_v7 chainFrom: 대상 고르기는 지금, 번개·피해는 단계마다 0.06초 늦게
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!Hb || !From) return;
@@ -1657,6 +1691,7 @@ void UARRelicVfxSubsystem::ChainLightning(AActor* From, int32 Branches, int32 Ho
 
 int32 UARRelicVfxSubsystem::ChainBolts(int32 Count, float FirstRangePixels, float NextRangePixels, FARRelicFxStepDelegate OnHit)
 {
+	PlayRelicSound(TEXT("R08")); // 유물 효과음(2026-11-30)
 	// relics_v7 N102.q
 	UARRelicCombatHub* Hb = Hub.Get();
 	const APawn* P = UGameplayStatics::GetPlayerPawn(this, 0);
@@ -1699,6 +1734,7 @@ int32 UARRelicVfxSubsystem::ChainBolts(int32 Count, float FirstRangePixels, floa
 
 void UARRelicVfxSubsystem::LightningBeam(FVector Origin, FVector Direction, float LengthPixels)
 {
+	PlayRelicSound(TEXT("R09")); // 유물 효과음(2026-11-30)
 	// vfx_v13 N009.q: sx, sy = P.x, P.y - 8
 	const FVector2D P = Demo(Origin);
 	const double Ang = FMath::Atan2(-Direction.X, Direction.Y), SX = P.X, SY = P.Y - 8, L = LengthPixels;
@@ -1721,6 +1757,7 @@ void UARRelicVfxSubsystem::LightningBeam(FVector Origin, FVector Direction, floa
 
 void UARRelicVfxSubsystem::StormStrike(AActor* Target)
 {
+	PlayRelicSound(TEXT("R08")); // 유물 효과음(2026-11-30)
 	// vfx_v11 N119.tick
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)), Pl = PlayerDemo();
@@ -1739,6 +1776,7 @@ void UARRelicVfxSubsystem::StormStrike(AActor* Target)
 
 void UARRelicVfxSubsystem::LightningNet(const TArray<AActor*>& Targets)
 {
+	PlayRelicSound(TEXT("R08")); // 유물 효과음(2026-11-30)
 	// relics_v7 S04_3.tick: ch[k] → ch[k+1] 0.35초, 각 적 zap
 	const int32 N = Targets.Num();
 	for (int32 K = 0; K < N; ++K)
@@ -1838,6 +1876,7 @@ void UARRelicVfxSubsystem::UpdateTintOverlays()
 
 void UARRelicVfxSubsystem::RootBurst(FVector Location)
 {
+	PlayRelicSound(TEXT("R11")); // 유물 효과음(2026-11-30)
 	// relics_v7 N014.kill
 	const FVector2D P = Demo(Location); const double X = P.X, Y = P.Y;
 	AddFx(.6, [X, Y](FPB& B, double K, double)
@@ -1853,6 +1892,7 @@ void UARRelicVfxSubsystem::RootBurst(FVector Location)
 
 int32 UARRelicVfxSubsystem::PoisonSpread(float RadiusPixels, int32 MaxStacks)
 {
+	PlayRelicSound(TEXT("R10")); // 유물 효과음(2026-11-30)
 	// buff_v8 S06_2.tick: 독 적 목록은 먼저 정하고, 독이 가득 차지 않은 적마다 반경 안 독 적에게서 1
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!Hb) return 0;
@@ -1894,6 +1934,7 @@ namespace
 
 void UARRelicVfxSubsystem::LaunchPoisonTransfer(AActor* From, AActor* To, int32 Amount, int32 MaxStacks)
 {
+	PlayRelicSound(TEXT("R10")); // 유물 효과음(2026-11-30)
 	if (!From || !To) return;
 	const FVector2D E = Demo(GetVisualCenter(From));
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -1912,6 +1953,7 @@ void UARRelicVfxSubsystem::LaunchPoisonTransfer(AActor* From, AActor* To, int32 
 
 void UARRelicVfxSubsystem::LaunchOrb(FVector From, float FromOffsetY, AActor* To, FVector ToLocation, const FString& Color, float Size, float Duration, float Height, FARRelicFxTargetDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R18")); // 유물 효과음(2026-11-30)
 	FARRelicFlyer Fl; Fl.Start = Demo(From) + FVector2D(0, FromOffsetY); Fl.Dur = Duration; Fl.H = Height; Fl.Target = To;
 	if (To) { Fl.LastTo = Demo(GetVisualCenter(To)); Fl.LastTo.Y -= 8; }
 	else { Fl.LastTo = Demo(ToLocation); Fl.LastTo.Y -= 4; }  // 시연 은그릇: to { b.x, b.y - 4 }
@@ -1923,6 +1965,7 @@ void UARRelicVfxSubsystem::LaunchOrb(FVector From, float FromOffsetY, AActor* To
 
 void UARRelicVfxSubsystem::LaunchSpriteFlyer(FVector From, float FromOffsetY, AActor* To, FName Sprite, float Duration, float Height, FARRelicFxTargetDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R24")); // 유물 효과음(2026-11-30)
 	if (!To) return;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	FARRelicFlyer Fl; Fl.Start = Demo(From) + FVector2D(0, FromOffsetY); Fl.Dur = Duration; Fl.H = Height; Fl.Target = To;
@@ -1945,6 +1988,7 @@ void UARRelicVfxSubsystem::SetBowl(FVector Location, int32 Level)
 
 void UARRelicVfxSubsystem::SkyBolt(AActor* Target, bool bFromScreenTop, float XJitter, float Duration, float ToOffsetY)
 {
+	PlayRelicSound(TEXT("R08")); // 유물 효과음(2026-11-30)
 	// builds.js N127.tick: 섞임 번개 = 적 머리 위 90px, 3단계 폭풍 = 화면 위 끝(시연 y 0 = 플레이어에서 248px 위)
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target));
@@ -1980,6 +2024,7 @@ void UARRelicVfxSubsystem::SpriteBurst(FVector Location, float OffsetY, int32 Co
 
 void UARRelicVfxSubsystem::BrickReturn()
 {
+	PlayRelicSound(TEXT("R15")); // 유물 효과음(2026-11-30)
 	// builds.js S05_3: 8개가 (P.x + cos·50, P.y + sin·30)에서 플레이어로, 0.3초 h6
 	const APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Pl) return;
@@ -2000,6 +2045,7 @@ void UARRelicVfxSubsystem::BrickReturn()
 
 void UARRelicVfxSubsystem::BellDrop(AActor* Target, FARRelicFxLocationDelegate OnImpact)
 {
+	PlayRelicSound(TEXT("R16")); // 유물 효과음(2026-11-30)
 	// builds.js N112.shieldBreak
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)); const double X = E.X, Y = E.Y, Top = PlayerDemo().Y - 248 - 30;
@@ -2030,6 +2076,7 @@ void UARRelicVfxSubsystem::BellDrop(AActor* Target, FARRelicFxLocationDelegate O
 
 void UARRelicVfxSubsystem::HolyBeams(FVector Location)
 {
+	PlayRelicSound(TEXT("R17")); // 유물 효과음(2026-11-30)
 	// vfx_v13 N128.shieldBreak: x = P.x, y = P.y + 8. 십자는 y - 10, 광선은 y - 6에서 화면 끝까지
 	const FVector2D P = Demo(Location); const double X = P.X, Y = P.Y + 8;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -2070,6 +2117,7 @@ void UARRelicVfxSubsystem::HolyBeams(FVector Location)
 
 void UARRelicVfxSubsystem::RoundCharm()
 {
+	PlayRelicSound(TEXT("R12")); // 유물 효과음(2026-11-30)
 	// vfx_v14 N067
 	UARRelicCombatHub* Hb = Hub.Get();
 	const FVector F = Hb ? Hb->GetPlayerFacing() : FVector(1, 0, 0); const FVector2D Fc(F.Y, -F.X);
@@ -2087,6 +2135,7 @@ void UARRelicVfxSubsystem::RoundCharm()
 
 void UARRelicVfxSubsystem::RustSpike(AActor* Target)
 {
+	PlayRelicSound(TEXT("R34")); // 유물 효과음(2026-11-30)
 	// relics_v7 N070.hurted: spr('RustSpike', x - 6, y - 4 - k * 4, { a: 1 - k })
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target));
@@ -2168,6 +2217,7 @@ void UARRelicVfxSubsystem::LaunchOrbNative(FVector From, float FromOffsetY, AAct
 
 void UARRelicVfxSubsystem::LaunchOrbToHud(FVector From, float FromOffsetY, EARRelicHudBar Bar, const FString& Color, float Size, float Duration, float Height, FARRelicFxTargetDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R18")); // 유물 효과음(2026-11-30)
 	FARRelicFlyer Fl; Fl.Start = Demo(From) + FVector2D(0, FromOffsetY); Fl.Dur = Duration; Fl.H = Height;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	Fl.ToFn = [Self, Bar](FVector2D& O) { return Self.IsValid() && Self->HudBarDemo(Bar, O); };
@@ -2184,6 +2234,7 @@ void UARRelicVfxSubsystem::LaunchOrbToHud(FVector From, float FromOffsetY, EARRe
 
 void UARRelicVfxSubsystem::LifeWave(const TArray<AActor*>& Hit)
 {
+	PlayRelicSound(TEXT("R19")); // 유물 효과음(2026-11-30)
 	// vfx_v11 N118.tick(나중 판): x = P.x, y = P.y + 8
 	const FVector2D P = PlayerDemo(); const double X = P.X, Y = P.Y + 8;
 	for (AActor* O : Hit) if (IsValid(O)) Sparks(GetVisualCenter(O), 0, -6, 4, TEXT("life"), 50, .25f);
@@ -2205,6 +2256,7 @@ void UARRelicVfxSubsystem::LifeWave(const TArray<AActor*>& Hit)
 
 void UARRelicVfxSubsystem::SeedSprout()
 {
+	PlayRelicSound(TEXT("R11")); // 유물 효과음(2026-11-30)
 	// relics_v7 N114.clear: fxRise(P.x, P.y + 6, 10, '#5a9a3a', .7, 10) + HUD 체력으로 구슬 4개 / vfx_v12: 발 옆 싹(1.1초)
 	const FVector2D P = PlayerDemo();
 	FxRise(World(P, 0), 0, 6, 10, TEXT("#5a9a3a"), .7f, 10);
@@ -2230,6 +2282,7 @@ void UARRelicVfxSubsystem::SeedSprout()
 
 void UARRelicVfxSubsystem::WarmBurst()
 {
+	PlayRelicSound(TEXT("R19")); // 유물 효과음(2026-11-30)
 	// vfx_v13 N089.kill: 몸 둘레로 불꽃 혀 5개가 퍼짐(0.35초)
 	const FVector2D P = PlayerDemo(); const double X = P.X, Y = P.Y;
 	AddFx(.35, [X, Y](FPB& B, double K, double)
@@ -2241,6 +2294,7 @@ void UARRelicVfxSubsystem::WarmBurst()
 
 void UARRelicVfxSubsystem::FlagonDrink()
 {
+	PlayRelicSound(TEXT("R19")); // 유물 효과음(2026-11-30)
 	// vfx_v13 N095.tick: 마신 순간 기울어짐 + 피 방울 6개(플라곤 → 몸)
 	DrinkAt = Now();
 	const FVector2D P = PlayerDemo(); TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -2258,6 +2312,7 @@ void UARRelicVfxSubsystem::FlagonDrink()
 
 void UARRelicVfxSubsystem::ScaleJudgment(AActor* Target, float Tilt, FARRelicFxTargetDelegate OnStrike)
 {
+	PlayRelicSound(TEXT("RU10")); // 유물 효과음(2026-11-30)
 	// relics_v7 N120.q
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)); const double X = E.X, Y = E.Y, Tl = Tilt;
@@ -2343,6 +2398,7 @@ void UARRelicVfxSubsystem::DrawNoteAt(FARRelicPixelBuffer& B, double X, double Y
 
 void UARRelicVfxSubsystem::NoteBurst(FVector Location)
 {
+	PlayRelicSound(TEXT("R21")); // 유물 효과음(2026-11-30)
 	const FVector2D E = Demo(Location);
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	for (int32 K = 0; K < 3; ++K)
@@ -2356,6 +2412,7 @@ void UARRelicVfxSubsystem::NoteBurst(FVector Location)
 
 void UARRelicVfxSubsystem::WhetSpark(AActor* Target)
 {
+	PlayRelicSound(TEXT("R22")); // 유물 효과음(2026-11-30)
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)), P = PlayerDemo(); const double A = FMath::Atan2(E.Y - P.Y, E.X - P.X);
 	AddFx(.2, [E, A](FPB& B, double K, double) { const FPal Go = Pal(TEXT("gold")); B.ArcSlashFrame(E.X, E.Y - 6, A + 1.4, 10, Go.C, K, 1.6); });
@@ -2368,6 +2425,7 @@ void UARRelicVfxSubsystem::WhetSpark(AActor* Target)
 
 void UARRelicVfxSubsystem::BraceRays()
 {
+	PlayRelicSound(TEXT("R12")); // 유물 효과음(2026-11-30)
 	const UARRelicCombatHub* Hb = Hub.Get();
 	const FVector F = Hb ? Hb->GetPlayerFacing() : FVector(1, 0, 0); const FVector2D Fc(F.Y, -F.X), P = PlayerDemo();
 	Rays(World(FVector2D(P.X + Fc.X * 8, P.Y - 1), 0), 0, 0, 6, 7, TEXT("gold"), .2f, 1.f);
@@ -2376,6 +2434,7 @@ void UARRelicVfxSubsystem::BraceRays()
 
 void UARRelicVfxSubsystem::RedBladeSlash(AActor* Target)
 {
+	PlayRelicSound(TEXT("R20")); // 유물 효과음(2026-11-30)
 	// vfx_v9 N130.hit: arcSlash(e.x, e.y - 6, rnd(-.6, .6) + (반반 0 또는 PI), 15, PAL.blood, .26) + sparks(피 5개)
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)); const double Ang = Rnd(-.6, .6) + (Chance(.5) ? 0 : PI);
@@ -2397,6 +2456,7 @@ void UARRelicVfxSubsystem::BalinHurtRing()
 
 int32 UARRelicVfxSubsystem::PlantBanner()
 {
+	PlayRelicSound(TEXT("R23")); // 유물 효과음(2026-11-30)
 	const FVector2D P = PlayerDemo();
 	FBanner Bn; Bn.P = FVector2D(P.X + Rnd(-6, 6), P.Y + 10);
 	Banners.Add(Bn);
@@ -2453,6 +2513,7 @@ void UARRelicVfxSubsystem::DrawHeldCrossbow(FARRelicPixelBuffer& B) const
 
 void UARRelicVfxSubsystem::FireCrossbowBolt(float AngleOffset, AActor* AimAt, float Multiplier, bool bPierce, FName RelicId)
 {
+	PlayRelicSound(TEXT("R25")); // 유물 효과음(2026-11-30)
 	// vfx_v16 bolt6: 겨눈 방향(없으면 바라보는 방향) + 퍼짐
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!Hb) return;
@@ -2483,6 +2544,7 @@ void UARRelicVfxSubsystem::FireCrossbowBolt(float AngleOffset, AActor* AimAt, fl
 
 void UARRelicVfxSubsystem::HexLamp(FVector Location, FARRelicFxTargetDelegate OnHit)
 {
+	PlayRelicSound(TEXT("R24")); // 유물 효과음(2026-11-30)
 	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::HexLamp; Z.P = Demo(Location); Z.D = 3; Z.R = 0; Z.Every = .5;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	Z.NativeTick = [Self, OnHit](const FARRelicZone& Zn)
@@ -2503,6 +2565,7 @@ void UARRelicVfxSubsystem::HexLamp(FVector Location, FARRelicFxTargetDelegate On
 
 void UARRelicVfxSubsystem::StoneChain(int32 Bounces)
 {
+	PlayRelicSound(TEXT("R31")); // 유물 효과음(2026-11-30)
 	const FVector2D P = PlayerDemo();
 	StoneHop(FVector2D(P.X + FMath::Cos(Now()) * 18, P.Y - 14), {}, Bounces);
 }
@@ -2551,6 +2614,7 @@ void UARRelicVfxSubsystem::SpawnPickup(FVector Location, float OffsetY, FName Sp
 
 void UARRelicVfxSubsystem::CloudThread(FVector From, FVector To)
 {
+	PlayRelicSound(TEXT("R29")); // 유물 효과음(2026-11-30)
 	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::CloudThread; Z.P = Demo(From) + FVector2D(0, 12); Z.D = 1.2; Z.R = 0; Z.Every = 1e9;
 	const FVector2D Bp = Demo(To) + FVector2D(0, 12);
 	Z.Spots.Add(FVector(Bp.X, Bp.Y, 0));
@@ -2580,6 +2644,7 @@ void UARRelicVfxSubsystem::CloudThread(FVector From, FVector To)
 
 void UARRelicVfxSubsystem::GreenStoneRoll(FVector Location)
 {
+	PlayRelicSound(TEXT("R33")); // 유물 효과음(2026-11-30)
 	// vfx_v14 N050.rollStart: x = 시작 자리, y + 12, 바라보는 반대쪽으로 10px 굴러감(0.45초)
 	const FVector2D P = Demo(Location); const double X = P.X, Y = P.Y + 12;
 	const UARRelicCombatHub* Hb = Hub.Get(); const FVector F = Hb ? Hb->GetPlayerFacing() : FVector(1, 0, 0); const double FaceX = F.Y;
@@ -2593,6 +2658,7 @@ void UARRelicVfxSubsystem::GreenStoneRoll(FVector Location)
 
 void UARRelicVfxSubsystem::SteamBurst()
 {
+	PlayRelicSound(TEXT("R26")); // 유물 효과음(2026-11-30)
 	// vfx_v12 N006.hurt
 	const FVector2D P = PlayerDemo(); const double Ox = P.X, Oy = P.Y - 2;
 	static const FColor Steam[3] = { H(TEXT("#9aa0aa")), H(TEXT("#d0d4dc")), H(TEXT("#ffffff")) };
@@ -2610,6 +2676,7 @@ void UARRelicVfxSubsystem::SteamBurst()
 
 int32 UARRelicVfxSubsystem::FogKnot(FVector Location)
 {
+	PlayRelicSound(TEXT("R29")); // 유물 효과음(2026-11-30)
 	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::Fog; Z.P = Demo(Location) + FVector2D(0, 8); Z.D = 3; Z.R = 46; Z.Every = 1e9; Z.SlowPercent = 30;
 	for (int32 I = 0; I < 8; ++I) Z.Spots.Add(FVector(I / 8.0 * 6.283, Rnd(.15, .8), Rnd(6, 8)));
 	const int32 Id = Z.Id;
@@ -2634,6 +2701,7 @@ TArray<AActor*> UARRelicVfxSubsystem::GetEnemiesOnFireThread()
 
 void UARRelicVfxSubsystem::RockDrop(FVector Location, FARRelicFxLocationDelegate OnImpact)
 {
+	PlayRelicSound(TEXT("R33")); // 유물 효과음(2026-11-30)
 	const FVector2D P = Demo(Location); const double X = P.X, Y = P.Y;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	AddFx(.18, [Self, X, Y](FPB& B, double K, double)
@@ -2693,6 +2761,7 @@ void UARRelicVfxSubsystem::SpawnPlayerGhostEx(const FVector& At, double Duration
 
 void UARRelicVfxSubsystem::AfterimageBurst(FVector Location, FARRelicFxLocationDelegate OnBurst)
 {
+	PlayRelicSound(TEXT("R27")); // 유물 효과음(2026-11-30)
 	// vfx_v11 N126.dodge(나중 판)
 	const FVector2D P = Demo(Location); const double X = P.X, Y = P.Y;
 	SpawnPlayerGhost(Location, .4);
@@ -2729,6 +2798,7 @@ void UARRelicVfxSubsystem::AfterimageBurst(FVector Location, FARRelicFxLocationD
 
 void UARRelicVfxSubsystem::TeleportFx(FVector From, FVector To)
 {
+	PlayRelicSound(TEXT("R28")); // 유물 효과음(2026-11-30)
 	static const FColor Rune[3] = { H(TEXT("#2a4a8a")), H(TEXT("#6fa0e8")), H(TEXT("#d8ecff")) };
 	const FVector2D O = Demo(From), N = Demo(To);
 	for (int32 I = 0; I < 14; ++I) AddParticle(FVector2D(O.X + Rnd(-8, 8), O.Y + Rnd(-14, 10)), FVector2D(Rnd(-20, 20), Rnd(-50, -20)), 0, .4, Rune[I % 3], 2);
@@ -2744,6 +2814,7 @@ void UARRelicVfxSubsystem::TeleportFx(FVector From, FVector To)
 
 void UARRelicVfxSubsystem::WindPush(FVector From, FVector To)
 {
+	PlayRelicSound(TEXT("R29")); // 유물 효과음(2026-11-30)
 	// builds.js N060.dodge: 3줄 lineDots(5, 1), 0.3초 흐려짐
 	const FVector2D A = Demo(From), Bb = Demo(To);
 	AddFx(.3, [A, Bb](FPB& B, double K, double)
@@ -2772,11 +2843,13 @@ void UARRelicVfxSubsystem::SetHudStaminaGrey(bool bOn)
 
 void UARRelicVfxSubsystem::PlayerAfterimage(const FString& Color)
 {
+	PlayRelicSound(TEXT("R27")); // 유물 효과음(2026-11-30)
 	if (APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0)) SpawnPlayerGhostEx(Pl->GetActorLocation(), .3, FLinearColor(FPB::Hex(*Color)), .5, 0, FVector2D::ZeroVector, false);
 }
 
 void UARRelicVfxSubsystem::DashPlayerTo(FVector To, float Duration, float InvulnerableSeconds, const FString& AfterColor, float AfterInterval, FARRelicFxLocationDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R28")); // 유물 효과음(2026-11-30)
 	APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Pl) return;
 	if (UARRelicCombatHub* Hb = Hub.Get()) Hb->SetPlayerInvulnerable(TEXT("RelicDash"), FMath::Max(InvulnerableSeconds, Duration));
@@ -2787,6 +2860,7 @@ void UARRelicVfxSubsystem::DashPlayerTo(FVector To, float Duration, float Invuln
 
 void UARRelicVfxSubsystem::RazorFrom(AActor* Dead)
 {
+	PlayRelicSound(TEXT("R32")); // 유물 효과음(2026-11-30)
 	if (bRazor || !Dead) return;
 	RazorNext(Dead, 0);
 }
@@ -2880,6 +2954,7 @@ TArray<AActor*> UARRelicVfxSubsystem::PopLinkedPartners(FName Key, AActor* Dead,
 
 void UARRelicVfxSubsystem::StarFall(AActor* Target, FARRelicFxTargetDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R30")); // 유물 효과음(2026-11-30)
 	// relics_v7 N105.kill: fly({ x: o.x + 40, y: -10, to: o, dur: .35, h: 0 }) + vfx_v13 꼬리·별
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)); const double Top = PlayerDemo().Y - 248 - 10;
@@ -2898,6 +2973,7 @@ void UARRelicVfxSubsystem::StarFall(AActor* Target, FARRelicFxTargetDelegate OnA
 
 void UARRelicVfxSubsystem::TrapBox(FVector Location, FARRelicFxLocationDelegate OnBurst)
 {
+	PlayRelicSound(TEXT("R36")); // 유물 효과음(2026-11-30)
 	// relics_v7 N106.q
 	const FVector2D Z = Demo(Location), P = PlayerDemo();
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -2948,6 +3024,7 @@ void UARRelicVfxSubsystem::TrapBox(FVector Location, FARRelicFxLocationDelegate 
 
 void UARRelicVfxSubsystem::SnareFly(FVector From, AActor* To, FARRelicFxTargetDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R31")); // 유물 효과음(2026-11-30)
 	// relics_v7 N021.kill: fly({ x: e.x, y: e.y - 4, to: o, dur: .4, h: 20, draw: swordRing(f.cx, f.cy, 5, '#c8a878', .2, .5, 6, t * 6) })
 	if (!To) return;
 	const FVector2D F = Demo(From);
@@ -2959,6 +3036,7 @@ void UARRelicVfxSubsystem::SnareFly(FVector From, AActor* To, FARRelicFxTargetDe
 
 void UARRelicVfxSubsystem::CaptureBolt(AActor* Target, bool bWasPrey, FARRelicFxTargetDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R32")); // 유물 효과음(2026-11-30)
 	// vfx_v16 N023.q
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)), P = PlayerDemo(); const double A0 = FMath::Atan2(E.Y - 6 - (P.Y - 6), E.X - P.X);
@@ -3024,6 +3102,7 @@ FVector UARRelicVfxSubsystem::GetApproachPoint(AActor* Target, float RX, float R
 
 void UARRelicVfxSubsystem::IronBallSwing(AActor* Target)
 {
+	PlayRelicSound(TEXT("R33")); // 유물 효과음(2026-11-30)
 	if (!Target) return;
 	const FVector2D Pd = PlayerDemo(), E = Demo(GetVisualCenter(Target)); const FVector2D A(Pd.X, Pd.Y - 6), Bb(E.X, E.Y - 6);
 	AddFx(.18, [A, Bb](FPB& B, double K, double)
@@ -3038,6 +3117,7 @@ void UARRelicVfxSubsystem::IronBallSwing(AActor* Target)
 
 void UARRelicVfxSubsystem::GroundChains(AActor* Target, float Seconds)
 {
+	PlayRelicSound(TEXT("R31")); // 유물 효과음(2026-11-30)
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target));
 	AddFx(Seconds, [E](FPB& B, double K, double)
@@ -3054,6 +3134,7 @@ void UARRelicVfxSubsystem::GroundChains(AActor* Target, float Seconds)
 
 void UARRelicVfxSubsystem::CrackLens(AActor* Target)
 {
+	PlayRelicSound(TEXT("R34")); // 유물 효과음(2026-11-30)
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)); const double X = E.X + 8, Y0 = E.Y - 18;
 	AddFx(.35, [X, Y0](FPB& B, double K, double)
@@ -3070,6 +3151,7 @@ void UARRelicVfxSubsystem::CrackLens(AActor* Target)
 
 void UARRelicVfxSubsystem::ClockBell()
 {
+	PlayRelicSound(TEXT("R16")); // 유물 효과음(2026-11-30)
 	// vfx_v11 N110.hit: 종 = 화면 위 가운데(W / 2), y -30 → 34(0.3초 이징), 2초 뒤 흔들리며 금빛 바람 줄기 호 3겹
 	ClockPendingUntil = Now() + 2;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -3101,6 +3183,7 @@ void UARRelicVfxSubsystem::ClockBell()
 
 void UARRelicVfxSubsystem::ClockBurst(AActor* Target)
 {
+	PlayRelicSound(TEXT("R36")); // 유물 효과음(2026-11-30)
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)); const double X = E.X, Y = E.Y + 12;
 	for (int32 Q = 0; Q < 6; ++Q)
@@ -3119,6 +3202,7 @@ void UARRelicVfxSubsystem::ClockBurst(AActor* Target)
 
 bool UARRelicVfxSubsystem::FireWaterDrop(float OffsetX, float OffsetY, float Multiplier, FName RelicId)
 {
+	PlayRelicSound(TEXT("R26")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!Hb) return false;
 	const FVector2D P = PlayerDemo(), S(P.X + OffsetX, P.Y + OffsetY);
@@ -3142,6 +3226,7 @@ bool UARRelicVfxSubsystem::FireWaterDrop(float OffsetX, float OffsetY, float Mul
 
 void UARRelicVfxSubsystem::KettleSteam(FVector Location)
 {
+	PlayRelicSound(TEXT("R26")); // 유물 효과음(2026-11-30)
 	FxRise(Location, 0, -6, 14, TEXT("#e8e8f0"), .6f, 14);
 	FxRing(Location, 0, -4, 4, 34, TEXT("#c8ccd8"), .35f, 16, .7f);
 }
@@ -3192,6 +3277,7 @@ void UARRelicVfxSubsystem::RemoveHudCounter(UObject* ItemInstance)
 
 void UARRelicVfxSubsystem::LaunchOrbToHudIcon(FVector From, float FromOffsetY, UObject* ItemInstance, const FString& Color, float Size, float Duration, float Height)
 {
+	PlayRelicSound(TEXT("R18")); // 유물 효과음(2026-11-30)
 	const FGuid Id = RelicCounterId(ItemInstance);
 	FARRelicFlyer Fl; Fl.Start = Demo(From) + FVector2D(0, FromOffsetY); Fl.Dur = Duration; Fl.H = Height;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -3212,6 +3298,7 @@ void UARRelicVfxSubsystem::LaunchOrbToHudIcon(FVector From, float FromOffsetY, U
 
 void UARRelicVfxSubsystem::BloodBladeVolley(const TArray<AActor*>& Targets, int32 N)
 {
+	PlayRelicSound(TEXT("R20")); // 유물 효과음(2026-11-30)
 	const FVector2D P = PlayerDemo(); const double T0 = Now();
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	for (int32 K = 0; K < N; ++K)
@@ -3238,6 +3325,7 @@ void UARRelicVfxSubsystem::BloodBladeVolley(const TArray<AActor*>& Targets, int3
 
 void UARRelicVfxSubsystem::FireCrescent(float Multiplier, FName RelicId)
 {
+	PlayRelicSound(TEXT("R20")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!Hb) return;
 	const FVector F = Hb->GetPlayerFacing(); const double A = FMath::Atan2(-F.X, F.Y); const FVector2D P = PlayerDemo();
@@ -3258,12 +3346,14 @@ void UARRelicVfxSubsystem::FireCrescent(float Multiplier, FName RelicId)
 
 void UARRelicVfxSubsystem::GroundCrack(FVector Location, float Seconds)
 {
+	PlayRelicSound(TEXT("R34")); // 유물 효과음(2026-11-30)
 	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::GroundCrack; Z.P = Demo(Location) + FVector2D(0, 10); Z.D = Seconds; Z.R = 0; Z.Every = 1e9;
 	Zones.Add(MoveTemp(Z));
 }
 
 void UARRelicVfxSubsystem::InkToHud(FVector From, float FromOffsetY, FARRelicFxLocationDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R35")); // 유물 효과음(2026-11-30)
 	// relics_v7 N044: to (12 + 160 + 40, H - 30) = 체력 바 왼쪽(x + 8 = 20)에서 +192, 바 위(H - 42)에서 +12
 	FARRelicFlyer Fl; Fl.Start = Demo(From) + FVector2D(0, FromOffsetY); Fl.Dur = .4; Fl.H = 16;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -3291,6 +3381,7 @@ void UARRelicVfxSubsystem::SetHudFlowLine(int32 Index, float Fraction)
 
 void UARRelicVfxSubsystem::FlowBar(EARRelicHudBar From, EARRelicHudBar To, FARRelicFxLocationDelegate OnArrive)
 {
+	PlayRelicSound(TEXT("R35")); // 유물 효과음(2026-11-30)
 	FVector2D A;
 	if (!HudBarDemo(From, A)) return;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -3321,6 +3412,7 @@ void UARRelicVfxSubsystem::SpriteRise(FVector Location, float OffsetX, float Off
 
 void UARRelicVfxSubsystem::SiegeBell(AActor* Target)
 {
+	PlayRelicSound(TEXT("R16")); // 유물 효과음(2026-11-30)
 	if (!Target) return;
 	const FVector2D E = Demo(GetVisualCenter(Target)); const double X = E.X, Y = E.Y;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -3334,6 +3426,7 @@ void UARRelicVfxSubsystem::SiegeBell(AActor* Target)
 
 void UARRelicVfxSubsystem::HammerDrop(FVector Location, FARRelicFxLocationDelegate OnImpact)
 {
+	PlayRelicSound(TEXT("R33")); // 유물 효과음(2026-11-30)
 	const FVector2D P = Demo(Location); const double X = P.X, Y = P.Y;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	AddFx(.22, [Self, X, Y](FPB& B, double K, double)
@@ -3367,6 +3460,7 @@ TArray<AActor*> UARRelicVfxSubsystem::EnemyProjectiles() const
 
 void UARRelicVfxSubsystem::DeployWall(AActor* AimAt, float Seconds)
 {
+	PlayRelicSound(TEXT("RU06")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get();
 	const FVector2D P = PlayerDemo(); double A;
 	if (AimAt) { const FVector2D E = Demo(GetVisualCenter(AimAt)); A = FMath::Atan2(E.Y - P.Y, E.X - P.X); }
@@ -3382,6 +3476,7 @@ static const FColor& ShWood(int32 I) { static const FColor C[3] = { H(TEXT("#4a2
 
 void UARRelicVfxSubsystem::SetN123Active(bool bOn)
 {
+	if (bOn) PlayRelicSound(TEXT("RU04")); // 유물 효과음(2026-11-30)
 	bN123 = bOn;
 	if (bOn) { WnRot = 0; WnCharge = 0; WnGiant = 0; WnAsmAt = -9; WnBurstAt = -9; for (FFrag& F : Frags) { F = FFrag(); F.Spin = Rnd(0, 6); } }
 }
@@ -3597,6 +3692,7 @@ void UARRelicVfxSubsystem::DrawN123(FARRelicPixelBuffer& B, bool bOver) const
 // ---------------------------------------------------------------- 롱고미니아드
 void UARRelicVfxSubsystem::ThrowLance(FVector To)
 {
+	PlayRelicSound(TEXT("RU05")); // 유물 효과음(2026-11-30)
 	const FVector2D P = PlayerDemo(), Td = Demo(To); TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	FARRelicFlyer Fl; Fl.Start = FVector2D(P.X, P.Y - 10); Fl.LastTo = FVector2D(Td.X, Td.Y - 4); Fl.Dur = .22; Fl.H = 6;
 	const double Rot = FMath::Atan2(Td.Y - Fl.Start.Y, Td.X - Fl.Start.X);
@@ -3620,6 +3716,7 @@ bool UARRelicVfxSubsystem::GetLance(FVector& Location) const
 
 void UARRelicVfxSubsystem::RecallLance(FARRelicFxTargetDelegate OnHit)
 {
+	PlayRelicSound(TEXT("RU05")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!bLance || !Hb) return;
 	bLance = false;
@@ -3653,7 +3750,7 @@ void UARRelicVfxSubsystem::UpdateStealthLook(float Dt)
 			Mid->SetScalarParameterValue(TEXT("TintAmount"), 0.f); Mid->SetScalarParameterValue(TEXT("TintAlpha"), FMath::Pow(.35f, 1.5f)); Mid->SetScalarParameterValue(TEXT("MaskX"), 1.0e7f);
 			O->SetMaterial(0, Mid); O->SetTranslucentSortPriority(Body->TranslucencySortPriority);
 			Body->SetHiddenInGame(true, false);
-			StealthBody = Body; StealthCopy = O; bStealthLook = true;
+			StealthBody = Body; StealthCopy = O; bStealthLook = true; PlayRelicSound(TEXT("RU09")); // 유물 효과음(2026-11-30)
 		}
 	}
 	if (bStealthLook)
@@ -3700,6 +3797,7 @@ void UARRelicVfxSubsystem::CopyAttack(const FVector2D& At, double FaceAng, const
 
 void UARRelicVfxSubsystem::StartMirror()
 {
+	PlayRelicSound(TEXT("RU07")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get(); APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Hb || !Pl) return;
 	const FVector2D P = PlayerDemo();
@@ -3723,6 +3821,7 @@ void UARRelicVfxSubsystem::StartMirror()
 
 void UARRelicVfxSubsystem::AddShade()
 {
+	PlayRelicSound(TEXT("RU08")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get(); APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Hb || !Pl) return;
 	FDouble S; S.P = Demo(Hb->GetRollStartLocation()); S.T = 1.5; { const FVector F = Hb->GetPlayerFacing(); S.Face = FMath::Atan2(-F.X, F.Y); }
@@ -3752,6 +3851,7 @@ void UARRelicVfxSubsystem::DoublesAttack(bool bMirror)
 
 bool UARRelicVfxSubsystem::ShadowDagger(AActor* Target)
 {
+	PlayRelicSound(TEXT("RU08")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!Hb || !Target || ShadowUntil <= Now()) return false;
 	ShadowUntil = -100;
@@ -3800,6 +3900,7 @@ void UARRelicVfxSubsystem::N125ModifyHurt(FARCombatDamageResult& Result)
 
 void UARRelicVfxSubsystem::N125OnKill(AActor* Dead)
 {
+	PlayRelicSound(TEXT("RU01")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!bN125 || !Hb || !Dead) return;
 	const double S = PendingSum();
@@ -3871,6 +3972,7 @@ FVector2D UARRelicVfxSubsystem::SwordPos() const
 
 void UARRelicVfxSubsystem::N129OnKill(AActor* Dead)
 {
+	PlayRelicSound(TEXT("RU03")); // 유물 효과음(2026-11-30)
 	if (!bN129 || !Dead || Knots + ShardsFlying >= 10) return;
 	++ShardsFlying;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
@@ -3956,6 +4058,7 @@ void UARRelicVfxSubsystem::N131OnAttack()
 
 void UARRelicVfxSubsystem::N131OnHit(AActor* Target, int32 Depth, float Amount)
 {
+	PlayRelicSound(TEXT("RU02")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!bN131 || !Hb || !Target) return;
 	if (const TPair<double, double>* In = SpearIn.Find(Target); In && In->Key > Now() && Amount > 0) Hb->Lifesteal(Target, Amount * .1f, TEXT("N131"));
@@ -4016,6 +4119,7 @@ void UARRelicVfxSubsystem::N131OnHit(AActor* Target, int32 Depth, float Amount)
 
 void UARRelicVfxSubsystem::N131Throw()
 {
+	PlayRelicSound(TEXT("RU02")); // 유물 효과음(2026-11-30)
 	// builds.js N131.q: 가장 가까운 적 쪽 220px로 창을 모두 던져 길 위 적 위력의 (100 + 30 × 창)%, 꽂힘 5초, 갈라진 땅 4초(그 위 적 받는 피해 +30%)
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!bN131 || !Hb) return;

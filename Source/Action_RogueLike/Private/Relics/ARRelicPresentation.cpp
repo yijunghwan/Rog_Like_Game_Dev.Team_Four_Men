@@ -1,4 +1,5 @@
 #include "Relics/ARRelicPresentation.h"
+#include "Relics/ARRelicVfx.h"
 
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
@@ -658,6 +659,7 @@ void UARRelicPresentationSubsystem::PlayAcquire(const UARItemDefinition* Definit
 
 void UARRelicPresentationSubsystem::PlayStage(FName SetId, int32 Stage)
 {
+	if (UWorld* W = GetWorld()) if (UARRelicVfxSubsystem* Vx = W->GetSubsystem<UARRelicVfxSubsystem>()) Vx->PlayRelicSound(TEXT("RS01")); // 유물 효과음(2026-11-30)
 	AARPlayerCharacter* Current = Player.Get();
 	const UARRelicPresentationSettings* Settings = UARRelicPresentationLibrary::GetSettings();
 	const FARRelicSetInfo* Set = Settings ? Settings->FindSet(SetId) : nullptr;
