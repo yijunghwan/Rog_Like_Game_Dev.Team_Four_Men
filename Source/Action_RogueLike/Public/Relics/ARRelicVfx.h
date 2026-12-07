@@ -9,6 +9,8 @@
 
 class UARRelicCombatHub;
 class UARRelicPixelSpriteSet;
+class UARRelicSoundTable;
+class UAudioComponent;
 
 /**
  * 유물 재설계 v6 구현 3단계: 연출 조립 노드.
@@ -139,6 +141,11 @@ public:
 	/** 플레이어 위 물건 표시(시연 overPlayer). 이름: N076 = 솜 심지(0 꺼짐, 1 불 켜짐). 음수면 숨김 */
 	UFUNCTION(BlueprintCallable, Category="유물|연출", meta=(DisplayName="플레이어 표시 물건"))
 	void SetPlayerMarker(FName Marker, int32 State);
+
+	// ---------------------------------------------------------------- 효과음(2026-11-30)
+	/** 유물 소리 표(DA_RelicSounds)의 ID 소리를 재생한다. ID별 최소 간격·동시 재생 상한을 지킨다 */
+	UFUNCTION(BlueprintCallable, Category="유물|연출|효과음", meta=(DisplayName="유물 효과음 재생"))
+	void PlayRelicSound(FName Id);
 
 	// ---------------------------------------------------------------- 불
 	/** 점화 불꽃 퍼짐(v9 fireBurst): 번쩍임 → 불꽃 혀 7개가 둥글게 퍼짐 → 불티 */
@@ -606,6 +613,9 @@ private:
 	int32 EnemyId(const AActor* A) const { return A ? (int32)(A->GetUniqueID() % 997) : 0; }
 
 	UPROPERTY(Transient) TObjectPtr<UARRelicPixelSpriteSet> SpriteSet;
+	UPROPERTY(Transient) TObjectPtr<UARRelicSoundTable> SoundTable;
+	TMap<FName, double> SoundLastPlayed;
+	TArray<TWeakObjectPtr<UAudioComponent>> ActiveSounds;
 	TWeakObjectPtr<UARRelicCombatHub> Hub;
 	bool bPaintHooked = false;
 	TArray<FARRelicParticle> Particles;
