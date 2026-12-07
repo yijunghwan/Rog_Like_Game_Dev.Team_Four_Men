@@ -190,6 +190,7 @@ Action_RogueLike/
 
 ## 8. 공격 판정·피해·회복
 
+- **플레이어 위치(0.10.0.1)**: 플레이어 액터 위치는 발 쪽 판정 중심이다. 연출 위치·발사 원점·플레이어 주변 범위는 `Get Actor Location` 대신 **몸 중심 위치**(`UARBodyCenterBlueprintLibrary`, 위쪽 벽에서 시작하는 투사체·추적은 **몸 중심 위치(벽 안쪽 보정)**)를 쓴다. 플레이어 자신을 옮기거나 바닥에 놓는 위치는 액터 위치를 쓴다. 적은 플레이어의 실제 판정 위치(액터 위치)를 노린다.
 - 공격 범위·Overlap·Trace·투사체 이동과 외형은 Blueprint 콘텐츠가 만든다. 피해 해결은 **Apply Combat Damage / Apply Damage Over Time** 공통 경로를 사용한다.
 - Attacker·Target·피해 이름·속성·단타/DOT·계수 등 핀의 의미와 계산 순서는 피해 가이드를 따른다. 일반 엔진 Apply Damage로 프로젝트 공식을 우회하지 않는다.
 - 피해 요청의 `Guaranteed Critical`은 기본 false다. Can Crit=true일 때 요청별 확정 치명타를 적용하고 공격자 스탯은 변경하지 않는다. Can Crit=false가 우선이며 회피·무적·피해 이름 제한을 우회하지 않는다. DOT는 성공한 각 틱에 적용하고 갱신 정의 비교에도 포함된다.
