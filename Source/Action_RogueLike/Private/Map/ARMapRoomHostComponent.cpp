@@ -8,6 +8,7 @@
 #include "Map/ARMapTemplateTiles.h"
 #include "Map/MapFacilityPresentation.h"
 #include "Map/ARMapEncounterComponent.h"
+#include "Map/ARMapRoomArt.h"
 #include "Foundation/Characters/ARBaseEnemy.h"
 #include "Components/SceneComponent.h"
 #include "Components/ChildActorComponent.h"
@@ -37,6 +38,14 @@ bool UARMapRoomHostComponent::Prepare(UARMapRuntimeComponent* Runtime,UARMapRoom
 	ARMapLegacy::FCall Generate(GetOwner(),TEXT("GenerateRoomTiles"));
 	if (!Generate.Value(TEXT("Room Coord"),Context.RoomKey.Coord) || !Generate.Byte(TEXT("Room Type"),uint8(Definition->RoomKind)) || !Generate.Invoke()) return Fail(TEXT("기존 타일 생성 함수의 계약이 다릅니다."));
 	if (!UARMapTemplateTiles::ApplyRoomTiles(GetOwner(),Definition,Failure)) return false;
+	if (!Definition->RoomArt.IsNull())
+	{
+		UARMapRoomArt* ArtData = Definition->RoomArt.LoadSynchronous();
+		if (!ArtData) return Fail(TEXT("방 그림 자료를 불러올 수 없습니다."));
+		Art = NewObject<UARMapRoomArtComponent>(GetOwner(),MakeUniqueObjectName(GetOwner(),UARMapRoomArtComponent::StaticClass(),TEXT("MapRoomArt")));
+		GetOwner()->AddInstanceComponent(Art); Art->RegisterComponent();
+		if (!Art->Setup(ArtData,Failure)) return false;
+	}
 	SetRoomActive(false); SetDoors(Mask);
 	ARMapLegacy::Bool(GetOwner(),TEXT("EncounterActive"),false);
 	ARMapLegacy::Bool(GetOwner(),TEXT("EnemySpawnInProgress"),false);
@@ -197,12 +206,14 @@ void UARMapRoomHostComponent::SetRoomActive(bool bActive)
 	};
 	EachActor(GetOwner(),Apply); EachActor(Layout,Apply);
 	for (const auto& E : Owned) EachActor(E.Actor.Get(),Apply);
+	if (Art) Art->SetRoomActive(bActive);
 }
 void UARMapRoomHostComponent::ActivateTerrainOnly()
 {
 	GetOwner()->SetActorHiddenInGame(false);
 	GetOwner()->SetActorEnableCollision(true);
 	GetOwner()->SetActorTickEnabled(false);
+	if (Art) Art->SetRoomActive(true);
 }
 
 void UARMapRoomHostComponent::CombatCleanup()
@@ -228,6 +239,7 @@ void UARMapRoomHostComponent::Cleanup(FName Reason)
 		Actor->Destroy();
 	}
 	Owned.Empty(); if (IsValid(Layout)) Layout->Destroy(); Layout = nullptr;
+	if (Art) Art->DestroyBodies();
 }
 bool UARMapRoomHostComponent::EntryLocation(uint8 Direction,FVector& Location) const
 {
