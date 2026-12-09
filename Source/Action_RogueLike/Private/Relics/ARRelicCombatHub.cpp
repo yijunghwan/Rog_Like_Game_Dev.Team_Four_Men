@@ -336,6 +336,7 @@ void UARRelicCombatHub::HandleDamageBlocked(AActor* Subject, const FARCombatDama
 
 void UARRelicCombatHub::HandleShieldBroken(AActor* Target, float PreviousShield, EARResourceChangeReason Reason)
 {
+	if (UWorld* W = GetWorld()) if (UARRelicVfxSubsystem* Vx = W->GetSubsystem<UARRelicVfxSubsystem>()) Vx->PlayRelicSound(TEXT("R14")); // 유물 효과음(2026-11-30)
 	OnPlayerShieldBroken.Broadcast(PreviousShield);
 }
 
@@ -1157,6 +1158,7 @@ float UARRelicCombatHub::GetPlayerShieldPercent() const
 
 void UARRelicCombatHub::GainShieldPercent(float Percent, FName RelicId)
 {
+	if (UWorld* W = GetWorld()) if (UARRelicVfxSubsystem* Vx = W->GetSubsystem<UARRelicVfxSubsystem>()) Vx->PlayRelicSound(TEXT("R12")); // 유물 효과음(2026-11-30)
 	AARPlayerCharacter* P = GetPlayer();
 	const UARHealthComponent* H = P ? P->FindComponentByClass<UARHealthComponent>() : nullptr;
 	if (!H) return;
