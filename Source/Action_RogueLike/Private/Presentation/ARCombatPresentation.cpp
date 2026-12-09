@@ -432,7 +432,24 @@ void UARCombatPresentationLibrary::ShowAttackHit(AActor* Owner,const FARCombatDa
         {
             Owner->Tags.AddUnique(ImpactOnce);
             if (auto* SlowMotion=Owner->GetWorld()->GetSubsystem<UARImpactSlowMotionSubsystem>())
-                SlowMotion->QueueImpact(Profile->TorchFullImpactSeconds,Profile->TorchFullImpactRate,ARPresentation::Actor(Owner,TEXT("Player")));
+            {
+                // ManaFactor = held seconds / 3 (BP CommitTorchFullAttack). 1.5 s charged -> 3 s full scales the stop.
+                const float Held=float(ARPresentation::Number(Owner,TEXT("ManaFactor")))*3.f;
+                const float Charge=FMath::Clamp((Held-1.5f)/1.5f,0.f,1.f);
+                const bool bFull=Held>=2.99f;
+                SlowMotion->QueueImpact(FMath::Lerp(Profile->TorchChargedImpactSeconds,Profile->TorchFullImpactSeconds,Charge),Profile->TorchFullImpactRate,
+                    ARPresentation::Actor(Owner,TEXT("Player")),bFull?Profile->TorchFullShakeSeconds:0,bFull?Profile->TorchFullShakeCentimeters:0);
+            }
+        }
+    }
+    if (IsValid(Owner) && PatternKind>=11 && PatternKind<=14 && Result.Outcome==EARDamageOutcome::Applied && Result.FinalDamage>0 && Profile->bSkillOneImpactSlowMotion)
+    {
+        static const FName SkillOneOnce(TEXT("AR.Presentation.SkillOneImpact"));
+        if (!Owner->ActorHasTag(SkillOneOnce))
+        {
+            Owner->Tags.AddUnique(SkillOneOnce);
+            if (auto* SlowMotion=Owner->GetWorld()->GetSubsystem<UARImpactSlowMotionSubsystem>())
+                SlowMotion->QueueImpact(Profile->SkillOneImpactSeconds,Profile->SkillOneImpactRate,ARPresentation::Actor(Owner,TEXT("Player")));
         }
     }
     if (PatternKind==14 && Result.HitContext.Attribute!=EARDamageAttribute::Physical)
