@@ -261,6 +261,12 @@ float AARPlayerCharacter::GetRollCooldownRemaining() const
 	return GetWorld() ? FMath::Max(0.0, RollCooldownEndsAt - UARTimeSubsystem::Now(this, EARTimeGroup::Player)) : 0.0f;
 }
 
+float AARPlayerCharacter::GetRollCooldownSeconds() const
+{
+	const float Milliseconds = GetStatsComponent()->GetFinalStat(EARStatType::RollCooldown);
+	return FMath::IsFinite(Milliseconds) ? FMath::Max(0.0f, Milliseconds) / 1000.0f : 0.0f;
+}
+
 float AARPlayerCharacter::GetCalculatedRollDuration() const
 {
 	const float Distance = GetStatsComponent()->GetFinalStat(EARStatType::RollDistance);
@@ -557,7 +563,7 @@ void AARPlayerCharacter::ClearRollMovement()
 {
 	if (RollRootMotionId != 0)
 	{
-		RollCooldownEndsAt = GetWorld() ? UARTimeSubsystem::Now(this, EARTimeGroup::Player) + FMath::Max(0.0f, RollCooldown) : -1.0;
+		RollCooldownEndsAt = GetWorld() ? UARTimeSubsystem::Now(this, EARTimeGroup::Player) + GetRollCooldownSeconds() : -1.0;
 		GetCharacterMovement()->RemoveRootMotionSourceByID(RollRootMotionId);
 		RollRootMotionId = 0;
 	}

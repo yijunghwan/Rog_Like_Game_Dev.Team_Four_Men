@@ -77,6 +77,8 @@ public:
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetRollCooldownRemaining() const;
 	/** Preview of the next accepted roll. Invalid/nonpositive speed or distance returns zero. */
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetCalculatedRollDuration() const;
+	/** Final RollCooldown stat (ms) in Player seconds; counted from the moment a roll ends or is cancelled. */
+	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetRollCooldownSeconds() const;
 	/** Uses the actual root-motion clock, not a second Blueprint timer. Zero when inactive. */
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetActiveRollProgress() const;
 	UFUNCTION(BlueprintPure, Category="AR|Roll") bool IsRolling() const;
@@ -152,8 +154,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="AR|Input") TObjectPtr<UInputAction> InventoryAction;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="AR|Input") TObjectPtr<UInputAction> UIBackAction;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Roll", meta=(ClampMin="0.01")) float RollDuration = 0.20f;
-	/** Time after a roll ends before another roll can start. Zero disables cooldown. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Roll", meta=(ClampMin="0.0")) float RollCooldown = 0.50f;
 	/** Direct, non-Void damage grants this much normal invulnerability. Zero disables it. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Damage", meta=(ClampMin="0.0")) float PostHitInvulnerabilityDuration = 0.0f;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARStaminaComponent> StaminaComponent;

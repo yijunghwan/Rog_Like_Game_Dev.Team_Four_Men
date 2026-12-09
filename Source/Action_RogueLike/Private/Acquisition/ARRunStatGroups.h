@@ -12,7 +12,7 @@ inline const TArray<FGroup>& Details() { static const TArray<FGroup> Value={
 {TEXT("공격"),{EARStatType::AttackPower,EARStatType::SpellPower,EARStatType::AttackSpeed,EARStatType::Range,EARStatType::StaggerPower,EARStatType::CriticalChance,EARStatType::CriticalDamage,EARStatType::DefensePenetration}},
 {TEXT("증폭"),{EARStatType::OverallDamageAmplification,EARStatType::DirectDamageAmplification,EARStatType::DamageOverTimeAmplification,EARStatType::PhysicalDamageAmplification,EARStatType::FireDamageAmplification,EARStatType::MagicDamageAmplification}},
 {TEXT("방어"),{EARStatType::PhysicalDefense,EARStatType::FireDefense,EARStatType::MagicDefense,EARStatType::OverallDamageReduction,EARStatType::DirectDamageReduction,EARStatType::DamageOverTimeReduction,EARStatType::PhysicalDamageReduction,EARStatType::FireDamageReduction,EARStatType::MagicDamageReduction}},
-{TEXT("이동·회피·저항"),{EARStatType::MoveSpeed,EARStatType::RollDistance,EARStatType::RollSpeed,EARStatType::Evasion,EARStatType::Tenacity,EARStatType::StaggerResistance,EARStatType::RollEvasionDuration}},
+{TEXT("이동·회피·저항"),{EARStatType::MoveSpeed,EARStatType::RollDistance,EARStatType::RollSpeed,EARStatType::RollCooldown,EARStatType::Evasion,EARStatType::Tenacity,EARStatType::StaggerResistance,EARStatType::RollEvasionDuration}},
 {TEXT("저주"),{EARStatType::OverallDamageTakenIncrease,EARStatType::DirectDamageTakenIncrease,EARStatType::DamageOverTimeTakenIncrease,EARStatType::PhysicalDamageTakenIncrease,EARStatType::FireDamageTakenIncrease,EARStatType::MagicDamageTakenIncrease}},
 {TEXT("기타"),{EARStatType::Luck,EARStatType::MaxConsumableSlots,EARStatType::MaxPassiveRelicCount,EARStatType::Money}},
 }; return Value; }

@@ -23,6 +23,7 @@ FString Unit(EARStatType T)
  if(ARRunStatGroups::IsPercentage(T))return TEXT("%p");
  if(T==EARStatType::MoveSpeed||T==EARStatType::RollSpeed)return TEXT(" cm/s");
  if(T==EARStatType::RollDistance)return TEXT(" cm");
+ if(T==EARStatType::RollCooldown)return TEXT(" ms");
  if(T==EARStatType::StaminaRecoveryDelay||T==EARStatType::RollEvasionDuration||T==EARStatType::GroggyRecoveryDelay)return TEXT("초");
  return {};
 }

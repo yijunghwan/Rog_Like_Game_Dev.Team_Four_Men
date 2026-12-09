@@ -104,6 +104,8 @@ enum class EARStatType : uint8
 	RollDistance,
 	/** Appended persisted ID; declaration order groups roll authoring options. cm / Player second. */
 	RollSpeed = 53,
+	/** Appended persisted ID. Milliseconds after a roll ends (1000 = 1 Player second). */
+	RollCooldown = 55 UMETA(DisplayName="구르기 쿨타임"),
 	RollEvasionDuration = 41,
 	MaxMana,
 	ManaRecoveryPerSecond,
@@ -113,7 +115,7 @@ enum class EARStatType : uint8
 	Money = 47,
 	/** Append new persisted IDs; existing Blueprint/DA enum values must stay unchanged. */
 	MaxPassiveRelicCount = 54 UMETA(DisplayName="최대 패시브 유물 수"),
-	Count = 55 UMETA(Hidden)
+	Count = 56 UMETA(Hidden)
 };
 
 UENUM(BlueprintType)

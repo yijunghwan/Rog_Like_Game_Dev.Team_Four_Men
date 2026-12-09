@@ -34,6 +34,7 @@ FString StatDisplayValue(AARPlayerCharacter* P,EARStatType Type,float FinalValue
    if(ARRunStatGroups::IsPercentage(Type))Value+=TEXT("%");
    if(Type==EARStatType::MoveSpeed||Type==EARStatType::RollSpeed)Value+=TEXT(" cm/s");
    if(Type==EARStatType::RollDistance)Value+=TEXT(" cm");
+   if(Type==EARStatType::RollCooldown)Value+=TEXT(" ms");
    if(Type==EARStatType::StaminaRecoveryDelay||Type==EARStatType::RollEvasionDuration||Type==EARStatType::GroggyRecoveryDelay)Value+=TEXT("s");
    if(Type==EARStatType::MaxPassiveRelicCount)Value=FString::FromInt(P->GetMaxPassiveRelicCount());
  return Value;

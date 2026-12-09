@@ -3571,7 +3571,7 @@ bool FARPlayerDashDirectionsTest::RunTest(const FString& Parameters)
 	AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
 	if (!TestNotNull(TEXT("Player spawned"), Player)) return false;
 	Player->DispatchBeginPlay();
-	Player->RollCooldown = 0.0f;
+	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 0.0f);
 	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollStaminaCost, 0.0f);
 	Player->SetAimDirection(-FVector::ForwardVector);
 	for (const FVector2D Input : {FVector2D(0, 1), FVector2D(1, 1), FVector2D(1, 0), FVector2D(1, -1),
@@ -3647,7 +3647,7 @@ bool FARPlayerDashMovementTest::RunTest(const FString& Parameters)
 	AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
 	if (!TestNotNull(TEXT("Player spawned"), Player)) return false;
 	Player->DispatchBeginPlay();
-	Player->RollCooldown = 0.0f;
+	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 0.0f);
 	UCharacterMovementComponent* Movement = Player->GetCharacterMovement();
 	Movement->bRunPhysicsWithNoController = true;
 	Movement->SetMovementMode(MOVE_Flying);
@@ -3730,7 +3730,7 @@ bool FARPlayerDashCooldownTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Dash works again after cooldown"), Player->TryStartRoll());
 	Player->FinishRoll(true);
 	TestTrue(TEXT("Cancelled dash also starts cooldown"), Player->GetRollCooldownRemaining() > 0.0f);
-	Player->RollCooldown = 0.0f;
+	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 0.0f);
 	ARFoundationTests::AdvanceWorld(TestWorld.World, 0.51f);
 	TestTrue(TEXT("Zero cooldown allows another dash"), Player->TryStartRoll(true));
 	Player->FinishRoll(false);
