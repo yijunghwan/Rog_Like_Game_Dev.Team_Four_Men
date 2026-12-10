@@ -178,6 +178,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category="AR|Stats")
 	FARStatBreakdown GetStatBreakdown(EARStatType StatType) const;
+	/** Base + Flat of StatType, before percent/multiplier modifiers, ignoring every modifier whose SourceId starts with "Conversion."
+	 * Stat conversions (e.g. AP -> SP) read this so two conversions never feed each other. */
+	float GetConversionInputValue(EARStatType StatType) const;
 
 	UFUNCTION(BlueprintPure, Category="AR|Stats")
 	TArray<FARFinalStatView> GetAllFinalStatViews() const;

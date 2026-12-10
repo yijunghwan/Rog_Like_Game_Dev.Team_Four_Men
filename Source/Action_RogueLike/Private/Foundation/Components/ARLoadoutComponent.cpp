@@ -729,6 +729,26 @@ bool UARLoadoutComponent::SetItemSkillCooldown(const UARLoadoutItemInstance* Ins
 	return true;
 }
 
+bool UARLoadoutComponent::ModifyItemSkillCooldown(const UARLoadoutItemInstance* Instance, FName SkillId, float DeltaSeconds, float& NewRemaining)
+{
+	NewRemaining = 0.0f;
+	if (bEndingPlay || !IsValid(Instance) || !Instance->IsRegistered() || !IsValid(PlayerOwner)
+		|| PlayerOwner->IsActorBeingDestroyed() || Instance->GetItemOwner() != PlayerOwner || SkillId.IsNone()
+		|| !FMath::IsFinite(DeltaSeconds)) return false;
+	FARRegisteredSkillRecord* Skill = RegisteredSkills.FindByPredicate([Instance, SkillId](const FARRegisteredSkillRecord& Candidate)
+	{
+		return Candidate.Instance == Instance && Candidate.Definition.SkillId == SkillId;
+	});
+	if (!Skill) return false;
+	const double Now = GetNow(Skill->Definition.CooldownTimeGroup);
+	if (Skill->CooldownEndsAt <= Now) return true;
+	Skill->CooldownEndsAt = FMath::Max(Now, Skill->CooldownEndsAt + DeltaSeconds);
+	NewRemaining = static_cast<float>(Skill->CooldownEndsAt - Now);
+	RememberAndShareCooldown(*Skill);
+	OnRegisteredSkillsChanged.Broadcast();
+	return true;
+}
+
 bool UARLoadoutComponent::HasAcquiredItemDefinition(const UARItemDefinition* Definition) const
 {
 	return !bEndingPlay && IsValid(Definition) && AcquiredDefinitions.Contains(FSoftObjectPath(Definition));

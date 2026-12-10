@@ -391,6 +391,18 @@ FARStatBreakdown UARStatsComponent::GetStatBreakdown(EARStatType StatType) const
 	return Breakdown;
 }
 
+float UARStatsComponent::GetConversionInputValue(EARStatType StatType) const
+{
+	TArray<FARStatModifierHandle> Excluded;
+	for (const FARActiveStatModifier& Modifier : ActiveModifiers)
+	{
+		if (Modifier.Spec.Source.SourceId.ToString().StartsWith(TEXT("Conversion."))) Excluded.Add(Modifier.Handle);
+	}
+	FARStatBreakdown Breakdown;
+	CalculateGeneralStat(StatType, &Breakdown, Excluded);
+	return Breakdown.BaseValue + Breakdown.FlatTotal;
+}
+
 TArray<FARFinalStatView> UARStatsComponent::GetAllFinalStatViews() const
 {
 	TArray<FARFinalStatView> Result;

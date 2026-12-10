@@ -160,6 +160,7 @@ public:
 
 	/** Native backing for the item node. Instance identity and local SkillId must both match. */
 	bool SetItemSkillCooldown(const UARLoadoutItemInstance* Instance, FName SkillId, float CooldownSeconds);
+	bool ModifyItemSkillCooldown(const UARLoadoutItemInstance* Instance, FName SkillId, float DeltaSeconds, float& NewRemaining);
 
 	UFUNCTION(BlueprintPure, Category="AR|Loadout")
 	TArray<FARLoadoutItemSnapshot> GetLoadoutInventory() const;

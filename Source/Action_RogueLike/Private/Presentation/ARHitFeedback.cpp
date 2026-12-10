@@ -44,7 +44,7 @@ void UARHitVisualComponent::BeginPlay()
 }
 void UARHitVisualComponent::RoomEntered(const FARMapContext& Context,UARMapRoomDefinition* Room)
 {
-    ResetFlash();
+    ResetFlash();ResetPunch();
     if(auto* Player=Cast<UARPlayerHitFeedbackComponent>(this))if(auto* Overlay=Player->GetVignette())Overlay->ClearPulse();
 }
 UARHitFeedbackProfile* UARHitVisualComponent::Settings(){ return HitProfile.LoadSynchronous(); }
@@ -96,12 +96,46 @@ void UARHitVisualComponent::Flash()
     FlashMID->SetVectorParameterValue(TEXT("FlashColor"),FLinearColor::White);
     FlashMID->SetScalarParameterValue(TEXT("FlashAmount"),1);
 }
+void UARHitVisualComponent::PunchSprite(FVector Direction,float PushPixels,int32 StopFrames)
+{
+    USceneComponent* Target=SpriteTarget;
+    if(!Target)
+    {
+        if(auto* FB=GetOwner()->FindComponentByClass<UPaperFlipbookComponent>())Target=FB;
+        else Target=GetOwner()->FindComponentByClass<UPaperSpriteComponent>();
+    }
+    if(!IsValid(Target))return;
+    ResetPunch(); // 이전 밀림이 남아 있으면 제자리로 돌린 뒤 새로 시작
+    Direction.Z=0;
+    PunchTarget=Target;PunchBase=Target->GetRelativeLocation();PunchDirection=Direction.GetSafeNormal();
+    PunchPixels=FMath::Max(0.f,PushPixels);PunchStop=FMath::Max(0,StopFrames)/24.f;PunchStarted=RealNow();
+    // 정지 동안 흰 실루엣 유지: 점멸 시작 시각을 정지 끝으로 미룬다(그 전까지 FlashAmount 1)
+    if(FlashMID && PunchStop>0)FlashStarted=FMath::Max(FlashStarted,PunchStarted+PunchStop);
+}
+void UARHitVisualComponent::ResetPunch()
+{
+    if(PunchStarted>=0 && PunchTarget.IsValid())PunchTarget->SetRelativeLocation(PunchBase);
+    PunchTarget=nullptr;PunchStarted=-100;
+}
+void UARHitVisualComponent::AdvancePunch()
+{
+    if(PunchStarted<0)return;
+    if(!PunchTarget.IsValid()){PunchTarget=nullptr;PunchStarted=-100;return;}
+    const float Age=float(RealNow()-PunchStarted),After=Age-PunchStop;
+    if(After>=.24f){ResetPunch();return;}
+    const float Pixels=Age<PunchStop?0.f:(After<.08f?PunchPixels:(After<.16f?FMath::CeilToFloat(PunchPixels*.5f):-1.f));
+    const auto* Config=Settings();
+    FVector Offset=PunchDirection*Pixels*(Config?Config->CentimetersPerPixel:3.125f);
+    if(const USceneComponent* Parent=PunchTarget->GetAttachParent())Offset=Parent->GetComponentTransform().InverseTransformVector(Offset);
+    PunchTarget->SetRelativeLocation(PunchBase+Offset);
+}
 void UARHitVisualComponent::TickComponent(float DeltaTime,ELevelTick Type,FActorComponentTickFunction* Function)
 {
     Super::TickComponent(DeltaTime,Type,Function);AdvanceVisuals();
 }
 void UARHitVisualComponent::AdvanceVisuals()
 {
+    AdvancePunch();
     if(FlashMID)
     {
         const float T=float((RealNow()-FlashStarted)/FMath::Max(.02f,FlashSeconds));
@@ -113,7 +147,7 @@ void UARHitVisualComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     FTSTicker::RemoveTicker(VisualTicker);
     if(RoomRuntime.IsValid())RoomRuntime->OnRoomEntered.RemoveDynamic(this,&UARHitVisualComponent::RoomEntered);
-    ResetFlash();FeedbackActors.Empty();Super::EndPlay(Reason);
+    ResetFlash();ResetPunch();FeedbackActors.Empty();Super::EndPlay(Reason);
 }
 void UARHitVisualComponent::EmitArt(const FARCombatDamageResult& Result,bool bIncoming,UPaperSprite* Label,float Height,int32 Maximum)
 {

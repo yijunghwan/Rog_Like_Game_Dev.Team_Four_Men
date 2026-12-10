@@ -133,6 +133,15 @@ bool UARLoadoutItemInstance::SetItemSkillCooldown(FName SkillId, float CooldownS
 	return Loadout && Loadout->SetItemSkillCooldown(this, SkillId, CooldownSeconds);
 }
 
+bool UARLoadoutItemInstance::ModifyItemSkillCooldown(FName SkillId, float DeltaSeconds, float& NewRemaining)
+{
+	NewRemaining = 0.0f;
+	AARPlayerCharacter* Owner = ItemOwner.Get();
+	if (!bRegistered || bUnregistering || !IsValid(Owner) || Owner->IsActorBeingDestroyed()) return false;
+	UARLoadoutComponent* Loadout = Owner->GetLoadoutComponent();
+	return Loadout && Loadout->ModifyItemSkillCooldown(this, SkillId, DeltaSeconds, NewRemaining);
+}
+
 FARStatModifierHandle UARLoadoutItemInstance::ApplyItemStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess)
 {
 	bSuccess = false;

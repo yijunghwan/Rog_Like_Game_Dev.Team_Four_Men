@@ -105,6 +105,12 @@ FARStatBreakdown UARStatsBlueprintLibrary::GetStatBreakdown(AActor* Target, EARS
 	return FARStatBreakdown();
 }
 
+float UARStatsBlueprintLibrary::GetConversionInputStat(AActor* Target, EARStatType StatType)
+{
+	if (const UARStatsComponent* Stats = FindStats(Target)) return Stats->GetConversionInputValue(StatType);
+	return 0.0f;
+}
+
 TArray<FARFinalStatView> UARStatsBlueprintLibrary::GetAllFinalStatViews(AActor* Target)
 {
 	if (const UARStatsComponent* Stats = FindStats(Target)) return Stats->GetAllFinalStatViews();

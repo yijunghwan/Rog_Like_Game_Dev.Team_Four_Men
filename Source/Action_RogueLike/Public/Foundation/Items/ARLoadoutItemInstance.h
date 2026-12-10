@@ -62,6 +62,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category="AR|Item|Skill|Cooldown")
 	bool SetItemSkillCooldown(FName SkillId, float CooldownSeconds);
 
+	/** Adds DeltaSeconds to this item's running skill cooldown (negative shortens). Total is kept, so the HUD ratio stays smooth.
+	 * Ready skills stay ready. Returns false when the skill is not registered by this item. */
+	UFUNCTION(BlueprintCallable, Category="AR|Item|Skill|Cooldown")
+	bool ModifyItemSkillCooldown(FName SkillId, float DeltaSeconds, float& NewRemaining);
+
 	UFUNCTION(BlueprintCallable, Category="AR|Item")
 	FARStatModifierHandle ApplyItemStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess);
 

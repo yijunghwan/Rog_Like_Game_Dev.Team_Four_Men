@@ -51,11 +51,16 @@ public:
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="흰색 피격 점멸")) bool bFlashSprite=true;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="점멸 시간(실제 초)",ClampMin="0.02",ClampMax="0.3")) float FlashSeconds=.08f;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="피격 표시",meta=(DisplayName="점멸 대상(비워두면 주 스프라이트 자동 탐색)")) TObjectPtr<UMeshComponent> SpriteTarget;
+    /** 그림만 움직이는 타격감(판정·이동과 무관). StopFrames(24fps) 동안 흰 점멸을 유지한 채 멈췄다가,
+        Direction 쪽으로 PushPixels만큼 0.08초 밀림 → 절반 0.08초 → 반대로 1px 0.08초 → 제자리. 0.10.0.4 멀린 달무리 파동. */
+    UFUNCTION(BlueprintCallable,Category="피격 표시",meta=(DisplayName="피격 그림 밀림·정지")) void PunchSprite(FVector Direction,float PushPixels=2.f,int32 StopFrames=0);
 protected:
     virtual void AdvanceVisuals();
     UARHitFeedbackProfile* Settings();
     void Flash();
     void ResetFlash();
+    void AdvancePunch();
+    void ResetPunch();
     void EmitArt(const FARCombatDamageResult& Result,bool bIncoming,UPaperSprite* Label,float Height,int32 Maximum);
 private:
     UPROPERTY(Transient) TObjectPtr<UMeshComponent> FlashTarget;
@@ -65,6 +70,12 @@ private:
     UFUNCTION() void RoomEntered(const FARMapContext& Context,class UARMapRoomDefinition* Room);
     TWeakObjectPtr<class UARMapRuntimeComponent> RoomRuntime;
     double FlashStarted=-100;
+    TWeakObjectPtr<USceneComponent> PunchTarget;
+    FVector PunchBase=FVector::ZeroVector;
+    FVector PunchDirection=FVector::ZeroVector;
+    float PunchPixels=0;
+    float PunchStop=0;
+    double PunchStarted=-100;
     TArray<TWeakObjectPtr<AARCombatSpriteEffect>> FeedbackActors;
     int32 FeedbackSequence=0;
 };
