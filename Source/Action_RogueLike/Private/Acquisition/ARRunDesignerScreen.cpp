@@ -16,6 +16,8 @@
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Components/ScrollBox.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
@@ -106,13 +108,17 @@ void UARRunUIWidget::RefreshDesignerFacility()
    auto* Cell=DesignerPart(TEXT("shop.offer"),List);DesignerBind(Cell,TEXT("Action"),EARRunUIAction::FacilitySelect,O.Id,O.Revision);
    Keep(Key(TEXT("OfferButton_"),O.Id),Find(Cell,TEXT("Action")));Keep(Key(TEXT("OfferContent_"),O.Id),Find(Cell,TEXT("Content")));
    for(const TCHAR* N:{TEXT("Icon"),TEXT("Name"),TEXT("Price")})Keep(Key(*(FString(TEXT("Offer"))+N+TEXT("_")),O.Id),Find(Cell,N));
+   ArrangeShopOffer(Cast<UCanvasPanel>(Find(Cell,TEXT("Content"))),Cast<UTextBlock>(Find(Cell,TEXT("Name"))),Cast<UTextBlock>(Find(Cell,TEXT("Price"))),O.Id);
   }
   DesignerBind(DesignerPage,TEXT("Buy"),EARRunUIAction::FacilityBuy);DesignerBind(DesignerPage,TEXT("Reroll"),EARRunUIAction::FacilityReroll);
-  auto Owned=[&](const FARLoadoutItemSnapshot* I,UPanelWidget* Host){auto* V=DesignerPart(TEXT("owned.slot"),Host);if(!I||!I->Definition)return;Image(V,TEXT("Icon"),I->Definition->Icon.LoadSynchronous());DesignerBind(V,TEXT("Action"),EARRunUIAction::FacilityOwnedItem,I->InstanceId);UARRunTooltip::Attach(Find(V,TEXT("Action")),Style,Txt(I->Definition->DisplayName.ToString()+TEXT("\n")+I->Definition->ShortDescription.ToString()));};
+  auto Owned=[&](const FARLoadoutItemSnapshot* I,UPanelWidget* Host){auto* V=DesignerPart(TEXT("owned.slot"),Host);if(!I||!I->Definition)return;Image(V,TEXT("Icon"),I->Definition->Icon.LoadSynchronous());Keep(Key(TEXT("OwnedIcon_"),I->InstanceId),Find(V,TEXT("Icon")));DesignerBind(V,TEXT("Action"),EARRunUIAction::FacilityOwnedItem,I->InstanceId);UARRunTooltip::Attach(Find(V,TEXT("Action")),Style,Txt(I->Definition->DisplayName.ToString()+TEXT("\n")+I->Definition->ShortDescription.ToString()));};
   const auto* W=Items.FindByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::Weapon;});Owned(W,Cast<UPanelWidget>(Find(DesignerPage,TEXT("OwnedWeaponHost"))));ARRunDesigner::Text(DesignerPage,TEXT("OwnedWeaponName"),W&&W->Definition?W->Definition->DisplayName:Txt(TEXT("무기 없음")));
   int32 Active=0;for(const auto& I:Items)if(I.Kind==EARLoadoutItemKind::ActiveRelic&&Active<2)Owned(&I,Cast<UPanelWidget>(Find(DesignerPage,FName(*FString::Printf(TEXT("OwnedActive%d"),Active++)))));
   while(Active<2)Owned(nullptr,Cast<UPanelWidget>(Find(DesignerPage,FName(*FString::Printf(TEXT("OwnedActive%d"),Active++)))));
-  auto* Passives=Cast<UPanelWidget>(Find(DesignerPage,TEXT("OwnedPassiveList")));for(auto Id:Connection->GetPassiveOrder())Owned(Items.FindByPredicate([&](const auto& I){return I.InstanceId==Id;}),Passives);
+  auto* Passives=Cast<UPanelWidget>(Find(DesignerPage,TEXT("OwnedPassiveList")));
+  for(auto Id:VisibleShopPassives())Owned(Items.FindByPredicate([&](const auto& I){return I.InstanceId==Id;}),Passives);
+  if(auto* Scroll=Cast<UScrollBox>(Find(DesignerPage,TEXT("FacilityOwnedPassives"))))Scroll->SetScrollBarVisibility(ESlateVisibility::Collapsed);
+  AddShopPageButtons(Cast<UCanvasPanel>(DesignerPage->GetRootWidget()),{349,251});
  }
  else if(Evolution)
  {
@@ -185,6 +191,18 @@ void UARRunUIWidget::RefreshDesignerInventory()
  else if(SelectedItem.IsValid()&&L->GetLoadoutItemDisplayData(SelectedItem,Detail))
  {
   auto* V=LeftPart(TEXT("item.detail"),TEXT("inventory.item.detail"));ARRunDesigner::Text(V,TEXT("Name"),Detail.DisplayName);Image(V,TEXT("Icon"),Detail.Icon.LoadSynchronous());ARRunDesigner::Text(V,TEXT("Kind"),Txt(Detail.Kind==EARLoadoutItemKind::Weapon?TEXT("장착 무기"):Detail.Kind==EARLoadoutItemKind::ActiveRelic?TEXT("액티브 유물"):TEXT("패시브 유물")));
+  if(auto* Scroll=Cast<UScrollBox>(Find(V,TEXT("DetailScroll"))))
+  {
+   if(auto* ScrollSlot=Cast<UCanvasPanelSlot>(Scroll->Slot);ScrollSlot&&ScrollSlot->GetAnchors().Minimum==ScrollSlot->GetAnchors().Maximum)
+   {
+    const auto* Discard=Find(V,TEXT("Discard"));
+    const auto* DiscardSlot=Discard?Cast<UCanvasPanelSlot>(Discard->Slot):nullptr;
+    const double PanelHeight=Left&&Cast<UCanvasPanelSlot>(Left->Slot)
+     ? CastChecked<UCanvasPanelSlot>(Left->Slot)->GetSize().Y : 247.0;
+    const double Bottom=Detail.Kind==EARLoadoutItemKind::ActiveRelic&&DiscardSlot?DiscardSlot->GetPosition().Y-4.0:PanelHeight-4.0;
+    ScrollSlot->SetSize({ScrollSlot->GetSize().X,FMath::Max(0.0,Bottom-ScrollSlot->GetPosition().Y)});
+   }
+  }
   // Provided stats go to the first <제공스탯/> tag (detailed, then passive); without a tag, at the end of the info tab.
   FString StatsBlock;
   if(Detail.ProvidedStats.Num())
@@ -277,8 +295,8 @@ void UARRunUIWidget::RefreshDesignerReward()
  for(const auto& Card:Session.Cards)
  {
   auto* V=DesignerPart(TEXT("reward.card"),Cards);FText Name=Txt(TEXT("골드")),Description=Txt(TEXT("이 골드를 획득합니다")),Kind=Name;UTexture2D* Icon=Style->Images.Contains(TEXT("service.money"))?Style->Images[TEXT("service.money")].Get():nullptr;
-  if(Card.Relic){Name=Card.Relic->DisplayName;Description=Card.Relic->ShortDescription;Icon=Card.Relic->Icon.LoadSynchronous();Kind=Txt(TEXT("유물"));}else if(Card.Kind==EARRewardKind::Stat){Name=Card.Stat.Name;Description=Card.Stat.Description;Icon=Card.Stat.Icon.LoadSynchronous();Kind=Txt(TEXT("스탯 강화"));}
-  ARRunDesigner::Text(V,TEXT("Name"),Name);ARRunDesigner::Text(V,TEXT("Kind"),Kind);Image(V,TEXT("Icon"),Icon);Copy(V,TEXT("Copy"),Style,Description,P);RelicCards.Emplace(V,Card.Relic.Get());UARRunTooltip::Attach(V,Style,Txt(Name.ToString()+TEXT("\n")+Description.ToString()));
+  if(Card.Relic){Name=Card.Relic->DisplayName;Description=Card.Relic->ShortDescription;Icon=Card.Relic->Icon.LoadSynchronous();Kind=RewardRelicKind(Card.Relic.Get());}else if(Card.Kind==EARRewardKind::Stat){Name=Card.Stat.Name;Description=Card.Stat.Description;Icon=Card.Stat.Icon.LoadSynchronous();Kind=Txt(TEXT("스탯 강화"));}
+  ARRunDesigner::Text(V,TEXT("Name"),Name);ARRunDesigner::Text(V,TEXT("Kind"),Kind);Image(V,TEXT("Icon"),Icon);Copy(V,TEXT("Copy"),Style,Description,P);RelicCards.Emplace(V,Card.Relic.Get());UARRunTooltip::Attach(V,Style,Card.Relic?RewardRelicTooltip(Card.Relic.Get()):Txt(Name.ToString()+TEXT("\n")+Description.ToString()));
   FText Reason;bool Can=Reward->CanChoose(Card.CardId,Reason);ARRunDesigner::Text(V,TEXT("ChooseLabel"),Can?Txt(FString::Printf(TEXT("+%d 골드"),Card.Gold)):Reason);DesignerBind(V,TEXT("Choose"),EARRunUIAction::ChooseReward,Card.CardId,Card.Revision,Can);ChoiceButtons.Add(Cast<UButton>(Find(V,TEXT("Choose"))));
   auto* R=DesignerPart(TEXT("reward.reroll"),Rerolls);DesignerBind(R,TEXT("Action"),EARRunUIAction::RerollReward,Card.CardId,Card.Revision,Session.RerollsRemaining>0&&!Session.bCompleted&&!Session.bOutcomeUncertain);RerollButtons.Add(Cast<UButton>(Find(R,TEXT("Action"))));
  }

@@ -231,7 +231,8 @@ void UARRunUIWidget::RefreshFacility()
         {
             auto* B=Tile(C,At,{32,32},Item->Definition->DisplayName,EARRunUIAction::FacilityOwnedItem,Item->InstanceId,0);
             auto* IconCanvas=Canvas(WidgetTree); B->SetContent(IconCanvas);
-            Picture(WidgetTree,IconCanvas,{0.5,0},{24,24},Item->Definition->Icon.LoadSynchronous());
+            Keep(FName(*(TEXT("OwnedIcon_")+Item->InstanceId.ToString())),
+                Picture(WidgetTree,IconCanvas,{0.5,0},{24,24},Item->Definition->Icon.LoadSynchronous()));
             UARRunTooltip::Attach(B,Style,FText::FromString(Item->Definition->DisplayName.ToString()+TEXT("\n")+Item->Definition->ShortDescription.ToString()+TEXT("\n좌클릭 · 상세 보기")));
         }
         else Frame(WidgetTree,Style,C,At,{32,32},TEXT("slot.normal"),Name);
@@ -296,7 +297,9 @@ void UARRunUIWidget::RefreshFacility()
                 auto* Content=Keep(FName(*(TEXT("OfferContent_")+O.Id.ToString())),Canvas(WidgetTree)); B->SetContent(Content); Content->SetClipping(EWidgetClipping::ClipToBoundsAlways);
                 Keep(FName(*(TEXT("OfferIcon_")+O.Id.ToString())),Picture(WidgetTree,Content,{4,9},{28,28},O.Reward.Relic?O.Reward.Relic->Icon.LoadSynchronous():G->Icon.LoadSynchronous()));
                 auto* L=Keep(FName(*(TEXT("OfferName_")+O.Id.ToString())),Label(WidgetTree,Style,Content,{36,3},{68,27},O.bEmpty?FText::FromString(TEXT("빈 칸")):Name,Small,ETextJustify::Center)); L->SetAutoWrapText(true);
-                Keep(FName(*(TEXT("OfferPrice_")+O.Id.ToString())),Label(WidgetTree,Style,Content,{36,33},{68,14},FText::FromString(O.bSold?TEXT("품절"):O.bEmpty?TEXT("후보 없음"):FString::Printf(TEXT("%d 골드"),O.Price)),Small,ETextJustify::Center,NAME_None,true));
+                auto* Price=Keep(FName(*(TEXT("OfferPrice_")+O.Id.ToString())),
+                    Label(WidgetTree,Style,Content,{36,33},{68,14},FText::GetEmpty(),Small,ETextJustify::Left,NAME_None,true));
+                ArrangeShopOffer(Content,L,Price,O.Id);
                 if (O.bSold || O.bEmpty) Content->SetRenderOpacity(.45f);
                 UARRunTooltip::Attach(B,Style,Name);
             }
@@ -311,16 +314,11 @@ void UARRunUIWidget::RefreshFacility()
         for (int32 I=0;I<2;++I) OwnedSlot(Owned,{17.f+I*48,65},Active.IsValidIndex(I)?&Active[I]:nullptr);
         const FString Capacity=P->GetMaxPassiveRelicCount()<0?TEXT("∞"):FString::FromInt(P->GetMaxPassiveRelicCount());
         Keep(TEXT("Capacity"),Label(WidgetTree,Style,Owned,{2,103},{120,16},FText::FromString(FString::Printf(TEXT("패시브 %d/%s"),P->GetLoadoutComponent()->GetPassiveRelicCount(),*Capacity)),NameSize));
-        auto* PassiveScroll=WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(),TEXT("FacilityOwnedPassives")); ScrollStyle(PassiveScroll,Style); Place(Owned,PassiveScroll,{2,121},{122,35});
-        auto* PassiveList=WidgetTree->ConstructWidget<UVerticalBox>(); PassiveScroll->AddChild(PassiveList);
-        const auto PassiveOrder=Connection->GetPassiveOrder();
-        for (int32 I=0;I<PassiveOrder.Num();I+=3)
-        {
-            auto* Row=Canvas(WidgetTree); auto* Box=WidgetTree->ConstructWidget<USizeBox>(); Box->SetHeightOverride(35); Box->SetContent(Row); PassiveList->AddChild(Box);
-            for (int32 J=0;J<3 && I+J<PassiveOrder.Num();++J) OwnedSlot(Row,{J*37.f,0},Items.FindByPredicate([&](const auto& V){return V.InstanceId==PassiveOrder[I+J];}));
-        }
-        // Keep a full slot visible; allow later floors and larger capacities to scroll.
-        ActionAt(Owned,{0,157},{128,15},FText::FromString(TEXT("I · 인벤토리 · 휠 이동")),EARRunUIAction::Inventory,{},0,true,false);
+        const auto PassivePage=VisibleShopPassives();
+        for (int32 I=0;I<PassivePage.Num();++I)
+            OwnedSlot(Owned,{2.f+I*37.f,121},Items.FindByPredicate([&](const auto& V){return V.InstanceId==PassivePage[I];}));
+        ActionAt(Owned,{0,157},{52,15},FText::FromString(TEXT("I · 인벤토리")),EARRunUIAction::Inventory,{},0,true,false);
+        AddShopPageButtons(Owned,{57,155});
         Keep(TEXT("OfferIcon"),Picture(WidgetTree,Page,{515,94},{32,32},nullptr,TEXT("FacilityOfferIcon")));
         auto* OfferTitle=Keep(TEXT("OfferTitle"),Label(WidgetTree,Style,Page,{465,133},{134,28},FText::GetEmpty(),NameSize,ETextJustify::Center,TEXT("FacilityOfferName"),true));
         OfferTitle->SetAutoWrapText(true);
@@ -406,36 +404,16 @@ bool UARRunUIWidget::DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revis
 		const auto Record=Facility->GetRecord(); const auto* O=Record.Offers.FindByPredicate([&](const auto& V){return V.Id==Id;});
 		const auto* G=O?Facility->Settings.Groups.FindByPredicate([&](const auto& V){return V.Id==O->GroupId;}):nullptr;
 		if (G && G->Kind==EARShopProduct::Removal) { SelectedOffer=Id; SelectedOfferRevision=Revision; bRemoving=true; RemovalTarget.Invalidate(); bDirty=true; }
-		else
-		{
-			// RelicRework: remember where the icon is and where the next passive slot will be, before the page rebuilds.
-			const UARItemDefinition* Bought=O?O->Reward.Relic.Get():nullptr;
-			UWidget* FromIcon=FacilityValues.FindRef(TEXT("OfferIcon")).Get();
-			auto* Owned=UsesDesigner()?Cast<UPanelWidget>(ARRunDesigner::Find(DesignerPage,TEXT("OwnedPassiveList"))):nullptr;
-			FVector2D ToAbs=FVector2D::ZeroVector,ToSize=FVector2D::ZeroVector;bool bTarget=false;
-			if (Owned && Bought && Bought->GetItemKind()==EARLoadoutItemKind::PassiveRelic)
-			{
-				const FGeometry ListGeometry=Owned->GetCachedGeometry();
-				if (UWidget* Last=Owned->GetChildrenCount()>0?Owned->GetChildAt(Owned->GetChildrenCount()-1):nullptr)
-				{
-					const FGeometry SlotGeometry=Last->GetCachedGeometry();ToSize=SlotGeometry.GetAbsoluteSize();const float Gap=ToSize.X*5.f/32.f;
-					ToAbs=SlotGeometry.GetAbsolutePosition()+FVector2D(ToSize.X+Gap,0);
-					if (ToAbs.X+ToSize.X>ListGeometry.GetAbsolutePosition().X+ListGeometry.GetAbsoluteSize().X+1.f) ToAbs=FVector2D(ListGeometry.GetAbsolutePosition().X,SlotGeometry.GetAbsolutePosition().Y+ToSize.Y+Gap);
-				}
-				else { ToAbs=ListGeometry.GetAbsolutePosition();ToSize=FVector2D(ListGeometry.GetAbsoluteSize().Y,ListGeometry.GetAbsoluteSize().Y); }
-				bTarget=ToSize.X>1.f;
-			}
-			const FARAcquisitionResult Result=Facility->Buy(Id,Revision,{});
-			ShowResult(Result);
-			if (Result.IsSuccess() && bTarget && FromIcon)
-				if (auto* Presentation=GetWorld()?GetWorld()->GetSubsystem<UARRelicPresentationSubsystem>():nullptr)
-				{
-					const FGeometry IconGeometry=FromIcon->GetCachedGeometry();
-					Presentation->FlyIcon(Bought->Icon.LoadSynchronous(),IconGeometry.GetAbsolutePosition(),IconGeometry.GetAbsoluteSize(),ToAbs,ToSize);
-				}
-		}
+		else BuyShopOffer(Id,Revision);
 		return true;
 	}
+	case EARRunUIAction::ShopPassivePage:
+		if (Facility->GetKind()==EARFacilityType::Shop && !bRemoving)
+		{
+			ShopPassivePage=FMath::Clamp(ShopPassivePage+Revision,0,ShopPassivePageCount-1);
+			bDirty=true;
+		}
+		return true;
 	case EARRunUIAction::FacilityReroll: ShowResult(Facility->Reroll(Revision)); return true;
 	case EARRunUIAction::FacilityEvolve:
 	{
@@ -449,8 +427,13 @@ bool UARRunUIWidget::DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revis
 	case EARRunUIAction::FacilityConfirmPassive:
 		if (RemovalTarget==Id)
 		{
-			const auto R=Facility->GetKind()==EARFacilityType::Shop?Facility->Buy(SelectedOffer,SelectedOfferRevision,Id):Facility->RemovePassive(Id);
-			ShowResult(R); if (R.IsSuccess()) { bRemoving=false; RemovalTarget.Invalidate(); }
+			if (Facility->GetKind()==EARFacilityType::Shop) BuyShopOffer(SelectedOffer,SelectedOfferRevision,Id);
+			else
+			{
+				const auto R=Facility->RemovePassive(Id);
+				ShowResult(R);
+				if (R.IsSuccess()) { bRemoving=false; RemovalTarget.Invalidate(); }
+			}
 		}
 		return true;
 	default: return false;

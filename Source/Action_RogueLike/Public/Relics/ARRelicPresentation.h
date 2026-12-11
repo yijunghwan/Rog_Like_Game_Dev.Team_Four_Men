@@ -159,7 +159,7 @@ class ACTION_ROGUELIKE_API UARRelicFlyIcon : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	void Launch(UTexture2D* Icon, const FVector2D& FromPixel, const FVector2D& FromSize, const FVector2D& ToPixel, const FVector2D& ToSize);
+	void Launch(UTexture2D* Icon, const FVector2D& FromPixel, const FVector2D& FromSize, const FVector2D& ToPixel, const FVector2D& ToSize, bool bLocalLift);
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& Geometry, float DeltaTime) override;
@@ -167,6 +167,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<class UImage> Picture;
 	FVector2D From = FVector2D::ZeroVector, FromSz = FVector2D(32, 32), To = FVector2D::ZeroVector, ToSz = FVector2D(32, 32);
 	float Elapsed = 0;
+	bool bLift = false;
 };
 
 /** Watches the local player's relics: chest light, acquisition ceremony and set stage-up. */
@@ -183,8 +184,9 @@ public:
 	virtual bool IsTickableWhenPaused() const override { return true; }
 	/** A reward card's set name: hovering it opens the set window. Returns false when no set window is configured. */
 	bool RegisterSetHost(UWidget* Host, FName SetId, const UARItemDefinition* CardRelic, UARRunUIStyle* Style, bool bReachesStage, const FString& Verb = TEXT("이 카드를 고르면"));
-	/** Shop purchase: the icon flies from the detail icon to the next owned-passive slot (absolute UI rects). */
-	void FlyIcon(UTexture2D* Icon, const FVector2D& FromAbs, const FVector2D& FromSize, const FVector2D& ToAbs, const FVector2D& ToSize);
+	void UnregisterSetHost(UWidget* Host);
+	/** Purchase icon, using absolute UI rects. Without a destination, lift the icon in place. */
+	UARRelicFlyIcon* FlyIcon(UTexture2D* Icon, const FVector2D& FromAbs, const FVector2D& FromSize, const FVector2D& ToAbs, const FVector2D& ToSize, bool bLocalLift = false);
 	/** Run UI scale (640x360 design -> current viewport), shared by the banner and the set window. */
 	float UIScale() const;
 

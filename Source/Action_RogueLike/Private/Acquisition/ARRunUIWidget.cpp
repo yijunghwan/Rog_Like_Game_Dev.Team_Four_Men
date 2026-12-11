@@ -25,8 +25,10 @@
 #include "Foundation/Items/ARItemDefinition.h"
 #include "InputCoreTypes.h"
 #include "UObject/StrongObjectPtr.h"
+#include "Misc/ScopeExit.h"
 #include "Presentation/ARCombatPresentation.h"
 #include "Map/ARMapRuntimeComponent.h"
+#include "Relics/ARRelicPresentation.h"
 
 void UARRunUIActionBinding::Invoke() { if (Screen.IsValid()) Screen->Dispatch(Action,Id,Revision); }
 void UARRunUIWidget::BuildDefaultLayout(UWidgetTree* T,UARRunUIStyle* Theme)
@@ -103,6 +105,8 @@ void UARRunUIWidget::NativeConstruct()
 }
 void UARRunUIWidget::NativeDestruct()
 {
+	CloseSetEffects(false);
+	ClearShopFeedback();
 	CloseFacilityTooltip();
 	if (IsValid(Reward)) Reward->OnSessionChanged.RemoveDynamic(this,&UARRunUIWidget::MarkDirty);
 	if (IsValid(Facility)) { Facility->OnChanged.RemoveDynamic(this,&UARRunUIWidget::MarkDirty); Facility->Close(); }
@@ -112,6 +116,7 @@ void UARRunUIWidget::NativeTick(const FGeometry& G,float Delta)
 {
 	Super::NativeTick(G,Delta); ARRunPixelUI::UpdateScale(this,G); if (bDirty) Refresh();
 	TickFacilityReveal(Delta);
+	TickShopFeedback();
 	if (Connection && Connection->Player() && bInventory && !SelectedItem.IsValid() && !SelectedStat.IsSet())
 	{
 		const auto Snapshot=Connection->Player()->GetUIManagerComponent()->GetHUDSnapshot();
@@ -167,6 +172,7 @@ UButton* UARRunUIWidget::RewardButton(int32 Index,bool bReroll) const
 { const auto& List=bReroll?RerollButtons:ChoiceButtons; return List.IsValidIndex(Index)?List[Index].Get():nullptr; }
 void UARRunUIWidget::Refresh()
 {
+ ON_SCOPE_EXIT { RefreshSetEffectsControls(); };
  if (Facility && !bFacilityIntroFinished)
  {
     if (FacilityIntroPage || ShowFacilityIntro()) { bDirty=false; PrepareLayout(); return; }
@@ -243,7 +249,7 @@ void UARRunUIWidget::RefreshInventory()
 		Label(WidgetTree,Style,Left,{7,40},{277,24},Detail.DisplayName,NameSize,ETextJustify::Center,NAME_None,true);
 		Picture(WidgetTree,Left,{133,7},{24,24},Detail.Icon.LoadSynchronous());
 		Label(WidgetTree,Style,Left,{7,69},{277,16},FText::FromString(Detail.Kind==EARLoadoutItemKind::Weapon?TEXT("장착 무기"):Detail.Kind==EARLoadoutItemKind::ActiveRelic?TEXT("액티브 유물"):TEXT("패시브 유물")),Small,ETextJustify::Center);
-		auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(); ScrollStyle(Scroll,Style); Place(Left,Scroll,{7,94},{277,Detail.Kind==EARLoadoutItemKind::ActiveRelic?117.f:143.f});
+		auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(); ScrollStyle(Scroll,Style); Place(Left,Scroll,{7,94},{277,Detail.Kind==EARLoadoutItemKind::ActiveRelic?122.f:149.f});
 		auto* Content=WidgetTree->ConstructWidget<UVerticalBox>(); Scroll->AddChild(Content);
 		{const FText Combined=UARItemDefinition::CombineDescriptions(Detail.DetailedDescription,Detail.PassiveDescription);Rich(Content,Combined.IsEmpty()?Detail.ShortDescription:Combined);}
 		if (Detail.ProvidedStats.Num()) Rich(Content,FText::FromString(TEXT("<강조>제공 스탯</>")),NameSize);
@@ -320,13 +326,13 @@ void UARRunUIWidget::RefreshReward()
 		auto* C=Canvas(WidgetTree); Border->SetContent(C); C->SetClipping(EWidgetClipping::ClipToBoundsAlways);
 		const float Width=144-2*Pad; const int32 Small=Style?Style->SmallSize:9,NameSize=Style?Style->NameSize:11;
 		FText Name=FText::FromString(TEXT("골드")),Description=FText::FromString(TEXT("이 골드를 획득합니다")),Kind=Name; UTexture2D* Icon=Style && Style->Images.Contains(TEXT("service.money"))?Style->Images[TEXT("service.money")].Get():nullptr;
-		if (Card.Relic) { Name=Card.Relic->DisplayName; Description=Card.Relic->ShortDescription; Icon=Card.Relic->Icon.LoadSynchronous(); Kind=FText::FromString(TEXT("유물")); }
+		if (Card.Relic) { Name=Card.Relic->DisplayName; Description=Card.Relic->ShortDescription; Icon=Card.Relic->Icon.LoadSynchronous(); Kind=RewardRelicKind(Card.Relic.Get()); }
 		else if (Card.Kind==EARRewardKind::Stat) { Name=Card.Stat.Name; Description=Card.Stat.Description; Icon=Card.Stat.Icon.LoadSynchronous(); Kind=FText::FromString(TEXT("스탯 강화")); }
 		Label(WidgetTree,Style,C,{3,3},{Width-6,16},Kind,Small,ETextJustify::Center);
 		Picture(WidgetTree,C,{(Width-24)*.5f,31},{24,24},Icon);
 		auto* NameText=Label(WidgetTree,Style,C,{4,65},{Width-8,32},Name,NameSize,ETextJustify::Center,NAME_None,true); NameText->SetAutoWrapText(true); NameText->SetClipping(EWidgetClipping::ClipToBoundsAlways);
 		auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(); ScrollStyle(Scroll,Style); Scroll->SetScrollBarVisibility(ESlateVisibility::Collapsed); Place(C,Scroll,{4,103},{Width-8,39});
-		auto* D=Rich(Scroll,Description); D->SetWrapTextAt(Width-8); UARRunTooltip::Attach(Border,Style,FText::FromString(Name.ToString()+TEXT("\n")+Description.ToString()));
+		auto* D=Rich(Scroll,Description); D->SetWrapTextAt(Width-8); UARRunTooltip::Attach(Border,Style,Card.Relic?RewardRelicTooltip(Card.Relic.Get()):FText::FromString(Name.ToString()+TEXT("\n")+Description.ToString()));
 		FText Reason; const bool bCanChoose=Reward->CanChoose(Card.CardId,Reason);
 		ChoiceButtons.Add(ActionAt(C,{4,148},{Width-8,22},FText::FromString(bCanChoose?FString::Printf(TEXT("+%d 골드"),Card.Gold):Reason.ToString()),EARRunUIAction::ChooseReward,Card.CardId,Card.Revision,bCanChoose));
 		RerollButtons.Add(ActionAt(Rerolls,{27.f+Index*160,0},{90,22},FText::FromString(TEXT("리롤")),EARRunUIAction::RerollReward,Card.CardId,Card.Revision,Session.RerollsRemaining>0 && !Session.bCompleted && !Session.bOutcomeUncertain));
@@ -362,6 +368,34 @@ void UARRunUIWidget::Dispatch(EARRunUIAction Action,FGuid Id,int32 Revision)
 		else if (Action==EARRunUIAction::Close) Back();
 		return;
 	}
+	if (Action==EARRunUIAction::OpenSetEffects && !DiscardItem.IsValid())
+	{
+		if (SetEffectsPanel) CloseSetEffects();
+		else
+		{
+			RefreshSetEffectsList();
+			if (SetEffectsCloseButton) SetEffectsCloseButton->SetKeyboardFocus();
+		}
+		return;
+	}
+	if (SetEffectsPanel)
+	{
+		if (Action==EARRunUIAction::CloseSetEffects || Action==EARRunUIAction::Close) CloseSetEffects();
+		else if (Action==EARRunUIAction::ExpandSetEffect)
+		{
+			if (const auto* Settings=UARRelicPresentationLibrary::GetSettings(); Settings && Settings->Sets.IsValidIndex(Revision))
+			{
+				const FName SetId=Settings->Sets[Revision].SetId;
+				if (auto* Body=SetEffectsBodies.FindRef(SetId).Get())
+				{
+					const bool bExpand=!Body->IsVisible();
+					Body->SetVisibility(bExpand?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::Collapsed);
+					if (bExpand) ExpandedSets.Add(SetId); else ExpandedSets.Remove(SetId);
+				}
+			}
+		}
+		return;
+	}
 	if (Facility && !bInventory && DispatchFacility(Action,Id,Revision)) return;
 	if (DiscardItem.IsValid() && Action!=EARRunUIAction::Cancel && Action!=EARRunUIAction::ConfirmDiscard && Action!=EARRunUIAction::Close) return;
 	switch (Action)
@@ -394,6 +428,7 @@ void UARRunUIWidget::CloseByUser()
 }
 void UARRunUIWidget::Back()
 {
+	if (SetEffectsPanel) { CloseSetEffects(); return; }
 	if (bMap) { CloseByUser(); return; }
 	if (DiscardItem.IsValid()) { DiscardItem.Invalidate(); bDirty=true; return; }
 	if (SelectedStat.IsSet()) { SelectedStat.Reset(); bDirty=true; return; }
@@ -406,6 +441,8 @@ void UARRunUIWidget::Back()
 }
 void UARRunUIWidget::ToggleInventory()
 {
+	if (SetEffectsPanel) return;
+	ClearShopFeedback();
 	if (DiscardItem.IsValid() || bMap || FacilityIntroPage) return;
 	if (Reward || Facility) { bInventory=!bInventory; SelectedItem.Invalidate(); SelectedStat.Reset(); Message=FText::GetEmpty(); bDirty=true; }
 	else if (Connection) Connection->ForceClose();

@@ -13,13 +13,18 @@ class UPanelWidget;
 class UButton;
 class UCanvasPanel;
 class UImage;
+class UBorder;
+class UARRelicFlyIcon;
+class UTexture2D;
 class UScrollBox;
 class UARRunUIWidget;
 class UARRunRichText;
+class UARItemDefinition;
 
 UENUM()
 enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat,
-	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup,SelectItemTab,FacilityContinue };
+	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup,SelectItemTab,FacilityContinue,
+	OpenSetEffects,CloseSetEffects,ExpandSetEffect,ShopPassivePage };
 
 /** Carries a stable item/card key rather than relying on the current widget index. */
 UCLASS()
@@ -76,6 +81,23 @@ private:
  FString InventoryEquipmentKey;
  float InventoryDetailElapsed=0;
  void RefreshDesignerReward();
+ void RefreshSetEffectsControls();
+ void CloseSetEffects(bool bRestoreFocus = true);
+ void RefreshSetEffectsList();
+ UButton* SetEffectsAction(const FText& Label,EARRunUIAction Action,int32 Index=0);
+ UPROPERTY(Transient) TObjectPtr<UButton> SetEffectsButton;
+ UPROPERTY(Transient) TObjectPtr<UButton> SetEffectsDismiss;
+ UPROPERTY(Transient) TObjectPtr<UBorder> SetEffectsPanel;
+ UPROPERTY(Transient) TObjectPtr<UScrollBox> SetEffectsList;
+ UPROPERTY(Transient) TObjectPtr<UButton> SetEffectsCloseButton;
+ UPROPERTY(Transient) TArray<TObjectPtr<UARRunUIActionBinding>> SetEffectsActions;
+ TArray<TWeakObjectPtr<UButton>> SetEffectsHosts;
+ TMap<FName,TWeakObjectPtr<UWidget>> SetEffectsBodies;
+ TSet<FName> ExpandedSets;
+ TArray<FGuid> SetEffectsInventory;
+ void ClearSetEffectsRows();
+ static FText RewardRelicKind(const UARItemDefinition* Definition);
+ static FText RewardRelicTooltip(const UARItemDefinition* Definition);
  UUserWidget* DesignerPart(FName Key,UPanelWidget* Host);
  void DesignerBind(UUserWidget* View,FName Name,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true);
 	UPROPERTY(Transient) TObjectPtr<UARRewardSessionComponent> Reward;
@@ -109,6 +131,26 @@ private:
 	void SetFacilityAction(FName Key,const FText& Label,bool bEnabled,FGuid Id=FGuid(),int32 Revision=0);
 	void SetFacilityImage(FName Key,UTexture2D* Texture);
 	void ResetFacilityView();
+	void ArrangeShopOffer(UCanvasPanel* Content,UTextBlock* Name,UTextBlock* Price,FGuid Id);
+	TArray<FGuid> VisibleShopPassives();
+	void AddShopPageButtons(UCanvasPanel* Canvas,FVector2D Position);
+	static constexpr int32 ShopPassiveSlotsPerPage=3;
+	int32 ShopPassivePage=0;
+	int32 ShopPassivePageCount=1;
+	struct FShopFeedback
+	{
+		TWeakObjectPtr<UTexture2D> Icon;
+		FGuid OfferId;
+		FGuid OwnedId;
+		FVector2D From = FVector2D::ZeroVector;
+		FVector2D Size = FVector2D::ZeroVector;
+		double QueuedAt=0;
+	};
+	void BuyShopOffer(FGuid Id,int32 Revision,FGuid Target=FGuid());
+	void TickShopFeedback();
+	void ClearShopFeedback();
+	TArray<FShopFeedback> PendingShopFeedback;
+	TArray<TWeakObjectPtr<UARRelicFlyIcon>> ActiveShopFeedback;
 	void PrepareLayout();
 	void CloseFacilityTooltip() const;
 	// Shared value targets for all NPCs. The key changes only when the widget structure changes.

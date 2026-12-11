@@ -222,7 +222,7 @@ void UARRelicPresentationLibrary::DecorateRelicCard(UUserWidget* Card, const UAR
 	bool bLine = false;
 	UWidget* LineWidget = Find(TEXT("SetLine"));
 	auto* TagText = Cast<UTextBlock>(Find(TEXT("SetLineText")));
-	const UTextBlock* KindLabel = Cast<UTextBlock>(Find(TEXT("Kind")));
+	UTextBlock* KindLabel = Cast<UTextBlock>(Find(TEXT("Kind")));
 	if (Settings && Relic && LineWidget && TagText)
 		if (const FARRelicSetInfo* Set = Settings->FindSet(GetRelicSetId(Relic)))
 		{
@@ -245,6 +245,18 @@ void UARRelicPresentationLibrary::DecorateRelicCard(UUserWidget* Card, const UAR
 				TagSlot->SetAutoSize(false);
 				TagSlot->SetPosition(At);
 				TagSlot->SetSize(FVector2D(ARRelicPresentation::TextWidth(Set->DisplayName, TagText->GetFont()) + 10.f, Height));
+				if (auto* KindSlot = Cast<UCanvasPanelSlot>(KindLabel ? KindLabel->Slot : nullptr))
+				{
+					const FVector2D KindPosition = KindSlot->GetPosition();
+					const FVector2D KindSize = KindSlot->GetSize();
+					const double Left = FMath::Max(KindPosition.X, At.X + TagSlot->GetSize().X + 6.);
+					const double Right = KindPosition.X + KindSize.X;
+					if (Left < Right)
+					{
+						KindSlot->SetPosition({Left, KindPosition.Y});
+						KindSlot->SetSize({Right - Left, KindSize.Y});
+					}
+				}
 			}
 			auto* Presentation = Card->GetWorld() ? Card->GetWorld()->GetSubsystem<UARRelicPresentationSubsystem>() : nullptr;
 			if (!Presentation || !Presentation->RegisterSetHost(LineWidget, Set->SetId, Relic, Style, bReach))
@@ -363,15 +375,15 @@ TSharedRef<SWidget> UARRelicFlyIcon::RebuildWidget()
 	return Super::RebuildWidget();
 }
 
-void UARRelicFlyIcon::Launch(UTexture2D* Icon, const FVector2D& FromPixel, const FVector2D& FromSize, const FVector2D& ToPixel, const FVector2D& ToSize)
+void UARRelicFlyIcon::Launch(UTexture2D* Icon, const FVector2D& FromPixel, const FVector2D& FromSize, const FVector2D& ToPixel, const FVector2D& ToSize, bool bLocalLift)
 {
-	From = FromPixel; FromSz = FromSize; To = ToPixel; ToSz = ToSize; Elapsed = 0;
+	From = FromPixel; FromSz = FromSize; To = ToPixel; ToSz = ToSize; Elapsed = 0; bLift = bLocalLift;
 	if (!Picture) TakeWidget();
 	if (Picture) Picture->SetBrushFromTexture(Icon, false);
 	SetVisibility(ESlateVisibility::HitTestInvisible);
 	SetAlignmentInViewport(FVector2D::ZeroVector);
 	const float Dpi = FMath::Max(.01f, UWidgetLayoutLibrary::GetViewportScale(this));
-	SetDesiredSizeInViewport(From.Equals(To) ? FromSz / Dpi : FromSz / Dpi);
+	SetDesiredSizeInViewport(FromSz / Dpi);
 	SetPositionInViewport(From, true);
 }
 
@@ -379,6 +391,18 @@ void UARRelicFlyIcon::NativeTick(const FGeometry& Geometry, float DeltaTime)
 {
 	Super::NativeTick(Geometry, DeltaTime);
 	Elapsed += DeltaTime;
+	if (bLift)
+	{
+		const float Phase=FMath::Clamp(Elapsed/.35f,0.f,1.f);
+		const float Rise=FMath::Sin(Phase*PI);
+		const FVector2D Size=FromSz*(1.+.18*Rise);
+		const float Dpi=FMath::Max(.01f,UWidgetLayoutLibrary::GetViewportScale(this));
+		SetDesiredSizeInViewport(Size/Dpi);
+		SetPositionInViewport(From+(FromSz-Size)*.5-FVector2D(0,FromSz.Y*.4*Rise),true);
+		SetRenderOpacity(1.f-FMath::Clamp((Phase-.55f)/.45f,0.f,1.f));
+		if (Phase>=1.f) RemoveFromParent();
+		return;
+	}
 	constexpr float Flight = .5f, Hold = .15f;
 	const float K = ARRelicPresentation::EaseOut(Elapsed / Flight);
 	// A small arc: rise a little mid-flight so it reads as "picked up" rather than a slide.
@@ -743,19 +767,26 @@ bool UARRelicPresentationSubsystem::RegisterSetHost(UWidget* Host, FName SetId, 
 	return true;
 }
 
-void UARRelicPresentationSubsystem::FlyIcon(UTexture2D* Icon, const FVector2D& FromAbs, const FVector2D& FromSize, const FVector2D& ToAbs, const FVector2D& ToSize)
+void UARRelicPresentationSubsystem::UnregisterSetHost(UWidget* Host)
+{
+	if (SetPanel && SetPanel->GetHost()==Host) SetPanel->RemoveFromParent();
+	SetHosts.RemoveAll([Host](const FSetHost& Entry) { return !Entry.Host.IsValid() || Entry.Host.Get()==Host; });
+}
+
+UARRelicFlyIcon* UARRelicPresentationSubsystem::FlyIcon(UTexture2D* Icon, const FVector2D& FromAbs, const FVector2D& FromSize, const FVector2D& ToAbs, const FVector2D& ToSize, bool bLocalLift)
 {
 	APlayerController* Controller = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (!Icon || !Controller) return;
+	if (!Icon || !Controller) return nullptr;
 	FVector2D FromPixel, ToPixel, FromEnd, ToEnd, Ignored;
 	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(), FromAbs, FromPixel, Ignored);
 	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(), FromAbs + FromSize, FromEnd, Ignored);
 	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(), ToAbs, ToPixel, Ignored);
 	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(), ToAbs + ToSize, ToEnd, Ignored);
 	auto* Fly = CreateWidget<UARRelicFlyIcon>(Controller, UARRelicFlyIcon::StaticClass());
-	if (!Fly) return;
+	if (!Fly) return nullptr;
 	Fly->AddToViewport(75);
-	Fly->Launch(Icon, FromPixel, FromEnd - FromPixel, ToPixel, ToEnd - ToPixel);
+	Fly->Launch(Icon, FromPixel, FromEnd - FromPixel, ToPixel, ToEnd - ToPixel, bLocalLift);
+	return Fly;
 }
 
 void UARRelicPresentationSubsystem::OpenSetPanel(const FSetHost& Entry)
