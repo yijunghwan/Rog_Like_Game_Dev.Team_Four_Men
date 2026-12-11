@@ -1,8 +1,14 @@
 #include "Presentation/ARHitFeedback.h"
 #include "Presentation/ARVisualCenter.h"
 #include "Presentation/ARCombatPresentation.h"
+#include "Presentation/ARImpactSlowMotionSubsystem.h"
 #include "Foundation/Blueprint/ARTimeBlueprintLibrary.h"
+#include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Combat/ARCombatSubsystem.h"
+#include "Foundation/Components/ARStatusEffectComponent.h"
+#include "Foundation/Components/ARUIManagerComponent.h"
+#include "Foundation/Core/ARGameplayTags.h"
+#include "Foundation/Interfaces/ARCombatTargetInterface.h"
 #include "Acquisition/ARRunViewportLayout.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/Character.h"
@@ -45,8 +51,9 @@ void UARHitVisualComponent::BeginPlay()
 void UARHitVisualComponent::RoomEntered(const FARMapContext& Context,UARMapRoomDefinition* Room)
 {
     ResetFlash();ResetPunch();
-    if(auto* Player=Cast<UARPlayerHitFeedbackComponent>(this))if(auto* Overlay=Player->GetVignette())Overlay->ClearPulse();
+    OnRoomChanged();
 }
+UARMapRuntimeComponent* UARHitVisualComponent::GetRoomRuntime() const { return RoomRuntime.Get(); }
 UARHitFeedbackProfile* UARHitVisualComponent::Settings(){ return HitProfile.LoadSynchronous(); }
 UMaterialInterface* UARHitVisualComponent::ResolveSpriteMaterial(UMaterialInterface* Material)
 {
@@ -207,28 +214,121 @@ void UARPlayerHitFeedbackComponent::BeginPlay()
     {
         Health->OnDamageApplied.AddUniqueDynamic(this,&UARPlayerHitFeedbackComponent::Received);
         Health->OnHealthRestored.AddUniqueDynamic(this,&UARPlayerHitFeedbackComponent::Restored);
+        Health->OnDeath.AddUniqueDynamic(this, &UARPlayerHitFeedbackComponent::Died);
     }
+    if (auto* Status = GetOwner()->FindComponentByClass<UARStatusEffectComponent>())
+    {
+        Status->OnStatusAddedNative.AddUObject(this, &UARPlayerHitFeedbackComponent::StatusChanged);
+        Status->OnStatusUpdatedNative.AddUObject(this, &UARPlayerHitFeedbackComponent::StatusChanged);
+        Status->OnStatusRemovedNative.AddUObject(this, &UARPlayerHitFeedbackComponent::StatusChanged);
+    }
+    RefreshCrowdControl();
 }
+
+APlayerController* UARPlayerHitFeedbackComponent::GetLocalController() const
+{
+    const auto* Pawn = Cast<APawn>(GetOwner());
+    auto* PC = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
+    return PC && PC->IsLocalController() && PC->GetPawn() == Pawn ? PC : nullptr;
+}
+
+bool UARPlayerHitFeedbackComponent::CanPresent() const
+{
+    const auto* Player = Cast<AARPlayerCharacter>(GetOwner());
+    const auto* Room = GetRoomRuntime();
+    return GetLocalController() && Player && !GetWorld()->IsPaused() && !Player->GetHealthComponent()->IsDead()
+        && Player->GetHealthComponent()->GetCurrentHealth() > 0.0f && !Player->GetUIManagerComponent()->IsScreenOpen()
+        && (!Room || (!Room->IsBusy() && !Room->IsTransitionPresenting()));
+}
+
 void UARPlayerHitFeedbackComponent::EnsureVignette()
 {
-    auto* PC=UGameplayStatics::GetPlayerController(this,0);
-    if(!PC || PC->GetPawn()!=GetOwner() || !PC->IsLocalController())
+    auto* PC = GetLocalController();
+    if (!PC || !(bDamageVignette || bHealingVignette || bGoldVignette || bCrowdControlVignette))
     {if(Vignette){Vignette->RemoveFromParent();Vignette=nullptr;}return;}
-    if(!Vignette && (bDamageVignette || bHealingVignette))
+    if (!Vignette)
     {
         Vignette=CreateWidget<UARCombatVignetteWidget>(PC);
-        Vignette->SetVisibility(ESlateVisibility::HitTestInvisible);Vignette->AddToPlayerScreen(5);
+        if (Vignette)
+        {
+            Vignette->SetVisibility(ESlateVisibility::HitTestInvisible);
+            Vignette->AddToPlayerScreen(5);
+        }
     }
 }
-void UARPlayerHitFeedbackComponent::TickComponent(float DeltaTime,ELevelTick Type,FActorComponentTickFunction* Function)
+
+void UARPlayerHitFeedbackComponent::NotifyGoldGained()
 {
-    Super::TickComponent(DeltaTime,Type,Function);
+    if (!bGoldVignette || bPendingGold || !GetLocalController()) return;
+    bPendingGold = true;
+    PendingGoldFrame = GFrameCounter;
 }
+
+void UARPlayerHitFeedbackComponent::RefreshCrowdControl()
+{
+    const auto* Status = GetOwner()->FindComponentByClass<UARStatusEffectComponent>();
+    bHasCrowdControl = Status && (Status->HasStatus(ARGameplayTags::Status_Stun) || Status->HasStatus(ARGameplayTags::Status_Root));
+}
+
+void UARPlayerHitFeedbackComponent::StatusChanged(AActor* Target, const FARStatusEffectView& Status)
+{
+    if (Target == GetOwner() && (Status.StatusTag == ARGameplayTags::Status_Stun || Status.StatusTag == ARGameplayTags::Status_Root))
+    {
+        RefreshCrowdControl();
+    }
+}
+
+void UARPlayerHitFeedbackComponent::ClearPresentation(bool bDiscardGold)
+{
+    bWasPresenting = false;
+    if (bDiscardGold) bPendingGold = false;
+    if (Vignette)
+    {
+        Vignette->ClearPulse();
+        Vignette->SetCrowdControl(false, nullptr);
+    }
+    if (auto* World = GetWorld())
+        if (auto* Impact = World->GetSubsystem<UARImpactSlowMotionSubsystem>()) Impact->CancelPlayerHit(Cast<APawn>(GetOwner()));
+}
+
+void UARPlayerHitFeedbackComponent::OnRoomChanged()
+{
+    ClearPresentation(true);
+}
+
+void UARPlayerHitFeedbackComponent::Died(AActor* Target, const FARCombatDamageResult& Result)
+{
+    if (Target == GetOwner()) ClearPresentation(true);
+}
+
 void UARPlayerHitFeedbackComponent::AdvanceVisuals()
 {
-    Super::AdvanceVisuals();EnsureVignette();
-    if(Vignette)Vignette->AdvancePulse();
-    if(Vignette && ((!bDamageVignette && Vignette->IsDamagePulse()) || (!bHealingVignette && !Vignette->IsDamagePulse())))Vignette->ClearPulse();
+    Super::AdvanceVisuals();
+    EnsureVignette();
+    if (!CanPresent())
+    {
+        const auto* Player = Cast<AARPlayerCharacter>(GetOwner());
+        const auto* Room = GetRoomRuntime();
+        const bool bDiscardGold = !bGoldVignette || !GetLocalController() || !Player
+            || Player->GetHealthComponent()->IsDead() || (Room && Room->IsBusy());
+        ClearPresentation(bDiscardGold);
+        return;
+    }
+    if (!bWasPresenting) RefreshCrowdControl();
+    bWasPresenting = true;
+    if (!bGoldVignette) bPendingGold = false;
+    if (!Vignette) return;
+    Vignette->AdvancePulse();
+    const EARCombatVignettePulse Kind = Vignette->GetPulseKind();
+    if ((Kind == EARCombatVignettePulse::Damage && !bDamageVignette) ||
+        (Kind == EARCombatVignettePulse::Healing && !bHealingVignette) ||
+        (Kind == EARCombatVignettePulse::Gold && !bGoldVignette)) Vignette->ClearPulse();
+    if (bPendingGold && GFrameCounter != PendingGoldFrame)
+    {
+        bPendingGold = false;
+        Vignette->Pulse(EARCombatVignettePulse::Gold, Settings());
+    }
+    Vignette->SetCrowdControl(bCrowdControlVignette && bHasCrowdControl, bHasCrowdControl ? Settings() : nullptr);
 }
 void UARPlayerHitFeedbackComponent::Received(AActor* Target,const FARCombatDamageResult& Result)
 {
@@ -242,57 +342,167 @@ void UARPlayerHitFeedbackComponent::Received(AActor* Target,const FARCombatDamag
         EmitArt(Display,true,nullptr,Height,MaximumNumbers);
     }
     if(HP>0 || (bFlashIncludesShield && Shield))Flash();
-    if(bDamageVignette && (HP>0 || (bVignetteIncludesShield && Shield)))
-    {EnsureVignette();if(Vignette)Vignette->Pulse(true,Settings());}
+    if (!CanPresent()) return;
+    if (bDamageVignette && (HP > 0 || (bVignetteIncludesShield && Shield)))
+    {
+        EnsureVignette();
+        if (Vignette) Vignette->Pulse(EARCombatVignettePulse::Damage, Settings());
+    }
+    if (bPlayerHitSlowMotion && HP > 0 && !Result.bKilledTarget && Result.HitContext.Delivery == EARDamageDelivery::Direct)
+    {
+        const auto* Attacker = Cast<IARCombatTargetInterface>(Result.HitContext.Attacker.Get());
+        if (Attacker && Result.HitContext.Attacker.Get() != Target && Attacker->GetCombatTeam() == EARCombatTeam::Enemy)
+        {
+            if (auto* Impact = GetWorld()->GetSubsystem<UARImpactSlowMotionSubsystem>())
+            {
+                const auto* Profile = Settings();
+                if (!Profile) Profile = GetDefault<UARHitFeedbackProfile>();
+                Impact->QueuePlayerHit(Profile->PlayerHitSlowSeconds, Profile->PlayerHitSlowRate,
+                    Profile->PlayerHitSlowCooldown, Cast<APawn>(Target), GetRoomRuntime());
+            }
+        }
+    }
 }
 void UARPlayerHitFeedbackComponent::Restored(AActor* Target,float Applied,const FARSourceInfo& Source,EARHealthRestoreCause Cause)
 {
-    if(Target!=GetOwner() || Applied<=0 || Cause==EARHealthRestoreCause::Absorption || !bHealingVignette)return;
-    EnsureVignette();if(Vignette)Vignette->Pulse(false,Settings());
+    if(Target!=GetOwner() || Applied<=0 || Cause==EARHealthRestoreCause::Absorption || !bHealingVignette || !CanPresent())return;
+    EnsureVignette();if(Vignette)Vignette->Pulse(EARCombatVignettePulse::Healing,Settings());
 }
 void UARPlayerHitFeedbackComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     if(auto* Health=GetOwner()->FindComponentByClass<UARHealthComponent>())
-    {Health->OnDamageApplied.RemoveDynamic(this,&UARPlayerHitFeedbackComponent::Received);Health->OnHealthRestored.RemoveDynamic(this,&UARPlayerHitFeedbackComponent::Restored);}
-    if(Vignette){Vignette->ClearPulse();Vignette->RemoveFromParent();Vignette=nullptr;}
+    {
+        Health->OnDamageApplied.RemoveDynamic(this,&UARPlayerHitFeedbackComponent::Received);
+        Health->OnHealthRestored.RemoveDynamic(this,&UARPlayerHitFeedbackComponent::Restored);
+        Health->OnDeath.RemoveDynamic(this, &UARPlayerHitFeedbackComponent::Died);
+    }
+    if (auto* Status = GetOwner()->FindComponentByClass<UARStatusEffectComponent>())
+    {
+        Status->OnStatusAddedNative.RemoveAll(this);
+        Status->OnStatusUpdatedNative.RemoveAll(this);
+        Status->OnStatusRemovedNative.RemoveAll(this);
+    }
+    ClearPresentation(true);
+    if(Vignette){Vignette->RemoveFromParent();Vignette=nullptr;}
     Super::EndPlay(Reason);
 }
-void UARCombatVignetteWidget::Pulse(bool bDamage,UARHitFeedbackProfile* Profile)
+
+namespace
 {
+bool EnsureVignetteMaterial(UObject* Owner, const UARHitFeedbackProfile* Profile, TObjectPtr<UMaterialInstanceDynamic>& MID, FSlateBrush& Brush)
+{
+    if (MID) return true;
+    if (!Profile || !Profile->VignetteMaterial) return false;
 #if WITH_EDITOR
-    if(Profile && Profile->VignetteMaterial && Profile->VignetteMaterial->IsCompiling())return;
+    if (Profile->VignetteMaterial->IsCompiling()) return false;
 #endif
-    const double Now=RealNow();
-    if(!bDamage && bRed && Now-Started<Duration)return;
-    if(bDamage==bRed && Now-Started<.08)return;
-    if(!MID && Profile && Profile->VignetteMaterial)
-    {MID=UMaterialInstanceDynamic::Create(Profile->VignetteMaterial,this);Brush.SetResourceObject(MID);Brush.DrawAs=ESlateBrushDrawType::Image;}
-    if(!MID)return;
-    const UARHitFeedbackProfile* Defaults=GetDefault<UARHitFeedbackProfile>();
-    const float Seconds=bDamage?(Profile?Profile->DamageVignetteSeconds:Defaults->DamageVignetteSeconds)
-        :(Profile?Profile->HealingVignetteSeconds:Defaults->HealingVignetteSeconds);
-    bRed=bDamage;Started=Now;Duration=FMath::Clamp(Seconds,.05f,3.f);Alpha=bDamage?.42f:.3f;
-    MID->SetVectorParameterValue(TEXT("PulseColor"),bDamage?FLinearColor(.65f,.015f,.025f,1):FLinearColor(.04f,.5f,.12f,1));
-    MID->SetScalarParameterValue(TEXT("PulseAlpha"),Alpha);
+    MID = UMaterialInstanceDynamic::Create(Profile->VignetteMaterial, Owner);
+    Brush.SetResourceObject(MID);
+    Brush.DrawAs = ESlateBrushDrawType::Image;
+    return MID != nullptr;
 }
-void UARCombatVignetteWidget::ClearPulse(){Alpha=0;Started=-100;if(MID)MID->SetScalarParameterValue(TEXT("PulseAlpha"),0);}
-void UARCombatVignetteWidget::NativeTick(const FGeometry& Geometry,float DeltaTime)
+
+void InvalidateVignette(const UWidget* Widget)
 {
-    Super::NativeTick(Geometry,DeltaTime);AdvancePulse();
+    if (auto Slate = Widget->GetCachedWidget()) Slate->Invalidate(EInvalidateWidgetReason::Paint);
 }
+}
+
+void UARCombatVignetteWidget::Pulse(EARCombatVignettePulse Kind, const UARHitFeedbackProfile* Profile)
+{
+    AdvancePulse();
+    const double Now = RealNow();
+    if (!Profile || Kind < PulseKind || (Kind == PulseKind && (Kind == EARCombatVignettePulse::Gold || Now - Started < .08))
+        || !EnsureVignetteMaterial(this, Profile, MID, Brush)) return;
+
+    FLinearColor Color;
+    switch (Kind)
+    {
+    case EARCombatVignettePulse::Damage:
+        Color = FLinearColor(.65f, .015f, .025f);
+        PeakAlpha = .42f;
+        Duration = Profile->DamageVignetteSeconds;
+        break;
+    case EARCombatVignettePulse::Healing:
+        Color = FLinearColor(.04f, .50f, .12f);
+        PeakAlpha = .30f;
+        Duration = Profile->HealingVignetteSeconds;
+        break;
+    case EARCombatVignettePulse::Gold:
+        Color = FLinearColor(1.0f, .59f, .065f);
+        PeakAlpha = FMath::Clamp(Profile->GoldVignetteOpacity, 0.0f, 1.0f);
+        Duration = Profile->GoldVignetteSeconds;
+        break;
+    default:
+        return;
+    }
+    PulseKind = Kind;
+    Started = Now;
+    Duration = FMath::Clamp(Duration, .05f, 3.0f);
+    Alpha = PeakAlpha;
+    MID->SetVectorParameterValue(TEXT("PulseColor"), Color);
+    InvalidateVignette(this);
+}
+
+void UARCombatVignetteWidget::ClearPulse()
+{
+    if (PulseKind == EARCombatVignettePulse::None) return;
+    PulseKind = EARCombatVignettePulse::None;
+    Alpha = 0.0f;
+    InvalidateVignette(this);
+}
+
 void UARCombatVignetteWidget::AdvancePulse()
 {
-    if(UGameplayStatics::IsGamePaused(this)){ClearPulse();return;}
-    Alpha=(bRed?.42f:.3f)*FMath::Pow(1-FMath::Clamp(float((RealNow()-Started)/Duration),0.f,1.f),1.5f);
-    if(MID)MID->SetScalarParameterValue(TEXT("PulseAlpha"),Alpha);
+    if (PulseKind == EARCombatVignettePulse::None) return;
+    const float Age = float((RealNow() - Started) / Duration);
+    if (Age >= 1.0f)
+    {
+        ClearPulse();
+        return;
+    }
+    Alpha = PeakAlpha * FMath::Pow(1.0f - FMath::Clamp(Age, 0.0f, 1.0f), 1.5f);
+    InvalidateVignette(this);
 }
+
+void UARCombatVignetteWidget::SetCrowdControl(bool bActive, const UARHitFeedbackProfile* Profile)
+{
+    float NewAlpha = 0.0f;
+    if (bActive && Profile && EnsureVignetteMaterial(this, Profile, CrowdControlMID, CrowdControlBrush))
+    {
+        NewAlpha = FMath::Clamp(Profile->CrowdControlVignetteOpacity, 0.0f, 1.0f);
+    }
+    if (NewAlpha == CrowdControlAlpha) return;
+    CrowdControlAlpha = NewAlpha;
+    if (CrowdControlMID) CrowdControlMID->SetVectorParameterValue(TEXT("PulseColor"), FLinearColor(.48f, .13f, .76f));
+    InvalidateVignette(this);
+}
+
+float UARCombatVignetteWidget::GetCrowdControlAlpha() const
+{
+    return CrowdControlAlpha * (IsDamagePulse() ? .5f : 1.0f);
+}
+
 int32 UARCombatVignetteWidget::NativePaint(const FPaintArgs& Args,const FGeometry& Geometry,const FSlateRect& Culling,FSlateWindowElementList& Elements,int32 Layer,const FWidgetStyle& Style,bool bParentEnabled) const
 {
-    if(MID && Alpha>0)
+    if (Alpha <= 0.0f && CrowdControlAlpha <= 0.0f) return Layer;
+    // The cached widget and viewport use the same desktop coordinates even in a moved PIE window.
+    const FBox2D Rect = ARRunUILayout::CameraRect(this, GetCachedGeometry());
+    const FVector2D Size = Rect.GetSize();
+    if (Size.X <= 0.0 || Size.Y <= 0.0) return Layer;
+    const float Aspect = float(Size.X / Size.Y);
+    const auto Paint = Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(Rect.Min));
+    if (CrowdControlMID && CrowdControlAlpha > 0.0f)
     {
-        const FBox2D Rect=ARRunUILayout::CameraRect(this,Geometry);
-        MID->SetScalarParameterValue(TEXT("Aspect"),Rect.GetSize().X/FMath::Max(1.,Rect.GetSize().Y));
-        FSlateDrawElement::MakeBox(Elements,Layer,Geometry.ToPaintGeometry(Rect.GetSize(),FSlateLayoutTransform(Rect.Min)),&Brush,ESlateDrawEffect::None,FLinearColor::White);
+        CrowdControlMID->SetScalarParameterValue(TEXT("Aspect"), Aspect);
+        CrowdControlMID->SetScalarParameterValue(TEXT("PulseAlpha"), GetCrowdControlAlpha());
+        FSlateDrawElement::MakeBox(Elements, Layer++, Paint, &CrowdControlBrush, ESlateDrawEffect::None, FLinearColor::White);
+    }
+    if (MID && Alpha > 0.0f)
+    {
+        MID->SetScalarParameterValue(TEXT("Aspect"), Aspect);
+        MID->SetScalarParameterValue(TEXT("PulseAlpha"), Alpha);
+        FSlateDrawElement::MakeBox(Elements, Layer, Paint, &Brush, ESlateDrawEffect::None, FLinearColor::White);
     }
     return Layer;
 }

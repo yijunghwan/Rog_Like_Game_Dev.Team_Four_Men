@@ -245,6 +245,11 @@ bool UARFacilityServiceComponent::CanGift() const
 	const auto H=Player->GetUIManagerComponent()->GetHUDSnapshot();
 	return H.Health.Current>=H.Health.Maximum && Player->GetLoadoutComponent()->GetPassiveRelicCount()==0;
 }
+
+bool UARFacilityServiceComponent::CanAffordShrineService() const
+{
+	return Player.IsValid() && Player->GetAcquisitionComponent()->GetMoney() >= GetShrinePrice();
+}
 float UARFacilityServiceComponent::GetExpectedHealthRecovery() const
 {
 	return Player.IsValid() ? Player->GetAcquisitionComponent()->PreviewHealing(Settings.HealMode, Settings.HealAmount) : 0.0f;
@@ -252,31 +257,41 @@ float UARFacilityServiceComponent::GetExpectedHealthRecovery() const
 
 bool UARFacilityServiceComponent::NeedsHealing() const
 {
-	if (!Player.IsValid() || Record.bUsed) return false;
+	if (!Player.IsValid()) return false;
 	const auto H=Player->GetUIManagerComponent()->GetHUDSnapshot();
 	return GetExpectedHealthRecovery() > 0.0f || H.Mana.Current<H.Mana.Maximum || H.Stamina.Current<H.Stamina.Maximum;
 }
 FARAcquisitionResult UARFacilityServiceComponent::Heal()
 {
-	if (!ValidateSession() || Kind!=EARFacilityType::Shrine || Record.bUsed || !NeedsHealing()) return Reject(TEXT("Unavailable"),TEXT("회복이 필요하지 않거나 이미 이용했습니다."));
+	if (!ValidateSession() || Kind!=EARFacilityType::Shrine) return Reject(TEXT("Unavailable"),TEXT("현재 성소를 이용할 수 없습니다."));
+	if (!NeedsHealing()) return Reject(TEXT("NoHealingNeeded"),TEXT("회복할 자원이 없습니다."));
 	TGuardValue<bool> Guard(bProcessing,true); TStrongObjectPtr<UARFacilityServiceComponent> Keep(this); TStrongObjectPtr<AARPlayerCharacter> P(Player.Get());
-	auto R=Player->GetAcquisitionComponent()->ExecuteHealing(Settings.HealMode,Settings.HealAmount,Settings.HealPrice,FGuid::NewGuid());
-	if (R.IsSuccess()) Record.bUsed=true; return Finish(R,TEXT("회복성공"));
+	return FinishShrineUse(P->GetAcquisitionComponent()->ExecuteHealing(Settings.HealMode,Settings.HealAmount,GetShrinePrice(),FGuid::NewGuid()),TEXT("회복성공"));
 }
 FARAcquisitionResult UARFacilityServiceComponent::RemovePassive(FGuid Target)
 {
-	if (!ValidateSession() || Kind!=EARFacilityType::Shrine || Record.bUsed) return Reject(TEXT("Unavailable"),TEXT("현재 성소를 이용할 수 없습니다."));
+	if (!ValidateSession() || Kind!=EARFacilityType::Shrine) return Reject(TEXT("Unavailable"),TEXT("현재 성소를 이용할 수 없습니다."));
 	TGuardValue<bool> Guard(bProcessing,true); TStrongObjectPtr<UARFacilityServiceComponent> Keep(this); TStrongObjectPtr<AARPlayerCharacter> P(Player.Get());
-	auto R=Player->GetAcquisitionComponent()->ExecuteRelicRemoval(Target,EARLoadoutItemKind::PassiveRelic,Settings.RemovalPrice,FGuid::NewGuid());
-	if (R.IsSuccess()) Record.bUsed=true; return Finish(R,TEXT("제거성공"));
+	return FinishShrineUse(P->GetAcquisitionComponent()->ExecuteRelicRemoval(Target,EARLoadoutItemKind::PassiveRelic,GetShrinePrice(),FGuid::NewGuid()),TEXT("제거성공"));
 }
 FARAcquisitionResult UARFacilityServiceComponent::Gift()
 {
-	if (!ValidateSession() || Kind!=EARFacilityType::Shrine || !CanGift()) return Reject(TEXT("Unavailable"),TEXT("최대 체력이고 패시브가 없을 때만 선물을 받습니다."));
+	if (!ValidateSession() || Kind!=EARFacilityType::Shrine) return Reject(TEXT("Unavailable"),TEXT("현재 성소를 이용할 수 없습니다."));
+	if (Record.bUsed) return Reject(TEXT("Unavailable"),TEXT("이번 성소의 무료 이용을 이미 마쳤습니다."));
+	if (!CanGift()) return Reject(TEXT("Unavailable"),TEXT("최대 체력이고 패시브가 없을 때만 선물을 받습니다."));
 	TGuardValue<bool> Guard(bProcessing,true); TStrongObjectPtr<UARFacilityServiceComponent> Keep(this); TStrongObjectPtr<AARPlayerCharacter> P(Player.Get());
-	FARResolvedReward Reward; Reward.Kind=EARRewardKind::Gold; Reward.Gold=Settings.GiftGold;
-	auto R=Player->GetAcquisitionComponent()->ExecuteReward(Reward,0,FGuid::NewGuid());
-	if (R.IsSuccess()) Record.bUsed=true; return Finish(R,TEXT("선물성공"));
+	FARResolvedReward Reward; Reward.Kind=EARRewardKind::Gold; Reward.Gold=GetShrineGiftGold();
+	return FinishShrineUse(P->GetAcquisitionComponent()->ExecuteReward(Reward,0,FGuid::NewGuid()),TEXT("선물성공"));
+}
+
+FARAcquisitionResult UARFacilityServiceComponent::FinishShrineUse(FARAcquisitionResult Result,FName Event)
+{
+	if (Result.IsSuccess())
+	{
+		Record.bUsed=true;
+		Record.ShrineRevision=Record.ShrineRevision==MAX_int32 ? 0 : Record.ShrineRevision+1;
+	}
+	return Finish(Result,Event);
 }
 bool UARFacilityServiceComponent::Capture(UObject* Outer,UARMapActorState*& State)
 {

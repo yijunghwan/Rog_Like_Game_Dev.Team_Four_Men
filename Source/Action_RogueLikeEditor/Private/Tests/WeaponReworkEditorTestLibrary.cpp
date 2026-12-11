@@ -76,6 +76,13 @@ TArray<float> UWeaponReworkEditorTestLibrary::ImpactDebugState(UObject* Context)
     auto* Shake=Camera?Cast<UARImpactCameraModifier>(Camera->FindCameraModifierByClass(UARImpactCameraModifier::StaticClass())):nullptr;
     return {float(GFrameCounter),float(Impact?Impact->GetQueuedFrame():0),float(Impact?Impact->GetAppliedFrame():0),float(NumberFrame),Impact&&Impact->IsImpactActive()?1.f:0.f,Shake?float(Shake->LastOffset.Size()):0.f};
 }
+bool UWeaponReworkEditorTestLibrary::QueueAttackImpactForTest(AActor* Player, float Duration, float Rate,
+    float ShakeSeconds, float ShakeCentimeters)
+{
+    auto* World = IsValid(Player) ? Player->GetWorld() : nullptr;
+    auto* Impact = World ? World->GetSubsystem<UARImpactSlowMotionSubsystem>() : nullptr;
+    return Impact && Impact->QueueImpact(Duration, Rate, Player, ShakeSeconds, ShakeCentimeters);
+}
 bool UWeaponReworkEditorTestLibrary::CleanupLegacyCombatAssetRedirectors()
 {
     // Narrowly owned migration workspace; never delete a real surviving asset.

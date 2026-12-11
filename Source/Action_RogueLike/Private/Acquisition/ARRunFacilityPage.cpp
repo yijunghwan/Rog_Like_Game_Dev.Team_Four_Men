@@ -380,12 +380,11 @@ void UARRunUIWidget::RefreshFacility()
         const FString Formula=C.HealMode==EARHealthRestoreMode::Fixed?TEXT("고정 체력 회복"):C.HealMode==EARHealthRestoreMode::MaximumPercent?FString::Printf(TEXT("최대 체력의 %.0f%%"),C.HealAmount):FString::Printf(TEXT("잃은 체력의 %.0f%%"),C.HealAmount);
         Keep(TEXT("HealCopy"),Detail(Page,{121,158},{172,58},FText::FromString(FString::Printf(TEXT("체력 %.0f 회복\n%s\n마나·스태미나 완충"),Healed,*Formula))));
         Detail(Page,{388,158},{174,58},FText::FromString(TEXT("패시브 유물1개 제거\n대상을 직접 선택\n빈 슬롯을 확보합니다")));
-        const FText HealLabel=FText::FromString(S.bUsed?TEXT("성소 이용 완료"):!Facility->NeedsHealing()?TEXT("회복이 필요하지 않습니다"):FString::Printf(TEXT("회복 · %d 골드"),C.HealPrice));
-        Keep(TEXT("Heal"),ActionAt(Page,{78,230},{216,23},HealLabel,EARRunUIAction::FacilityHeal,{},0,!S.bUsed && Facility->NeedsHealing()));
-        const FText RemoveLabel=FText::FromString(S.bUsed?TEXT("성소 이용 완료"):P->GetLoadoutComponent()->GetPassiveRelicCount()==0?TEXT("제거할 유물이 없습니다"):FString::Printf(TEXT("대상 선택 · %d 골드"),C.RemovalPrice));
-        Keep(TEXT("Remove"),ActionAt(Page,{346,230},{216,23},RemoveLabel,EARRunUIAction::FacilityRemove,{},0,!S.bUsed && P->GetLoadoutComponent()->GetPassiveRelicCount()>0));
-        Keep(TEXT("Gift"),ActionAt(Page,{197,270},{245,22},FText::FromString(FString::Printf(TEXT("축복의 선물 · %d 골드 받기"),C.GiftGold)),EARRunUIAction::FacilityGift));
-        Keep(TEXT("ShrineHint"),Label(WidgetTree,Style,Page,{64,275},{512,18},FText::FromString(S.bUsed?TEXT("이번 성소의 축복을 이미 받았습니다"):TEXT("회복 또는 제거 중 하나만 이용할 수 있습니다")),Small,ETextJustify::Center));
+        // RefreshFacilityValues supplies the same quotes and button state as the Designer page.
+        Keep(TEXT("Heal"),ActionAt(Page,{78,230},{216,23},FText::GetEmpty(),EARRunUIAction::FacilityHeal));
+        Keep(TEXT("Remove"),ActionAt(Page,{346,230},{216,23},FText::GetEmpty(),EARRunUIAction::FacilityRemove));
+        Keep(TEXT("Gift"),ActionAt(Page,{197,270},{245,22},FText::GetEmpty(),EARRunUIAction::FacilityGift));
+        Keep(TEXT("ShrineHint"),Label(WidgetTree,Style,Page,{64,275},{512,18},FText::GetEmpty(),Small,ETextJustify::Center));
     }
 }
 bool UARRunUIWidget::DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revision)
@@ -420,15 +419,19 @@ bool UARRunUIWidget::DispatchFacility(EARRunUIAction Action,FGuid Id,int32 Revis
 		if (auto* Candidate=FacilityCandidates.Find(Id)) ShowResult(Facility->Evolve(*Candidate));
 		return true;
 	}
-	case EARRunUIAction::FacilityHeal: ShowResult(Facility->Heal()); return true;
-	case EARRunUIAction::FacilityGift: ShowResult(Facility->Gift()); return true;
+	case EARRunUIAction::FacilityHeal:
+		if (Revision==Facility->GetShrineRevision()) ShowResult(Facility->Heal());
+		return true;
+	case EARRunUIAction::FacilityGift:
+		if (Revision==Facility->GetShrineRevision()) ShowResult(Facility->Gift());
+		return true;
 	case EARRunUIAction::FacilityRemove: bRemoving=true; RemovalTarget.Invalidate(); bDirty=true; return true;
 	case EARRunUIAction::FacilitySelectPassive: RemovalTarget=Id; bDirty=true; return true;
 	case EARRunUIAction::FacilityConfirmPassive:
 		if (RemovalTarget==Id)
 		{
 			if (Facility->GetKind()==EARFacilityType::Shop) BuyShopOffer(SelectedOffer,SelectedOfferRevision,Id);
-			else
+			else if (Revision==Facility->GetShrineRevision())
 			{
 				const auto R=Facility->RemovePassive(Id);
 				ShowResult(R);

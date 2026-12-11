@@ -6,6 +6,7 @@
 
 class UInputMappingContext;
 class UARResourceHUDWidget;
+class UAREnemyHealthBarStackWidget;
 
 UCLASS(Blueprintable)
 class ACTION_ROGUELIKE_API AARPlayerController : public APlayerController
@@ -38,4 +39,5 @@ private:
 	void HandleCameraZoom(float WheelDelta);
 	void RefreshResourceHUD();
 	UPROPERTY(Transient) TObjectPtr<UARResourceHUDWidget> ResourceHUD;
+	UPROPERTY(Transient) TObjectPtr<UAREnemyHealthBarStackWidget> EnemyHealthBars;
 };

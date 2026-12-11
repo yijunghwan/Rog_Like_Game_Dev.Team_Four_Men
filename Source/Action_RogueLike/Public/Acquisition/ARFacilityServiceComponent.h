@@ -35,6 +35,10 @@ public:
 	UFUNCTION(BlueprintCallable,Category="NPC 서비스",meta=(DisplayName="성소 골드 선물 수령")) FARAcquisitionResult Gift();
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="성소 선물 조건 만족")) bool CanGift() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="성소 회복이 필요한가")) bool NeedsHealing() const;
+	int32 GetShrinePrice() const { return Record.bUsed ? 100 : 0; }
+	int32 GetShrineGiftGold() const { return 75; }
+	int32 GetShrineRevision() const { return Record.ShrineRevision; }
+	bool CanAffordShrineService() const;
 	float GetExpectedHealthRecovery() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="상품 구매 가능 조회")) bool CanBuy(UPARAM(DisplayName="상품 식별자") FGuid OfferId,UPARAM(DisplayName="구매 불가 사유") FText& Reason) const;
 	bool Open(AARPlayerCharacter* Player,EARFacilityType Kind,FText& Error);
@@ -56,6 +60,7 @@ private:
 	bool bProcessing=false,bActive=true,bPublishing=false;
 	FARAcquisitionResult Reject(FName Reason,const TCHAR* Message) const;
 	FARAcquisitionResult Finish(FARAcquisitionResult Result,FName Event);
+	FARAcquisitionResult FinishShrineUse(FARAcquisitionResult Result,FName Event);
 	bool ValidateSession() const;
 	bool InitializeStock(FText& Error);
 	void RollOffer(FARShopOffer& Offer,const TArray<FARShopOffer>& Others,FRandomStream& Random) const;

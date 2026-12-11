@@ -77,8 +77,9 @@ def offer(s,kind):
     return next(o for o in s.get_record().offers if str(o.group_id) in ids and not o.sold and not o.empty)
 def success(r,label):h.ck(r.status.result==unreal.ARRequestResult.SUCCESS,label)
 def settled():
-    for _ in range(150):
-        if not h.state['runtime'].is_busy():return
+    runtime=h.state['runtime']
+    for _ in range(1600):
+        if not runtime.is_busy() and not runtime.is_transition_presenting():return
         yield .1
     raise TimeoutError('맵 전환 검사 시간 초과')
 def suite():
@@ -143,18 +144,19 @@ def suite():
     yield from h.click(button('무료로 진화'));h.ck(s.get_record().used and money()==before,'무료 진화 성공 시1회 이용')
     h.ck(any(i.definition and str(i.definition.get_path_name()).endswith('DA_Caliburn.DA_Caliburn') for i in load.get_loadout_inventory()),'실제 칼리번 진화')
     h.ck(s.evolve(sealed).status.result!=unreal.ARRequestResult.SUCCESS,'진화 NPC 재사용 차단');yield from close()
-    # Shrine: missing MP/ST permits both recovery and conditional gift, but only one succeeds.
+    # Missing MP/ST offers a choice between free healing and the conditional gift.
     for item in list(load.get_loadout_inventory()):
         if item.kind==unreal.ARLoadoutItemKind.PASSIVE_RELIC:p.get_acquisition_component().execute_relic_removal(item.instance_id,item.kind,0,unreal.GuidLibrary.new_guid())
     unreal.ARResourceBlueprintLibrary.restore_health(p,1e6,unreal.ARSourceInfo())
     unreal.ARResourceBlueprintLibrary.try_consume_mana(p,20,unreal.ARSourceInfo())
     shrine=spawn('Shrine');s=service(shrine);yield from open_f(shrine)
     h.ck(s.can_gift() and s.needs_healing(),'HP 최대·패시브 없음·MP 부족이면 회복/선물 동시 제공')
-    h.shot('NPC03_Shrine');yield .1;before=money();mp=p.get_mana_component().get_current()
-    yield from h.click(button('축복의 선물'));h.ck(s.get_record().used and money()==before+s.get_editor_property('Settings').gift_gold,'성소 골드 선물 실제 지급')
-    h.ck(p.get_mana_component().get_current()==mp and s.heal().status.result!=unreal.ARRequestResult.SUCCESS,'선물은 회복하지 않으며 나머지 이용 차단');yield from close()
+    setstat(unreal.ARStatType.MONEY,0)
+    h.shot('NPC03_Shrine');yield .1;mp=p.get_mana_component().get_current()
+    yield from h.click(button('축복의 선물'));h.ck(s.get_record().used and money()==75,'성소 75골드 선물 실제 지급')
+    h.ck(p.get_mana_component().get_current()==mp and s.heal().status.result!=unreal.ARRequestResult.SUCCESS and money()==75,'선물은 회복하지 않으며 100골드 미만의 재이용 차단');yield from close()
     shrine=spawn('Shrine');s=service(shrine);yield from open_f(shrine);before=money()
-    yield from h.click(button('회복'));h.ck(s.get_record().used and money()==before-s.get_editor_property('Settings').heal_price,'성소 회복 결제·1회 이용')
+    yield from h.click(button('회복 · 무료'));h.ck(s.get_record().used and money()==before,'새 성소 첫 회복 무료')
     h.ck(p.get_mana_component().get_current()==p.get_mana_component().get_max(),'성소 마나 완충');yield from close()
     h.ck(not p.is_gameplay_input_blocked(),'NPC 모두 닫은 뒤 입력 잠금 없음')
     yield from guards()
@@ -200,17 +202,17 @@ def guards():
     invalid=spawn('Shop');s=service(invalid);cfg=s.get_editor_property('Settings');bad.minimum=2;bad.maximum=2;cfg.groups=[bad];cfg.offer_count=1;s.set_editor_property('Settings',cfg);before=money()
     h.ck(invalid.interact(p).result!=unreal.ARRequestResult.SUCCESS and not p.get_ui_manager_component().is_screen_open() and money()==before,'잘못된 최소 배정은 열기 거절·무결제')
     for mode,amount in [(unreal.ARHealthRestoreMode.FIXED,10),(unreal.ARHealthRestoreMode.MAXIMUM_PERCENT,20),(unreal.ARHealthRestoreMode.MISSING_PERCENT,50)]:
-        shrine=spawn('Shrine');s=service(shrine);cfg=s.get_editor_property('Settings');cfg.heal_mode=mode;cfg.heal_amount=amount;cfg.heal_price=3;s.set_editor_property('Settings',cfg)
+        shrine=spawn('Shrine');s=service(shrine);cfg=s.get_editor_property('Settings');cfg.heal_mode=mode;cfg.heal_amount=amount;s.set_editor_property('Settings',cfg)
         unreal.ARResourceBlueprintLibrary.restore_health(p,1e6,unreal.ARSourceInfo());yield .7;yield from open_f(shrine);hurt(60)
         hp=p.get_health_component().get_current_health();maximum=p.get_health_component().get_max_health();gain=amount if mode==unreal.ARHealthRestoreMode.FIXED else maximum*amount/100 if mode==unreal.ARHealthRestoreMode.MAXIMUM_PERCENT else (maximum-hp)*amount/100
-        before=money();success(s.heal(),'체력 회복 방식 '+str(mode));h.ck(abs(p.get_health_component().get_current_health()-min(maximum,hp+gain))<.01 and money()==before-3,'회복 공식·실제 비용 '+str(mode));yield from close()
+        before=money();success(s.heal(),'체력 회복 방식 '+str(mode));h.ck(abs(p.get_health_component().get_current_health()-min(maximum,hp+gain))<.01 and money()==before,'회복 공식·첫 무료 비용 '+str(mode));yield from close()
     shrine=spawn('Shrine');s=service(shrine);item=h.give(p,7601);target=item.get_instance_id()
     item_name=str(next(i.definition for i in load.get_loadout_inventory() if h.gid(i.instance_id)==h.gid(target)).get_editor_property('DisplayName'))
     yield from open_f(shrine);before=money()
     yield from h.click(button('대상 선택'));yield from h.click(button(item_name));yield from h.key('Escape');yield from h.key('Escape')
     h.ck(money()==before and not s.get_record().used,'성소 대상·확인 취소는 비용/이용 유지')
     yield from h.click(button('대상 선택'));yield from h.click(button(item_name));yield from h.click(button('이 유물 제거'))
-    h.ck(s.get_record().used and all(h.gid(i.instance_id)!=h.gid(target) for i in load.get_loadout_inventory()) and money()==before-s.get_editor_property('Settings').removal_price,'성소 제거 UI 최종 결제·파괴·1회 이용');yield from close()
+    h.ck(s.get_record().used and all(h.gid(i.instance_id)!=h.gid(target) for i in load.get_loadout_inventory()) and money()==before,'성소 첫 제거 무료·유물 파괴');yield from close()
     # Existing external pause ownership is preserved on close.
     shrine=spawn('Shrine');s=service(shrine);s.prepare_assets();yield .2
     unreal.GameplayStatics.set_game_paused(w,True);success_status=shrine.interact(p);yield .2

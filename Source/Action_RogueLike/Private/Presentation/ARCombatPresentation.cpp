@@ -334,7 +334,25 @@ void UARPlayerFeedbackComponent::Received(AActor* Target,const FARCombatDamageRe
     if (auto* H=Target->FindComponentByClass<UARHealthComponent>();R.ShieldDamage>0 && H && H->GetCurrentShield()<=0) PlayCue(TEXT("P06"));
 }
 void UARPlayerFeedbackComponent::Hit(AActor* Subject,const FARCombatDamageResult& R)
-{ if (Subject==GetOwner() && R.Outcome==EARDamageOutcome::Applied && R.FinalDamage>0) PlayCue(TEXT("P11")); }
+{
+    if (Subject != GetOwner() || R.Outcome != EARDamageOutcome::Applied || R.FinalDamage <= 0)
+    {
+        return;
+    }
+
+    if (R.bCritical)
+    {
+        const auto* Settings = ARPresentation::Resolve(Profile);
+        const auto* CriticalCue = Settings ? Settings->Sounds.Find(TEXT("P11-Critical")) : nullptr;
+        if (CriticalCue && CriticalCue->Sound)
+        {
+            PlayCue(TEXT("P11-Critical"));
+            return;
+        }
+    }
+
+    PlayCue(TEXT("P11"));
+}
 void UARPlayerFeedbackComponent::Evaded(AActor* Target,const FARCombatDamageResult& R)
 { if (Target==GetOwner()) PlayCue(TEXT("P09")); }
 void UARPlayerFeedbackComponent::HealthRestored(AActor* Target,float Applied,const FARSourceInfo& Source,EARHealthRestoreCause Cause)
@@ -351,14 +369,21 @@ void UARPlayerFeedbackComponent::MoneyChanged(AActor* Target,EARStatType Stat,fl
 }
 void UARPlayerFeedbackComponent::Acquired(const FARAcquisitionResult& Result)
 {
-    if (Result.IsSuccess()) PublishMoneyChange();
+    if (Result.IsSuccess()) PublishMoneyChange(Result.bOutcomeKnown);
     else if (auto* Stats=GetOwner()->FindComponentByClass<UARStatsComponent>()) LastMoney=Stats->GetBaseStat(EARStatType::Money);
 }
-void UARPlayerFeedbackComponent::PublishMoneyChange()
+void UARPlayerFeedbackComponent::PublishMoneyChange(bool bConfirmedReward)
 {
     auto* Stats=GetOwner()->FindComponentByClass<UARStatsComponent>();if (!Stats) return;
     const double Money=Stats->GetBaseStat(EARStatType::Money),Delta=Money-LastMoney;LastMoney=Money;
-    if (Delta>0) PlayCue(Delta>=100?TEXT("R01c"):Delta>=30?TEXT("R01b"):TEXT("R01a"));
+    if (Delta > 0)
+    {
+        PlayCue(Delta>=100?TEXT("R01c"):Delta>=30?TEXT("R01b"):TEXT("R01a"));
+        if (bConfirmedReward)
+        {
+            if (auto* Feedback = GetOwner()->FindComponentByClass<UARPlayerHitFeedbackComponent>()) Feedback->NotifyGoldGained();
+        }
+    }
     else if (Delta<0) PlayCue(TEXT("R06"));
 }
 void UARPlayerFeedbackComponent::TickComponent(float DeltaTime,ELevelTick TickType,FActorComponentTickFunction* TickFunction)

@@ -62,6 +62,7 @@ struct ACTION_ROGUELIKE_API FARFacilityRecord
 	GENERATED_BODY()
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,meta=(DisplayName="상점 준비 완료")) bool bInitialized=false;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,meta=(DisplayName="이용 완료")) bool bUsed=false;
+	UPROPERTY() int32 ShrineRevision=0;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,meta=(DisplayName="결과 확인 필요")) bool bUncertain=false;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,meta=(DisplayName="방문 세션")) FGuid SessionId;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,meta=(DisplayName="진열 상품")) TArray<FARShopOffer> Offers;

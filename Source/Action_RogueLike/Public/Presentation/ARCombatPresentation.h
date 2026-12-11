@@ -248,7 +248,7 @@ private:
     UFUNCTION() void Died(AActor* Target,const FARCombatDamageResult& Result);
     UFUNCTION() void MoneyChanged(AActor* Target,EARStatType Stat,float Before,float After);
     UFUNCTION() void Acquired(const FARAcquisitionResult& Result);
-    void PublishMoneyChange();
+    void PublishMoneyChange(bool bConfirmedReward = false);
     FVector PreviousLocation;
     float Walked=0;
     double LastMoney=0;

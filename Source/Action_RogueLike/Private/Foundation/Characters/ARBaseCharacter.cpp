@@ -113,6 +113,7 @@ void AARBaseCharacter::HandleCharacterDeath(AActor* Target, const FARCombatDamag
 
 void AARBaseCharacter::HandleGroggyGaugeDepleted(AActor* Target)
 {
+	TGuardValue<bool> ApplyingGaugeGroggy(bApplyingGaugeGroggy, true);
 	ReceiveGroggyGaugeDepleted();
 }
 

@@ -200,7 +200,16 @@ bool UARRunUIWidget::RefreshFacilityValues()
 		if (Target)
 		{
 			SetFacilityText(TEXT("RemovalCopy"),FText::FromString(Target->Definition->DisplayName.ToString()+TEXT(" · 파괴 후 되돌릴 수 없습니다")));
-			SetFacilityAction(TEXT("RemovalConfirm"),FText::FromString(TEXT("이 유물 제거 · 결제 확정")),!Record.bUsed,Target->InstanceId);
+			if (Facility->GetKind()==EARFacilityType::Shrine)
+			{
+				const int32 Price=Facility->GetShrinePrice();
+				const FText Label=FText::FromString(Price==0 ? FString(TEXT("이 유물 제거 · 무료")) : FString::Printf(TEXT("이 유물 제거 · %d 골드"),Price));
+				SetFacilityAction(TEXT("RemovalConfirm"),Label,Facility->CanAffordShrineService(),Target->InstanceId,Record.ShrineRevision);
+			}
+			else
+			{
+				SetFacilityAction(TEXT("RemovalConfirm"),FText::FromString(TEXT("이 유물 제거 · 결제 확정")),!Record.bUsed,Target->InstanceId);
+			}
 		}
 		return true;
 	}
@@ -276,12 +285,22 @@ bool UARRunUIWidget::RefreshFacilityValues()
 		const float Healed=Facility->GetExpectedHealthRecovery();
 		const FString Formula=Settings.HealMode==EARHealthRestoreMode::Fixed?TEXT("고정 체력 회복"):Settings.HealMode==EARHealthRestoreMode::MaximumPercent?FString::Printf(TEXT("최대 체력의 %.0f%%"),Settings.HealAmount):FString::Printf(TEXT("잃은 체력의 %.0f%%"),Settings.HealAmount);
 		SetFacilityText(TEXT("HealCopy"),FText::FromString(FString::Printf(TEXT("체력 %.0f 회복\n%s\n마나·스태미나 완충"),Healed,*Formula)));
-		SetFacilityAction(TEXT("Heal"),FText::FromString(Record.bUsed?TEXT("성소 이용 완료"):!Facility->NeedsHealing()?TEXT("회복이 필요하지 않습니다"):FString::Printf(TEXT("회복 · %d 골드"),Settings.HealPrice)),!Record.bUsed && Facility->NeedsHealing());
-		SetFacilityAction(TEXT("Remove"),FText::FromString(Record.bUsed?TEXT("성소 이용 완료"):Player->GetLoadoutComponent()->GetPassiveRelicCount()==0?TEXT("제거할 유물이 없습니다"):FString::Printf(TEXT("대상 선택 · %d 골드"),Settings.RemovalPrice)),!Record.bUsed && Player->GetLoadoutComponent()->GetPassiveRelicCount()>0);
-		Visible(FacilityValues.FindRef(TEXT("Gift")).Get(),Facility->CanGift());
-		Visible(FacilityValues.FindRef(TEXT("ShrineHint")).Get(),!Facility->CanGift());
-		SetFacilityAction(TEXT("Gift"),FText::FromString(FString::Printf(TEXT("축복의 선물 · %d 골드 받기"),Settings.GiftGold)),!Record.bUsed);
-		SetFacilityText(TEXT("ShrineHint"),FText::FromString(Record.bUsed?TEXT("이번 성소의 축복을 이미 받았습니다"):TEXT("회복 또는 제거 중 하나만 이용할 수 있습니다")));
+		const int32 Price=Facility->GetShrinePrice();
+		const FString Cost=Price==0 ? FString(TEXT("무료")) : FString::Printf(TEXT("%d 골드"),Price);
+		const bool bAffordable=Facility->CanAffordShrineService();
+		const bool bNeedsHealing=Facility->NeedsHealing();
+		const bool bHasPassive=Player->GetLoadoutComponent()->GetPassiveRelicCount()>0;
+		const bool bCanGift=Facility->CanGift();
+		const FString HealLabel=bNeedsHealing ? FString::Printf(TEXT("회복 · %s"),*Cost) : FString(TEXT("회복이 필요하지 않습니다"));
+		const FString RemoveLabel=bHasPassive ? FString::Printf(TEXT("대상 선택 · %s"),*Cost) : FString(TEXT("제거할 유물이 없습니다"));
+		SetFacilityAction(TEXT("Heal"),FText::FromString(HealLabel),bNeedsHealing && bAffordable,{},Record.ShrineRevision);
+		SetFacilityAction(TEXT("Remove"),FText::FromString(RemoveLabel),bHasPassive && bAffordable);
+		Visible(FacilityValues.FindRef(TEXT("Gift")).Get(),bCanGift);
+		Visible(FacilityValues.FindRef(TEXT("ShrineHint")).Get(),!bCanGift);
+		SetFacilityAction(TEXT("Gift"),FText::FromString(FString::Printf(TEXT("축복의 선물 · %d 골드 받기"),Facility->GetShrineGiftGold())),bCanGift,{},Record.ShrineRevision);
+		const TCHAR* Hint=Price==0 ? TEXT("이 성소의 첫 이용은 무료입니다") :
+			bAffordable ? TEXT("회복 또는 유물 제거를 다시 이용할 수 있습니다") : TEXT("다시 이용하기에 골드가 부족합니다");
+		SetFacilityText(TEXT("ShrineHint"),FText::FromString(Hint));
 	}
 	return true;
 }

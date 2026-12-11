@@ -186,8 +186,26 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteEvolution(UARItemDefinition
 	if (!Candidate && Preview.Candidates.Num() == 1) Candidate = Preview.Candidates[0].LoadSynchronous();
 	if (!Preview.Candidates.ContainsByPredicate([Candidate](const TSoftObjectPtr<UARItemDefinition>& Ref) { return Ref.Get() == Candidate; }))
 		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("CannotEvolve"), TEXT("현재 무기의 유효한 다음 단계가 아닙니다.")));
-	const auto Actual = L->RequestWeaponEvolution(); R.Status = Actual.Status;
-	if (Actual.Status.IsSuccess() && Actual.bRequiresSelection) L->CommitWeaponEvolution(Actual.Token, Candidate, R.Status);
+	const auto Actual = L->RequestWeaponEvolution();
+	R.Status = Actual.Status;
+	const UARLoadoutItemInstance* Evolved = Actual.EvolvedInstance;
+	if (Actual.Status.IsSuccess() && Actual.bRequiresSelection)
+	{
+		Evolved = L->CommitWeaponEvolution(Actual.Token, Candidate, R.Status);
+	}
+	if (R.IsSuccess() && !Evolved) R.Status.Result = EARRequestResult::Rejected;
+	if (R.IsSuccess())
+	{
+		auto* Health = OwnerGuard->GetHealthComponent();
+		if (!OwnerGuard->IsActorBeingDestroyed() && !Health->IsDead())
+		{
+			FARSourceInfo Source;
+			Source.SourceId = TEXT("WeaponEvolution");
+			Health->RestoreHealthWithCause(0.0f, Source, EARHealthRestoreCause::FullRestore);
+			auto* Mana = OwnerGuard->GetManaComponent();
+			Mana->Restore(Mana->GetMax(), Source);
+		}
+	}
 	R.Reason = R.IsSuccess() ? TEXT("Success") : TEXT("CannotEvolve");
 	return Finish(RequestId, Key, R);
 }

@@ -1,6 +1,7 @@
 #include "Relics/ARRelicCombatHub.h"
 
 #include "EngineUtils.h"
+#include "Acquisition/ARAcquisitionComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Foundation/Blueprint/ARCombatBlueprintLibrary.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
@@ -26,6 +27,7 @@
 #include "UObject/UnrealType.h"
 #include "Foundation/Components/ARStatsComponent.h"
 #include "Foundation/Blueprint/ARStatsBlueprintLibrary.h"
+#include "Presentation/ARHitFeedback.h"
 
 namespace ARRelicHub
 {
@@ -1585,7 +1587,15 @@ void UARRelicCombatHub::GrantGold(int32 Amount)
 {
 	AARPlayerCharacter* P = GetPlayer();
 	UARStatsComponent* St = P ? P->FindComponentByClass<UARStatsComponent>() : nullptr;
-	if (St && Amount > 0) St->ApplyPermanentFlat(EARStatType::Money, (float)Amount);
+	if (!St || Amount <= 0) return;
+	const float Before = St->GetBaseStat(EARStatType::Money);
+	if (!St->ApplyPermanentFlat(EARStatType::Money, float(Amount)) || St->GetBaseStat(EARStatType::Money) <= Before) return;
+	// An enclosing transaction will announce its committed net amount.
+	const auto* Acquisition = P->FindComponentByClass<UARAcquisitionComponent>();
+	if (!Acquisition || !Acquisition->IsProcessing())
+	{
+		if (auto* Feedback = P->FindComponentByClass<UARPlayerHitFeedbackComponent>()) Feedback->NotifyGoldGained();
+	}
 }
 
 bool UARRelicCombatHub::IsRazorActive() const
