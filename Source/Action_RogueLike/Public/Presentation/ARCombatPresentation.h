@@ -262,6 +262,8 @@ class ACTION_ROGUELIKE_API UARCombatPresentationLibrary : public UBlueprintFunct
     GENERATED_BODY()
 public:
     UFUNCTION(BlueprintCallable,Category="전투 연출",meta=(DisplayName="무기 효과음 재생")) static void PlayWeaponCue(AActor* EffectOwner,FName CueId);
+    UFUNCTION(BlueprintCallable,Category="전투 연출",meta=(DisplayName="직접 피해일 때 기존 적 피격 점멸"))
+    static void FlashLegacyEnemyOnDirectDamage(AActor* Enemy,const FARCombatDamageResult& DamageResult);
     UFUNCTION(BlueprintCallable,Category="전투 연출",meta=(DisplayName="마법검 세계 잔류 입자 시작")) static void StartMagicSwordMotes(AActor* Sword);
     UFUNCTION(BlueprintCallable,Category="전투 연출",meta=(DisplayName="무기 반복음 종료")) static void StopWeaponCue(AActor* EffectOwner,FName CueId);
     UFUNCTION(BlueprintCallable,Category="전투 연출",meta=(DisplayName="무기 반복음 전부 종료")) static void StopWeaponCues(AActor* EffectOwner);

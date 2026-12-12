@@ -17,6 +17,8 @@ public:
 	UFUNCTION(BlueprintPure, Category="Map|Editor Tests") static int32 GetMouseCaptureMode(UObject* WorldContext);
 	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static bool SetMouseCaptureMode(UObject* WorldContext,int32 Mode);
 	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static bool SendKey(FName KeyName, bool bDown);
+	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static bool SendText(const FString& Text);
+	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static bool ClickViewportPoint(UObject* WorldContext,FVector2D Fraction);
 	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static void CaptureScreen(const FString& Filename);
 	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static bool ClickDesignPoint(UUserWidget* Widget, FVector2D DesignPoint);
 	UFUNCTION(BlueprintCallable, Category="Map|Editor Tests") static bool ScrollDesignPoint(UUserWidget* Widget, FVector2D DesignPoint, float Delta);

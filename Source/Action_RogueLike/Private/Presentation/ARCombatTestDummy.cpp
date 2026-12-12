@@ -177,7 +177,7 @@ void AARCombatTestDummy::HandleDummyDamage(AActor* Target, const FARCombatDamage
     GetWorldTimerManager().SetTimer(MeasurementTimer, this, &AARCombatTestDummy::FinishMeasurement, InactivitySeconds, false);
     UpdateDamageReadout();
 
-    if (HitAnimation)
+    if (HitAnimation && Result.HitContext.Delivery == EARDamageDelivery::Direct)
     {
         GetSprite()->SetFlipbook(HitAnimation);
         GetSprite()->SetLooping(false);

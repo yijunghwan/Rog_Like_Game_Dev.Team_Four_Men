@@ -29,6 +29,14 @@ UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coor
 #include "TimerManager.h"
 #include "Misc/Crc.h"
 
+bool UARMapRuntimeComponent::GetRunSeed(int64& Seed) const
+{
+	Seed = 0;
+	if (bEnding || !CurrentFloor || !RunId.IsValid() || CurrentContext.RunId != RunId || !CurrentContext.RoomInstanceId.IsValid()) return false;
+	Seed = MasterSeed;
+	return true;
+}
+
 bool UARMapRuntimeComponent::GetRoomRandomSeed(const FARMapContext& C,FName Purpose,int32& Seed) const
 {
 	Seed=0;
@@ -105,13 +113,63 @@ FARMapRequestResult UARMapRuntimeComponent::RequestAdjacentRoom(FGuid RoomId,uin
 	if (const auto* E = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>(); E && E->IsDoorLocked()) return Reject(TEXT("DoorLocked"),TEXT("전투 또는 별도 요청으로 문이 잠겨 있습니다."));
 	const auto Coord = CurrentContext.RoomKey.Coord + MapRuntimeNeighborOffsets[Direction];
 	if (!CurrentLayout.IsConnected(CurrentContext.RoomKey.Coord,Coord)) return Reject(TEXT("NotConnected"),TEXT("실제 문으로 연결된 방이 아닙니다."));
-	const auto* Slot = CurrentLayout.Rooms.FindByPredicate([&](const auto& R) { return R.Coord == Coord; });
-	if (!Slot || !Variants.IsValidIndex(Slot->VariantIndex)) return Reject(TEXT("MissingRoom"),TEXT("목적 방 설정을 찾을 수 없습니다."));
+	auto* Definition = GetRoomDefinitionAt(Coord);
+	if (!Definition) return Reject(TEXT("MissingRoom"),TEXT("목적 방 설정을 찾을 수 없습니다."));
+	return StageFloorRoom(Coord,Definition,Opposite(Direction));
+}
+
+bool UARMapRuntimeComponent::CanTravelToVisitedRoom(const FARMapContext& From,FIntPoint Coordinate,FARMapFailure& Failure) const
+{
+	if (bEnding || IsBusy() || bPresenting)
+	{
+		Failure = FARMapFailure::Make(TEXT("Busy"),TEXT("맵 이동이 진행 중입니다."));
+		return false;
+	}
+	if (!IsValid(CurrentHost) || !IsCurrent(From) || CurrentContext.RoomKey.bCheckpoint)
+	{
+		Failure = FARMapFailure::Make(TEXT("StaleContext"),TEXT("원래 방 문맥이 아닙니다."));
+		return false;
+	}
+	const auto* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this,0));
+	if (!Player || Player->GetHealthComponent()->IsDead())
+	{
+		Failure = FARMapFailure::Make(TEXT("PlayerUnavailable"),TEXT("이동할 수 있는 플레이어가 없습니다."));
+		return false;
+	}
+	if (const auto* Encounter = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>(); Encounter && Encounter->IsDoorLocked())
+	{
+		Failure = FARMapFailure::Make(TEXT("DoorLocked"),TEXT("전투 또는 별도 요청으로 문이 잠겨 있습니다."));
+		return false;
+	}
+	FARMapRoomKey Key;
+	Key.Coord = Coordinate;
+	const auto* Record = Records.Find(Key.ToName()); // Records are added only after a room is committed, and reset on a floor change.
+	if (Coordinate == CurrentContext.RoomKey.Coord || !Record || !Record->Definition
+		|| (Record->Definition->RoomKind == EARMapRoomKind::Boss && !Record->bCleared))
+	{
+		Failure = FARMapFailure::Make(TEXT("UnavailableDestination"),TEXT("순간이동할 수 있는 방문 방이 아닙니다."));
+		return false;
+	}
+	return true;
+}
+
+FARMapRequestResult UARMapRuntimeComponent::RequestVisitedRoom(const FARMapContext& From,FIntPoint Coordinate)
+{
+	FARMapRequestResult Result;
+	if (!CanRequest(Result.Failure) || !CanTravelToVisitedRoom(From,Coordinate,Result.Failure)) return Result;
+	FARMapRoomKey Key;
+	Key.Coord = Coordinate;
+	return StageFloorRoom(Coordinate,Records.FindChecked(Key.ToName()).Definition,4);
+}
+
+FARMapRequestResult UARMapRuntimeComponent::StageFloorRoom(FIntPoint Coordinate,UARMapRoomDefinition* Definition,uint8 Direction)
+{
 	auto Result = Accept(); bFloorChange = false; PendingFloor = CurrentFloor; PendingFloorNumber = FloorNumber;
-	PendingContext = CurrentContext; PendingContext.RoomKey.Coord = Coord; PendingContext.RoomInstanceId = FGuid::NewGuid(); PendingContext.EncounterId = FGuid::NewGuid(); PendingContext.WaveId = NAME_None;
-	PendingRecord = Records.FindRef(PendingContext.RoomKey.ToName()); PendingRecord.Key = PendingContext.RoomKey; PendingRecord.Definition = Variants[Slot->VariantIndex];
-	EntryDirection = Opposite(Direction); const FGuid Id = RequestId;
-	QueueStage(Id); return Result;
+	PendingContext = CurrentContext; PendingContext.RoomKey.Coord = Coordinate; PendingContext.RoomInstanceId = FGuid::NewGuid(); PendingContext.EncounterId = FGuid::NewGuid(); PendingContext.WaveId = NAME_None;
+	PendingRecord = Records.FindRef(PendingContext.RoomKey.ToName()); PendingRecord.Key = PendingContext.RoomKey; PendingRecord.Definition = Definition;
+	EntryDirection = Direction;
+	QueueStage(RequestId);
+	return Result;
 }
 
 FARMapRequestResult UARMapRuntimeComponent::RequestCheckpointRoom(FGuid RoomId)

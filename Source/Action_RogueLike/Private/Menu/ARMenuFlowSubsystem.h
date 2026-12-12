@@ -28,6 +28,7 @@ class UARRunCursorView;
 class USoundClass;
 class USoundMix;
 struct FARCombatDamageResult;
+struct FARCustomLevelRoute;
 struct FPointerEvent;
 
 UCLASS()
@@ -38,9 +39,11 @@ class UARMenuFlowSubsystem : public UGameInstanceSubsystem
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
+	bool TryReadRunSeed(const UWorld& World,int64& Seed) const;
 
 private:
-	enum class EPage { None, Main, Pause, Options, ConfirmExit, ConfirmVideo, Death };
+	enum class EPage { None, Main, Custom, Pause, Options, ConfirmExit, ConfirmVideo, Death };
+	enum class ERunStart { Default, Play, Custom };
 	enum class ETravel { None, Covering, Opening, WaitingForRoom, Revealing };
 	enum class EOptionTab { Sound, Display, Frame };
 	enum class EMenuFocus { First, Settings, Quit };
@@ -82,7 +85,12 @@ private:
 	void RequestExit();
 	void CancelExit();
 	void ConfirmExit();
-	bool TravelTo(const TSoftObjectPtr<UWorld>& Target);
+	void LoadCustomLevels();
+	void OpenCustom();
+	void CloseCustom();
+	void StartCustom();
+	const FARCustomLevelRoute* SelectedCustomLevel() const;
+	bool TravelTo(const TSoftObjectPtr<UWorld>& Target,ERunStart Start = ERunStart::Default,TOptional<int64> Seed = {});
 	void TickTravel(UWorld& World, double Now);
 	void RecoverTravel(const FString& Reason);
 	void HandleTravelFailure(UWorld* World, ETravelFailure::Type Failure, const FString& Reason);
@@ -112,6 +120,7 @@ private:
 	void PrepareBrushes();
 	void UpdateBrushes(double Now);
 	TSharedRef<SVerticalBox> BuildOptions();
+	TSharedRef<SVerticalBox> BuildCustom();
 	TSharedRef<SWidget> MakeButton(const FText& Label, TFunction<void()> Action, bool bFirst = false,
 		const FButtonStyle* Style = nullptr, TSharedPtr<SWidget> Content = nullptr);
 	TSharedRef<SWidget> MakeStepper(const FText& Label, TAttribute<FText> Value, TFunction<void(int32)> Step);
@@ -153,11 +162,15 @@ private:
 	FProgressBarStyle SliderTrackStyle;
 	FSliderStyle SliderKnobStyle;
 	FText ErrorText;
+	FText CustomSeedText;
+	TArray<int32> CustomLevelIndices;
+	int32 CustomSelection = 0;
 	TArray<FIntPoint> Resolutions;
 	FOptions Original;
 	FOptions Draft;
 	FOptions Applied;
 	FString Destination;
+	FString DestinationOptions;
 	EPage Page = EPage::None;
 	EPage ParentPage = EPage::None;
 	ETravel Travel = ETravel::None;

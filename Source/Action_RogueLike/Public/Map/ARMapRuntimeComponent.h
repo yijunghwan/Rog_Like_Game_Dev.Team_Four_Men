@@ -34,6 +34,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category="맵|이벤트", meta=(DisplayName="방 전환 화면 끝", ToolTip="페이드 인이 끝나 조작이 돌아온 순간입니다.")) FARMapRoomEvent OnRoomRevealed;
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="맵 실행 시작")) FARMapRequestResult StartMapRun(UARMapFloorDefinition* Floor,int64 Seed);
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="연결 방 이동 요청", ToolTip="상=0, 하=1, 좌=2, 우=3. 원래 방 인스턴스 ID가 필요합니다.")) FARMapRequestResult RequestAdjacentRoom(FGuid RoomInstanceId,uint8 Direction);
+	bool CanTravelToVisitedRoom(const FARMapContext& From,FIntPoint Coordinate,FARMapFailure& Failure) const;
+	FARMapRequestResult RequestVisitedRoom(const FARMapContext& From,FIntPoint Coordinate);
+	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 런 원본 시드 조회"))
+	bool GetRunSeed(int64& Seed) const;
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="중간 점검방 이동 요청")) FARMapRequestResult RequestCheckpointRoom(FGuid RoomInstanceId);
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="다음 계층 이동 요청")) FARMapRequestResult RequestNextFloor(FGuid RoomInstanceId);
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="이동 요청 취소")) bool CancelMapRequest(FGuid RequestId);
@@ -125,6 +129,7 @@ private:
 	TMap<FGuid,FDelivery> Deliveries;
 	FARMapRequestResult Reject(FName Code,const TCHAR* Message) const;
 	FARMapRequestResult Accept();
+	FARMapRequestResult StageFloorRoom(FIntPoint Coordinate,UARMapRoomDefinition* Definition,uint8 Direction);
 	void GenerateFloor(UARMapFloorDefinition* Floor,int32 Number);
 	void GenerationFinished(FGuid Id,FARMapLayoutResult Result);
 	void StageRoom();

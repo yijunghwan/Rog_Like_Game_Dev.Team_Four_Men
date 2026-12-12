@@ -341,14 +341,15 @@ void UARPlayerHitFeedbackComponent::Received(AActor* Target,const FARCombatDamag
         Display.FinalDamage=FMath::Max(1,FMath::RoundToInt(HP)+(bNumberIncludesShield?Result.ShieldDamage:0));
         EmitArt(Display,true,nullptr,Height,MaximumNumbers);
     }
-    if(HP>0 || (bFlashIncludesShield && Shield))Flash();
+    const bool bDirectHit = Result.HitContext.Delivery == EARDamageDelivery::Direct;
+    if(bDirectHit && (HP>0 || (bFlashIncludesShield && Shield)))Flash();
     if (!CanPresent()) return;
     if (bDamageVignette && (HP > 0 || (bVignetteIncludesShield && Shield)))
     {
         EnsureVignette();
         if (Vignette) Vignette->Pulse(EARCombatVignettePulse::Damage, Settings());
     }
-    if (bPlayerHitSlowMotion && HP > 0 && !Result.bKilledTarget && Result.HitContext.Delivery == EARDamageDelivery::Direct)
+    if (bPlayerHitSlowMotion && HP > 0 && !Result.bKilledTarget && bDirectHit)
     {
         const auto* Attacker = Cast<IARCombatTargetInterface>(Result.HitContext.Attacker.Get());
         if (Attacker && Result.HitContext.Attacker.Get() != Target && Attacker->GetCombatTeam() == EARCombatTeam::Enemy)

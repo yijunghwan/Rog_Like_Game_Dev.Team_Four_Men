@@ -6,6 +6,7 @@
 #include "Foundation/Combat/ARCombatSubsystem.h"
 #include "Foundation/Components/ARHealthComponent.h"
 #include "Foundation/Components/ARStatsComponent.h"
+#include "Foundation/Interfaces/ARCombatTargetInterface.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Map/ARMapRuntimeComponent.h"
 #include "UObject/UObjectIterator.h"
@@ -246,7 +247,11 @@ void UARDamageNumberComponent::DamageApplied(AActor* Target,const FARCombatDamag
         if (RecentHits.Num()>=64) RecentHits.RemoveAt(0);
         RecentHits.Add(Result.HitContext.HitId);
     }
-    Flash();
+    const auto* CombatTarget = Cast<IARCombatTargetInterface>(Target);
+    if (Result.HitContext.Delivery == EARDamageDelivery::Direct || !CombatTarget || CombatTarget->GetCombatTeam() != EARCombatTeam::Enemy)
+    {
+        Flash();
+    }
     if (!bShowDamageNumbers) return;
     const FARCombatDamageResult Snapshot=Result;
     ActiveNumbers.RemoveAll([](const auto& A){return !A.IsValid();});
@@ -397,6 +402,17 @@ void UARPlayerFeedbackComponent::TickComponent(float DeltaTime,ELevelTick TickTy
     if (!Settings || !Settings->bFootstepSounds) { Walked=0;return; }
     Walked+=Distance;
     if (Walked>=FMath::Max(20.f,FootstepDistance)) { Walked=FMath::Fmod(Walked,FMath::Max(20.f,FootstepDistance));PlayCue((Step++%2)?TEXT("P01-2"):TEXT("P01-1")); }
+}
+
+void UARCombatPresentationLibrary::FlashLegacyEnemyOnDirectDamage(AActor* Enemy,const FARCombatDamageResult& DamageResult)
+{
+    if (!IsValid(Enemy) || DamageResult.HitContext.Delivery != EARDamageDelivery::Direct) return;
+    // Preserve the authored flash for direct hits and the independent Blueprint phase-flash calls.
+    static const FName HitFlashName(TEXT("HitFlash"));
+    if (UFunction* HitFlash = Enemy->FindFunction(HitFlashName); HitFlash && HitFlash->ParmsSize == 0)
+    {
+        Enemy->ProcessEvent(HitFlash,nullptr);
+    }
 }
 
 void UARCombatPresentationLibrary::PlayWeaponCue(AActor* Owner,FName Cue)

@@ -24,6 +24,8 @@
 #include "Widgets/SViewport.h"
 #include "Widgets/SWindow.h"
 
+#include <charconv>
+
 DEFINE_LOG_CATEGORY_STATIC(LogARMenu, Log, All);
 
 namespace
@@ -32,6 +34,24 @@ namespace
 	constexpr double FadeInSeconds = 0.40;
 	constexpr double WaitForWorldSeconds = 15.0;
 	constexpr double DeathPresentationSeconds = 5.0;
+	const TCHAR* RunStartOption = TEXT("ARRunStart");
+	const TCHAR* RunSeedOption = TEXT("ARRunSeed");
+	const TCHAR* PlayRun = TEXT("Play");
+	const TCHAR* CustomRun = TEXT("Custom");
+
+	bool ParseRunSeed(const FString& Text,int64& Seed)
+	{
+		const FTCHARToUTF8 Digits(*Text);
+		const char* First = Digits.Get();
+		const char* End = First + Digits.Length();
+		if (First != End && *First == '+')
+		{
+			++First;
+			if (First == End || *First < '0' || *First > '9') return false;
+		}
+		const auto Result = std::from_chars(First,End,Seed);
+		return Result.ec == std::errc{} && Result.ptr == End;
+	}
 
 	class FMenuInputObserver final : public IInputProcessor
 	{
@@ -84,6 +104,7 @@ void UARMenuFlowSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	}
 
 	UE_LOG(LogARMenu, Display, TEXT("Loaded menu routes from %s"), *Routes->GetPathName());
+	LoadCustomLevels();
 	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ThisClass::Tick));
 	TravelFailureHandle = GEngine->OnTravelFailure().AddUObject(this, &ThisClass::HandleTravelFailure);
 	WorldTearDownHandle = FWorldDelegates::OnWorldBeginTearDown.AddUObject(this, &ThisClass::HandleWorldTearDown);
@@ -122,6 +143,42 @@ FString UARMenuFlowSubsystem::MapPackage(const UWorld* World)
 bool UARMenuFlowSubsystem::IsRoute(const UWorld* World, const TSoftObjectPtr<UWorld>& Target) const
 {
 	return World && !Target.IsNull() && MapPackage(World).Equals(Target.ToSoftObjectPath().GetLongPackageName(), ESearchCase::IgnoreCase);
+}
+
+void UARMenuFlowSubsystem::LoadCustomLevels()
+{
+#if !UE_BUILD_SHIPPING
+	if (!GetDefault<UARMenuFlowSettings>()->bEnableCustomMode) return;
+	TSet<FName> Packages;
+	for (int32 Index = 0; Index < Routes->CustomLevels.Num(); ++Index)
+	{
+		const auto& Route = Routes->CustomLevels[Index];
+		const FString Package = Route.Level.ToSoftObjectPath().GetLongPackageName();
+		const FName Key(*Package);
+		if (Route.DisplayName.IsEmptyOrWhitespace() || Package.IsEmpty() || Packages.Contains(Key)
+			|| !FPackageName::DoesPackageExist(Package))
+		{
+			UE_LOG(LogARMenu, Warning, TEXT("Skipping invalid or duplicate custom level %d: %s"), Index, *Package);
+			continue;
+		}
+		Packages.Add(Key);
+		CustomLevelIndices.Add(Index);
+	}
+#endif
+}
+
+bool UARMenuFlowSubsystem::TryReadRunSeed(const UWorld& World,int64& Seed) const
+{
+	const auto* Mode = World.GetAuthGameMode();
+	if (!Routes || !Mode || World.GetNetMode() != NM_Standalone) return false;
+	const FString Start = UGameplayStatics::ParseOption(Mode->OptionsString,RunStartOption);
+	const bool bUsesSeed = (Start == PlayRun && IsRoute(&World,Routes->PlayMap))
+		|| (Start == CustomRun && CustomLevelIndices.ContainsByPredicate([this, &World](int32 Index)
+		{
+			const auto& Route = Routes->CustomLevels[Index];
+			return Route.bAcceptsSeed && IsRoute(&World,Route.Level);
+		}));
+	return bUsesSeed && ParseRunSeed(UGameplayStatics::ParseOption(Mode->OptionsString,RunSeedOption),Seed);
 }
 
 bool UARMenuFlowSubsystem::Tick(float DeltaTime)
@@ -197,8 +254,12 @@ void UARMenuFlowSubsystem::EnterWorld(UWorld& World, APlayerController& PC)
 	ParentPage = EPage::None;
 	ErrorText = FText::GetEmpty();
 	bMainWorld = World.GetAuthGameMode<AARMenuGameMode>() != nullptr || IsRoute(&World, Routes->MainMenuMap);
+	const bool bCustomWorld = CustomLevelIndices.ContainsByPredicate([this,&World](int32 Index)
+	{
+		return IsRoute(&World,Routes->CustomLevels[Index].Level);
+	});
 	bManagedWorld = World.GetNetMode() == NM_Standalone &&
-		(bMainWorld || IsRoute(&World, Routes->PlayMap) || IsRoute(&World, Routes->DemoMap));
+		(bMainWorld || IsRoute(&World, Routes->PlayMap) || IsRoute(&World, Routes->DemoMap) || bCustomWorld);
 	if (!bManagedWorld)
 	{
 		UE_LOG(LogARMenu, Verbose, TEXT("Skipping menu flow in %s (net mode %d)"), *MapPackage(&World), World.GetNetMode());
@@ -297,6 +358,7 @@ bool UARMenuFlowSubsystem::HandleEscape()
 	case EPage::ConfirmVideo: RejectVideo(); return true;
 	case EPage::ConfirmExit: CancelExit(); return true;
 	case EPage::Options: CancelOptions(); return true;
+	case EPage::Custom: CloseCustom(); return true;
 	case EPage::Pause: Resume(); return true;
 	case EPage::Main: return true;
 	default: break;
@@ -451,9 +513,49 @@ void UARMenuFlowSubsystem::ConfirmExit()
 	TravelTo(Routes->MainMenuMap);
 }
 
-bool UARMenuFlowSubsystem::TravelTo(const TSoftObjectPtr<UWorld>& Target)
+const FARCustomLevelRoute* UARMenuFlowSubsystem::SelectedCustomLevel() const
 {
-	if (Travel != ETravel::None)
+	return CustomLevelIndices.IsValidIndex(CustomSelection) ? &Routes->CustomLevels[CustomLevelIndices[CustomSelection]] : nullptr;
+}
+
+void UARMenuFlowSubsystem::OpenCustom()
+{
+	if (CustomLevelIndices.IsEmpty()) return;
+	CustomSelection = 0;
+	CustomSeedText = FText::GetEmpty();
+	ErrorText = FText::GetEmpty();
+	SetPage(EPage::Custom);
+}
+
+void UARMenuFlowSubsystem::CloseCustom()
+{
+	ErrorText = FText::GetEmpty();
+	SetPage(EPage::Main);
+}
+
+void UARMenuFlowSubsystem::StartCustom()
+{
+	const auto* Route = SelectedCustomLevel();
+	if (!Route) return;
+	TOptional<int64> Seed;
+	const FString Input = CustomSeedText.ToString().TrimStartAndEnd();
+	if (Route->bAcceptsSeed && !Input.IsEmpty())
+	{
+		int64 Value = 0;
+		if (!ParseRunSeed(Input,Value))
+		{
+			ErrorText = NSLOCTEXT("ARMenu","InvalidRunSeed","시드는 -9223372036854775808~9223372036854775807 사이의 정수로 입력해 주세요.");
+			return;
+		}
+		Seed = Value;
+	}
+	ErrorText = FText::GetEmpty();
+	TravelTo(Route->Level,ERunStart::Custom,Seed);
+}
+
+bool UARMenuFlowSubsystem::TravelTo(const TSoftObjectPtr<UWorld>& Target,ERunStart Start,TOptional<int64> Seed)
+{
+	if (Travel != ETravel::None || !ActiveWorld.IsValid())
 	{
 		return false;
 	}
@@ -464,6 +566,14 @@ bool UARMenuFlowSubsystem::TravelTo(const TSoftObjectPtr<UWorld>& Target)
 		return false;
 	}
 	Destination = Package;
+	if (Start == ERunStart::Play)
+	{
+		const FGuid Random = FGuid::NewGuid();
+		Seed = int64((uint64(Random.A & 0x7fffffffu) << 32) | Random.B);
+	}
+	DestinationOptions = Seed.IsSet()
+		? FString::Printf(TEXT("%s=%s?%s=%lld"),RunStartOption,Start == ERunStart::Play ? PlayRun : CustomRun,RunSeedOption,Seed.GetValue())
+		: FString();
 	PhaseAt = FPlatformTime::Seconds();
 	CoverUntil = PhaseAt + FadeOutSeconds;
 	CoverAlpha = 0.0f;
@@ -501,7 +611,8 @@ void UARMenuFlowSubsystem::TickTravel(UWorld& World, double Now)
 		{
 			// Let at least one Slate frame paint the fully opaque cover before scheduling travel.
 			const FString Map = MoveTemp(Destination);
-			UGameplayStatics::OpenLevel(&World, FName(*Map));
+			const FString Options = MoveTemp(DestinationOptions);
+			UGameplayStatics::OpenLevel(&World,FName(*Map),true,Options);
 		}
 		else if (Now - PhaseAt > WaitForWorldSeconds)
 		{
@@ -558,6 +669,7 @@ void UARMenuFlowSubsystem::RecoverTravel(const FString& Reason)
 {
 	UE_LOG(LogARMenu, Warning, TEXT("Menu travel failed: %s"), *Reason);
 	Destination.Reset();
+	DestinationOptions.Reset();
 	CoverAlpha = 0.0f;
 	Travel = ETravel::None;
 	ErrorText = NSLOCTEXT("ARMenu", "TravelFailed", "레벨을 열 수 없습니다.");

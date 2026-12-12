@@ -17,6 +17,7 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Input/SSlider.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -554,6 +555,73 @@ TSharedRef<SVerticalBox> UARMenuFlowSubsystem::BuildOptions()
 	return Options;
 }
 
+TSharedRef<SVerticalBox> UARMenuFlowSubsystem::BuildCustom()
+{
+	TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
+	Body->AddSlot().AutoHeight().Padding(0,0,0,9)
+	[
+		SNew(STextBlock).Text(LOCTEXT("CustomMode","커스텀 모드")).Font(MenuFont(HeadingSize)).ColorAndOpacity(Gold)
+	];
+	Body->AddSlot().AutoHeight().Padding(0,0,0,6)
+	[
+		MakeStepper(LOCTEXT("CustomLevel","레벨"),
+			TAttribute<FText>::CreateLambda([this]
+			{
+				const auto* Route = SelectedCustomLevel();
+				return Route ? Route->DisplayName : FText::GetEmpty();
+			}),
+			[this](int32 Step)
+			{
+				const int32 Count = CustomLevelIndices.Num();
+				if (!Count) return;
+				CustomSelection = (CustomSelection + Step + Count) % Count;
+				ErrorText = FText::GetEmpty();
+			})
+	];
+	Body->AddSlot().AutoHeight().Padding(0,0,0,8)
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
+		[SNew(STextBlock).Text(LOCTEXT("Seed","시드")).Font(MenuFont(BodySize)).ColorAndOpacity(Parchment)]
+		+ SHorizontalBox::Slot().FillWidth(2)
+		[
+			SNew(SEditableTextBox)
+			.Font(MenuFont(BodySize))
+			.IsEnabled_Lambda([this] { const auto* Route = SelectedCustomLevel(); return Route && Route->bAcceptsSeed; })
+			.HintText_Lambda([this]
+			{
+				const auto* Route = SelectedCustomLevel();
+				return Route && Route->bAcceptsSeed ? LOCTEXT("DefaultSeedHint","비워두면 기본 시드") : LOCTEXT("FixedSeedHint","레벨 기본 설정 사용");
+			})
+			.Text_Lambda([this]
+			{
+				const auto* Route = SelectedCustomLevel();
+				return Route && Route->bAcceptsSeed ? CustomSeedText : FText::GetEmpty();
+			})
+			.OnTextChanged_Lambda([this](const FText& Text)
+			{
+				CustomSeedText = Text;
+				ErrorText = FText::GetEmpty();
+			})
+		]
+	];
+	Body->AddSlot().AutoHeight()
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1).Padding(1)
+		[MakeButton(LOCTEXT("CustomCancel","취소"),[this] { CloseCustom(); })]
+		+ SHorizontalBox::Slot().FillWidth(1).Padding(1)
+		[MakeButton(LOCTEXT("CustomStart","시작"),[this] { StartCustom(); },true)]
+	];
+	Body->AddSlot().AutoHeight().Padding(0,4,0,0)
+	[
+		SNew(STextBlock).Font(MenuFont(BodySize)).ColorAndOpacity(Gold).WrapTextAt(265.0f)
+		.Text_Lambda([this] { return ErrorText; })
+		.Visibility_Lambda([this] { return ErrorText.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+	];
+	return Body;
+}
+
 void UARMenuFlowSubsystem::BuildPage()
 {
 	if (!MenuLayer)
@@ -650,8 +718,12 @@ void UARMenuFlowSubsystem::BuildPage()
 		};
 		if (Page == EPage::Main)
 		{
-			AddButton(LOCTEXT("Play", "플레이"), [this] { TravelTo(Routes->PlayMap); }, Focus == EMenuFocus::First);
+			AddButton(LOCTEXT("Play", "플레이"), [this] { TravelTo(Routes->PlayMap,ERunStart::Play); }, Focus == EMenuFocus::First);
 			AddButton(LOCTEXT("Demo", "데모 플레이"), [this] { TravelTo(Routes->DemoMap); });
+			if (!CustomLevelIndices.IsEmpty())
+			{
+				AddButton(LOCTEXT("CustomMode","커스텀 모드"),[this] { OpenCustom(); });
+			}
 		}
 		else
 		{
@@ -661,6 +733,10 @@ void UARMenuFlowSubsystem::BuildPage()
 		}
 		AddButton(LOCTEXT("Settings", "설정"), [this] { OpenOptions(); }, Focus == EMenuFocus::Settings);
 		AddButton(LOCTEXT("Quit", "종료"), [this] { RequestExit(); }, Focus == EMenuFocus::Quit);
+	}
+	else if (Page == EPage::Custom)
+	{
+		Body = BuildCustom();
 	}
 	else if (Page == EPage::Options)
 	{
@@ -694,14 +770,15 @@ void UARMenuFlowSubsystem::BuildPage()
 		];
 	}
 
-	if (Page != EPage::Options && !ErrorText.IsEmpty())
+	if (Page != EPage::Options && Page != EPage::Custom && !ErrorText.IsEmpty())
 	{
 		Body->AddSlot().AutoHeight().Padding(0, 4, 0, 0)
 		[SNew(STextBlock).Text(ErrorText).Font(MenuFont(BodySize)).ColorAndOpacity(Gold).WrapTextAt(265.0f)];
 	}
 	if (Page == EPage::Main)
 	{
-		Canvas->AddSlot().Alignment(FVector2D::ZeroVector).Offset(FMargin(55, 145, 154, 136))[Body];
+		const float Height = CustomLevelIndices.IsEmpty() ? 136.0f : 169.0f;
+		Canvas->AddSlot().Alignment(FVector2D::ZeroVector).Offset(FMargin(55, 145, 154, Height))[Body];
 	}
 	else if (Page != EPage::Death)
 	{

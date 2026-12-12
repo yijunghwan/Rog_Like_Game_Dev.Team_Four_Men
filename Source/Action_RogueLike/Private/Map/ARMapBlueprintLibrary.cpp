@@ -1,6 +1,9 @@
 #include "Map/ARMapBlueprintLibrary.h"
 #include "Map/ARMapRoomHostComponent.h"
 #include "Map/ARMapEncounterComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "Menu/ARMenuFlowSubsystem.h"
 
 namespace
 {
@@ -32,7 +35,19 @@ bool UARMapBlueprintLibrary::TrackEnemyEffect(AActor* Source,AActor* Effect)
 }
 bool UARMapBlueprintLibrary::LegacyStartStage(AActor* Manager)
 {
-	auto* R = Progress(Manager); return R && R->StartMapRun(R->InitialFloor,R->InitialSeed).bAccepted;
+	auto* Runtime = Progress(Manager);
+	if (!Runtime) return false;
+	int64 Seed = Runtime->InitialSeed;
+	if (auto* World = Runtime->GetWorld())
+	{
+		auto* Instance = World->GetGameInstance();
+		if (const auto* Menu = Instance ? Instance->GetSubsystem<UARMenuFlowSubsystem>() : nullptr)
+		{
+			int64 Override = 0;
+			if (Menu->TryReadRunSeed(*World,Override)) Seed = Override;
+		}
+	}
+	return Runtime->StartMapRun(Runtime->InitialFloor,Seed).bAccepted;
 }
 void UARMapBlueprintLibrary::LegacyRequestMove(AActor* Manager,uint8 Direction)
 {
