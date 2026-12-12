@@ -205,9 +205,9 @@ void UARRelicPixelSubsystem::PaintTestPattern(AARRelicPixelLayer& Layer)
 	}
 	else
 	{
-		FColor Gold[3] = { F::Hex(TEXT("#8a5a18")), F::Hex(TEXT("#e8b55e")), F::Hex(TEXT("#fff3c8")) };
+		FColor RelicGold[3] = { F::Hex(TEXT("#8a5a18")), F::Hex(TEXT("#e8b55e")), F::Hex(TEXT("#fff3c8")) };
 		const double K = FMath::Fmod(TestTime, 1.2) / 1.2;
-		B.RaysFrame(P.X + 70, P.Y - 40, 10, 26, Gold, K, .55, .3);
+		B.RaysFrame(P.X + 70, P.Y - 40, 10, 26, RelicGold, K, .55, .3);
 		FColor Blood[3] = { F::Hex(TEXT("#5a1010")), F::Hex(TEXT("#c0302a")), F::Hex(TEXT("#ff8a7a")) };
 		B.ArcSlashFrame(P.X - 70, P.Y - 40, .6, 18, Blood, FMath::Fmod(TestTime, .8) / .8);
 	}

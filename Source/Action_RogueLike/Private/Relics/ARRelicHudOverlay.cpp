@@ -12,6 +12,7 @@
 
 UProgressBar* UARRelicHudOverlay::FindBar(EARRelicHudBar Bar) const
 {
+	if (CachedHud.IsValid() && !CachedHud->IsInViewport()) CachedHud.Reset();   // HUD가 다시 만들어지면 새 것을 찾는다
 	if (!CachedHud.IsValid())
 		for (TObjectIterator<UARResourceHUDWidget> It; It; ++It)
 			if (It->GetWorld() == GetWorld() && It->IsInViewport()) { CachedHud = *It; break; }
@@ -50,6 +51,9 @@ int32 UARRelicHudOverlay::NativePaint(const FPaintArgs& Args, const FGeometry& A
 	int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
 	const int32 Layer = Super::NativePaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled) + 1;
+	// 2026-12-12: 자원 HUD가 화면에 없거나 숨겨졌으면(엔딩·전환 등) 유물 표시도 그리지 않는다
+	FindBar(EARRelicHudBar::Health);
+	if (!CachedHud.IsValid() || !CachedHud->IsVisible()) return Layer;
 	const FSlateBrush* White = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
 	auto Box = [&](const FVector2D& AbsPos, const FVector2D& AbsSize, const FLinearColor& C)
 	{

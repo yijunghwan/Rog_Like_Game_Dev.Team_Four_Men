@@ -37,6 +37,7 @@ public:
 	bool RegisterActor(AActor* Actor, FName LogicalId, EARMapActorRole Role, bool bSaveState, FARMapFailure& Failure);
 	bool UnregisterActor(AActor* Actor,FName LogicalId,AActor* NewOwner,FARMapFailure& Failure);
 	UFUNCTION(BlueprintPure, Category="맵|문맥", meta=(DisplayName="방 원래 문맥 조회")) FARMapContext GetContext() const { return RoomContext; }
+	UARMapRoomArtComponent* GetRoomArt() const { return Art; }
 	UFUNCTION(BlueprintPure, Category="맵|검사", meta=(DisplayName="소환점 실제 위치 조회")) bool GetMarker(FName Id, FTransform& Transform) const;
 	TArray<FName> FindMarkers(FName RuleId) const;
 	bool SpawnClearReward(const FARMapRoomRecord& Record,FARMapFailure& Failure);

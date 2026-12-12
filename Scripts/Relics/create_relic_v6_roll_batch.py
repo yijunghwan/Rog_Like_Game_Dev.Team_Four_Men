@@ -45,11 +45,14 @@ def count_ge(fn, set_id, n):
 def s03_set_fns(bp):
     """야전 식기 2세트(builds.js S03_2): 스태미나가 가득 찬 동안 구르기 무료(HUD 스태미나 바 초록 테두리), 그때 구르면 발밑 초록 고리.
     식량 확률 60%·식량 시 수통 1칸은 N005·N006이 처리"""
+    # 2026-12-12 수정: N005·N006 둘 다 이 틱을 돌린다. 예전에는 주인이 아닌 쪽도 꺼짐(false)을 써서 두 타이머가 번갈아
+    # 초록 테두리와 구르기 무료 스탯을 매 프레임 켰다 껐다 했다(HUD 무한 깜빡임 + 스탯 변화마다 상점·상자 화면이 다시 만들어져 클릭 불가).
+    # 이제 세트 효과 주인만 쓴다. 세트가 깨질 때 끄기는 유물 해제(S03_OFF)가 맡는다.
     fn, entry = function(bp, 'S03_Tick', [])
-    on = fn.set_owner('S03', 2)
-    both = fn.pure(KML + 'BooleanAND', A=on, B=stamina_full(fn))
-    stat_ex(fn, 'S03.Free', 'RollStaminaCost', 'Multiplicative', 0, (both, 'ReturnValue'))
-    fn.v('SetHudStaminaOutline', bOn=(both, 'ReturnValue'))
+    fn.branch(fn.set_owner('S03', 2))
+    full = stamina_full(fn)
+    stat_ex(fn, 'S03.Free', 'RollStaminaCost', 'Multiplicative', 0, full)
+    fn.v('SetHudStaminaOutline', bOn=full)
     finish(fn)
     fn, entry = function(bp, 'S03_Roll', [('Direction', T_VECTOR)])
     fn.branch(fn.set_owner('S03', 2))

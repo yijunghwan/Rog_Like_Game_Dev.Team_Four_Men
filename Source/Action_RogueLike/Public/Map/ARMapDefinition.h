@@ -9,6 +9,7 @@ class AARBaseEnemy;
 class UARMapRoomDefinition;
 class UPaperTileMap;
 class UARMapRoomArt;
+class UARMapBossDoorArt;
 
 UENUM(BlueprintType)
 enum class EARMapDeathRewardMode : uint8
@@ -175,5 +176,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="배정", meta=(DisplayName="필수 배정")) TArray<FARMapRequiredPlacement> Requirements;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="층 이동", meta=(DisplayName="중간 점검방")) TObjectPtr<UARMapRoomDefinition> CheckpointRoom;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="층 이동", meta=(DisplayName="다음 층 설정", ToolTip="설정이 없으면 이동 요청이 실패합니다. 자동 엔딩이 아닙니다.")) TObjectPtr<UARMapFloorDefinition> NextFloor;
+	/** 2026-12-12 보스방 전용 문(지침 4-17): 있으면 보스방과 이어진 문(이웃 방 쪽 + 보스방 안)을 방 그림의 일반 문 대신 이 그림으로 그린다. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="그림", meta=(DisplayName="보스방 문 그림(선택)")) TObjectPtr<UARMapBossDoorArt> BossDoorArt;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="지도 생성", meta=(DisplayName="지도 생성 설정")) FARMapGenerationSettings Generation;
 };

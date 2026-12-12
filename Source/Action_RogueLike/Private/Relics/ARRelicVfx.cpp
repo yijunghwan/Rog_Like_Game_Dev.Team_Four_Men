@@ -2181,7 +2181,8 @@ UARRelicHudOverlay* UARRelicVfxSubsystem::EnsureHudOverlay()
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!PC || !PC->IsLocalController()) return nullptr;
 	HudOverlay = CreateWidget<UARRelicHudOverlay>(PC, UARRelicHudOverlay::StaticClass());
-	if (HudOverlay) { HudOverlay->SetVisibility(ESlateVisibility::HitTestInvisible); HudOverlay->AddToViewport(1000); }
+	// 2026-12-12: 자원 HUD(10) 바로 위. 예전 1000이면 방 전환 페이드(50)·런 화면(60)·시설 화면(100)·엔딩(150)보다 위라 그때도 보였다.
+	if (HudOverlay) { HudOverlay->SetVisibility(ESlateVisibility::HitTestInvisible); HudOverlay->AddToViewport(11); }
 	return HudOverlay;
 }
 
