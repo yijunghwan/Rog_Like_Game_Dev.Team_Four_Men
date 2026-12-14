@@ -248,11 +248,13 @@ void AARPlayerCharacter::HandleMoveReleased(const FInputActionValue& Value)
 
 void AARPlayerCharacter::HandleRollPressed(const FInputActionValue& Value)
 {
+	if (RollInputOverride.IsBound() && RollInputOverride.Execute()) return; // 0.10.0.7 5부 N206
 	TryStartRoll();
 }
 
 void AARPlayerCharacter::HandleMouseRollPressed(const FInputActionValue& Value)
 {
+	if (RollInputOverride.IsBound() && RollInputOverride.Execute()) return; // 0.10.0.7 5부 N206
 	TryStartRoll(true);
 }
 

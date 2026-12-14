@@ -81,14 +81,30 @@ public:
 	// ---------------------------------------------------------------- S01 제거
 	/** 범용 제거 화면을 연다(상점·성소와 같은 "버림" 사유). 버릴 수 없는 유물은 목록에서 빠진다. 열 대상이 없으면 바로 끝남 */
 	UFUNCTION(BlueprintCallable, Category="유물 규칙|제거", meta=(DisplayName="범용 유물 제거 화면 열기"))
-	bool RequestRelicRemoval(int32 Count = 1, bool bCancellable = false, FText Title = FText(), bool bIncludeActive = true);
+	bool RequestRelicRemoval(int32 Count = 1, bool bCancellable = false, FText Title = FText(), bool bIncludeActive = true, UARLoadoutItemInstance* Exclude = nullptr);
 	UFUNCTION(BlueprintPure, Category="유물 규칙|제거", meta=(DisplayName="제거 화면 열림")) bool IsRemovalScreenOpen() const { return RemovalScreen != nullptr; }
+	/** 0.10.0.7 5부: 지금 제거(복제) 화면 후보의 유물 DA 목록(화면 순서) */
+	UFUNCTION(BlueprintPure, Category="유물 규칙|제거", meta=(DisplayName="제거 화면 후보")) TArray<UARItemDefinition*> GetRemovalCandidateDefinitions() const;
+	/** 화면에서 Index번째 후보를 골라 확정한 것과 같다(자동 시험·BP). 화면이 열려 있지 않으면 false */
+	UFUNCTION(BlueprintCallable, Category="유물 규칙|제거", meta=(DisplayName="제거 화면 후보 확정")) bool PickRemovalCandidate(int32 Index);
+	/** 확정하지 않고 칸만 고른다(설명창 표시). 화면이 없으면 false */
+	UFUNCTION(BlueprintCallable, Category="유물 규칙|제거", meta=(DisplayName="제거 화면 후보 고르기")) bool SelectRemovalCandidate(int32 Index);
+	/** 화면의 취소와 같다(취소할 수 있는 화면만) */
+	UFUNCTION(BlueprintCallable, Category="유물 규칙|제거", meta=(DisplayName="제거 화면 취소")) void CancelRemovalScreen() { CancelRemoval(); }
 	/** 유물 하나를 사유와 함께 없앤다(부서짐 = Destroyed, 변환 = Transformed, 버림 = Discarded) */
 	UFUNCTION(BlueprintCallable, Category="유물 규칙|제거", meta=(DisplayName="유물 없애기(사유)", DefaultToSelf="Instance"))
 	bool RemoveRelic(UARLoadoutItemInstance* Instance, EARItemRemovalReason Reason);
 	UFUNCTION(BlueprintPure, Category="유물 규칙|제거", meta=(DisplayName="버릴 수 있는 유물")) static bool IsRelicDiscardable(const UARItemDefinition* Definition);
 	/** 제거 화면 후보(지금 버릴 수 있는 보유 유물) */
 	TArray<UARLoadoutItemInstance*> GetDiscardableRelics(bool bIncludeActive) const;
+	/** 0.10.0.7 5부 N199 복사: 제거 화면을 "복제" 모드로 연다. 고른 유물을 하나 더 얻고 Source는 부서진다(Q31). */
+	bool RequestRelicDuplicate(UARLoadoutItemInstance* Source, FText Title = FText());
+	/** 복제할 수 있는 유물: 조건부·N199(복사 자신) 제외. 액티브는 액티브 칸이 남을 때만 */
+	TArray<UARLoadoutItemInstance*> GetDuplicableRelics() const;
+	/** 지금 화면 목록(제거 모드 = 버릴 수 있는 유물, 복제 모드 = 복제할 수 있는 유물) */
+	/** 화면 후보. 제거 모드는 화면을 연 유물 자신(예: N203 악마와의 거래)을 뺀다 */
+	TArray<UARLoadoutItemInstance*> GetRemovalCandidates() const;
+	bool IsDuplicateMode() const { return Removal.bDuplicate; }
 
 	// ---------------------------------------------------------------- S02 유물칸
 	UFUNCTION(BlueprintPure, Category="유물 규칙|유물칸", meta=(DisplayName="빈 패시브 유물칸")) int32 GetEmptyPassiveSlots() const;
@@ -129,7 +145,10 @@ public:
 	/** 플레이어 옆에 그 티어 상자를 놓는다(1 나무 · 2 실버 · 3 골드 · 4 프리즘). 놓은 수 */
 	UFUNCTION(BlueprintCallable, Category="유물 규칙|보상", meta=(DisplayName="티어 보상 상자 주기")) int32 SpawnTierRewards(int32 Tier, int32 Count = 1);
 	void NotifyMerchantSpend(int32 Gold, const UARItemDefinition* BoughtRelic);
-	void NotifyChestOpened();
+	void NotifyChestOpened(AActor* Chest = nullptr);
+	/** 0.10.0.7 5부 N134: 마지막으로 연 상자 종류와 시각(상자 카드로 얻을 때 상자 종류별 골드) */
+	TWeakObjectPtr<UClass> LastChestClass;
+	double LastChestAt = -1000.0;
 
 	// ---------------------------------------------------------------- S16 거리
 	/** 몸 중심 사이 거리(cm)가 범위 안인가. 정밀 세트 넓힘을 더한다 */
@@ -241,16 +260,19 @@ private:
 		EARItemRemovalReason Reason = EARItemRemovalReason::Destroyed;
 		FARRelicBreakRule Break;
 		FName Tag;
+		/** Q49: 변환으로 얻음(결과 유물 transform 파트 + 아이콘 띄우기) */
+		bool bTransform = false;
 	};
 	TArray<FPendingAction> Pending;
 
-	struct FRemovalState { int32 Remaining = 0; int32 Removed = 0; bool bCancellable = false; bool bIncludeActive = true; bool bOverflow = false; FText Title; };
+	struct FRemovalState { int32 Remaining = 0; int32 Removed = 0; bool bCancellable = false; bool bIncludeActive = true; bool bOverflow = false; bool bDuplicate = false; TWeakObjectPtr<UARLoadoutItemInstance> DuplicateSource; TWeakObjectPtr<UARLoadoutItemInstance> Exclude; FText Title; };
 	FRemovalState Removal;
 	UPROPERTY(Transient) TObjectPtr<UARRelicRemovalScreen> RemovalScreen;
 	bool bOwnsPause = false;
 };
 
-/** S01 범용 유물 제거 화면. 코드로 짓는 단순 화면(런 UI 스타일 글꼴 사용). 확정하면 상점·성소와 같은 "버림" 사유로 없앤다. */
+/** S01 범용 유물 제거(·N199 복제) 화면. 0.10.0.7 5부: 인벤토리와 같은 런 UI 스타일(640×360 도트 캔버스, panel·slot·button 이미지, 설명창)로 코드에서 짓는다.
+ *  확정하면 상점·성소와 같은 "버림" 사유로 없앤다(복제 모드는 하나 더 얻음). */
 UCLASS()
 class ACTION_ROGUELIKE_API UARRelicRemovalScreen : public UUserWidget
 {
@@ -265,15 +287,17 @@ public:
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual FReply NativeOnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
+	virtual void NativeTick(const FGeometry& Geometry, float DeltaTime) override;
 private:
 	TWeakObjectPtr<UARRelicRuleSubsystem> Rules;
 	FText Title;
 	int32 Remaining = 1;
 	bool bCancellable = false, bIncludeActive = true;
 	FGuid Selected;
-	UPROPERTY(Transient) TObjectPtr<UVerticalBox> List;
-	UPROPERTY(Transient) TObjectPtr<UTextBlock> Header;
+	/** 640×360 도트 캔버스(런 UI와 같은 배율) */
+	UPROPERTY(Transient) TObjectPtr<class UCanvasPanel> Body;
 	UPROPERTY(Transient) TArray<TObjectPtr<class UARRelicRemovalPick>> Picks;
+	class UARRunUIStyle* RunStyle() const;
 };
 
 UCLASS()

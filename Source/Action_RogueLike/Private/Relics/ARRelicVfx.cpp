@@ -143,7 +143,7 @@ FVector UARRelicVfxSubsystem::GetVisualCenter(const AActor* Actor)
 	return Actor->GetActorLocation();
 }
 
-void UARRelicVfxSubsystem::PlayRelicSound(FName Id)
+void UARRelicVfxSubsystem::PlayRelicSound(FName Id, float PitchMultiplier)
 {
 	// 유물 효과음(2026-11-30): 2D 재생. 같은 ID는 최소 간격, 전체는 동시 재생 상한을 지킨다
 	if (!SoundTable) SoundTable = LoadObject<UARRelicSoundTable>(nullptr, UARRelicSoundTable::DefaultPath);
@@ -155,7 +155,7 @@ void UARRelicVfxSubsystem::PlayRelicSound(FName Id)
 	ActiveSounds.RemoveAll([](const TWeakObjectPtr<UAudioComponent>& A) { return !A.IsValid() || !A->IsPlaying(); });
 	if (ActiveSounds.Num() >= FMath::Max(1, SoundTable->MaxConcurrent)) return;
 	SoundLastPlayed.Add(Id, T);
-	const float Pitch = S->Pitch * (1.f + FMath::FRandRange(-S->PitchJitter, S->PitchJitter));
+	const float Pitch = S->Pitch * PitchMultiplier * (PitchMultiplier != 1.f ? 1.f : 1.f + FMath::FRandRange(-S->PitchJitter, S->PitchJitter));
 	if (UAudioComponent* A = UGameplayStatics::SpawnSound2D(this, S->Sound, S->Volume * SoundTable->MasterVolume, Pitch)) ActiveSounds.Add(A);
 }
 
@@ -2892,6 +2892,11 @@ void UARRelicVfxSubsystem::PlayerAfterimage(const FString& Color)
 	if (APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0)) SpawnPlayerGhostEx(Pl->GetActorLocation(), .3, FLinearColor(FPB::Hex(*Color)), .5, 0, FVector2D::ZeroVector, false);
 }
 
+void UARRelicVfxSubsystem::SpawnRelicGhost(FVector At, FLinearColor Color, float Seconds)
+{
+	SpawnPlayerGhostEx(At, Seconds, Color, .5, 0, FVector2D::ZeroVector, false);
+}
+
 void UARRelicVfxSubsystem::DashPlayerTo(FVector To, float Duration, float InvulnerableSeconds, const FString& AfterColor, float AfterInterval, FARRelicFxLocationDelegate OnArrive)
 {
 	PlayRelicSound(TEXT("R28")); // 유물 효과음(2026-11-30)
@@ -3326,6 +3331,28 @@ void UARRelicVfxSubsystem::SetHudCounter(UObject* ItemInstance, int32 Count, boo
 void UARRelicVfxSubsystem::RemoveHudCounter(UObject* ItemInstance)
 {
 	if (UARRelicHudOverlay* Ov = EnsureHudOverlay()) Ov->RemoveCounter(RelicCounterId(ItemInstance));
+}
+
+void UARRelicVfxSubsystem::SetHudGauge(UObject* ItemInstance, float Fraction)
+{
+	const UARLoadoutItemInstance* I = Cast<UARLoadoutItemInstance>(ItemInstance);
+	UARRelicHudOverlay* Ov = EnsureHudOverlay();
+	if (!I || !Ov) return;
+	UTexture2D* Icon = I->GetItemDefinition() ? I->GetItemDefinition()->Icon.LoadSynchronous() : nullptr;
+	Ov->SetCounter(I->GetInstanceId(), Icon, -1, Fraction >= 1.f, 0.f);
+	Ov->SetCounterFill(I->GetInstanceId(), Fraction);
+}
+
+FString UARRelicVfxSubsystem::DescribeHudCountersForTest()
+{
+	UARRelicHudOverlay* Ov = EnsureHudOverlay();
+	return Ov ? Ov->DescribeCountersForTest() : FString(TEXT("no overlay"));
+}
+
+void UARRelicVfxSubsystem::ShowRelicIconPop(const UARItemDefinition* Definition, AActor* Follow, float Seconds)
+{
+	UARRelicHudOverlay* Ov = Definition ? EnsureHudOverlay() : nullptr;
+	if (Ov) Ov->AddIconPop(Definition->Icon.LoadSynchronous(), Follow, Seconds);
 }
 
 void UARRelicVfxSubsystem::LaunchOrbToHudIcon(FVector From, float FromOffsetY, UObject* ItemInstance, const FString& Color, float Size, float Duration, float Height)
@@ -4165,7 +4192,7 @@ void UARRelicVfxSubsystem::N131OnHit(AActor* Target, int32 Depth, float Amount)
 				if (!E2 || !H2 || !H2->IsEnemyActor(E2)) return;
 				double G = A0; const int32 Nn = F.Trail.Num();
 				if (Nn >= 2) G = FMath::Atan2(F.Trail[Nn - 1].Y - F.Trail[Nn - 2].Y, F.Trail[Nn - 1].X - F.Trail[Nn - 2].X);
-				H2->ApplyRelicDamage(E2, .35f, EARDamageAttribute::Physical, TEXT("N131"), EARRelicDamageKind::Extra);
+				H2->ApplyRelicDamage(E2, .70f, /* 12-15 사용자 2차: 계수 2배 */ EARDamageAttribute::Physical, TEXT("N131"), EARRelicDamageKind::Extra);
 				Self->SpearIn.Add(E2, TPair<double, double>(Self->Now() + 5, G));
 				Self->Punch(.03f, .06f);
 				const FVector2D Pe = Demo(GetVisualCenter(E2)) + FVector2D(0, -6);
@@ -4201,7 +4228,7 @@ void UARRelicVfxSubsystem::N131Throw()
 			B.Sprite(S->Pixels, S->SheetWidth, S->FrameWidth, S->Height, S->Frames, 0, X0 + FMath::Cos(Ang) * Len * Kk, Y0 - 10 + FMath::Sin(Ang) * Len * Kk, Ang);
 	});
 	const FVector Dir(-FMath::Sin(Ang), FMath::Cos(Ang), 0);
-	for (AActor* E : Hb->GetEnemiesOnLine(World(FVector2D(X0, Y0 - 10), 0), Dir, Len, 16)) { Hb->ApplyRelicDamage(E, .8f + .25f * N, EARDamageAttribute::Physical, TEXT("N131"), EARRelicDamageKind::Summon); SpearIn.Add(E, TPair<double, double>(Now() + 5, Ang)); }
+	for (AActor* E : Hb->GetEnemiesOnLine(World(FVector2D(X0, Y0 - 10), 0), Dir, Len, 16)) { Hb->ApplyRelicDamage(E, 1.6f + .5f * N, EARDamageAttribute::Physical, TEXT("N131"), EARRelicDamageKind::Summon); SpearIn.Add(E, TPair<double, double>(Now() + 5, Ang)); }
 	FCrackLine Cl; Cl.P = FVector2D(X0, Y0); Cl.Ang = Ang; Cl.Len = Len; Cl.End = Now() + 4; CrackLines.Add(Cl);
 	Punch(.07f, .25f, .12f, TEXT("#c0302a"));
 }

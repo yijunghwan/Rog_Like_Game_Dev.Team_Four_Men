@@ -424,7 +424,11 @@ FARCombatDamageResult UARRelicCombatHub::ApplyRelicDamage(AActor* Target, float 
 	// 기존 유물 규칙(옛 생성기 power_amount)과 같이 공격력·주문력 중 큰 쪽에 배율을 곱한다(시연 POW 배수)
 	const float Attack = UARStatsBlueprintLibrary::GetFinalStat(Player, EARStatType::AttackPower);
 	const float Spell = UARStatsBlueprintLibrary::GetFinalStat(Player, EARStatType::SpellPower);
-	if (Spell > Attack) Request.SpellPowerCoefficient = Multiplier; else Request.AttackPowerCoefficient = Multiplier;
+	// 0.10.0.7 5부: 계수 기준을 고른 피해(ApplyRelicDamageScaled)는 그 기준만 쓴다
+	const EARRelicDamageScale UseScale = NextScale; NextScale = EARRelicDamageScale::Adaptive;
+	if (UseScale == EARRelicDamageScale::AttackPower) Request.AttackPowerCoefficient = Multiplier;
+	else if (UseScale == EARRelicDamageScale::SpellPower) Request.SpellPowerCoefficient = Multiplier;
+	else if (Spell > Attack) Request.SpellPowerCoefficient = Multiplier; else Request.AttackPowerCoefficient = Multiplier;
 	Request.bGuaranteedHit = true;
 	Request.bApplyEvasion = false;
 	Request.bCanCrit = !bNoHit && bCanCrit;
@@ -439,6 +443,14 @@ FARCombatDamageResult UARRelicCombatHub::ApplyRelicDamage(AActor* Target, float 
 	Request.bIgnoreDefense = bNextIgnoreDefense; bNextIgnoreDefense = false;
 	const FARCombatDamageResult Res = Combat->ApplyCombatDamage(Request); TrackRelic(RelicId, 0, Res.FinalDamage);
 	return Res;
+}
+
+FARCombatDamageResult UARRelicCombatHub::ApplyRelicDamageScaled(AActor* Target, float Multiplier, EARRelicDamageScale Scale, EARDamageAttribute Attribute, FName RelicId, EARRelicDamageKind Kind, bool bCanCrit)
+{
+	NextScale = Scale;
+	const FARCombatDamageResult R = ApplyRelicDamage(Target, Multiplier, Attribute, RelicId, Kind, bCanCrit);
+	NextScale = EARRelicDamageScale::Adaptive;
+	return R;
 }
 
 int32 UARRelicCombatHub::ApplyRelicAreaDamage(FVector Center, float RadiusPixels, float Multiplier, EARDamageAttribute Attribute, FName RelicId, const TArray<AActor*>& Exclude, EARRelicDamageKind Kind)
@@ -617,9 +629,21 @@ int32 UARRelicCombatHub::AddPoison(AActor* Target, int32 Amount, int32 MaxStacks
 	return Now_;
 }
 
+int32 UARRelicCombatHub::AddPoisonTimed(AActor* Target, int32 Amount, int32 MaxStacks, float ExpireSeconds)
+{
+	const int32 Before = EnemyStates.Contains(Target) ? EnemyStates[Target].Poison : 0;
+	const int32 After = AddPoison(Target, Amount, MaxStacks);
+	if (ExpireSeconds > 0.f) if (FARRelicEnemyState* S = EnemyStates.Find(Target))
+	{
+		S->TimedPoison = FMath::Min(S->Poison, S->TimedPoison + FMath::Max(0, After - Before));
+		S->TimedPoisonLeft = ExpireSeconds;
+	}
+	return After;
+}
+
 void UARRelicCombatHub::ClearPoison(AActor* Target)
 {
-	if (FARRelicEnemyState* S = EnemyStates.Find(Target)) S->Poison = 0;
+	if (FARRelicEnemyState* S = EnemyStates.Find(Target)) { S->Poison = 0; S->TimedPoison = 0; S->TimedPoisonLeft = 0.f; }
 }
 
 void UARRelicCombatHub::AdvanceEnemyStates(float DeltaTime, bool bApplyEffects)
@@ -650,6 +674,12 @@ void UARRelicCombatHub::AdvanceEnemyStates(float DeltaTime, bool bApplyEffects)
 		{
 			S->FrozenLeft -= DeltaTime;
 			if (S->FrozenLeft <= 0.f) { S->FrozenLeft = 0.f; ThawCracks = S->Cracks; S->Cracks = 0; S->FreezeStun = FARStatusEffectHandle(); bThaw = true; }
+		}
+		// 0.10.0.7 5부 후속: 시간이 정해진 독은 끝나면 그 스택만 빠진다(N015 10초)
+		if (S->TimedPoisonLeft > 0.f)
+		{
+			S->TimedPoisonLeft -= DeltaTime;
+			if (S->TimedPoisonLeft <= 0.f) { S->Poison = FMath::Max(0, S->Poison - S->TimedPoison); S->TimedPoison = 0; S->TimedPoisonLeft = 0.f; }
 		}
 		const int32 Poison = S->Poison;
 		if (!bApplyEffects) continue;
@@ -959,11 +989,11 @@ void UARRelicCombatHub::SetBoostAreaRadius(int32 AreaId, float RadiusPixels)
 	for (FBoostArea& A : BoostAreas) if (A.Id == AreaId) A.R = RadiusPixels;
 }
 
-int32 UARRelicCombatHub::AddPoisonInArea(FVector Center, float RadiusPixels, int32 Amount, int32 MaxStacks, AActor* Exclude)
+int32 UARRelicCombatHub::AddPoisonInArea(FVector Center, float RadiusPixels, int32 Amount, int32 MaxStacks, AActor* Exclude, float ExpireSeconds)
 {
 	TArray<AActor*> Ex; if (Exclude) Ex.Add(Exclude);
 	const TArray<AActor*> Targets = GetEnemiesWithin(Center, RadiusPixels, Ex);
-	for (AActor* O : Targets) AddPoison(O, Amount, MaxStacks);
+	for (AActor* O : Targets) AddPoisonTimed(O, Amount, MaxStacks, ExpireSeconds);
 	return Targets.Num();
 }
 
@@ -1082,6 +1112,10 @@ bool UARRelicCombatHub::IsSetEffectOwner(const UObject* Instance, FName SetId, i
 {
 	const UARLoadoutItemInstance* Me = Cast<UARLoadoutItemInstance>(Instance);
 	if (!Me || !Me->IsRegistered() || GetSetCount(SetId) < Stage) return false;
+	// 0.10.0.7 5부: DA_RelicPresentation에서 지운 단계(독초 3·사냥 4·순환 4)는 복제로 개수가 넘쳐도 돌지 않는다
+	if (const UARRelicPresentationSettings* Settings = UARRelicPresentationLibrary::GetSettings())
+		if (const FARRelicSetInfo* Set = Settings->FindSet(SetId))
+			if (!Set->Stages.ContainsByPredicate([Stage](const FARRelicSetStage& S) { return S.Count == Stage; })) return false;
 	const AARPlayerCharacter* Player = GetPlayer();
 	const UARLoadoutComponent* Loadout = Player ? Player->FindComponentByClass<UARLoadoutComponent>() : nullptr;
 	if (!Loadout) return false;
@@ -1222,7 +1256,7 @@ void UARRelicCombatHub::GainShieldPercent(float Percent, FName RelicId)
 	AARPlayerCharacter* P = GetPlayer();
 	const UARHealthComponent* H = P ? P->FindComponentByClass<UARHealthComponent>() : nullptr;
 	if (!H) return;
-	FARShieldSpec Spec; Spec.Amount = H->GetMaxHealth() * Percent / 100.f; Spec.Duration = -1.f;
+	FARShieldSpec Spec; Spec.Amount = H->GetMaxHealth() * Percent / 100.f; Spec.Duration = 10.f; // 0.10.0.7 5부 후속(#62): A 유물 보호막은 10초(서류의 "10초 동안"과 맞춤)
 	Spec.Source.Category = EARModifierSourceCategory::Relic; Spec.Source.SourceId = RelicId;
 	bool bOk = false; float Total = 0.f;
 	TrackRelic(RelicId, 2, Percent);
@@ -1879,7 +1913,14 @@ void UARRelicCombatHub::HandleModifyDamage(FARCombatDamageRequest& Request)
 			if (!bForce && CritPrey.Num()) bForce = IsPrey(T);
 			for (const FName& K : CritMarks) if (!bForce && IsTargetMarked(K, T)) bForce = true;
 			if (bForce) Request.bGuaranteedCritical = true;
+			// 0.10.0.7 5부 N189: 다음 적중 확정 치명(유물 추가 피해 제외, 액티브 직접 피해 포함)
+			const bool bHitLike = !bRelic || Request.DamageName.ToString().EndsWith(TEXT("Summon"));
+			if (NextHitCrit.Num() && bHitLike && Request.Delivery == EARDamageDelivery::Direct) { Request.bGuaranteedCritical = true; NextHitCrit.Reset(); }
 		}
+		// 0.10.0.7 5부 N217: 치명타 금지가 이긴다(사용자 Q40)
+		if (NoCritSources.Num()) { Request.bCanCrit = false; Request.bGuaranteedCritical = false; }
+		// 0.10.0.7 5부 N189: 주는 피해 최종 배율
+		for (const TPair<FName, float>& M : FinalDamageMuls) Request.ExtraDamageMultiplier *= M.Value;
 		// 그로기 적 받는 피해(공성 2세트)
 		if (GroggyTakenMul != 1.f && IsGroggy(T)) Request.ExtraDamageMultiplier *= GroggyTakenMul;
 		if (!bRelic && Request.Delivery == EARDamageDelivery::Direct)

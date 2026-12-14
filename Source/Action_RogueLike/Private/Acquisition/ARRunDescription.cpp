@@ -5,6 +5,7 @@
 #include "Foundation/Items/ARLoadoutItemInstance.h"
 #include "Internationalization/Regex.h"
 #include "GameFramework/Actor.h"
+#include "Engine/Texture2D.h"
 
 namespace ARRunDescriptionPrivate
 {
@@ -111,6 +112,8 @@ struct FRenderer
 			{
 				const FString Id=T.Attrs[TEXT("id")]; const auto* Icon=Style?Style->DescriptionIcons.Find(FName(Id)):nullptr;
 				if (!bPlain && Style && Icon && Icon->Image) Result+=FString::Printf(TEXT("<img id=\"%s\"/>"),*Escape(Id));
+				else if (!bPlain && Style && ARRunDescription::FindRuntimeIcon(FName(Id))) Result+=FString::Printf(TEXT("<img id=\"%s\"/>"),*Escape(Id));
+				else if (ARRunDescription::FindRuntimeIcon(FName(Id))) {}
 				else Result+=Emit(Icon && !Icon->Label.IsEmpty()?Icon->Label.ToString():Id,Color);
 			}
 			else if (FString TermId; const auto* Term=FindTerm(T,Style,TermId))
@@ -200,3 +203,10 @@ FText UARRunDescriptionLibrary::FormatDescription(AActor* Viewer,const FText& So
 {
 	return FText::FromString(ARRunDescription::Convert(Source.ToString(),Style,ARRunDescription::Collect(Viewer),bPlain));
 }
+
+// 0.10.0.7 5부 후속: 스타일 밖 그림(무기 스킬 아이콘). 에셋 텍스처라 약한 참조로 둔다
+static TMap<FName,TWeakObjectPtr<UTexture2D>>& RuntimeIconMap() { static TMap<FName,TWeakObjectPtr<UTexture2D>> M; return M; }
+void ARRunDescription::SetRuntimeIcon(FName Id,UTexture2D* Image) { if (Image) RuntimeIconMap().Add(Id,Image); else RuntimeIconMap().Remove(Id); }
+UTexture2D* ARRunDescription::FindRuntimeIcon(FName Id) { const auto* W=RuntimeIconMap().Find(Id); return W?W->Get():nullptr; }
+void ARRunDescription::ForEachRuntimeIcon(TFunctionRef<void(FName,UTexture2D*)> Visit) { for (const auto& P:RuntimeIconMap()) if (UTexture2D* T=P.Value.Get()) Visit(P.Key,T); }
+FString ARRunDescription::SkillIconId(FName SkillId) { return TEXT("스킬.")+SkillId.ToString(); }

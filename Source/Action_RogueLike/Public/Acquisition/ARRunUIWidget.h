@@ -97,7 +97,11 @@ private:
  TArray<FGuid> SetEffectsInventory;
  void ClearSetEffectsRows();
  static FText RewardRelicKind(const UARItemDefinition* Definition);
- static FText RewardRelicTooltip(const UARItemDefinition* Definition);
+ static FText RewardRelicTooltip(const UARItemDefinition* Definition,const UARRunUIStyle* InStyle=nullptr);
+ /** 0.10.0.7 5부 후속: 유물 스킬의 비용·쿨타임 한 줄("<약함>비용 ·</> 마나 25 · 쿨타임 6초") */
+ static FString SkillCostText(const struct FARSkillDefinition& Skill);
+ /** 0.10.0.7 5부 후속: "<강조>제공 스탯</>" 묶음(없으면 빈칸). 인벤토리 상세와 같은 글 */
+ static FString ProvidedStatsText(const TArray<struct FARStatModifierSpec>& Modifiers,const UARRunUIStyle* InStyle);
  UUserWidget* DesignerPart(FName Key,UPanelWidget* Host);
  void DesignerBind(UUserWidget* View,FName Name,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true);
 	UPROPERTY(Transient) TObjectPtr<UARRewardSessionComponent> Reward;

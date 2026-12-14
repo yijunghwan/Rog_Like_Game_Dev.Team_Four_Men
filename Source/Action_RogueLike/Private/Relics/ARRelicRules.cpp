@@ -1,4 +1,7 @@
 #include "Relics/ARRelicRules.h"
+#include "Relics/ARRelicFx.h"
+#include "Relics/ARRelicVfx.h"
+#include "Relics/ARRelicSupport.h"
 
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
@@ -19,6 +22,11 @@
 #include "Engine/Font.h"
 #include "Acquisition/ARRunUIComponent.h"
 #include "Acquisition/ARRunUIStyle.h"
+#include "Acquisition/ARRunRichText.h"
+#include "Acquisition/ARRunTooltip.h"
+#include "Acquisition/ARRunDescription.h"
+#include "../Acquisition/ARRunUIPrimitives.h"
+#include "Components/CanvasPanel.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Combat/ARCombatSubsystem.h"
 #include "Foundation/Components/ARHealthComponent.h"
@@ -259,7 +267,16 @@ void UARRelicRuleSubsystem::ProcessPendingActions()
 			if (A.Instance.IsValid()) RemoveRelic(A.Instance.Get(), A.Reason);
 			break;
 		case FPendingAction::EKind::Grant:
-			if (UARItemDefinition* D = A.Definition.LoadSynchronous()) GrantRelicDirect(D);
+			if (UARItemDefinition* D = A.Definition.LoadSynchronous(); D && GrantRelicDirect(D) && A.bTransform)
+			{
+				// Q49: 결과 유물의 transform 파트(있으면, 변화 → N229) + 결과 유물 아이콘
+				if (const UARRelicFxDefinition* Fx = UARRelicFxLibrary::LoadRelicFxDefinition(FName(*FString::Printf(TEXT("N%03d"), D->ItemId))))
+				{
+					TArray<const FARRelicFxPart*> Parts; Fx->Resolve(TEXT("transform"), Parts);
+					if (!Parts.IsEmpty()) UARRelicFxLibrary::PlayRelicFx(this, Fx, TEXT("transform"), Player, FVector::ZeroVector, FVector::ZeroVector);
+				}
+				if (UARRelicVfxSubsystem* V = GetWorld() ? GetWorld()->GetSubsystem<UARRelicVfxSubsystem>() : nullptr) V->ShowRelicIconPop(D, Player, 1.2f);
+			}
 			break;
 		case FPendingAction::EKind::BreakEffects:
 		{
@@ -267,9 +284,20 @@ void UARRelicRuleSubsystem::ProcessPendingActions()
 			if (!H || H->IsDead()) break;
 			const float Max = H->GetMaxHealth();
 			const float Missing = FMath::Max(0.f, Max - H->GetCurrentHealth());
-			if (A.Break.ShieldMissingHealthFraction > 0.f && Hub && Max > 0.f) Hub->GainShieldPercent(Missing * A.Break.ShieldMissingHealthFraction / Max * 100.f, A.Tag);
+			if (A.Break.ShieldMissingHealthFraction > 0.f && Hub && Max > 0.f)
+			{
+				const float Pct = Missing * A.Break.ShieldMissingHealthFraction / Max * 100.f;
+				UARRelicSupportSubsystem* Sup = GetWorld() ? GetWorld()->GetSubsystem<UARRelicSupportSubsystem>() : nullptr;
+				if (A.Break.ShieldSeconds > 0.f && Sup) Sup->GainShieldPercentTimed(Pct, A.Break.ShieldSeconds, A.Tag); // 0.10.0.7 5부: 서류 지속 시간
+				else Hub->GainShieldPercent(Pct, A.Tag);
+			}
 			if (A.Break.HealMaxHealthFraction > 0.f && Hub) Hub->HealPlayer(Max * A.Break.HealMaxHealthFraction, A.Tag);
 			if (A.Break.PassiveSlotDelta != 0) ChangePassiveSlots(A.Break.PassiveSlotDelta);
+			// 0.10.0.7 5부: 부서질 때 연출 정의의 "버릴 때 재생" 파트(N138·N216 dissolve)도 재생
+			if (const UARLoadoutItemInstance* Broken = A.Instance.Get())
+				if (const UARItemDefinition* D = Broken->GetItemDefinition())
+					if (const UARRelicFxDefinition* Fx = UARRelicFxLibrary::LoadRelicFxDefinition(FName(*FString::Printf(TEXT("N%03d"), D->ItemId))))
+						if (!Fx->DiscardPart.IsNone()) UARRelicFxLibrary::PlayRelicFx(this, Fx, Fx->DiscardPart, Player, Player ? ARBody::Center(Player) : FVector::ZeroVector, FVector::ZeroVector);
 			if (A.Instance.IsValid()) RemoveRelic(A.Instance.Get(), EARItemRemovalReason::Destroyed);
 			break;
 		}
@@ -395,15 +423,51 @@ bool UARRelicRuleSubsystem::RemoveRelic(UARLoadoutItemInstance* Instance, EARIte
 	return L->DestroyOwnedRelicWithReason(Instance->GetInstanceId(), Instance->GetItemDefinition()->GetItemKind(), Reason, Status);
 }
 
-bool UARRelicRuleSubsystem::RequestRelicRemoval(int32 Count, bool bCancellable, FText Title, bool bIncludeActive)
+TArray<UARLoadoutItemInstance*> UARRelicRuleSubsystem::GetRemovalCandidates() const
+{
+	if (Removal.bDuplicate) return GetDuplicableRelics();
+	TArray<UARLoadoutItemInstance*> Out = GetDiscardableRelics(Removal.bIncludeActive);
+	if (const UARLoadoutItemInstance* Ex = Removal.Exclude.Get()) Out.Remove(const_cast<UARLoadoutItemInstance*>(Ex));
+	return Out;
+}
+
+bool UARRelicRuleSubsystem::RequestRelicRemoval(int32 Count, bool bCancellable, FText Title, bool bIncludeActive, UARLoadoutItemInstance* Exclude)
 {
 	BindAll();
 	if (Count <= 0) return false;
 	Removal.Remaining += Count;
 	Removal.bCancellable = bCancellable;
 	Removal.bIncludeActive = bIncludeActive;
+	if (Exclude) Removal.Exclude = Exclude;
 	Removal.Title = Title.IsEmpty() ? FText::FromString(TEXT("없앨 유물을 고르세요")) : Title;
-	if (GetDiscardableRelics(bIncludeActive).IsEmpty()) { FinishRemoval(); return false; }
+	if (GetRemovalCandidates().IsEmpty()) { FinishRemoval(); return false; }
+	OpenRemovalScreen();
+	return true;
+}
+
+TArray<UARLoadoutItemInstance*> UARRelicRuleSubsystem::GetDuplicableRelics() const
+{
+	TArray<UARLoadoutItemInstance*> Out;
+	const AARPlayerCharacter* Player = GetPlayer();
+	const UARLoadoutComponent* L = Player ? Player->GetLoadoutComponent() : nullptr;
+	if (!L) return Out;
+	const auto Ok = [](const UARLoadoutItemInstance* I)
+	{
+		const UARItemDefinition* D = IsValid(I) && I->IsRegistered() ? I->GetItemDefinition() : nullptr;
+		return D && UARRelicPresentationLibrary::GetRelicTierKind(D) != EARRelicTierKind::Conditional && !D->HasAdditionalTag(TEXT("Relic.N199"));
+	};
+	for (UARLoadoutItemInstance* I : L->GetPassiveRelics()) if (Ok(I)) Out.Add(I);
+	if (L->GetActiveRelics().Num() < L->MaxActiveRelics) for (UARLoadoutItemInstance* I : L->GetActiveRelics()) if (Ok(I)) Out.Add(I);
+	return Out;
+}
+
+bool UARRelicRuleSubsystem::RequestRelicDuplicate(UARLoadoutItemInstance* Source, FText Title)
+{
+	BindAll();
+	if (GetDuplicableRelics().IsEmpty() || Removal.Remaining > 0) return false;
+	Removal = FRemovalState();
+	Removal.Remaining = 1; Removal.bCancellable = false; Removal.bDuplicate = true; Removal.DuplicateSource = Source;
+	Removal.Title = Title.IsEmpty() ? FText::FromString(TEXT("복제할 유물을 고르세요")) : Title;
 	OpenRemovalScreen();
 	return true;
 }
@@ -427,14 +491,55 @@ void UARRelicRuleSubsystem::OpenRemovalScreen()
 void UARRelicRuleSubsystem::ConfirmRemoval(FGuid InstanceId)
 {
 	if (Removal.Remaining <= 0) return;
-	for (UARLoadoutItemInstance* I : GetDiscardableRelics(Removal.bIncludeActive))
+	if (Removal.bDuplicate)
+	{
+		// N199: 복제본은 같은 DA라 "처음 얻을 때"·얻을 때 보상이 다시 나오지 않는다(Q31). 세트는 인스턴스마다 센다.
+		for (UARLoadoutItemInstance* I : GetDuplicableRelics())
+			if (I->GetInstanceId() == InstanceId)
+			{
+				if (GrantRelicDirect(I->GetItemDefinition()))
+				{
+					--Removal.Remaining; ++Removal.Removed;
+					if (UARLoadoutItemInstance* Src = Removal.DuplicateSource.Get()) RemoveRelic(Src, EARItemRemovalReason::Destroyed);
+				}
+				break;
+			}
+		if (Removal.Remaining <= 0 || GetDuplicableRelics().IsEmpty()) FinishRemoval();
+		return;
+	}
+	for (UARLoadoutItemInstance* I : GetRemovalCandidates())
 		if (I->GetInstanceId() == InstanceId)
 		{
 			if (RemoveRelic(I, EARItemRemovalReason::Discarded)) { --Removal.Remaining; ++Removal.Removed; }
 			break;
 		}
-	if (Removal.Remaining <= 0 || GetDiscardableRelics(Removal.bIncludeActive).IsEmpty()) FinishRemoval();
+	if (Removal.Remaining <= 0 || GetRemovalCandidates().IsEmpty()) FinishRemoval();
 	else if (RemovalScreen) RemovalScreen->Setup(this, Removal.Title, Removal.Remaining, Removal.bCancellable, Removal.bIncludeActive);
+}
+
+TArray<UARItemDefinition*> UARRelicRuleSubsystem::GetRemovalCandidateDefinitions() const
+{
+	TArray<UARItemDefinition*> Out;
+	if (Removal.Remaining <= 0) return Out;
+	for (UARLoadoutItemInstance* I : GetRemovalCandidates()) Out.Add(const_cast<UARItemDefinition*>(I->GetItemDefinition()));
+	return Out;
+}
+
+bool UARRelicRuleSubsystem::PickRemovalCandidate(int32 Index)
+{
+	if (Removal.Remaining <= 0) return false;
+	const TArray<UARLoadoutItemInstance*> Items = GetRemovalCandidates();
+	if (!Items.IsValidIndex(Index)) return false;
+	ConfirmRemoval(Items[Index]->GetInstanceId());
+	return true;
+}
+
+bool UARRelicRuleSubsystem::SelectRemovalCandidate(int32 Index)
+{
+	const TArray<UARLoadoutItemInstance*> Items = GetRemovalCandidates();
+	if (!RemovalScreen || !Items.IsValidIndex(Index)) return false;
+	RemovalScreen->Select(Items[Index]->GetInstanceId());
+	return true;
 }
 
 void UARRelicRuleSubsystem::CancelRemoval()
@@ -481,6 +586,10 @@ void UARRelicRuleSubsystem::HandleItemRegistered(const UARLoadoutItemInstance* I
 		RunOnce.Add(OnceKey);
 		const FARRelicAcquirePayout& P = R.OnAcquired;
 		if (P.Gold > 0) ChangeGold(P.Gold);
+		// N134: 상자에서 얻었을 때만(상자를 연 뒤 10분 안) 상자 종류별 골드
+		if (UClass* From = LastChestClass.Get(); From && Now() - LastChestAt < 600.0)
+			for (const FARRelicChestGold& G : P.GoldByChest)
+				if (UClass* C = G.Chest.LoadSynchronous(); C && From->IsChildOf(C)) { if (G.Gold > 0) ChangeGold(G.Gold); break; }
 		for (const FARRelicStatLine& Line : P.PermanentStats)
 		{
 			GrantPermanentStat(Line.StatType, Line.Value);
@@ -682,8 +791,9 @@ void UARRelicRuleSubsystem::TriggerRandomStats(EARRelicRandomStatTrigger Trigger
 	});
 }
 
-void UARRelicRuleSubsystem::NotifyChestOpened()
+void UARRelicRuleSubsystem::NotifyChestOpened(AActor* Chest)
 {
+	if (Chest) { LastChestClass = Chest->GetClass(); LastChestAt = Now(); }
 	TriggerRandomStats(EARRelicRandomStatTrigger::ChestOpened);
 }
 
@@ -838,7 +948,7 @@ void UARRelicRuleSubsystem::ApplySetStageReached(FName SetId, const FARRelicSetS
 					FPendingAction A; A.Kind = FPendingAction::EKind::Destroy; A.Instance = I; A.Reason = EARItemRemovalReason::Transformed; Pending.Add(A);
 				}
 			});
-			FPendingAction G; G.Kind = FPendingAction::EKind::Grant; G.Definition = Rule.Relic; Pending.Add(G);
+			FPendingAction G; G.Kind = FPendingAction::EKind::Grant; G.Definition = Rule.Relic; G.bTransform = true; Pending.Add(G);
 			break;
 		}
 		case EARRelicSetRuleKind::KillPlayer:
@@ -905,7 +1015,7 @@ void UARRelicRuleSubsystem::AdvanceCounter(EARRelicCounterTrigger Trigger)
 		if (++N < FMath::Max(1, R.Transform.Count)) return;
 		N = MIN_int32 / 2;  // 한 번만
 		FPendingAction D; D.Kind = FPendingAction::EKind::Destroy; D.Instance = I; D.Reason = EARItemRemovalReason::Transformed; Pending.Add(D);
-		FPendingAction G; G.Kind = FPendingAction::EKind::Grant; G.Definition = R.Transform.Into; Pending.Add(G);
+		FPendingAction G; G.Kind = FPendingAction::EKind::Grant; G.Definition = R.Transform.Into; G.bTransform = true; Pending.Add(G);
 	});
 }
 
@@ -1083,6 +1193,21 @@ void UARRelicRuleSubsystem::HandlePreApply(const FARCombatDamageRequest& Request
 			if (R.Incoming.ManaAbsorbFraction <= 0.f || Damage <= 0.f) return;
 			const FString Key = TEXT("ManaAbsorb/") + InstanceKey(I);
 			if (NextAllowed.FindRef(Key) > T) return;
+			if (R.Incoming.ManaPerAbsorbed > 0.f)
+			{
+				// 0.10.0.7 5부 N165(서류): 피해의 비율을 없애고 없앤 양 × 마나 배율을 쓴다. 마나가 모자라면 그대로 받고 간격만 돈다
+				const float Removed = Damage * R.Incoming.ManaAbsorbFraction;
+				const float Cost = Removed * R.Incoming.ManaPerAbsorbed;
+				float NewMana = 0.f;
+				if (Removed > 0.f && Mana->GetCurrent() >= Cost && Mana->TryConsume(Cost, ARRelicRules::Source(I->GetItemDefinition()->GetFName()), NewMana))
+				{
+					Damage -= Removed;
+					if (UARRelicFxDefinition* Fx = UARRelicFxLibrary::LoadRelicFxDefinition(FName(*I->GetItemDefinition()->GetName().Replace(TEXT("DA_Relic_"), TEXT("")))))
+						UARRelicFxLibrary::PlayRelicFx(this, Fx, TEXT("ward"), Player, FVector::ZeroVector, FVector::ZeroVector);
+				}
+				NextAllowed.Add(Key, T + R.Incoming.ManaAbsorbCooldown);
+				return;
+			}
 			const float Want = FMath::Min(Damage * R.Incoming.ManaAbsorbFraction, Mana->GetCurrent());
 			float NewMana = 0.f;
 			if (Want > 0.f && Mana->TryConsume(Want, ARRelicRules::Source(I->GetItemDefinition()->GetFName()), NewMana))
@@ -1238,88 +1363,141 @@ void UARRelicRemovalScreen::Setup(UARRelicRuleSubsystem* InRules, const FText& I
 	Rebuild();
 }
 
+UARRunUIStyle* UARRelicRemovalScreen::RunStyle() const
+{
+	const AARPlayerCharacter* Player = Cast<AARPlayerCharacter>(GetOwningPlayerPawn());
+	const UARRunUIComponent* RunUI = Player ? Player->FindComponentByClass<UARRunUIComponent>() : nullptr;
+	return RunUI ? RunUI->Style.Get() : nullptr;
+}
+
 TSharedRef<SWidget> UARRelicRemovalScreen::RebuildWidget()
 {
-	if (WidgetTree && !WidgetTree->RootWidget)
-	{
-		auto* Root = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass(), TEXT("RemovalRoot"));
-		WidgetTree->RootWidget = Root;
-		auto* Dim = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("Dim"));
-		Dim->SetBrushColor(FLinearColor(0, 0, 0, .65f));
-		if (auto* S = Cast<UOverlaySlot>(Root->AddChild(Dim))) { S->SetHorizontalAlignment(HAlign_Fill); S->SetVerticalAlignment(VAlign_Fill); }
-		auto* Panel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("Panel"));
-		Panel->SetBrushColor(FLinearColor(.06f, .05f, .08f, .96f));
-		Panel->SetPadding(FMargin(18));
-		if (auto* S = Cast<UOverlaySlot>(Root->AddChild(Panel))) { S->SetHorizontalAlignment(HAlign_Center); S->SetVerticalAlignment(VAlign_Center); }
-		auto* Size = WidgetTree->ConstructWidget<USizeBox>();
-		Size->SetWidthOverride(560); Size->SetMaxDesiredHeight(460);
-		Panel->SetContent(Size);
-		List = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("RemovalList"));
-		Size->SetContent(List);
-	}
+	// 인벤토리·성소와 같은 뼈대: 어두운 막 + 640×360 캔버스(NativeTick에서 화면 배율을 맞춘다)
+	if (WidgetTree && !WidgetTree->RootWidget) Body = ARRunPixelUI::Root(WidgetTree, true);
 	return Super::RebuildWidget();
+}
+
+void UARRelicRemovalScreen::NativeTick(const FGeometry& Geometry, float DeltaTime)
+{
+	Super::NativeTick(Geometry, DeltaTime);
+	ARRunPixelUI::UpdateScale(this, Geometry);
 }
 
 void UARRelicRemovalScreen::Rebuild()
 {
+	using namespace ARRunPixelUI;
 	if (!WidgetTree) return;
-	if (!List) TakeWidget();
-	if (!List) return;
-	List->ClearChildren();
+	if (!Body) TakeWidget();
+	if (!Body) return;
+	Body->ClearChildren();
 	Picks.Reset();
-	const AARPlayerCharacter* Player = Cast<AARPlayerCharacter>(GetOwningPlayerPawn());
-	const UARRunUIComponent* RunUI = Player ? Player->FindComponentByClass<UARRunUIComponent>() : nullptr;
-	const UARRunUIStyle* Style = RunUI ? RunUI->Style.Get() : nullptr;
-	const auto MakeText = [&](const FText& Value, int32 Size, FLinearColor Color, FName Name = NAME_None)
+	UARRunUIStyle* Style = RunStyle();
+	const int32 NameSize = Style ? Style->NameSize : 11, Small = Style ? Style->SmallSize : 9;
+	const float SlotSize = Style ? Style->InventorySlotSize : 32.f, IconSize = Style ? Style->InventoryIconSize : 22.f;
+	const bool bDuplicate = Rules.IsValid() && Rules->IsDuplicateMode();
+	const auto Chrome = [&](UButton* B)
 	{
-		UTextBlock* T = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), Name);
-		FSlateFontInfo Font = T->GetFont();
-		if (Style && Style->Font) Font.FontObject = Style->Font;
-		Font.Size = Size;
-		T->SetFont(Font); T->SetText(Value); T->SetColorAndOpacity(FSlateColor(Color)); T->SetAutoWrapText(true);
-		return T;
+		if (!Style) return;
+		FButtonStyle S; S.SetNormal(Style->Brush(TEXT("button.normal"), true)); S.SetHovered(Style->Brush(TEXT("button.hover"), true));
+		S.SetPressed(Style->Brush(TEXT("button.pressed"), true)); S.SetDisabled(Style->Brush(TEXT("button.disabled"), true));
+		S.SetNormalPadding(FMargin(0)); S.SetPressedPadding(FMargin(0)); B->SetStyle(S);
 	};
-	Header = MakeText(FText::Format(FText::FromString(TEXT("{0}  (남은 수 {1})")), Title, FText::AsNumber(Remaining)), 16, FLinearColor(1.f, .88f, .55f), TEXT("RemovalTitle"));
-	if (auto* S = Cast<UVerticalBoxSlot>(List->AddChild(Header))) S->SetPadding(FMargin(0, 0, 0, 10));
-	auto* Scroll = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(), TEXT("RemovalScroll"));
-	if (auto* S = Cast<UVerticalBoxSlot>(List->AddChild(Scroll))) S->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-	const TArray<UARLoadoutItemInstance*> Items = Rules.IsValid() ? Rules->GetDiscardableRelics(bIncludeActive) : TArray<UARLoadoutItemInstance*>();
-	for (UARLoadoutItemInstance* I : Items)
+	const auto ButtonAt = [&](FVector2D At, FVector2D Size, const FText& Text, FName Name, bool bEnabled)
 	{
+		auto* B = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), Name);
+		Chrome(B); B->SetIsEnabled(bEnabled);
+		auto* T = WidgetTree->ConstructWidget<UTextBlock>();
+		T->SetText(Text); T->SetJustification(ETextJustify::Center);
+		if (Style) { T->SetFont(Style->TextFont(Small)); T->SetColorAndOpacity(bEnabled ? Style->TextColor : Style->DimColor); }
+		B->SetContent(T);
+		Place(Body, B, At, Size);
+		return B;
+	};
+
+	// 큰 틀 · 제목 · 남은 수
+	const FVector2D PanelAt(150, 46), PanelSize(340, 268);
+	Frame(WidgetTree, Style, Body, PanelAt, PanelSize, TEXT("panel.main"), TEXT("RemovalPanel"));
+	// 제목은 문장이 길어(“악마와의 거래 · 없앨 유물을 …”) 인벤토리 항목 이름 크기로 쓴다
+	Label(WidgetTree, Style, Body, PanelAt + FVector2D(12, 10), FVector2D(PanelSize.X - 24, 18), Title, NameSize, ETextJustify::Center, TEXT("RemovalTitle"), true);
+	const FText Sub = bDuplicate ? FText::FromString(TEXT("고른 유물을 하나 더 얻습니다"))
+		: FText::Format(FText::FromString(TEXT("남은 수 {0}{1}")), FText::AsNumber(Remaining), FText::FromString(bCancellable ? TEXT(" · 그만두려면 Esc") : TEXT("")));
+	Label(WidgetTree, Style, Body, PanelAt + FVector2D(12, 30), FVector2D(PanelSize.X - 24, 14), Sub, Small, ETextJustify::Center, TEXT("RemovalSub"));
+
+	// 소지품 칸(인벤토리와 같은 32칸, 8열). 많으면 스크롤
+	const TArray<UARLoadoutItemInstance*> Items = Rules.IsValid() ? Rules->GetRemovalCandidates() : TArray<UARLoadoutItemInstance*>();
+	constexpr int32 Columns = 8;
+	const float Step = SlotSize + 4.f;
+	const int32 Rows = FMath::Max(1, FMath::DivideAndRoundUp(Items.Num(), Columns));
+	auto* Scroll = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(), TEXT("RemovalScroll"));
+	ScrollStyle(Scroll, Style);
+	Place(Body, Scroll, FVector2D(PanelAt.X + (PanelSize.X - Columns * Step) * .5f, PanelAt.Y + 50), FVector2D(Columns * Step + 10, Step * 3));
+	auto* GridSize = WidgetTree->ConstructWidget<USizeBox>();
+	GridSize->SetWidthOverride(Columns * Step); GridSize->SetHeightOverride(Rows * Step);
+	Scroll->AddChild(GridSize);
+	auto* Grid = Canvas(WidgetTree, TEXT("RemovalGrid"));
+	GridSize->SetContent(Grid);
+	const UARItemDefinition* SelectedDef = nullptr;
+	for (int32 K = 0; K < Items.Num(); ++K)
+	{
+		UARLoadoutItemInstance* I = Items[K];
 		const UARItemDefinition* D = I->GetItemDefinition();
-		auto* B = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), FName(*(TEXT("RemovalPick_") + I->GetInstanceId().ToString(EGuidFormats::Digits))));
 		const bool bSel = Selected == I->GetInstanceId();
-		B->SetBackgroundColor(bSel ? FLinearColor(.9f, .35f, .3f) : FLinearColor(.25f, .25f, .3f));
-		auto* Row = WidgetTree->ConstructWidget<UHorizontalBox>();
-		B->SetContent(Row);
-		auto* Icon = WidgetTree->ConstructWidget<UImage>();
-		if (UTexture2D* Tex = D->Icon.LoadSynchronous()) Icon->SetBrushFromTexture(Tex, false);
-		Icon->SetDesiredSizeOverride(FVector2D(28, 28));
-		if (auto* S = Cast<UHorizontalBoxSlot>(Row->AddChild(Icon))) { S->SetPadding(FMargin(4, 2, 8, 2)); S->SetVerticalAlignment(VAlign_Center); }
-		const int32 DT = UARRelicPresentationLibrary::GetRelicDisplayTier(D);
-		const UARRelicPresentationSettings* PS = UARRelicPresentationLibrary::GetSettings();
-		const FLinearColor C = PS && DT > 0 ? PS->TierColor(DT) : FLinearColor::White;
-		auto* Name = MakeText(D->DisplayName, 12, C);
-		if (auto* S = Cast<UHorizontalBoxSlot>(Row->AddChild(Name))) { S->SetVerticalAlignment(VAlign_Center); S->SetSize(FSlateChildSize(ESlateSizeRule::Fill)); }
+		if (bSel) SelectedDef = D;
+		auto* B = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), FName(*(TEXT("RemovalPick_") + I->GetInstanceId().ToString(EGuidFormats::Digits))));
+		if (Style)
+		{
+			FButtonStyle S; S.SetNormal(Style->Brush(bSel ? TEXT("slot.selected") : TEXT("slot.normal"), true));
+			S.SetHovered(Style->Brush(TEXT("slot.selected"), true)); S.SetPressed(Style->Brush(TEXT("slot.selected"), true));
+			S.SetNormalPadding(FMargin(0)); S.SetPressedPadding(FMargin(0)); B->SetStyle(S);
+		}
+		auto* IconCanvas = Canvas(WidgetTree);
+		B->SetContent(IconCanvas);
+		Picture(WidgetTree, IconCanvas, FVector2D((SlotSize - IconSize) * .5f, (SlotSize - IconSize) * .5f), FVector2D(IconSize, IconSize), D->Icon.LoadSynchronous());
+		// 줄마다 그 줄의 칸 수로 가운데 정렬(마지막 줄이 덜 차도 가운데)
+		const int32 Row = K / Columns, InRow = FMath::Min(Columns, Items.Num() - Row * Columns);
+		const float RowLeft = (Columns - InRow) * Step * .5f;
+		Place(Grid, B, FVector2D(RowLeft + (K % Columns) * Step, Row * Step), FVector2D(SlotSize, SlotSize));
+		UARRunTooltip::Attach(B, Style, FText::FromString(D->DisplayName.ToString() + TEXT("\n") + ARRunDescription::WithoutTermIcons(D->ShortDescription.ToString(), Style)));
 		auto* Pick = NewObject<UARRelicRemovalPick>(this);
 		Pick->Screen = this; Pick->Id = I->GetInstanceId();
 		B->OnClicked.AddDynamic(Pick, &UARRelicRemovalPick::Invoke);
 		Picks.Add(Pick);
-		Scroll->AddChild(B);
 	}
-	auto* Buttons = WidgetTree->ConstructWidget<UHorizontalBox>();
-	if (auto* S = Cast<UVerticalBoxSlot>(List->AddChild(Buttons))) { S->SetPadding(FMargin(0, 10, 0, 0)); S->SetHorizontalAlignment(HAlign_Center); }
-	auto* Confirm = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("RemovalConfirm"));
-	Confirm->SetIsEnabled(Selected.IsValid());
-	Confirm->SetContent(MakeText(FText::FromString(TEXT("이 유물 없애기")), 13, FLinearColor::White));
-	Confirm->OnClicked.AddDynamic(this, &UARRelicRemovalScreen::HandleConfirm);
-	if (auto* S = Cast<UHorizontalBoxSlot>(Buttons->AddChild(Confirm))) S->SetPadding(FMargin(6, 0));
+
+	// 고른 유물 설명(인벤토리 설명창과 같은 tooltip 틀): 이름은 티어 색, 짧은 설명은 런 UI 문장 표기
+	const FVector2D DetailAt(PanelAt.X + 14, PanelAt.Y + 54 + Step * 3), DetailSize(PanelSize.X - 28, 76);
+	Frame(WidgetTree, Style, Body, DetailAt, DetailSize, TEXT("panel.tooltip"), TEXT("RemovalDetail"));
+	if (SelectedDef)
+	{
+		auto* Name = Label(WidgetTree, Style, Body, DetailAt + FVector2D(8, 6), FVector2D(DetailSize.X - 16, 16), SelectedDef->DisplayName, NameSize, ETextJustify::Left, TEXT("RemovalName"));
+		const int32 DT = UARRelicPresentationLibrary::GetRelicDisplayTier(SelectedDef);
+		const UARRelicPresentationSettings* PS = UARRelicPresentationLibrary::GetSettings();
+		if (PS && DT > 0) Name->SetColorAndOpacity(PS->TierColor(DT));
+		auto* DetailScroll = WidgetTree->ConstructWidget<UScrollBox>();
+		ScrollStyle(DetailScroll, Style);
+		Place(Body, DetailScroll, DetailAt + FVector2D(8, 24), FVector2D(DetailSize.X - 12, DetailSize.Y - 28));
+		auto* R = WidgetTree->ConstructWidget<UARRunRichText>();
+		R->Configure(Style, SelectedDef->ShortDescription, Small, GetOwningPlayerPawn());
+		R->SetAutoWrapText(true);
+		DetailScroll->AddChild(R);
+	}
+	else Label(WidgetTree, Style, Body, DetailAt + FVector2D(8, 30), FVector2D(DetailSize.X - 16, 14),
+		FText::FromString(Items.IsEmpty() ? TEXT("고를 유물이 없습니다") : TEXT("칸을 눌러 유물을 고르세요")), Small, ETextJustify::Center, TEXT("RemovalHint"));
+
+	// 버튼(런 UI button 이미지)
+	const float ButtonY = PanelAt.Y + PanelSize.Y - 30;
+	const FText ConfirmText = FText::FromString(bDuplicate ? TEXT("이 유물 복제하기 · Enter") : TEXT("이 유물 없애기 · Enter"));
 	if (bCancellable)
 	{
-		auto* Cancel = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("RemovalCancel"));
-		Cancel->SetContent(MakeText(FText::FromString(TEXT("취소 · Esc")), 13, FLinearColor::White));
+		auto* Confirm = ButtonAt(FVector2D(PanelAt.X + 40, ButtonY), FVector2D(124, 20), ConfirmText, TEXT("RemovalConfirm"), Selected.IsValid());
+		Confirm->OnClicked.AddDynamic(this, &UARRelicRemovalScreen::HandleConfirm);
+		auto* Cancel = ButtonAt(FVector2D(PanelAt.X + PanelSize.X - 164, ButtonY), FVector2D(124, 20), FText::FromString(TEXT("그만두기 · Esc")), TEXT("RemovalCancel"), true);
 		Cancel->OnClicked.AddDynamic(this, &UARRelicRemovalScreen::HandleCancel);
-		if (auto* S = Cast<UHorizontalBoxSlot>(Buttons->AddChild(Cancel))) S->SetPadding(FMargin(6, 0));
+	}
+	else
+	{
+		auto* Confirm = ButtonAt(FVector2D(PanelAt.X + (PanelSize.X - 140) * .5f, ButtonY), FVector2D(140, 20), ConfirmText, TEXT("RemovalConfirm"), Selected.IsValid());
+		Confirm->OnClicked.AddDynamic(this, &UARRelicRemovalScreen::HandleConfirm);
 	}
 	// 버튼을 다시 만들면 눌렀던 버튼의 키보드 포커스가 사라진다. Esc · Enter가 계속 이 화면에 오도록 포커스를 되찾는다.
 	if (IsInViewport()) SetKeyboardFocus();

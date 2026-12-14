@@ -28,6 +28,9 @@ private:
  TMap<FString,float> EffectDurationPeaks;
  void RefreshDesignerHUD();
  bool IsSkillReadyForHUD(const FARRegisteredSkillUIData& Skill) const;
+ FString RelicChargeText(const FARRegisteredSkillUIData& Skill) const;
+ /** 0.10.0.7 5부 후속: 유물이 주는 칸 게이지(0~1, 없으면 음수). 쿨타임이 아니라 사용을 막지 않는다 */
+ float RelicSlotGauge(const FARRegisteredSkillUIData& Skill) const;
  void RefreshResourceLayout(const FARPlayerHUDSnapshot& Data);
  UPROPERTY(Transient) TMap<FString,TObjectPtr<UUserWidget>> DesignerCells;
  TSet<FString> DesignerLiveCells;
@@ -51,6 +54,7 @@ private:
 	TArray<TWeakObjectPtr<UTextBlock>> SkillLabels;
 	TArray<TWeakObjectPtr<UTextBlock>> ResourceSkillLabels;
 	TArray<TWeakObjectPtr<UImage>> SkillMasks;
+	TArray<TWeakObjectPtr<UTextBlock>> SkillChargeLabels;
 	TArray<FString> CachedEffects;
 	TArray<TWeakObjectPtr<UTextBlock>> EffectTimes;
 	FString CachedMap;

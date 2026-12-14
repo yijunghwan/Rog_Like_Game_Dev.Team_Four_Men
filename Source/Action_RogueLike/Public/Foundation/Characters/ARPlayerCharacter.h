@@ -50,6 +50,8 @@ struct ACTION_ROGUELIKE_API FARActiveRelicSlotInputBinding
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FARAimWorldLocationChangedSignature, AARPlayerCharacter*, Player, FVector, WorldLocation);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FARPassiveRelicCapacityChangedSignature, int32, Maximum);
+/** 0.10.0.7 5부 N206: 구르기 입력을 가로챈다(참을 돌려주면 구르지 않는다). C++ 전용 */
+DECLARE_DELEGATE_RetVal(bool, FARRollInputOverride);
 
 UCLASS(Blueprintable)
 class ACTION_ROGUELIKE_API AARPlayerCharacter : public AARBaseCharacter
@@ -74,6 +76,8 @@ public:
 	UFUNCTION() void HandlePassiveCapacityStatChanged(AActor* Target, EARStatType StatType, float OldValue, float NewValue);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Roll") bool TryStartRoll(bool bForceMouseDirection = false);
+	/** 0.10.0.7 5부 N206 되받이 칼: 켜져 있는 동안 구르기 키가 패링이 된다(사용자 Q36). 구르기 입력(키·마우스)만 가로챈다 */
+	FARRollInputOverride RollInputOverride;
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetRollCooldownRemaining() const;
 	/** Preview of the next accepted roll. Invalid/nonpositive speed or distance returns zero. */
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetCalculatedRollDuration() const;

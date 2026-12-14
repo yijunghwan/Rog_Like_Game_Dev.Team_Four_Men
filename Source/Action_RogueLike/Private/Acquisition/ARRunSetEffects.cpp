@@ -1,4 +1,5 @@
 #include "Acquisition/ARRunUIWidget.h"
+#include "Acquisition/ARRunUIStyle.h"
 
 #include "Acquisition/ARFacilityServiceComponent.h"
 #include "Acquisition/ARRunRichText.h"
@@ -29,11 +30,46 @@ FText UARRunUIWidget::RewardRelicKind(const UARItemDefinition* Definition)
 	}
 }
 
-FText UARRunUIWidget::RewardRelicTooltip(const UARItemDefinition* Definition)
+FText UARRunUIWidget::RewardRelicTooltip(const UARItemDefinition* Definition,const UARRunUIStyle* InStyle)
 {
 	const FText Detail=Definition->GetCombinedDescription();
-	return FText::Format(NSLOCTEXT("ARRunUI","RewardRelicTooltip","{0}\n{1}"),
-		Definition->DisplayName,Detail.IsEmpty()?Definition->ShortDescription:Detail);
+	FString Text=Definition->DisplayName.ToString()+TEXT("\n")+(Detail.IsEmpty()?Definition->ShortDescription:Detail).ToString();
+	// 0.10.0.7 5부 후속(12-15 사용자): 액티브 유물은 비용·쿨타임, 그 아래 제공 스탯
+	for (const FARSkillDefinition& S:Definition->SkillDefinitions) { const FString Cost=SkillCostText(S); if (!Cost.IsEmpty()) Text+=TEXT("\n")+Cost; }
+	const FString Stats=ProvidedStatsText(Definition->DefaultStatModifiers,InStyle);
+	if (!Stats.IsEmpty()) Text+=TEXT("\n\n")+Stats;
+	return FText::FromString(Text);
+}
+
+static FString CostNumber(float V)
+{
+	return FMath::IsNearlyEqual(V,FMath::RoundToFloat(V),.01f)?FString::FromInt(FMath::RoundToInt(V)):FString::Printf(TEXT("%.1f"),V);
+}
+
+FString UARRunUIWidget::SkillCostText(const FARSkillDefinition& S)
+{
+	TArray<FString> Parts;
+	if (S.ManaCostFractionOfCurrent>0.f) Parts.Add(FString::Printf(TEXT("현재 마나의 %s%%"),*CostNumber(S.ManaCostFractionOfCurrent*100.f)));
+	else if (S.ResourceCost.Mana>0.f) Parts.Add(TEXT("마나 ")+CostNumber(S.ResourceCost.Mana));
+	if (S.ResourceCost.Stamina>0.f) Parts.Add(TEXT("스태미나 ")+CostNumber(S.ResourceCost.Stamina));
+	Parts.Add(S.BaseCooldown>0.f?FString::Printf(TEXT("쿨타임 %s초"),*CostNumber(S.BaseCooldown)):FString(TEXT("쿨타임 없음")));
+	if (S.ChargeMode!=EARSkillChargeMode::None) Parts.Add(FString::Printf(TEXT("충전 %d회"),S.MaxCharges));
+	if (S.MaxUses>0) Parts.Add(FString::Printf(TEXT("사용 %d회"),S.MaxUses));
+	return TEXT("<약함>비용 ·</> ")+FString::Join(Parts,TEXT(" · "));
+}
+
+FString UARRunUIWidget::ProvidedStatsText(const TArray<FARStatModifierSpec>& Modifiers,const UARRunUIStyle* InStyle)
+{
+	if (Modifiers.IsEmpty()) return FString();
+	FString Out=TEXT("<강조>제공 스탯</>");
+	for (const FARStatModifierSpec& M:Modifiers)
+	{
+		const FARProvidedStatDisplayData S=UARLoadoutComponent::MakeProvidedStatDisplay(M);
+		FString Line=S.DisplayText.ToString();
+		if (InStyle) if (const auto* Name=InStyle->StatNames.Find(S.StatType)) Line=Line.Replace(*S.StatName.ToString(),*Name->ToString());
+		Out+=TEXT("\n")+Line;
+	}
+	return Out;
 }
 
 UButton* UARRunUIWidget::SetEffectsAction(const FText& Label,EARRunUIAction Action,int32 Index)

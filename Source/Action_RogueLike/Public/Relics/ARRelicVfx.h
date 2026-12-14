@@ -148,7 +148,7 @@ public:
 	// ---------------------------------------------------------------- 효과음(2026-11-30)
 	/** 유물 소리 표(DA_RelicSounds)의 ID 소리를 재생한다. ID별 최소 간격·동시 재생 상한을 지킨다 */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|효과음", meta=(DisplayName="유물 효과음 재생"))
-	void PlayRelicSound(FName Id);
+	void PlayRelicSound(FName Id, float PitchMultiplier = 1.f); // 0.10.0.7 5부: N187·N188 스택 소리 반음 올림(Q47)
 
 	// ---------------------------------------------------------------- 불
 	/** 점화 불꽃 퍼짐(v9 fireBurst): 번쩍임 → 불꽃 혀 7개가 둥글게 퍼짐 → 불티 */
@@ -388,6 +388,8 @@ public:
 	/** 플레이어 색 잔상(engine.js after: 0.3초, 불투명도 .5 → 0) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|처치 연쇄", meta=(DisplayName="플레이어 잔상"))
 	void PlayerAfterimage(const FString& Color);
+	/** 0.10.0.7 5부 Q48: 현재 플레이어 프레임을 칠해 남기는 잔상(소리 없음). N159·N184·N190 */
+	void SpawnRelicGhost(FVector At, FLinearColor Color, float Seconds);
 
 	// ---------------------------------------------------------------- 그로기(12단계)
 	/** 흔들리는 쇠구슬(relics_v7 N058.hit): 0.18초 동안 몸에서 적으로 줄과 쇠구슬이 뻗음 */
@@ -422,6 +424,14 @@ public:
 	void SetHudCounter(UObject* ItemInstance, int32 Count, bool bOn, float Blink = 0.f);
 	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD", meta=(DisplayName="HUD 유물 숫자 지우기", DefaultToSelf="ItemInstance"))
 	void RemoveHudCounter(UObject* ItemInstance);
+	/** 0.10.0.7 5부 N192: HUD 유물 아이콘 + 아래 게이지(0~1). 숫자 없음, 가득이면 금빛 */
+	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD", meta=(DisplayName="HUD 유물 게이지", DefaultToSelf="ItemInstance"))
+	void SetHudGauge(UObject* ItemInstance, float Fraction);
+	/** 0.10.0.7 5부 Q49: 유물 아이콘을 액터 머리 위에 잠깐 띄운다(변환으로 얻은 결과 유물) */
+	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD", meta=(DisplayName="유물 아이콘 띄우기"))
+	void ShowRelicIconPop(const UARItemDefinition* Definition, AActor* Follow, float Seconds = 1.2f);
+	/** 자동 시험용: HUD 아이콘 칸 상태 글 */
+	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD") FString DescribeHudCountersForTest();
 	/** 구슬이 그 유물의 HUD 아이콘으로 날아감(시연 hudIconPos) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD", meta=(DisplayName="HUD 아이콘으로 구슬", DefaultToSelf="ItemInstance"))
 	void LaunchOrbToHudIcon(FVector From, float FromOffsetY, UObject* ItemInstance, const FString& Color, float Size, float Duration, float Height);

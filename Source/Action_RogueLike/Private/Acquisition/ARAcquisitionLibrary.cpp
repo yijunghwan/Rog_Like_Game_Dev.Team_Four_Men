@@ -118,6 +118,10 @@ bool UARAcquisitionLibrary::MatchesItemFilter(const UARItemDefinition* Definitio
 	if (!Definition || !ValidateTagFilter(Filter, Error) || Definition->ItemTypeTag != Filter.TypeFilter) return false;
 	// 0.10.0.7 1-C: "Excluded" 태그 DA는 어떤 보상 풀에도 나오지 않는다(에셋 · 구현은 보존).
 	if (Definition->HasAdditionalTag(TEXT("Excluded"))) return false;
+	// 0.10.0.7 5부 N134: "Pool.<이름>" 태그가 있는 DA는 그 태그를 검색 태그에 적은 보상 그룹에서만 나온다
+	const TArray<FString> FilterTags = ARAcquisitionMath::UniqueTags(Filter);
+	for (const FString& Tag : Definition->AdditionalTags)
+		if (Tag.StartsWith(TEXT("Pool.")) && !FilterTags.Contains(Tag)) return false;
 	int32 Matches = 0;
 	for (const auto& Tag : ARAcquisitionMath::UniqueTags(Filter)) Matches += Definition->HasAdditionalTag(Tag) ? 1 : 0;
 	return Matches >= Filter.MinimumMatches;

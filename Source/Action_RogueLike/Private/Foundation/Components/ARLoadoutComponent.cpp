@@ -51,6 +51,8 @@ namespace
 	}
 }
 
+FARProvidedStatDisplayData UARLoadoutComponent::MakeProvidedStatDisplay(const FARStatModifierSpec& Spec) { return MakeProvidedStatDisplayData(Spec); }
+
 UARLoadoutComponent::UARLoadoutComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
@@ -400,12 +402,14 @@ int32 UARLoadoutComponent::NotifySkillInputEnded(FARSkillGroupHandle GroupHandle
 		++NotifiedCount;
 		if (bCancelled)
 		{
+			Instance->NativeItemSkillInputCancelled(Execution.SkillId, Handle);
 			Instance->ReceiveItemSkillInputCancelled(Execution.SkillId, Handle);
 			// Content may already have ended/cancelled this execution or removed its item.
 			if (ActionComponent->IsActionActive(Handle)) ActionComponent->CancelAction(Handle, EARActionCancelReason::Manual);
 		}
 		else
 		{
+			Instance->NativeItemSkillInputReleased(Execution.SkillId, Handle);
 			Instance->ReceiveItemSkillInputReleased(Execution.SkillId, Handle);
 		}
 	}
@@ -647,6 +651,7 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 		{
 			// Register before dispatch so cancellation inside ExecuteItemSkill is delivered too.
 			ActiveItemSkillExecutions.Add(Handle, Execution);
+			Instance->NativeExecuteItemSkill(Execution.SkillId, Handle);
 			Instance->ExecuteItemSkill(Execution.SkillId, Handle);
 		}
 	}
@@ -1238,6 +1243,7 @@ void UARLoadoutComponent::HandleActionCancelled(FARActionHandle Handle, EARActio
 	{
 		if (UARLoadoutItemInstance* Instance = Execution.Instance.Get())
 		{
+			Instance->NativeItemSkillCancelled(Execution.SkillId, Handle, Reason);
 			Instance->ReceiveItemSkillCancelled(Execution.SkillId, Handle, Reason);
 		}
 	}

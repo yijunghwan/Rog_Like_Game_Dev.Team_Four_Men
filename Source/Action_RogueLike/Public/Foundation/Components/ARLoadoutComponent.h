@@ -181,6 +181,8 @@ public:
 
 	UFUNCTION(BlueprintPure, Category="AR|Loadout|UI")
 	bool GetLoadoutItemDisplayData(FGuid InstanceId, FARLoadoutItemDisplayData& DisplayData) const;
+	/** 0.10.0.7 5부 후속: 보상 카드 등 정의만 있을 때도 인벤토리와 같은 제공 스탯 글을 만든다 */
+	static FARProvidedStatDisplayData MakeProvidedStatDisplay(const FARStatModifierSpec& Spec);
 
 	UFUNCTION(BlueprintPure, Category="AR|Loadout|UI")
 	bool GetLoadoutDefinitionDisplayData(const UARItemDefinition* Definition, FARLoadoutItemDisplayData& DisplayData) const;

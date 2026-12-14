@@ -18,6 +18,12 @@ ACTION_ROGUELIKE_API FString TermGlossary(const FString& Source,const UARRunUISt
 ACTION_ROGUELIKE_API FString AppendTermGlossary(const FString& Source,const UARRunUIStyle* Style);
 /** Short descriptions (cards, shop): registered <용어> become coloured names without icons. */
 ACTION_ROGUELIKE_API FString WithoutTermIcons(const FString& Source,const UARRunUIStyle* Style);
+/** 0.10.0.7 5부 후속: 스타일 목록 밖의 <img id/> 그림(무기 스킬 아이콘 등). 화면이 글을 그리기 전에 등록한다 */
+ACTION_ROGUELIKE_API void SetRuntimeIcon(FName Id,class UTexture2D* Image);
+ACTION_ROGUELIKE_API class UTexture2D* FindRuntimeIcon(FName Id);
+ACTION_ROGUELIKE_API void ForEachRuntimeIcon(TFunctionRef<void(FName,class UTexture2D*)> Visit);
+/** "스킬." + SkillId */
+ACTION_ROGUELIKE_API FString SkillIconId(FName SkillId);
 }
 
 UCLASS()

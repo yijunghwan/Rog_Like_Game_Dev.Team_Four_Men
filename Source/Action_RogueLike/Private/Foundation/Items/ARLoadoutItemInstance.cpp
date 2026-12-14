@@ -62,10 +62,11 @@ bool UARLoadoutItemInstance::RegisterItem(TArray<FARStatModifierHandle>* OutReco
 	}
 	if (UARLoadoutComponent* Loadout = ItemOwner->GetLoadoutComponent())
 	{
-		if (Loadout->RecordFirstItemAcquisition(Definition)) ReceiveItemFirstAcquired();
+		if (Loadout->RecordFirstItemAcquisition(Definition)) { NativeItemFirstAcquired(); ReceiveItemFirstAcquired(); }
 	}
 	// The first-acquisition callback may remove the item or destroy its owner.
 	if (!bRegistered || !ItemOwner.IsValid() || ItemOwner->IsActorBeingDestroyed()) return false;
+	NativeItemRegistered();
 	ReceiveItemRegistered();
 	return bRegistered;
 }
@@ -91,6 +92,7 @@ void UARLoadoutItemInstance::UnregisterItem(EARItemRemovalReason Reason)
 	}
 	ARLifetimeTimer::Clear(GetWorld(), OwnTimerHandles);
 	const UARStatsComponent::FScopedNotifications Notifications(ItemOwner.IsValid() ? ItemOwner->GetStatsComponent() : nullptr);
+	NativeItemUnregistered(Reason);
 	ReceiveItemUnregistered(Reason);
 	if (ItemOwner.IsValid())
 	{

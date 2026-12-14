@@ -35,6 +35,15 @@ void UARRunRichText::Configure(UARRunUIStyle* Style,const FText& Value,int32 Fon
 		const float Height=(bPreserveDesignerStyle?Default.Font.Size/0.75f:Size)*FMath::Clamp(Icon.Value.LineScale,.5f,2.f);
 		Image.Brush.ImageSize=FVector2D(Height*Native.X/FMath::Max(1.,Native.Y),Height); IconTable->AddRow(Icon.Key,Image);
 	}
+	// 0.10.0.7 5부 후속: 무기 스킬 그림(줄 높이의 1.5배로 조금 크게)
+	ARRunDescription::ForEachRuntimeIcon([&](FName Id,UTexture2D* Tex)
+	{
+		if (IconTable->FindRowUnchecked(Id)) return;
+		FRichImageRow Image; Image.Brush.SetResourceObject(Tex);
+		const float Height=(bPreserveDesignerStyle?Default.Font.Size/0.75f:Size)*1.5f;
+		const FVector2D Native(Tex->GetSizeX(),Tex->GetSizeY());
+		Image.Brush.ImageSize=FVector2D(Height*Native.X/FMath::Max(1.,Native.Y),Height); IconTable->AddRow(Id,Image);
+	});
 	SetDecorators({UARRunInlineImageDecorator::StaticClass()});
 	RefreshConditions();
 }

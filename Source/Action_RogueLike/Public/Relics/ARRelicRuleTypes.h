@@ -103,6 +103,8 @@ struct ACTION_ROGUELIKE_API FARRelicIncomingRule
 	/** N165: 피해의 이 비율을 마나로 대신 받는다(마나 부족 시 있는 만큼). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="피격", meta=(DisplayName="마나로 대신 받는 비율", ClampMin="0", ClampMax="1")) float ManaAbsorbFraction = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="피격", meta=(DisplayName="마나 대신 받기 간격(초)", ClampMin="0")) float ManaAbsorbCooldown = 0.f;
+	/** 0.10.0.7 5부 N165(서류): 없앤 피해 1당 쓰는 마나. 0이면 옛 방식(있는 만큼 대신 받음, 1당 1). 0보다 크면 마나가 모자랄 때 대신 받지 않고 간격만 돈다 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="피격", meta=(DisplayName="없앤 피해 1당 마나(0 = 있는 만큼)", ClampMin="0")) float ManaPerAbsorbed = 0.f;
 	/** N166: 방마다 첫 피격 1회는 껍질 1스택을 써서 피해를 없앤다. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="피격", meta=(DisplayName="방마다 첫 피격 껍질로 무효")) bool bShellNullifyFirstHitPerRoom = false;
 };
@@ -161,12 +163,23 @@ struct ACTION_ROGUELIKE_API FARRelicRemovalPayout
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="버릴 때", meta=(DisplayName="티어 보상 상자 수", ClampMin="0")) int32 RewardCount = 1;
 };
 
+/** 0.10.0.7 5부 N134: 이 상자(또는 자식 BP)에서 얻었을 때 받는 골드. */
+USTRUCT(BlueprintType)
+struct ACTION_ROGUELIKE_API FARRelicChestGold
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="얻을 때", meta=(DisplayName="상자 BP")) TSoftClassPtr<AActor> Chest;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="얻을 때", meta=(DisplayName="골드", ClampMin="0")) int32 Gold = 0;
+};
+
 /** S14·S09: 얻을 때 받는 것. 같은 DA는 런에서 첫 획득에만 준다. */
 USTRUCT(BlueprintType)
 struct ACTION_ROGUELIKE_API FARRelicAcquirePayout
 {
 	GENERATED_BODY()
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="얻을 때", meta=(DisplayName="골드", ClampMin="0")) int32 Gold = 0;
+	/** 0.10.0.7 5부 N134: 마지막으로 연 보상 상자의 종류에 따라 더 받는 골드(첫 일치 하나). 상자가 아닌 곳에서 얻으면 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="얻을 때", meta=(DisplayName="상자 종류별 골드")) TArray<FARRelicChestGold> GoldByChest;
 	/** 1~4 = 그 티어. 0 = 없음. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="얻을 때", meta=(DisplayName="티어 보상 상자 티어", ClampMin="0", ClampMax="4")) int32 RewardTier = 0;
 	/** 켜면 티어 = 이 유물 숫자 티어(T1~T4 태그) + 값. N212 "한 단계 높은" = 켬 + 1 */
@@ -204,6 +217,8 @@ struct ACTION_ROGUELIKE_API FARRelicBreakRule
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="부서짐", meta=(DisplayName="체력 비율 이하(0 = 끔)", ClampMin="0", ClampMax="1")) float HealthFraction = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="부서짐", meta=(DisplayName="최대 체력 비율 회복", ClampMin="0")) float HealMaxHealthFraction = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="부서짐", meta=(DisplayName="잃은 체력 비율 보호막", ClampMin="0")) float ShieldMissingHealthFraction = 0.f;
+	/** 0.10.0.7 5부: 보호막 지속(초). 0 이하 = 줄지 않음(옛 동작). N138 5초 · N216 3초 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="부서짐", meta=(DisplayName="보호막 지속(초, 0 = 계속)", ClampMin="0")) float ShieldSeconds = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="부서짐", meta=(DisplayName="패시브 유물칸 변화")) int32 PassiveSlotDelta = 0;
 };
 

@@ -6,6 +6,7 @@
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Camera/CameraShakeBase.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Engine/GameViewportClient.h"
 #include "Components/Border.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/Image.h"
@@ -20,6 +21,7 @@
 #include "Components/TextBlock.h"
 #include "Acquisition/ARRunTooltip.h"
 #include "Acquisition/ARRunUIStyle.h"
+#include "Acquisition/ARRunDescription.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/SlateRenderer.h"
@@ -518,6 +520,30 @@ void AARRelicFxActor::Tick(float DeltaSeconds)
 	Place();
 }
 
+FVector AARRelicFxActor::CrispPlace(const FVector& At, const FVector& Right, const FVector& Up, float& OutScale) const
+{
+	using namespace ARRelicPresentation;
+	OutScale = 1.f;
+	const UWorld* World = GetWorld();
+	const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	UGameViewportClient* Viewport = World ? World->GetGameViewport() : nullptr;
+	if (!Camera || !Viewport) return At;
+	const FMinimalViewInfo& View = Camera->GetCameraCacheView();
+	FVector2D Size; Viewport->GetViewportSize(Size);
+	if (View.ProjectionMode != ECameraProjectionMode::Orthographic || View.OrthoWidth <= 0 || Size.X < 1 || Size.Y < 1) return At;
+	const double CmPerScreenPx = View.OrthoWidth / Size.X;
+	// 스프라이트 1px = 3.125cm. 화면에서 몇 px인지 정수로 맞춘다(최소 1)
+	const double Native = UnitsPerPixel / CmPerScreenPx;
+	const double Whole = FMath::Max(1.0, FMath::RoundToDouble(Native));
+	OutScale = float(Whole / Native);
+	// 화면 왼쪽 위 모서리 기준 정수 픽셀에 중심을 둔다(32px 아이콘 × 정수배 = 짝수 폭이라 가장자리도 격자 위)
+	const FVector D = At - View.Location;
+	const double Px = D | Right, Py = D | Up;
+	const double SnapX = (FMath::RoundToDouble(Px / CmPerScreenPx + Size.X * .5) - Size.X * .5) * CmPerScreenPx;
+	const double SnapY = (FMath::RoundToDouble(Py / CmPerScreenPx + Size.Y * .5) - Size.Y * .5) * CmPerScreenPx;
+	return At + Right * (SnapX - Px) + Up * (SnapY - Py);
+}
+
 void AARRelicFxActor::Place()
 {
 	using namespace ARRelicPresentation;
@@ -534,11 +560,14 @@ void AARRelicFxActor::Place()
 		const FVector Start = From + (Right * FromPx.X + Up * FromPx.Y) * UnitsPerPixel;
 		const FVector End = Base + (Right * ToPx.X + Up * ToPx.Y) * UnitsPerPixel;
 		const float Rise = Local > MoveSeconds ? FMath::Min(4.f, (Local - MoveSeconds) * 8.f) : 0.f;
-		const FVector At = FMath::Lerp(Start, End, EaseOut(Local / MoveSeconds)) + Up * Rise * UnitsPerPixel + FVector(0, 0, 6);
+		FVector At = FMath::Lerp(Start, End, EaseOut(Local / MoveSeconds)) + Up * Rise * UnitsPerPixel + FVector(0, 0, 6);
+		float CrispScale = 1.f;
+		if (bCrisp) At = CrispPlace(At, Right, Up, CrispScale);
 		for (UPaperSpriteComponent* Part : Parts)
 		{
 			if (!Part) continue;
 			Part->SetWorldLocationAndRotation(At, Rotation);
+			if (bCrisp) Part->SetWorldScale3D(FVector(CrispScale));
 			Part->SetVisibility(bStarted && !bBlinkOff);
 			Part->SetSpriteColor(bFlickerDim ? FLinearColor(Tint.R, Tint.G, Tint.B, Tint.A * .7f) : Tint);
 		}
@@ -677,7 +706,7 @@ void UARRelicPresentationSubsystem::Shake(float Scale) const
 
 void UARRelicPresentationSubsystem::NotifyChestOpened(AActor* Chest, int32 BestTier)
 {
-	if (UWorld* W = GetWorld()) if (UARRelicRuleSubsystem* Rules = W->GetSubsystem<UARRelicRuleSubsystem>()) Rules->NotifyChestOpened();  // 0.10.0.7 S06 N139
+	if (UWorld* W = GetWorld()) if (UARRelicRuleSubsystem* Rules = W->GetSubsystem<UARRelicRuleSubsystem>()) Rules->NotifyChestOpened(Chest);  // 0.10.0.7 S06 N139 · 5부 N134 상자 종류
 	if (!Chest || !GetWorld()) return;
 	LastChest = Chest; LastChestTime = GetWorld()->GetRealTimeSeconds();
 	const UARRelicPresentationSettings* Settings = UARRelicPresentationLibrary::GetSettings();
@@ -717,7 +746,7 @@ void UARRelicPresentationSubsystem::PlayAcquire(const UARItemDefinition* Definit
 	const bool bPaused = UGameplayStatics::IsGamePaused(GetWorld());
 	if (bPaused) { ShowBanner(false, FText::GetEmpty(), Definition->DisplayName, Definition->ShortDescription, Color, Tier >= 3 ? 2.8f : 2.2f); return; }
 	if (UPaperSprite* Icon = UARRelicPresentationLibrary::FindRelicSprite(Definition))
-		if (auto* Rise = Spawn(From)) Rise->SetupSprite(Icon, Settings->SpriteMaterial, FLinearColor::White, From, Current, FVector2D(0, bFromChest ? 10 : 20), FVector2D(0, 40), .35f, 1.4f, 0, 20);
+		if (auto* Rise = Spawn(From)) { Rise->SetupSprite(Icon, Settings->SpriteMaterial, FLinearColor::White, From, Current, FVector2D(0, bFromChest ? 10 : 20), FVector2D(0, 40), .35f, 1.4f, 0, 20); Rise->SetPixelCrisp(true); }
 	static const float Radius[] = { 22, 34, 54, 100 }, Seconds[] = { .35f, .4f, .5f, .6f };
 	static const int32 Dots[] = { 16, 20, 28, 40 };
 	const int32 I = Tier - 1;
@@ -778,7 +807,12 @@ void UARRelicPresentationSubsystem::ShowBanner(bool bSet, const FText& Chip, con
 		if (const auto* DescFont = Cast<UTextBlock>(View->GetWidgetFromName(TEXT("DescText")))) ChipText->SetFont(DescFont->GetFont());
 	}
 	if (auto* NameText = Cast<UTextBlock>(View->GetWidgetFromName(TEXT("NameText")))) { NameText->SetText(Name); NameText->SetColorAndOpacity(Color); }
-	if (auto* DescText = Cast<UTextBlock>(View->GetWidgetFromName(TEXT("DescText")))) DescText->SetText(Description);
+	// DescText is a plain text block: render description markup (<수치>, <용어 id/> ...) to plain words first (0.10.0.7 5부).
+	if (auto* DescText = Cast<UTextBlock>(View->GetWidgetFromName(TEXT("DescText"))))
+	{
+		const UARRunUIStyle* Style = LoadObject<UARRunUIStyle>(nullptr, TEXT("/Game/Game/UI/Styles/DA_RunUIStyle.DA_RunUIStyle"));
+		DescText->SetText(FText::FromString(ARRunDescription::Convert(Description.ToString(), Style, ARRunDescription::Collect(Player.Get()), true)));
+	}
 	if (!View->IsInViewport()) View->AddToViewport(60);
 	View->SetAnchorsInViewport(FAnchors(.5f, bSet ? .78f : .04f));
 	View->SetAlignmentInViewport(FVector2D(.5f, 0));

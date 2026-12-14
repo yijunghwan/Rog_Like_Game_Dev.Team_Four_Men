@@ -9,6 +9,11 @@
 #include "UObject/UObjectIterator.h"
 #include "Engine/Texture2D.h"
 #include "Fonts/SlateFontInfo.h"
+#include "Blueprint/WidgetLayoutLibrary.h"
+#include "Foundation/Core/ARBodyCenter.h"
+#include "GameFramework/PlayerController.h"
+#include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Components/ARUIManagerComponent.h"
 
 UProgressBar* UARRelicHudOverlay::FindBar(EARRelicHudBar Bar) const
 {
@@ -44,6 +49,21 @@ void UARRelicHudOverlay::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
 	Super::NativeTick(MyGeometry, InDeltaTime);
 	for (float& L : PulseLeft) L -= InDeltaTime;
 	for (FCounter& C : Counters) C.Blink -= InDeltaTime;
+	// 0.10.0.7 5부 후속: 인벤토리 등 화면이 열려 있으면 유물 아이콘 줄(N100 푸른 봉인패 숫자 등)을 잠시 숨긴다
+	const AARPlayerCharacter* Pl = GetOwningPlayer() ? Cast<AARPlayerCharacter>(GetOwningPlayer()->GetPawn()) : nullptr;
+	const UARUIManagerComponent* Ui = Pl ? Pl->GetUIManagerComponent() : nullptr;
+	bHideCounters = Ui && Ui->IsScreenOpen();
+	// Q49 아이콘: 따라갈 액터 몸 위 화면 자리(뷰포트 기준 = 이 화면 로컬, 화면 전체에 붙어 있음)
+	APlayerController* PC = GetOwningPlayer();
+	for (FIconPop& P : IconPops)
+	{
+		P.Age += InDeltaTime;
+		FVector2D S;
+		const AActor* F = P.Follow.Get();
+		P.bOnScreen = PC && F && UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(PC, ARBody::Center(F), S, false);
+		if (P.bOnScreen) P.Local = S;
+	}
+	IconPops.RemoveAll([](const FIconPop& P) { return P.Age >= P.Life; });
 }
 
 int32 UARRelicHudOverlay::NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
@@ -93,8 +113,24 @@ int32 UARRelicHudOverlay::NativePaint(const FPaintArgs& Args, const FGeometry& A
 			Box(FVector2D(Pos.X + Size.X * HealthMark - U, Pos.Y - 2 * U), FVector2D(2 * U, 11 * U), FLinearColor(FColor::FromHex(TEXT("#ff5a4a"))));
 		}
 	}
+	// Q49: 변환 결과 유물 아이콘(0.15초 커지며 나타나 위로 조금 뜨고, 마지막 0.3초 흐려짐)
+	for (const FIconPop& P : IconPops)
+	{
+		UTexture2D* Tex = P.Icon.Get();
+		if (!Tex || !P.bOnScreen) continue;
+		const float Grow = FMath::Clamp(P.Age / .15f, 0.f, 1.f), Fade = FMath::Clamp((P.Life - P.Age) / .3f, 0.f, 1.f);
+		// 아이콘 1px = 화면 정수 px, 왼쪽 위를 화면 픽셀에 맞춘다(뭉개짐 방지)
+		const float DpiScale = FMath::Max(AllottedGeometry.Scale, .01f);
+		const float Whole = FMath::Max(1.f, FMath::RoundToFloat(DpiScale * Grow));
+		const float Side = 32.f * Whole / DpiScale;
+		FSlateBrush Br; Br.SetResourceObject(Tex); Br.ImageSize = FVector2D(32, 32); Br.DrawAs = ESlateBrushDrawType::Image;
+		const FVector2f Raw(P.Local.X - Side * .5f, P.Local.Y - Side * .5f - 36.f - 12.f * FMath::Min(P.Age / P.Life, 1.f));
+		const FVector2f Abs = FVector2f(AllottedGeometry.LocalToAbsolute(FVector2D(Raw)));
+		const FVector2f Local = FVector2f(AllottedGeometry.AbsoluteToLocal(FVector2D(FMath::RoundToFloat(Abs.X), FMath::RoundToFloat(Abs.Y))));
+		FSlateDrawElement::MakeBox(OutDrawElements, Layer + 1, AllottedGeometry.ToPaintGeometry(FVector2f(Side, Side), FSlateLayoutTransform(Local)), &Br, ESlateDrawEffect::None, FLinearColor(1, 1, 1, Fade));
+	}
 	// 유물 아이콘 줄
-	for (int32 I = 0; I < Counters.Num(); ++I)
+	for (int32 I = 0; !bHideCounters && I < Counters.Num(); ++I)
 	{
 		FVector2D At; double U;
 		if (!CounterSlot(I, At, U)) break;
@@ -112,6 +148,14 @@ int32 UARRelicHudOverlay::NativePaint(const FPaintArgs& Args, const FGeometry& A
 			Box(FVector2D(At.X - 2 * U, At.Y - 2 * U), FVector2D(28 * U, 2 * U), G); Box(FVector2D(At.X - 2 * U, At.Y + 24 * U), FVector2D(28 * U, 2 * U), G);
 			Box(FVector2D(At.X - 2 * U, At.Y), FVector2D(2 * U, 24 * U), G); Box(FVector2D(At.X + 24 * U, At.Y), FVector2D(2 * U, 24 * U), G);
 		}
+		// N192 게이지: 칸 아래 2px(어두운 바탕 + 채움, 가득이면 금빛)
+		if (C.Fill >= 0)
+		{
+			const float F = FMath::Clamp(C.Fill, 0.f, 1.f);
+			Box(FVector2D(At.X - 2 * U, At.Y + 26 * U), FVector2D(28 * U, 2 * U), FLinearColor(FColor::FromHex(TEXT("#1a2a3a"))));
+			Box(FVector2D(At.X - 2 * U, At.Y + 26 * U), FVector2D(28 * U * F, 2 * U), FLinearColor(FColor::FromHex(F >= 1.f ? TEXT("#ffd77a") : TEXT("#9cd8ff"))));
+		}
+		if (C.Count < 0) continue;
 		// 숫자: bold 10px, 그림자 (+1, +1), 자리 (ix + 16, y + 28) = 아이콘 왼쪽 위 기준 (16, 24) 기준선
 		const FString N = FString::FromInt(C.Count);
 		FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), FMath::Max(1, (int32)FMath::RoundToInt(10 * U / AllottedGeometry.Scale * .75)));
@@ -130,10 +174,22 @@ bool UARRelicHudOverlay::CounterSlot(int32 Index, FVector2D& OutAbsPos, double& 
 {
 	// 시연: 체력 바(높이 7, 왼쪽 x + 8, 길이 140)의 오른쪽 끝에서 16px 뒤부터, 바 위쪽 2px 위에 30px 간격
 	const UProgressBar* P = FindBar(EARRelicHudBar::Health);
-	if (!P) return false;
-	const FGeometry& G = P->GetCachedGeometry();
+	const FGeometry G = P ? P->GetCachedGeometry() : FGeometry();
 	const FVector2D Pos = FVector2D(G.GetAbsolutePosition()), Size = FVector2D(G.GetAbsoluteSize());
-	if (Size.Y <= 0) return false;
+	if (Size.Y <= 0)
+	{
+		// 0.10.0.7 5부: 런 HUD(디자이너 칸)는 체력 ProgressBar 크기가 0이다. 화면 왼쪽, 액티브 칸 아래에 줄 세운다(화면 높이 300 = 시연 단위)
+		// 이 겹침 화면은 내용이 없어 자기 크기가 0일 수 있다 → 뷰포트 크기(로컬 단위 = 픽셀 / 뷰포트 배율)로 잡는다
+		const FGeometry& Me = GetCachedGeometry();
+		UObject* Ctx = const_cast<UARRelicHudOverlay*>(this);
+		const float VpScale = FMath::Max(UWidgetLayoutLibrary::GetViewportScale(Ctx), .01f);
+		const FVector2D L = UWidgetLayoutLibrary::GetViewportSize(Ctx) / VpScale;
+		if (L.Y <= 0) return false;
+		const double Ul = L.Y / 300.0;
+		OutUnit = Ul * Me.Scale;
+		OutAbsPos = FVector2D(Me.LocalToAbsolute(FVector2D(L.X * .015 + Index * 30 * Ul, L.Y * .42)));
+		return true;
+	}
 	OutUnit = Size.Y / 7.0;
 	OutAbsPos = FVector2D(Pos.X + Size.X + 16 * OutUnit + Index * 30 * OutUnit, Pos.Y - 2 * OutUnit);
 	return true;
@@ -145,6 +201,30 @@ void UARRelicHudOverlay::SetCounter(FGuid Id, UTexture2D* Icon, int32 Count, boo
 	if (!C) { C = &Counters.AddDefaulted_GetRef(); C->Id = Id; }
 	C->Icon = Icon; C->Count = Count; C->bOn = bOn; if (Blink > 0) C->Blink = Blink;
 	if (Icon) CounterIcons.AddUnique(Icon);
+}
+
+FString UARRelicHudOverlay::DescribeCountersForTest() const
+{
+	FString Out = FString::Printf(TEXT("counters=%d size=%s"), Counters.Num(), *FVector2D(GetCachedGeometry().GetLocalSize()).ToString());
+	for (int32 I = 0; I < Counters.Num(); ++I)
+	{
+		FVector2D At; double U = 0; const bool bOk = CounterSlot(I, At, U);
+		Out += FString::Printf(TEXT(" | %d count=%d on=%d fill=%.2f slot=%d at=%s u=%.2f"), I, Counters[I].Count, Counters[I].bOn ? 1 : 0, Counters[I].Fill, bOk ? 1 : 0, *At.ToString(), U);
+	}
+	return Out;
+}
+
+void UARRelicHudOverlay::SetCounterFill(FGuid Id, float Fraction)
+{
+	if (FCounter* C = Counters.FindByPredicate([Id](const FCounter& X) { return X.Id == Id; })) C->Fill = Fraction;
+}
+
+void UARRelicHudOverlay::AddIconPop(UTexture2D* Icon, AActor* Follow, float Seconds)
+{
+	if (!Icon || !Follow) return;
+	FIconPop& P = IconPops.AddDefaulted_GetRef();
+	P.Icon = Icon; P.Follow = Follow; P.Life = FMath::Max(.3f, Seconds);
+	CounterIcons.AddUnique(Icon);
 }
 
 void UARRelicHudOverlay::RemoveCounter(FGuid Id)

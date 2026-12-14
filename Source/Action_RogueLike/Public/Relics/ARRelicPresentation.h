@@ -130,6 +130,9 @@ public:
 	void SetupSprite(UPaperSprite* Sprite, UMaterialInterface* Material, FLinearColor Tint, const FVector& FromWorld, AActor* InFollow, FVector2D FromPixels, FVector2D ToPixels, float MoveSeconds, float Duration, float FlickerPeriod, int32 Sort);
 	void SetupRing(UPaperSprite* Dot, UMaterialInterface* Material, FLinearColor Tint, const FVector& Center, AActor* InFollow, FVector2D CenterPixels, int32 Count, float RadiusFrom, float RadiusTo, float Flat, int32 Skip, float Duration, float Delay, int32 Sort);
 
+	/** 유물 아이콘처럼 1px 선이 많은 그림: 아이콘 1px = 화면 정수 px, 위치를 화면 픽셀 격자에 맞춘다(카메라 확대가 정수배가 아니어서 픽셀이 뭉개지던 것) */
+	void SetPixelCrisp(bool bOn) { bCrisp = bOn; Place(); }
+
 private:
 	void Place();
 	FQuat Facing(FVector& Right, FVector& Up) const;
@@ -141,6 +144,9 @@ private:
 	float Elapsed = 0, Delay = 0, Duration = 1, MoveSeconds = .35f, Flicker = 0, R0 = 0, R1 = 0, Flat = 1;
 	int32 Skip = 0;
 	bool bRing = false;
+	bool bCrisp = false;
+	/** bCrisp: 화면 픽셀 격자에 맞춘 위치와 정수배 크기 */
+	FVector CrispPlace(const FVector& At, const FVector& Right, const FVector& Up, float& OutScale) const;
 };
 
 
