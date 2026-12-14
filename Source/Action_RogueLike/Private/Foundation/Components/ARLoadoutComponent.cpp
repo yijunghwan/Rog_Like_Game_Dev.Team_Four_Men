@@ -35,13 +35,13 @@ namespace
 			Entry.DisplayText = FText::Format(LOCTEXT("FlatStat", "{0}: {1}"), Entry.StatName, Number);
 			break;
 		case EARStatModifierOperation::AdditivePercent:
-			Entry.DisplayText = FText::Format(LOCTEXT("AdditiveStat", "{0}: {1}% (additive)"), Entry.StatName, Number);
+			Entry.DisplayText = FText::Format(LOCTEXT("AdditiveStat", "{0}: {1}% (비율 보정)"), Entry.StatName, Number);
 			break;
 		case EARStatModifierOperation::Multiplicative:
 			Entry.DisplayText = FText::Format(LOCTEXT("MultiplicativeStat", "{0}: x{1}"), Entry.StatName, Number);
 			break;
 		case EARStatModifierOperation::IndependentDamageReduction:
-			Entry.DisplayText = FText::Format(LOCTEXT("IndependentReductionStat", "{0}: {1}% (independent)"), Entry.StatName, Number);
+			Entry.DisplayText = FText::Format(LOCTEXT("IndependentReductionStat", "{0}: {1}% (곱누적)"), Entry.StatName, Number);
 			break;
 		default:
 			Entry.DisplayText = FText::Format(LOCTEXT("UnknownStat", "{0}: {1}"), Entry.StatName, Number);
