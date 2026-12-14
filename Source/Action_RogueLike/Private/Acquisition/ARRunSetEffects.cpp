@@ -169,7 +169,7 @@ void UARRunUIWidget::RefreshSetEffectsList()
 			Header->SetContent(Line);
 			if (auto* HeaderSlot=Cast<UButtonSlot>(Line->Slot)) HeaderSlot->SetHorizontalAlignment(HAlign_Fill);
 			const auto* First=Inventory.FindByPredicate([&Set](const auto& Item)
-				{ return UARRelicPresentationLibrary::GetRelicSetId(Item.Definition)==Set.SetId; });
+				{ return UARRelicPresentationLibrary::IsRelicInSet(Item.Definition,Set.SetId); });
 			auto* Icon=WidgetTree->ConstructWidget<UImage>();
 			Icon->SetBrushFromTexture(First&&First->Definition?First->Definition->Icon.LoadSynchronous():Set.Icon.Get(),false);
 			Icon->SetDesiredSizeOverride({23,23});

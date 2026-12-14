@@ -9,6 +9,7 @@
 #include "Foundation/Core/ARLogChannels.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Foundation/Actions/ARLifetimeTimer.h"
+#include "Relics/ARRelicCombatHub.h"
 
 UWorld* UARLoadoutItemInstance::GetWorld() const
 {
@@ -201,13 +202,30 @@ FTimerHandle UARLoadoutItemInstance::SetGroupedItemTimerByEvent(FTimerDynamicDel
 	bSuccess = false;
 	if (!bRegistered || bUnregistering || !ItemOwner.IsValid() || ItemOwner->IsActorBeingDestroyed()) return FTimerHandle();
 	const TWeakObjectPtr<UARLoadoutItemInstance> WeakOwner(this);
+	TFunction<void(const FTimerDynamicDelegate&)> ExecuteEvent;
+	if (Definition && !Definition->IsConsumable() && Definition->GetItemKind() != EARLoadoutItemKind::Weapon)
+	{
+		UARRelicCombatHub* RelicHub = GetWorld() ? GetWorld()->GetSubsystem<UARRelicCombatHub>() : nullptr;
+		const float Scale = RelicHub ? RelicHub->GetActiveOnHitDamageScale() : 1.0f;
+		if (Scale != 1.0f)
+		{
+			ExecuteEvent = [WeakHub = TWeakObjectPtr<UARRelicCombatHub>(RelicHub), Scale](const FTimerDynamicDelegate& Callback)
+			{
+				if (UARRelicCombatHub* Hub = WeakHub.Get())
+				{
+					Hub->WithOnHitDamageScale(Scale, [&]() { Callback.ExecuteIfBound(); });
+				}
+				else Callback.ExecuteIfBound();
+			};
+		}
+	}
 	return ARLifetimeTimer::StartGrouped(this, Event, Time, bLooping, TimeGroup, InitialStartDelay,
 		InitialStartDelayVariance, bMaxOncePerFrame,
 		[WeakOwner]()
 		{
 			const AARPlayerCharacter* Owner = WeakOwner.IsValid() ? WeakOwner->GetItemOwner() : nullptr;
 			return WeakOwner.IsValid() && WeakOwner->IsRegistered() && IsValid(Owner) && !Owner->IsActorBeingDestroyed();
-		}, OwnTimerHandles, bSuccess);
+		}, OwnTimerHandles, bSuccess, MoveTemp(ExecuteEvent));
 }
 
 FARSuperArmorHandle UARLoadoutItemInstance::ApplyItemSuperArmor(const FARSuperArmorSpec& Spec, bool& bSuccess)

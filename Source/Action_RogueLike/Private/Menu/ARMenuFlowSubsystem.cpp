@@ -1,5 +1,6 @@
 #include "Menu/ARMenuFlowSubsystem.h"
 
+#include "Relics/ARRelicRules.h"
 #include "Acquisition/ARRunCursorView.h"
 #include "Audio/ARMusicSubsystem.h"
 #include "Components/AudioComponent.h"
@@ -364,8 +365,10 @@ bool UARMenuFlowSubsystem::HandleEscape()
 	default: break;
 	}
 	AARPlayerCharacter* Pawn = ActivePawn.Get();
+	// 0.10.0.7 1-C: 유물 제거 화면은 UI 관리자 밖에서 열린다. 열려 있으면 Esc를 그 화면에 넘긴다(PIE에서 일시정지 메뉴가 Esc를 가로챔을 확인).
+	const UARRelicRuleSubsystem* RelicRules = Pawn ? UARRelicRuleSubsystem::Get(Pawn) : nullptr;
 	if (!Pawn || (!Viewport->HasKeyboardFocus() && !Viewport->HasFocusedDescendants()) ||
-		Pawn->GetUIManagerComponent()->IsScreenOpen())
+		Pawn->GetUIManagerComponent()->IsScreenOpen() || (RelicRules && RelicRules->IsRemovalScreenOpen()))
 	{
 		return false;
 	}

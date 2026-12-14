@@ -62,6 +62,7 @@ FString ARRunStatSourceText(AARPlayerCharacter* Player,EARStatType Type)
  }
  Rows.StableSort([](const FRow& A,const FRow& B){return A.Category!=B.Category?A.Category<B.Category:A.Name!=B.Name?A.Name<B.Name:int32(A.Operation)<int32(B.Operation);});
  if(Rows.IsEmpty())Result+=TEXT("\n\n현재 적용 중인 별도 보정이 없습니다.");
+ bool Stacked=false;
  for(const auto& R:Rows)
  {
   const FString Tag=R.Debuff?TEXT("주의"):TEXT("강조");
@@ -72,12 +73,14 @@ FString ARRunStatSourceText(AARPlayerCharacter* Player,EARStatType Type)
    case EARStatModifierOperation::Flat:Result+=Sign+Number(R.Value)+Unit(Type)+TEXT(" (수치 보정)");break;
    case EARStatModifierOperation::AdditivePercent:Result+=Sign+Number(R.Value)+TEXT("% (비율 보정)");break;
    case EARStatModifierOperation::Multiplicative:Result+=TEXT("×")+Number(R.Value)+TEXT(" (곱 적용)");break;
-   case EARStatModifierOperation::IndependentDamageReduction:Result+=Number((1-R.Value)*100)+TEXT("% (독립 피해 감소)");break;
+   case EARStatModifierOperation::IndependentDamageReduction:Result+=TEXT("+")+Number((1-R.Value)*100)+TEXT("% (곱누적)");Stacked=true;break;
    default:break;
   }
   if(R.Invulnerable)Result+=TEXT("\n피해를 받지 않음");
   if(R.Evasion)Result+=TEXT("\n회피 보장");
  }
  if(!Rows.IsEmpty())Result+=TEXT("\n\n<보조>각 효과 자체의 보정량입니다. 적용 후 수치는 위에 표시됩니다.</>");
+ // 0.10.0.7: Evasion, CooldownReduction and damage reductions stack multiplicatively (final value already shown above).
+ if(Stacked)Result+=TEXT("\n<보조>곱누적: 출처마다 남은 비율에 곱해지므로 겹칠수록 조금씩 덜 오릅니다.</>");
  return Result;
 }

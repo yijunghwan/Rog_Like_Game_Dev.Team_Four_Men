@@ -175,7 +175,7 @@ UARLoadoutItemInstance* UARLoadoutComponent::CommitLoadoutAcquisitionDeferred(FA
 	if (!CheckRelicCapacity(Definition, Status))
 	{
 		TStrongObjectPtr<UARLoadoutItemInstance> RejectedInstance(NewInstance);
-		UnregisterAndReleaseInstance(NewInstance, EARItemRemovalReason::Discarded);
+		UnregisterAndReleaseInstance(NewInstance, EARItemRemovalReason::Manual);  // 0.10.0.7: 획득 취소는 "버리기"가 아니다
 		return nullptr;
 	}
 	if (Definition->GetItemKind() == EARLoadoutItemKind::Weapon)
@@ -195,6 +195,7 @@ UARLoadoutItemInstance* UARLoadoutComponent::CommitLoadoutAcquisitionDeferred(FA
 		PassiveRelics.Add(NewInstance);
 	}
 	OutMaxHealthRecovery = StatsComponent->GetItemAcquisitionHealthRecovery(PreviousMaximum, RecoveryModifiers);
+	OnItemRegisteredNative.Broadcast(NewInstance);  // 0.10.0.7 1-C
 	NotifyLoadoutChanged();
 	Status.Result = EARRequestResult::Success;
 	return NewInstance;
@@ -278,6 +279,21 @@ bool UARLoadoutComponent::DiscardLoadoutItem(FGuid InstanceId, FARLoadoutDropReq
 
 bool UARLoadoutComponent::DestroyOwnedRelic(FGuid InstanceId, EARLoadoutItemKind ExpectedKind, FARRequestStatus& Status)
 {
+	return DestroyOwnedRelicWithReason(InstanceId, ExpectedKind, EARItemRemovalReason::Discarded, Status);
+}
+
+UARLoadoutItemInstance* UARLoadoutComponent::GrantRelicIgnoringCapacity(const UARItemDefinition* Definition, FARRequestStatus& Status)
+{
+	Status.Result = EARRequestResult::InvalidDefinition;
+	if (!Definition || (Definition->GetItemKind() != EARLoadoutItemKind::PassiveRelic && Definition->GetItemKind() != EARLoadoutItemKind::ActiveRelic)) return nullptr;
+	TGuardValue<bool> CapacityGuard(bIgnorePassiveCapacity, true);
+	const FARLoadoutAcquisitionResult Begin = BeginLoadoutAcquisition(Definition);
+	if (!Begin.Status.IsSuccess()) { Status = Begin.Status; return nullptr; }
+	return CommitLoadoutAcquisition(Begin.Token, Status);
+}
+
+bool UARLoadoutComponent::DestroyOwnedRelicWithReason(FGuid InstanceId, EARLoadoutItemKind ExpectedKind, EARItemRemovalReason Reason, FARRequestStatus& Status)
+{
 	Status.Result = EARRequestResult::InvalidHandle;
 	if (bEndingPlay || !IsValid(PlayerOwner) || PlayerOwner->IsActorBeingDestroyed())
 	{
@@ -304,7 +320,7 @@ bool UARLoadoutComponent::DestroyOwnedRelic(FGuid InstanceId, EARLoadoutItemKind
 	const UARStatsComponent::FScopedNotifications Notifications(StatsComponent);
 	TStrongObjectPtr<UARLoadoutItemInstance> Instance(Items[Index].Get());
 	Items.RemoveAt(Index);
-	UnregisterAndReleaseInstance(Instance.Get(), EARItemRemovalReason::Discarded);
+	UnregisterAndReleaseInstance(Instance.Get(), Reason);
 	if (IsValid(PlayerOwner) && !PlayerOwner->IsActorBeingDestroyed()) NotifyLoadoutChanged();
 	Status.Result = EARRequestResult::Success;
 	return true;
@@ -451,6 +467,14 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 				break;
 			}
 			FGameplayTag FailureTag;
+			bool bRuleBlock = false;  // 0.10.0.7 S04: 충전·사용 횟수
+			if (IsValid(Skill->Instance) && Skill->Instance->IsRegistered()) OnCanExecuteSkillNative.Broadcast(Skill->Instance.Get(), Skill->Definition, bRuleBlock);
+			if (bRuleBlock)
+			{
+				Status.Result = EARRequestResult::Cooldown;
+				bGroupValid = false;
+				break;
+			}
 			if (!IsValid(Skill->Instance) || !Skill->Instance->IsRegistered() || !Skill->Instance->CanExecuteItemSkill(Skill->Definition.SkillId, FailureTag))
 			{
 				Status.Result = EARRequestResult::Rejected;
@@ -607,6 +631,9 @@ FARRequestStatus UARLoadoutComponent::ExecuteSkillCandidates(TArray<FARRegistere
 		Execution.Instance = Skill->Instance;
 		Execution.SkillId = Skill->Definition.SkillId;
 	}
+	// 0.10.0.7 S04: 비용·쿨타임이 확정된 사용(충전 차감·사용 횟수)
+	for (const FARRegisteredSkillRecord& Skill : Accepted)
+		if (IsValid(Skill.Instance)) OnSkillCommittedNative.Broadcast(Skill.Instance.Get(), Skill.Definition);
 	// Commit is complete: rejected requests never cancel the previous execution.
 	// Capture/update all skill records first; cancellation can remove items/skills.
 	ActionComponent->CancelActionsOnOtherSkillStart(GroupHandle);
@@ -1035,7 +1062,7 @@ bool UARLoadoutComponent::CheckRelicCapacity(const UARItemDefinition* Definition
 		return false;
 	}
 	if ((Kind == EARLoadoutItemKind::ActiveRelic && ActiveRelics.Num() >= MaxActiveRelics)
-		|| (Kind == EARLoadoutItemKind::PassiveRelic && PassiveMaximum >= 0 && PassiveRelics.Num() >= PassiveMaximum))
+		|| (Kind == EARLoadoutItemKind::PassiveRelic && !bIgnorePassiveCapacity && PassiveMaximum >= 0 && PassiveRelics.Num() >= PassiveMaximum))
 	{
 		Status.Result = EARRequestResult::SlotFull;
 		return false;
@@ -1095,6 +1122,7 @@ void UARLoadoutComponent::UnregisterAndReleaseInstance(UARLoadoutItemInstance* I
 	TGuardValue<bool> DispatchGuard(bDispatchingSkillExecution, true);
 	if (ActionComponent) ActionComponent->CancelActionsByItemInstance(Instance->GetInstanceId(), EARActionCancelReason::ItemRemoved);
 	UnregisterSkills(Instance);
+	OnItemUnregisteredNative.Broadcast(Instance, Reason);  // 0.10.0.7 S01: 정의가 아직 유효할 때
 	Instance->UnregisterItem(Reason);
 	Instance->OnItemUIStateChanged.RemoveDynamic(this, &UARLoadoutComponent::HandleItemUIStateChanged);
 }

@@ -8,7 +8,9 @@
 #include "Foundation/Core/ARBodyCenter.h"
 #include "Relics/ARRelicPixelSprites.h"
 #include "Relics/ARRelicPunchShake.h"
+#include "Foundation/Blueprint/ARResourceBlueprintLibrary.h"
 #include "Foundation/Blueprint/ARStatsBlueprintLibrary.h"
+#include "Foundation/Components/ARHealthComponent.h"
 #include "Foundation/Components/ARStatsComponent.h"
 #include "Blueprint/UserWidget.h"
 #include "Containers/Ticker.h"
@@ -201,6 +203,36 @@ void UARRelicVfxSubsystem::AddParticle(const FVector2D& P, const FVector2D& V, d
 
 // ---------------------------------------------------------------- 갱신(engine.js update 순서)
 
+float UARRelicVfxSubsystem::GetOnHitDamageScale() const
+{
+	const UARRelicCombatHub* RelicHub = Hub.Get();
+	return RelicHub ? RelicHub->GetActiveOnHitDamageScale() : 1.0f;
+}
+
+void UARRelicVfxSubsystem::RunRelicCallback(float DamageScale, TFunctionRef<void()> Callback)
+{
+	if (UARRelicCombatHub* RelicHub = Hub.Get()) RelicHub->WithOnHitDamageScale(DamageScale, Callback);
+	else Callback();
+}
+
+void UARRelicVfxSubsystem::QueueFlyer(FARRelicFlyer Flyer)
+{
+	Flyer.OnHitDamageScale = GetOnHitDamageScale();
+	Flyers.Add(MoveTemp(Flyer));
+}
+
+void UARRelicVfxSubsystem::QueueProjectile(FARRelicProjectile Projectile)
+{
+	Projectile.OnHitDamageScale = GetOnHitDamageScale();
+	Projectiles.Add(MoveTemp(Projectile));
+}
+
+void UARRelicVfxSubsystem::QueueZone(FARRelicZone Zone)
+{
+	Zone.OnHitDamageScale = GetOnHitDamageScale();
+	Zones.Add(MoveTemp(Zone));
+}
+
 void UARRelicVfxSubsystem::Tick(float DeltaTime)
 {
 	EnsurePainting();
@@ -221,8 +253,15 @@ void UARRelicVfxSubsystem::Tick(float DeltaTime)
 		{
 			Z.Acc -= Z.Every;
 			const FARRelicFxLocationDelegate Cb = Z.OnTick; const FVector Loc = World(Z.P, ZOf(FVector::ZeroVector));
-			Cb.ExecuteIfBound(Loc);
-			if (Zones.IsValidIndex(I) && Zones[I].NativeTick) { const FARRelicZone Copy = Zones[I]; Copy.NativeTick(Copy); }
+			RunRelicCallback(Z.OnHitDamageScale, [&]()
+			{
+				Cb.ExecuteIfBound(Loc);
+				if (Zones.IsValidIndex(I) && Zones[I].NativeTick)
+				{
+					const FARRelicZone Copy = Zones[I];
+					Copy.NativeTick(Copy);
+				}
+			});
 		}
 		if (!Zones.IsValidIndex(I)) break;
 		FARRelicZone& Zr = Zones[I];
@@ -238,7 +277,7 @@ void UARRelicVfxSubsystem::Tick(float DeltaTime)
 					Sparks(GetVisualCenter(E), 0, 10, 4, TEXT("ice"), 40, .25f);
 				}
 				const FARRelicFxTargetDelegate Cb = Zones[I].OnEnter;
-				Cb.ExecuteIfBound(E, E->GetActorLocation());
+				RunRelicCallback(Zones[I].OnHitDamageScale, [&]() { Cb.ExecuteIfBound(E, E->GetActorLocation()); });
 				if (!Zones.IsValidIndex(I)) break;
 			}
 		}
@@ -292,7 +331,7 @@ void UARRelicVfxSubsystem::Tick(float DeltaTime)
 		{
 			FARRelicFlyer Done = MoveTemp(Flyers[I]);
 			Flyers.RemoveAt(I--);
-			if (Done.OnArrive) Done.OnArrive(Done);
+			if (Done.OnArrive) RunRelicCallback(Done.OnHitDamageScale, [&]() { Done.OnArrive(Done); });
 		}
 	}
 
@@ -361,7 +400,13 @@ void UARRelicVfxSubsystem::Tick(float DeltaTime)
 			FVector L = FMath::Lerp(D.Start, D.To, K); L.Z = Pl->GetActorLocation().Z;
 			Pl->SetActorLocation(L, false, nullptr, ETeleportType::TeleportPhysics);
 			if (D.Acc >= D.Every) { D.Acc = 0; SpawnPlayerGhostEx(Pl->GetActorLocation(), .3, D.After, .5, 0, FVector2D::ZeroVector, false); }
-			if (D.T >= D.D) { TFunction<void()> Cb = MoveTemp(D.OnEnd); Dashes.RemoveAt(I--); if (Cb) Cb(); }
+			if (D.T >= D.D)
+			{
+				const float DamageScale = D.OnHitDamageScale;
+				TFunction<void()> Cb = MoveTemp(D.OnEnd);
+				Dashes.RemoveAt(I--);
+				if (Cb) RunRelicCallback(DamageScale, Cb);
+			}
 		}
 	Links.RemoveAll([this](const FLink& L) { return L.Until <= Now(); });
 	// 군기(builds.js N117.tick)·쇠뇌(vfx_v16 N101.tick)
@@ -390,7 +435,7 @@ void UARRelicVfxSubsystem::Tick(float DeltaTime)
 			{
 				Projectiles[I].Hit.Add(E);
 				TFunction<void(AActor*)> Cb = Projectiles[I].OnHit;
-				if (Cb) Cb(E);
+				if (Cb) RunRelicCallback(Projectiles[I].OnHitDamageScale, [&]() { Cb(E); });
 				// 관통하지 않으면 한 대상에 맞고 끝(시연 pierce 기본 false)
 				if (Projectiles.IsValidIndex(I) && !Projectiles[I].bPierce) { Projectiles[I].Life = 0; break; }
 				if (!Projectiles.IsValidIndex(I)) break;
@@ -1263,7 +1308,7 @@ void UARRelicVfxSubsystem::LaunchFireballs(FVector From, const TArray<AActor*>& 
 			OnArrive.ExecuteIfBound(Tg, Tg->GetActorLocation());
 			if (Self.IsValid()) Self->FireBurstAt(Demo(GetVisualCenter(Tg)), Self->bWhiteFire);
 		};
-		Flyers.Add(MoveTemp(Fl));
+		QueueFlyer(MoveTemp(Fl));
 	}
 	FireBurstAt(E, bWhiteFire);
 	Punch(.04f, .1f);  // builds.js N002
@@ -1308,9 +1353,9 @@ void UARRelicVfxSubsystem::CometStrike(FVector TargetLocation, FARRelicFxLocatio
 			Self->AddParticle(FVector2D(X + Rnd(-6, 6), Y), FVector2D(FMath::Cos(A) * V, FMath::Sin(A) * V), 300, .55, Q % 3 ? H(TEXT("#6a5a4a")) : H(TEXT("#8a7a6a")), Q % 2 ? 2 : 3);
 		}
 		FARRelicZone Zn; Zn.Id = Self->NextZoneId++; Zn.Visual = EARRelicZoneVisual::CometCrater; Zn.P = FVector2D(X, Y); Zn.D = 1.6; Zn.R = 30; Zn.Every = .5; Zn.OnTick = OnCraterTick;
-		Self->Zones.Add(MoveTemp(Zn));
+		Self->QueueZone(MoveTemp(Zn));
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 int32 UARRelicVfxSubsystem::OilPool(FVector Location, float Seconds)
@@ -1320,7 +1365,7 @@ int32 UARRelicVfxSubsystem::OilPool(FVector Location, float Seconds)
 	const FVector2D E = Demo(Location);
 	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::OilPool; Z.P = FVector2D(E.X, E.Y + 8); Z.D = Seconds; Z.R = 44; Z.Every = 1e9;
 	FxShards(World(Z.P, ZOf(Location)), 0, -4, 10, TEXT("#3a2a18"), 60, .3f);
-	Zones.Add(Z);
+	QueueZone(Z);
 	return Z.Id;
 }
 
@@ -1399,7 +1444,7 @@ void UARRelicVfxSubsystem::IceShardBurst(FVector Location, AActor* Exclude, FARR
 		if (Exclude) P.Hit.Add(Exclude);
 		P.Draw = [](FPB& B, const FARRelicProjectile& Q) { B.Rect(Q.P.X - 2, Q.P.Y - 1, 4, 2, H(TEXT("#8ab8e8"))); B.Rect(Q.P.X - 1, Q.P.Y - 2, 2, 4, H(TEXT("#e6f4ff"))); };
 		P.OnHit = [OnHit](AActor* O) { OnHit.ExecuteIfBound(O, O ? O->GetActorLocation() : FVector::ZeroVector); };
-		Projectiles.Add(MoveTemp(P));
+		QueueProjectile(MoveTemp(P));
 	}
 }
 
@@ -1434,12 +1479,12 @@ int32 UARRelicVfxSubsystem::StartZone(FVector Location, EARRelicZoneVisual Visua
 		const FVector2D ZP = Z.P; TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 		FARRelicFlyer Timer; Timer.Dur = .15; Timer.H = 0;
 		Timer.OnArrive = [Self, ZP](FARRelicFlyer&) { if (Self.IsValid()) for (int32 I = 0; I < 10; ++I) Self->AddParticle(FVector2D(ZP.X + Rnd(-6, 6), ZP.Y + 6), FVector2D(Rnd(-50, 50), Rnd(-30, -5)), 120, .4, I % 2 ? H(TEXT("#a89878")) : H(TEXT("#c8b898")), 2); };
-		Flyers.Add(MoveTemp(Timer));
+		QueueFlyer(MoveTemp(Timer));
 	}
 	if (Visual == EARRelicZoneVisual::PoisonFog)
 		for (int32 I = 0; I < 10; ++I) Z.Spots.Add(FVector(I / 10.0 * 6.283 + Rnd(-.3, .3), Rnd(.15, .85), Rnd(6, 9)));
 	Z.OnTick = OnTick; Z.OnEnter = OnEnter;
-	Zones.Add(Z);
+	QueueZone(Z);
 	return Z.Id;
 }
 
@@ -1471,7 +1516,7 @@ void UARRelicVfxSubsystem::LaunchSaltCrystal(FVector From, AActor* Target, FARRe
 		OnArrive.ExecuteIfBound(Tg, Tg->GetActorLocation());
 		if (Self.IsValid()) Self->FxShards(GetVisualCenter(Tg), 0, -8, 6, TEXT("#ffffff"), 40, .25f);
 	};
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 // ---------------------------------------------------------------- 공용 효과(engine.js)
@@ -1560,7 +1605,7 @@ bool UARRelicVfxSubsystem::LaunchSaltTransfer(AActor* From, AActor* To, int32 Ma
 		if (bCharge) Hc->AddCharge(Tg, 5.f);
 		if (Self.IsValid()) Self->FxShards(GetVisualCenter(Tg), 0, -8, 6, TEXT("#ffffff"), 40, .25f);
 	};
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 	return true;
 }
 
@@ -1569,7 +1614,7 @@ void UARRelicVfxSubsystem::After(float Seconds, AActor* Target, FVector Location
 	FARRelicFlyer Timer; Timer.Dur = FMath::Max(.0001f, Seconds); Timer.H = 0;
 	TWeakObjectPtr<AActor> WeakTarget(Target);
 	Timer.OnArrive = [WeakTarget, Location, Then](FARRelicFlyer&) { Then.ExecuteIfBound(WeakTarget.Get(), Location); };
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 // ---------------------------------------------------------------- 타격감(engine.js punch)
@@ -1683,7 +1728,7 @@ void UARRelicVfxSubsystem::ChainLightning(AActor* From, int32 Branches, int32 Ho
 					Self->Zap(GetVisualCenter(Tg), 0, -6);
 					OnHit.ExecuteIfBound(Tg, GetVisualCenter(Tg), Step);
 				};
-				Flyers.Add(MoveTemp(Timer));
+				QueueFlyer(MoveTemp(Timer));
 			}
 		Front = Next;
 		if (!Next.Num()) break;
@@ -1725,7 +1770,7 @@ int32 UARRelicVfxSubsystem::ChainBolts(int32 Count, float FirstRangePixels, floa
 			Self->Zap(GetVisualCenter(Tg), 0, -6);
 			OnHit.ExecuteIfBound(Tg, GetVisualCenter(Tg), W);
 		};
-		Flyers.Add(MoveTemp(Timer));
+		QueueFlyer(MoveTemp(Timer));
 		Cur = GetVisualCenter(O);
 		From = Demo(Cur) + FVector2D(0, -8);
 	}
@@ -1949,7 +1994,7 @@ void UARRelicVfxSubsystem::LaunchPoisonTransfer(AActor* From, AActor* To, int32 
 		UARRelicCombatHub* Hc = Self.IsValid() ? Self->Hub.Get() : nullptr;
 		if (Tg && Hc && Hc->IsEnemyActor(Tg)) Hc->AddPoison(Tg, Amount, MaxStacks);
 	};
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::LaunchOrb(FVector From, float FromOffsetY, AActor* To, FVector ToLocation, const FString& Color, float Size, float Duration, float Height, FARRelicFxTargetDelegate OnArrive)
@@ -1961,7 +2006,7 @@ void UARRelicVfxSubsystem::LaunchOrb(FVector From, float FromOffsetY, AActor* To
 	const FColor Col = FPB::Hex(*Color); const double Sz = Size;
 	Fl.Draw = [Col, Sz](FPB& B, const FARRelicFlyer& F) { DrawOrbFlyer(B, F, Col, Sz); };
 	Fl.OnArrive = [OnArrive](FARRelicFlyer& F) { AActor* Tg = F.Target.Get(); OnArrive.ExecuteIfBound(Tg, Tg ? GetVisualCenter(Tg) : World(F.LastTo, 0)); };
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::LaunchSpriteFlyer(FVector From, float FromOffsetY, AActor* To, FName Sprite, float Duration, float Height, FARRelicFxTargetDelegate OnArrive)
@@ -1979,7 +2024,7 @@ void UARRelicVfxSubsystem::LaunchSpriteFlyer(FVector From, float FromOffsetY, AA
 		B.Sprite(S->Pixels, S->SheetWidth, S->FrameWidth, S->Height, S->Frames, 0, F.Cur.X, F.Cur.Y, FMath::Atan2(Ov.Y - F.Start.Y, Ov.X - F.Start.X));
 	};
 	Fl.OnArrive = [OnArrive](FARRelicFlyer& F) { AActor* Tg = F.Target.Get(); if (Tg) OnArrive.ExecuteIfBound(Tg, GetVisualCenter(Tg)); };
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::SetBowl(FVector Location, int32 Level)
@@ -2019,7 +2064,7 @@ void UARRelicVfxSubsystem::SpriteBurst(FVector Location, float OffsetY, int32 Co
 			if (S) B.Sprite(S->Pixels, S->SheetWidth, S->FrameWidth, S->Height, S->Frames, 0, Q.P.X, Q.P.Y, B.Time * SpinRate);
 		};
 		P.OnHit = [OnHit](AActor* O) { OnHit.ExecuteIfBound(O, O ? GetVisualCenter(O) : FVector::ZeroVector); };
-		Projectiles.Add(MoveTemp(P));
+		QueueProjectile(MoveTemp(P));
 	}
 }
 
@@ -2040,7 +2085,7 @@ void UARRelicVfxSubsystem::BrickReturn()
 			const UARRelicPixelSpriteSet::FDecoded* S = Self.IsValid() && Self->SpriteSet ? Self->SpriteSet->Find(TEXT("BrickChunk")) : nullptr;
 			if (S) B.Sprite(S->Pixels, S->SheetWidth, S->FrameWidth, S->Height, S->Frames, 0, Fy.Cur.X, Fy.Cur.Y);
 		};
-		Flyers.Add(MoveTemp(F));
+		QueueFlyer(MoveTemp(F));
 	}
 }
 
@@ -2072,7 +2117,7 @@ void UARRelicVfxSubsystem::BellDrop(AActor* Target, FARRelicFxLocationDelegate O
 		});
 		Self->Punch(.09f, .3f, .12f, TEXT("#f2c04a"));
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 void UARRelicVfxSubsystem::HolyBeams(FVector Location)
@@ -2113,7 +2158,7 @@ void UARRelicVfxSubsystem::HolyBeams(FVector Location)
 		}
 		Self->Punch(.1f, .35f);
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 void UARRelicVfxSubsystem::RoundCharm()
@@ -2213,7 +2258,7 @@ void UARRelicVfxSubsystem::LaunchOrbNative(FVector From, float FromOffsetY, AAct
 	const FColor Col = FPB::Hex(Color); const double Sz = Size;
 	Fl.Draw = [Col, Sz](FPB& B, const FARRelicFlyer& F) { DrawOrbFlyer(B, F, Col, Sz); };
 	Fl.OnArrive = [OnArrive](FARRelicFlyer&) { if (OnArrive) OnArrive(); };
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::LaunchOrbToHud(FVector From, float FromOffsetY, EARRelicHudBar Bar, const FString& Color, float Size, float Duration, float Height, FARRelicFxTargetDelegate OnArrive)
@@ -2230,7 +2275,7 @@ void UARRelicVfxSubsystem::LaunchOrbToHud(FVector From, float FromOffsetY, EARRe
 		if (Self.IsValid()) Self->PulseHud(Bar, .3f);
 		OnArrive.ExecuteIfBound(nullptr, World(F.LastTo, 0));
 	};
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::LifeWave(const TArray<AActor*>& Hit)
@@ -2269,7 +2314,7 @@ void UARRelicVfxSubsystem::SeedSprout()
 		if (!Fl.ToFn(Fl.LastTo)) Fl.LastTo = Fl.Start;
 		const FColor Col = H(TEXT("#8ee08a"));
 		Fl.Draw = [Col](FPB& B, const FARRelicFlyer& F) { DrawOrbFlyer(B, F, Col, 2); };
-		Flyers.Add(MoveTemp(Fl));
+		QueueFlyer(MoveTemp(Fl));
 	}
 	const double X = P.X + 8, Y = P.Y + 13;
 	AddFx(1.1, [X, Y](FPB& B, double K, double)
@@ -2307,7 +2352,7 @@ void UARRelicVfxSubsystem::FlagonDrink()
 		Fl.ToFn(Fl.LastTo);
 		const FColor Col = H(TEXT("#e0302a"));
 		Fl.Draw = [Col](FPB& B, const FARRelicFlyer& F) { DrawOrbFlyer(B, F, Col, 1); };
-		Flyers.Add(MoveTemp(Fl));
+		QueueFlyer(MoveTemp(Fl));
 	}
 }
 
@@ -2331,7 +2376,7 @@ void UARRelicVfxSubsystem::ScaleJudgment(AActor* Target, float Tilt, FARRelicFxT
 	{
 		FARRelicFlyer Timer; Timer.Dur = .4; Timer.H = 0;
 		Timer.OnArrive = [Self, X, Y, Z](FARRelicFlyer&) { if (Self.IsValid()) Self->FloatText(World(FVector2D(X, Y), Z), 0, -40, TEXT("Text_ScaleIdle"), .9f); };
-		Flyers.Add(MoveTemp(Timer));
+		QueueFlyer(MoveTemp(Timer));
 		return;
 	}
 	const double Top = PlayerDemo().Y - 248 - 30;
@@ -2352,9 +2397,9 @@ void UARRelicVfxSubsystem::ScaleJudgment(AActor* Target, float Tilt, FARRelicFxT
 			Self->FxFlash(World(FVector2D(X, Y), Z), 0, -6, 16, 18, TEXT("#f2c04a"), .2f);
 			Self->Punch(.1f, .3f, .15f, TEXT("#f2c04a"));
 		};
-		Self->Flyers.Add(MoveTemp(T2));
+		Self->QueueFlyer(MoveTemp(T2));
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 void UARRelicVfxSubsystem::LaunchOrbToHudNative(FVector From, float FromOffsetY, EARRelicHudBar Bar, const TCHAR* Color, TFunction<void()> OnArrive)
@@ -2366,7 +2411,7 @@ void UARRelicVfxSubsystem::LaunchOrbToHudNative(FVector From, float FromOffsetY,
 	const FColor Col = FPB::Hex(Color);
 	Fl.Draw = [Col](FPB& B, const FARRelicFlyer& F) { DrawOrbFlyer(B, F, Col, 3); };
 	Fl.OnArrive = [Self, Bar, OnArrive](FARRelicFlyer&) { if (Self.IsValid()) Self->PulseHud(Bar, .3f); if (OnArrive) OnArrive(); };
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 // ---------------------------------------------------------------- 8단계 연타
@@ -2382,7 +2427,7 @@ void UARRelicVfxSubsystem::NoteWaveFx(const TArray<FVector2D>& Notes, TFunction<
 		FARRelicProjectile P; P.P = Notes[I]; P.V = FVector2D(FMath::Cos(A) * 200, FMath::Sin(A) * 130); P.Life = .45; P.R = 12; P.bPierce = true;
 		P.Draw = [Self](FPB& B, const FARRelicProjectile& Q) { if (Self.IsValid()) Self->DrawNoteAt(B, Q.P.X, Q.P.Y); };
 		P.OnHit = OnHit;
-		Projectiles.Add(MoveTemp(P));
+		QueueProjectile(MoveTemp(P));
 	}
 	const FVector2D Pl = PlayerDemo();
 	FxRing(World(Pl, 0), 0, -4, 8, 58, TEXT("#f2e6b8"), .35f, 24, .7f);
@@ -2407,7 +2452,7 @@ void UARRelicVfxSubsystem::NoteBurst(FVector Location)
 		const double A = K / 3.0 * 6.28;
 		FARRelicFlyer Fl; Fl.Start = FVector2D(E.X, E.Y - 6); Fl.LastTo = FVector2D(E.X + FMath::Cos(A) * 18, E.Y - 6 + FMath::Sin(A) * 10); Fl.Dur = .25; Fl.H = 4;
 		Fl.Draw = [Self](FPB& B, const FARRelicFlyer& F) { if (Self.IsValid()) Self->DrawNoteAt(B, F.Cur.X, F.Cur.Y); };
-		Flyers.Add(MoveTemp(Fl));
+		QueueFlyer(MoveTemp(Fl));
 	}
 }
 
@@ -2538,7 +2583,7 @@ void UARRelicVfxSubsystem::FireCrossbowBolt(float AngleOffset, AActor* AimAt, fl
 	};
 	TWeakObjectPtr<UARRelicCombatHub> WH(Hb);
 	Pr.OnHit = [WH, Multiplier, RelicId](AActor* E) { if (WH.IsValid()) WH->ApplyRelicDamage(E, Multiplier, EARDamageAttribute::Physical, RelicId, EARRelicDamageKind::Summon); };
-	Projectiles.Add(MoveTemp(Pr));
+	QueueProjectile(MoveTemp(Pr));
 }
 
 // ---------------------------------------------------------------- 9단계 소환
@@ -2560,7 +2605,7 @@ void UARRelicVfxSubsystem::HexLamp(FVector Location, FARRelicFxTargetDelegate On
 			for (AActor* E : Hb->GetEnemiesOnLine(Origin, Dir, 110, 14)) OnHit.ExecuteIfBound(E, GetVisualCenter(E));
 		}
 	};
-	Zones.Add(MoveTemp(Z));
+	QueueZone(MoveTemp(Z));
 	Punch(.04f, .1f);
 }
 
@@ -2602,7 +2647,7 @@ void UARRelicVfxSubsystem::StoneHop(FVector2D From, TArray<TWeakObjectPtr<AActor
 		Self->FxShards(World(Ep, 0), 0, -6, 4, TEXT("#8a8078"), 40, .25f);
 		Self->StoneHop(FVector2D(Ep.X, Ep.Y - 8), Excl, Left - 1);
 	};
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 // ---------------------------------------------------------------- 10단계 구르기
@@ -2616,14 +2661,13 @@ void UARRelicVfxSubsystem::SpawnPickup(FVector Location, float OffsetY, FName Sp
 void UARRelicVfxSubsystem::CloudThread(FVector From, FVector To)
 {
 	PlayRelicSound(TEXT("R29")); // 유물 효과음(2026-11-30)
-	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::CloudThread; Z.P = Demo(From) + FVector2D(0, 12); Z.D = 1.2; Z.R = 0; Z.Every = 1e9;
+	constexpr float ThreadDuration = 2.f;
+	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::CloudThread; Z.P = Demo(From) + FVector2D(0, 12); Z.D = ThreadDuration; Z.R = 0; Z.Every = 1.0 / 60.0;
 	const FVector2D Bp = Demo(To) + FVector2D(0, 12);
 	Z.Spots.Add(FVector(Bp.X, Bp.Y, 0));
 	const FVector2D A = Z.P;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
-	// update: 매 프레임 선 가까이(발 +12, 14px) 적 slowE(.5, .3)
-	FARRelicFlyer Tick; Tick.Dur = 1.2; Tick.H = 0;
-	Tick.Draw = [Self, A, Bp](FPB&, const FARRelicFlyer&)
+	Z.NativeTick = [Self, A, Bp](const FARRelicZone&)
 	{
 		UARRelicCombatHub* Hb = Self.IsValid() ? Self->Hub.Get() : nullptr;
 		if (!Hb) return;
@@ -2632,15 +2676,15 @@ void UARRelicVfxSubsystem::CloudThread(FVector From, FVector To)
 			const FVector2D Ep = Demo(GetVisualCenter(E)) + FVector2D(0, 12);
 			const FVector2D Ab = Bp - A; const double L2 = FMath::Max(1e-6, Ab.SizeSquared()), U = FMath::Clamp(FVector2D::DotProduct(Ep - A, Ab) / L2, 0.0, 1.0);
 			if (FVector2D::Distance(Ep, A + Ab * U) >= 14) continue;
+			if (UARStatsBlueprintLibrary::GetFinalStat(E, EARStatType::StaggerResistance) >= 30.f) continue;
 			const FName Src(TEXT("RelicN047Slow"));
 			UARStatsBlueprintLibrary::RemoveStatModifiersBySource(E, EARModifierSourceCategory::Relic, Src);
 			FARStatModifierSpec Spec; Spec.StatType = EARStatType::MoveSpeed; Spec.Operation = EARStatModifierOperation::AdditivePercent;
-			Spec.Value = -50; Spec.Duration = .3f; Spec.Source.Category = EARModifierSourceCategory::Relic; Spec.Source.SourceId = Src;
+			Spec.Value = -40; Spec.Duration = 1.f; Spec.Source.Category = EARModifierSourceCategory::Relic; Spec.Source.SourceId = Src;
 			bool bOk = false; UARStatsBlueprintLibrary::ApplyStatModifier(E, Spec, bOk);
 		}
 	};
-	Flyers.Add(MoveTemp(Tick));
-	Zones.Add(MoveTemp(Z));
+	QueueZone(MoveTemp(Z));
 }
 
 void UARRelicVfxSubsystem::GreenStoneRoll(FVector Location)
@@ -2681,7 +2725,7 @@ int32 UARRelicVfxSubsystem::FogKnot(FVector Location)
 	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::Fog; Z.P = Demo(Location) + FVector2D(0, 8); Z.D = 3; Z.R = 46; Z.Every = 1e9; Z.SlowPercent = 30;
 	for (int32 I = 0; I < 8; ++I) Z.Spots.Add(FVector(I / 8.0 * 6.283, Rnd(.15, .8), Rnd(6, 8)));
 	const int32 Id = Z.Id;
-	Zones.Add(MoveTemp(Z));
+	QueueZone(MoveTemp(Z));
 	return Id;
 }
 
@@ -2719,7 +2763,7 @@ void UARRelicVfxSubsystem::RockDrop(FVector Location, FARRelicFxLocationDelegate
 		Self->FxRing(World(FVector2D(X, Y), 0), 0, 6, 4, 30, TEXT("#c8b898"), .3f, 12, .4f);
 		Self->Punch(.04f, .12f);
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 void UARRelicVfxSubsystem::SpawnPlayerGhost(const FVector& At, double Duration)
@@ -2794,7 +2838,7 @@ void UARRelicVfxSubsystem::AfterimageBurst(FVector Location, FARRelicFxLocationD
 		}
 		Self->Punch(.05f, .15f);
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 void UARRelicVfxSubsystem::TeleportFx(FVector From, FVector To)
@@ -2809,7 +2853,7 @@ void UARRelicVfxSubsystem::TeleportFx(FVector From, FVector To)
 		FARRelicFlyer Fl; Fl.Start = FVector2D(N.X + FMath::Cos(A) * 22, N.Y - 4 + FMath::Sin(A) * 22 * .55); Fl.LastTo = FVector2D(N.X, N.Y - 4); Fl.Dur = .2; Fl.H = 0;
 		const FColor C = Rune[I % 3];
 		Fl.Draw = [C](FPB& B, const FARRelicFlyer& F) { DrawOrbFlyer(B, F, C, 1); };
-		Flyers.Add(MoveTemp(Fl));
+		QueueFlyer(MoveTemp(Fl));
 	}
 }
 
@@ -2856,6 +2900,7 @@ void UARRelicVfxSubsystem::DashPlayerTo(FVector To, float Duration, float Invuln
 	if (UARRelicCombatHub* Hb = Hub.Get()) Hb->SetPlayerInvulnerable(TEXT("RelicDash"), FMath::Max(InvulnerableSeconds, Duration));
 	FDash D; D.Start = Pl->GetActorLocation(); D.To = To - ARBody::Offset(Pl); /* 0.10.0.1 Q7: 몸 기준 목표 → 액터(발) 목표 */ D.D = FMath::Max(.01f, Duration); D.Every = AfterInterval; D.After = FLinearColor(FPB::Hex(*AfterColor));
 	D.OnEnd = [OnArrive, To]() { OnArrive.ExecuteIfBound(To); };
+	D.OnHitDamageScale = GetOnHitDamageScale();
 	Dashes.Add(MoveTemp(D));
 }
 
@@ -2868,16 +2913,22 @@ void UARRelicVfxSubsystem::RazorFrom(AActor* Dead)
 
 void UARRelicVfxSubsystem::RazorNext(AActor* From, int32 N)
 {
-	// relics_v7 razor2: from에서 260px 안 가장 가까운 적(from 제외)
+	constexpr int32 MaxChain = 10;
+	if (N >= MaxChain)
+	{
+		bRazor = false;
+		RazorEnd(N);
+		return;
+	}
 	UARRelicCombatHub* Hb = Hub.Get(); APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Hb || !Pl) { bRazor = false; return; }
-	const FVector2D F = Demo(GetVisualCenter(From)); AActor* O = nullptr; double Bd = 260;
+	const FVector2D F = Demo(GetVisualCenter(From)); AActor* O = nullptr; double Bd = 600.0 / AARRelicPixelLayer::UnitsPerPixel;
 	for (AActor* E : Hb->GetLivingEnemies()) { if (E == From) continue; const double D = FVector2D::Distance(Demo(GetVisualCenter(E)), F); if (D < Bd) { Bd = D; O = E; } }
 	if (!O) { bRazor = false; if (N > 0) RazorEnd(N); return; }
 	bRazor = true;
 	const FVector2D Od = Demo(GetVisualCenter(O)), P = PlayerDemo(); const double A = FMath::Atan2(P.Y - Od.Y, P.X - Od.X);
 	const FVector To = World(FVector2D(Od.X + FMath::Cos(A) * 14, Od.Y + FMath::Sin(A) * 8), 0);
-	if (N > 0) FloatText(ARBody::Center(Pl), 0, -34, FName(*FString::Printf(TEXT("Text_Chain%d"), FMath::Min(N + 1, 12))), .8f);
+	if (N > 0) FloatText(ARBody::Center(Pl), 0, -34, FName(*FString::Printf(TEXT("Text_Chain%d"), N + 1)), .8f);
 	Hb->SetPlayerInvulnerable(TEXT("RelicRazor"), .12f + .1f);
 	FDash D; D.Start = Pl->GetActorLocation(); D.To = To - ARBody::Offset(Pl); /* 0.10.0.1 Q7 */ D.D = .12; D.Every = .025; D.After = FLinearColor(FColor::FromHex(TEXT("#ffe9b0")));
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this); TWeakObjectPtr<AActor> WO(O);
@@ -2891,7 +2942,7 @@ void UARRelicVfxSubsystem::RazorNext(AActor* From, int32 N)
 			const FVector2D Td = Demo(GetVisualCenter(Tg)), Pd = Self->PlayerDemo(); const double Ang = FMath::Atan2(Td.Y - Pd.Y, Td.X - Pd.X);
 			Self->AddFx(.26, [Td, Ang](FPB& B, double K, double) { const FPal Go = Pal(TEXT("gold")); B.ArcSlashFrame(Td.X, Td.Y - 6, Ang, 15, Go.C, K, 2.4); });
 			Self->Sparks(GetVisualCenter(Tg), 0, -6, 6, TEXT("gold"), 80, .25f);
-			bKilled = H2->ApplyRelicDamage(Tg, 1 + .2f * N, EARDamageAttribute::Physical, TEXT("N132"), EARRelicDamageKind::Extra).bKilledTarget;
+			bKilled = H2->ApplyRelicDamage(Tg, .8f + .15f * N, EARDamageAttribute::Physical, TEXT("N132"), EARRelicDamageKind::Extra).bKilledTarget;
 		}
 		// 벤 적이 죽으면 처치 이벤트에서 다음 연쇄(시연 kill → razor2). 죽지 않으면 연쇄 끝
 		if (Self.IsValid() && Self->bRazor)
@@ -2900,6 +2951,7 @@ void UARRelicVfxSubsystem::RazorNext(AActor* From, int32 N)
 			else { Self->bRazor = false; Self->RazorEnd(N + 1); }
 		}
 	};
+	D.OnHitDamageScale = GetOnHitDamageScale();
 	Dashes.Add(MoveTemp(D));
 }
 
@@ -2969,13 +3021,13 @@ void UARRelicVfxSubsystem::StarFall(AActor* Target, FARRelicFxTargetDelegate OnA
 		B.DrawShard(Pts, Go.C);
 	};
 	Fl.OnArrive = [OnArrive](FARRelicFlyer& F) { AActor* Tg = F.Target.Get(); if (Tg) OnArrive.ExecuteIfBound(Tg, GetVisualCenter(Tg)); };
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::TrapBox(FVector Location, FARRelicFxLocationDelegate OnBurst)
 {
 	PlayRelicSound(TEXT("R36")); // 유물 효과음(2026-11-30)
-	// relics_v7 N106.q
+	static constexpr double RadiusPixels = 300.0 / AARRelicPixelLayer::UnitsPerPixel;
 	const FVector2D Z = Demo(Location), P = PlayerDemo();
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	FARRelicFlyer Fl; Fl.Start = FVector2D(P.X, P.Y - 6); Fl.LastTo = Z; Fl.Dur = .3; Fl.H = 20;
@@ -2987,12 +3039,12 @@ void UARRelicVfxSubsystem::TrapBox(FVector Location, FARRelicFxLocationDelegate 
 	Fl.OnArrive = [Self, Z, OnBurst](FARRelicFlyer&)
 	{
 		if (!Self.IsValid()) return;
-		// 1초 장판: 110px 안 적을 초당 90px로 끌어모음, 상자가 들썩이고 고리가 줄어듦
+		// 상자가 1초 동안 주변 적을 끌어모은다.
 		Self->AddFx(1, [Self, Z](FPB& B, double K, double Tt)
 		{
 			if (const UARRelicPixelSpriteSet::FDecoded* S = Self.IsValid() && Self->SpriteSet ? Self->SpriteSet->Find(TEXT("TrapBox")) : nullptr)
 				B.Sprite(S->Pixels, S->SheetWidth, S->FrameWidth, S->Height, S->Frames, 0, Z.X, Z.Y - 4 + ((int32)FMath::FloorToDouble(Tt * 20) % 2));
-			B.SwordRing(Z.X, Z.Y, 110 * (1 - K), H(TEXT("#c8a878")), .2, .4, 16, Tt * 4);
+			B.SwordRing(Z.X, Z.Y, RadiusPixels * (1 - K), H(TEXT("#c8a878")), .2, .4, 16, Tt * 4);
 		});
 		FARRelicFlyer Pull; Pull.Dur = 1; Pull.H = 0;
 		Pull.Draw = [Self, Z](FPB& B, const FARRelicFlyer&)
@@ -3003,7 +3055,7 @@ void UARRelicVfxSubsystem::TrapBox(FVector Location, FARRelicFxLocationDelegate 
 			for (AActor* E : Hb->GetLivingEnemies())
 			{
 				const FVector2D Ed = Demo(E->GetActorLocation()); const double D = FVector2D::Distance(Ed, Z);
-				if (D >= 110 || D <= 10) continue;
+				if (D >= RadiusPixels || D <= 10) continue;
 				const FVector2D Nd = Ed + (Z - Ed) / D * 90 * Dt;
 				FVector W = World(Nd, 0); W.Z = E->GetActorLocation().Z;
 				E->SetActorLocation(W, true);
@@ -3015,12 +3067,12 @@ void UARRelicVfxSubsystem::TrapBox(FVector Location, FARRelicFxLocationDelegate 
 			OnBurst.ExecuteIfBound(W);
 			if (!Self.IsValid()) return;
 			Self->FxFlash(W, 0, -4, 20, 14, TEXT("#ffcf8a"), .2f);
-			Self->FxRing(W, 0, 0, 6, 46, TEXT("#c8a878"), .35f, 18, .5f);
+			Self->FxRing(W, 0, 0, 6, RadiusPixels, TEXT("#c8a878"), .35f, 18, .5f);
 			Self->Punch(.06f, .2f);
 		};
-		Self->Flyers.Add(MoveTemp(Pull));
+		Self->QueueFlyer(MoveTemp(Pull));
 	};
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::SnareFly(FVector From, AActor* To, FARRelicFxTargetDelegate OnArrive)
@@ -3032,7 +3084,7 @@ void UARRelicVfxSubsystem::SnareFly(FVector From, AActor* To, FARRelicFxTargetDe
 	FARRelicFlyer Fl; Fl.Start = FVector2D(F.X, F.Y - 4); Fl.Dur = .4; Fl.H = 20; Fl.Target = To; Fl.LastTo = Demo(GetVisualCenter(To)) + FVector2D(0, -8);
 	Fl.Draw = [](FPB& B, const FARRelicFlyer& Q) { B.SwordRing(Q.Cur.X, Q.Cur.Y, 5, H(TEXT("#c8a878")), .2, .5, 6, B.Time * 6); };
 	Fl.OnArrive = [OnArrive](FARRelicFlyer& Q) { AActor* Tg = Q.Target.Get(); if (Tg) OnArrive.ExecuteIfBound(Tg, GetVisualCenter(Tg)); };
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::CaptureBolt(AActor* Target, bool bWasPrey, FARRelicFxTargetDelegate OnArrive)
@@ -3087,9 +3139,9 @@ void UARRelicVfxSubsystem::CaptureBolt(AActor* Target, bool bWasPrey, FARRelicFx
 			}
 			OnArrive.ExecuteIfBound(T2, GetVisualCenter(T2));
 		};
-		Self->Flyers.Add(MoveTemp(Fl));
+		Self->QueueFlyer(MoveTemp(Fl));
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 FVector UARRelicVfxSubsystem::GetApproachPoint(AActor* Target, float RX, float RY) const
@@ -3179,7 +3231,7 @@ void UARRelicVfxSubsystem::ClockBell()
 	});
 	FARRelicFlyer Timer; Timer.Dur = 2; Timer.H = 0;
 	Timer.OnArrive = [Self](FARRelicFlyer&) { if (Self.IsValid()) Self->Punch(.08f, .25f); };
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 void UARRelicVfxSubsystem::ClockBurst(AActor* Target)
@@ -3221,7 +3273,7 @@ bool UARRelicVfxSubsystem::FireWaterDrop(float OffsetX, float OffsetY, float Mul
 	};
 	TWeakObjectPtr<UARRelicCombatHub> WH(Hb);
 	Pr.OnHit = [WH, Multiplier, RelicId](AActor* O) { if (WH.IsValid()) WH->ApplyRelicDamage(O, Multiplier, EARDamageAttribute::Magic, RelicId, EARRelicDamageKind::Summon); };
-	Projectiles.Add(MoveTemp(Pr));
+	QueueProjectile(MoveTemp(Pr));
 	return true;
 }
 
@@ -3292,7 +3344,7 @@ void UARRelicVfxSubsystem::LaunchOrbToHudIcon(FVector From, float FromOffsetY, U
 	if (!Fl.ToFn(Fl.LastTo)) Fl.LastTo = Fl.Start;
 	const FColor Col = FPB::Hex(*Color); const double Sz = Size;
 	Fl.Draw = [Col, Sz](FPB& B, const FARRelicFlyer& F) { DrawOrbFlyer(B, F, Col, Sz); };
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 // ---------------------------------------------------------------- 공격 시작·순환
@@ -3320,7 +3372,7 @@ void UARRelicVfxSubsystem::BloodBladeVolley(const TArray<AActor*>& Targets, int3
 			Hb->ApplyRelicDamage(Tg, .4f, EARDamageAttribute::Physical, TEXT("S12"), EARRelicDamageKind::Extra);
 			if (Self.IsValid()) Self->FxShards(GetVisualCenter(Tg), 0, -6, 4, TEXT("#c0302a"), 40, .2f);
 		};
-		Flyers.Add(MoveTemp(Fl));
+		QueueFlyer(MoveTemp(Fl));
 	}
 }
 
@@ -3342,14 +3394,14 @@ void UARRelicVfxSubsystem::FireCrescent(float Multiplier, FName RelicId)
 	};
 	TWeakObjectPtr<UARRelicCombatHub> WH(Hb);
 	Pr.OnHit = [WH, Multiplier, RelicId](AActor* O) { if (WH.IsValid()) WH->ApplyRelicDamage(O, Multiplier, EARDamageAttribute::Physical, RelicId, EARRelicDamageKind::Summon); };
-	Projectiles.Add(MoveTemp(Pr));
+	QueueProjectile(MoveTemp(Pr));
 }
 
 void UARRelicVfxSubsystem::GroundCrack(FVector Location, float Seconds)
 {
 	PlayRelicSound(TEXT("R34")); // 유물 효과음(2026-11-30)
 	FARRelicZone Z; Z.Id = NextZoneId++; Z.Visual = EARRelicZoneVisual::GroundCrack; Z.P = Demo(Location) + FVector2D(0, 10); Z.D = Seconds; Z.R = 0; Z.Every = 1e9;
-	Zones.Add(MoveTemp(Z));
+	QueueZone(MoveTemp(Z));
 }
 
 void UARRelicVfxSubsystem::InkToHud(FVector From, float FromOffsetY, FARRelicFxLocationDelegate OnArrive)
@@ -3372,7 +3424,7 @@ void UARRelicVfxSubsystem::InkToHud(FVector From, float FromOffsetY, FARRelicFxL
 		B.Alpha = 1.f; B.Rect(F.Cur.X - 2, F.Cur.Y - 2, 4, 4, H(TEXT("#1a1a2a"))); B.Rect(F.Cur.X - 1, F.Cur.Y - 2, 2, 1, H(TEXT("#6a6a9a")));
 	};
 	Fl.OnArrive = [OnArrive](FARRelicFlyer& F) { OnArrive.ExecuteIfBound(World(F.LastTo, 0)); };
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::SetHudFlowLine(int32 Index, float Fraction)
@@ -3394,7 +3446,7 @@ void UARRelicVfxSubsystem::FlowBar(EARRelicHudBar From, EARRelicHudBar To, FARRe
 		const FColor Col = H(TEXT("#9cd8ff"));
 		Fl.Draw = [Col](FPB& B, const FARRelicFlyer& F) { DrawOrbFlyer(B, F, Col, 2); };
 		if (I == 0) Fl.OnArrive = [Self, To, OnArrive](FARRelicFlyer& F) { if (Self.IsValid()) Self->PulseHud(To, .3f); OnArrive.ExecuteIfBound(World(F.LastTo, 0)); };
-		Flyers.Add(MoveTemp(Fl));
+		QueueFlyer(MoveTemp(Fl));
 	}
 }
 
@@ -3446,7 +3498,7 @@ void UARRelicVfxSubsystem::HammerDrop(FVector Location, FARRelicFxLocationDelega
 		Self->FxShards(W, 0, 0, 14, TEXT("#a89878"), 90, .45f, 2, 140);
 		Self->Punch(.08f, .3f, .1f, TEXT("#e8b55e"));
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 }
 
 // ---------------------------------------------------------------- 남은 21종 2묶음
@@ -3484,15 +3536,18 @@ void UARRelicVfxSubsystem::SetN123Active(bool bOn)
 
 FVector2D UARRelicVfxSubsystem::WnFragPos(int32 I, bool& bBack) const
 {
-	const FVector2D P = PlayerDemo(); const double A = WnRot + I / 6.0 * 6.283;
+	const FVector2D P = PlayerDemo(); const double A = WnRot + 2.0 * PI * I / UE_ARRAY_COUNT(Frags);
 	bBack = FMath::Sin(A) < 0;
 	return FVector2D(P.X + FMath::Cos(A) * 21, P.Y - 2 + FMath::Sin(A) * 10 + FMath::Sin(Now() * 3 + I) * 1.5);
 }
 
 void UARRelicVfxSubsystem::WnBlock(int32 I)
 {
-	Frags[I].Cd = Now() + 2; Frags[I].Kick = 4; Frags[I].Flash = Now() + .12; ++WnCharge;
-	if (WnCharge >= 8 && !(WnGiant > Now()))
+	const double Time = Now();
+	double LastRecovery = Time;
+	for (const FFrag& Frag : Frags) LastRecovery = FMath::Max(LastRecovery, Frag.Cd);
+	Frags[I].Cd = LastRecovery + 4; Frags[I].Kick = 4; Frags[I].Flash = Time + .12; ++WnCharge;
+	if (WnCharge >= 12 && !(WnGiant > Now()))
 	{
 		WnGiant = Now() + 3; WnCharge = 0; WnAsmAt = Now(); Punch(.08f, .25f);
 		FxRing(World(PlayerDemo(), 0), 0, 4, 8, 40, TEXT("#e8b55e"), .35f, 20, .5f);
@@ -3534,9 +3589,22 @@ void UARRelicVfxSubsystem::WnReflect(AActor* Proj, const FVector2D& From)
 		WH->ApplyRelicDamage(E, 1.f, EARDamageAttribute::Physical, TEXT("N123"), EARRelicDamageKind::Summon);
 		Self->Sparks(GetVisualCenter(E), 0, -6, 8, TEXT("steel"), 80, .25f);
 		APawn* Pl = UGameplayStatics::GetPlayerPawn(Self.Get(), 0);
-		Self->LaunchOrbNative(GetVisualCenter(E), -6, Pl, TEXT("#e6f0ff"), 2, .3f, 8, [WH]() { if (WH.IsValid()) WH->GainShieldPercent(3, TEXT("N123")); });
+		Self->LaunchOrbNative(GetVisualCenter(E), -6, Pl, TEXT("#e6f0ff"), 2, .3f, 8,
+			[Player = TWeakObjectPtr<APawn>(Pl), Self, WH]()
+			{
+				if (!Player.IsValid() || !WH.IsValid() || !Self.IsValid() || !Self->bN123) return;
+				FARShieldSpec Shield;
+				Shield.Amount = WH->GetPlayerMaxHealth() * .03f;
+				Shield.Duration = 10.f;
+				Shield.Source.Category = EARModifierSourceCategory::Relic;
+				Shield.Source.SourceId = TEXT("N123");
+				Shield.bReplaceTimedShieldsFromSameSource = true;
+				bool bApplied = false;
+				float Total = 0.f;
+				UARResourceBlueprintLibrary::ApplyShield(Player.Get(), Shield, bApplied, Total);
+			});
 	};
-	Projectiles.Add(MoveTemp(Pr));
+	QueueProjectile(MoveTemp(Pr));
 }
 
 void UARRelicVfxSubsystem::TickN123(float Dt)
@@ -3554,26 +3622,19 @@ void UARRelicVfxSubsystem::TickN123(float Dt)
 	if (Best) { const FVector2D Bp = Demo(Best->GetActorLocation()); Th = FMath::Atan2(Bp.Y - P.Y, Bp.X - P.X); }
 	else { const FVector F = Hb->GetPlayerFacing(); Th = FMath::Atan2(-F.X, F.Y); }
 	double D = Th - WnAng; while (D > PI) D -= 6.283; while (D < -PI) D += 6.283; WnAng += D * FMath::Min(1.0, Dt * 10.0);
-	const FVector Dir(-FMath::Sin(WnAng), FMath::Cos(WnAng), 0);
-	if (WnGiant > T && T - WnPushAt >= .5)
-	{
-		WnPushAt = T;
-		for (AActor* E : Hb->GetEnemiesInCone(World(P, 0), Dir, 44, .9)) { Hb->KnockEnemy(E, World(P, 0), 30); Sparks(GetVisualCenter(E), 0, -6, 4, TEXT("gold"), 50, .2f); }
-	}
 	if (WnGiant > 0 && WnGiant <= T)
 	{
-		// 거대한 방패가 끝나면 조각 6개가 앞쪽 부채꼴로 흩어짐(초당 260px, 0.45초, 위력의 100%, 깊이 0)
+		// 거대한 방패가 끝날 때 앞쪽으로 흩어지는 연출.
 		WnGiant = 0; WnBurstAt = T;
 		const FVector2D S(P.X + FMath::Cos(WnAng) * 22, P.Y - 4 + FMath::Sin(WnAng) * 12);
-		TWeakObjectPtr<UARRelicVfxSubsystem> Self(this); TWeakObjectPtr<UARRelicCombatHub> WH(Hb);
+		TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 		for (int32 I = 0; I < 6; ++I)
 		{
 			const double A = WnAng + (I - 2.5) * .5;
 			FARRelicProjectile Pr; Pr.P = S; Pr.V = FVector2D(FMath::Cos(A) * 260, FMath::Sin(A) * 260); Pr.Life = .45; Pr.R = 11;
 			const double Spin0 = Rnd(0, 6);
 			Pr.Draw = [Self, Spin0](FPB& B, const FARRelicProjectile& Q) { if (Self.IsValid()) Self->DrawFrag(B, Q.P.X, Q.P.Y, Spin0 + (.45 - Q.Life) * 24, true, 0); };
-			Pr.OnHit = [Self, WH](AActor* E) { if (WH.IsValid()) WH->ApplyRelicDamage(E, 1.f, EARDamageAttribute::Physical, TEXT("N123"), EARRelicDamageKind::Summon); if (Self.IsValid()) Self->Sparks(GetVisualCenter(E), 0, -6, 6, TEXT("gold"), 70, .25f); };
-			Projectiles.Add(MoveTemp(Pr));
+			QueueProjectile(MoveTemp(Pr));
 		}
 		Punch(.06f, .2f);
 	}
@@ -3591,11 +3652,11 @@ void UARRelicVfxSubsystem::TickN123(float Dt)
 			continue;
 		}
 		int32 Bi = -1; double Bdd = 16;
-		for (int32 I = 0; I < 6; ++I) { if (Frags[I].Cd > T) continue; bool bB; const FVector2D Fp = WnFragPos(I, bB); const double Dd = FVector2D::Distance(Fp, Pp); if (Dd < Bdd) { Bdd = Dd; Bi = I; } }
+		for (int32 I = 0; I < UE_ARRAY_COUNT(Frags); ++I) { if (Frags[I].Cd > T) continue; bool bB; const FVector2D Fp = WnFragPos(I, bB); const double Dd = FVector2D::Distance(Fp, Pp); if (Dd < Bdd) { Bdd = Dd; Bi = I; } }
 		if (Bi < 0)
 		{
 			if (FVector2D::Distance(Pp, P) > 14) continue;
-			for (int32 I = 0; I < 6; ++I) if (Frags[I].Cd <= T) { Bi = I; break; }
+			for (int32 I = 0; I < UE_ARRAY_COUNT(Frags); ++I) if (Frags[I].Cd <= T) { Bi = I; break; }
 			if (Bi < 0) continue;
 		}
 		bool bB; const FVector2D Fp = WnFragPos(Bi, bB);
@@ -3605,12 +3666,12 @@ void UARRelicVfxSubsystem::TickN123(float Dt)
 
 void UARRelicVfxSubsystem::N123ModifyHurt(const FARCombatDamageRequest& Request, FARCombatDamageResult& Result)
 {
-	// vfx_v15 N123.hurt: 거대한 방패 동안 절반, 근접(공격자가 40px 안)이면 준비된 조각 하나가 막고 절반
+	// 거대한 방패는 모든 피해를 막고, 개별 조각은 근접 피해를 절반으로 줄인다.
 	if (!bN123) return;
 	const double T = Now();
-	if (WnGiant > T) { Result.FinalDamage = FMath::RoundToInt(Result.FinalDamage * .5f); return; }
+	if (WnGiant > T) { Result.FinalDamage = 0; return; }
 	if (!Request.Attacker || FVector2D::Distance(Demo(Request.Attacker->GetActorLocation()), PlayerDemo()) > 40) return;
-	for (int32 I = 0; I < 6; ++I)
+	for (int32 I = 0; I < UE_ARRAY_COUNT(Frags); ++I)
 		if (Frags[I].Cd <= T)
 		{
 			bool bB; const FVector2D Fp = WnFragPos(I, bB);
@@ -3641,7 +3702,7 @@ void UARRelicVfxSubsystem::DrawGiantPhase(FARRelicPixelBuffer& B) const
 	const double Gx = P.X + FMath::Cos(A) * 22, Gy = P.Y - 4 + FMath::Sin(A) * (FMath::Sin(A) < 0 ? 18 : 12);
 	if (K < 1)
 	{
-		for (int32 I = 0; I < 6; ++I) { bool bB; const FVector2D Fp = WnFragPos(I, bB); const double Tx = Gx + ((I % 2) - .5) * 12, Ty = Gy - 12 + (I / 2) * 12; DrawFrag(B, FMath::Lerp(Fp.X, Tx, Ease(K)), FMath::Lerp(Fp.Y, Ty, Ease(K)), Frags[I].Spin, true, 0); }
+		for (int32 I = 0; I < UE_ARRAY_COUNT(Frags); ++I) { bool bB; const FVector2D Fp = WnFragPos(I, bB); const double Tx = Gx + ((I % 2) - .5) * 12, Ty = Gy - 12 + (I / 2) * 12; DrawFrag(B, FMath::Lerp(Fp.X, Tx, Ease(K)), FMath::Lerp(Fp.Y, Ty, Ease(K)), Frags[I].Spin, true, 0); }
 		return;
 	}
 	const double Cy = P.Y - 2;
@@ -3679,7 +3740,7 @@ void UARRelicVfxSubsystem::DrawN123(FARRelicPixelBuffer& B, bool bOver) const
 	if (T - WnBurstAt < .45) return;
 	const float Old = B.Alpha;
 	if (bOver && T - WnBurstAt < .8) B.Alpha = (float)((T - WnBurstAt - .45) / .35);
-	for (int32 I = 0; I < 6; ++I)
+	for (int32 I = 0; I < UE_ARRAY_COUNT(Frags); ++I)
 	{
 		bool bBack; const FVector2D Fp = WnFragPos(I, bBack);
 		if (bBack == bOver) continue;
@@ -3687,7 +3748,7 @@ void UARRelicVfxSubsystem::DrawN123(FARRelicPixelBuffer& B, bool bOver) const
 		if (bOver && Frags[I].Flash > T) { const FPal St = Pal(TEXT("steel")); B.RaysFrame(Fp.X, Fp.Y, 6, 7, St.C, .5, 1); }
 	}
 	B.Alpha = Old;
-	if (bOver) for (int32 I = 0; I < FMath::Min(8, WnCharge); ++I) B.Rect(P.X - 8 + I * 2, P.Y + 17, 1, 1, H(TEXT("#fff3c8")));
+	if (bOver) for (int32 I = 0; I < WnCharge; ++I) B.Rect(P.X - 11 + I * 2, P.Y + 17, 1, 1, H(TEXT("#fff3c8")));
 }
 
 // ---------------------------------------------------------------- 롱고미니아드
@@ -3705,7 +3766,7 @@ void UARRelicVfxSubsystem::ThrowLance(FVector To)
 		Self->FxRing(World(Td, 0), 0, 6, 6, 60, TEXT("#ffe27a"), .45f, 22, .45f);
 		Self->Punch(.06f, .2f, .08f, TEXT("#ffe27a"));
 	};
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 bool UARRelicVfxSubsystem::GetLance(FVector& Location) const
@@ -3727,7 +3788,7 @@ void UARRelicVfxSubsystem::RecallLance(FARRelicFxTargetDelegate OnHit)
 	Fl.ToFn = [Self](FVector2D& O) { if (!Self.IsValid()) return false; O = Self->PlayerDemo() + FVector2D(0, -8); return true; };
 	Fl.ToFn(Fl.LastTo);
 	Fl.Draw = [Self, A](FPB& B, const FARRelicFlyer& F) { if (const UARRelicPixelSpriteSet::FDecoded* S = Self.IsValid() && Self->SpriteSet ? Self->SpriteSet->Find(TEXT("LanceFlight")) : nullptr) B.Sprite(S->Pixels, S->SheetWidth, S->FrameWidth, S->Height, S->Frames, 0, F.Cur.X, F.Cur.Y, A); };
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 	const FVector Dir(-FMath::Sin(A), FMath::Cos(A), 0);
 	for (AActor* E : Hb->GetEnemiesOnLine(World(FVector2D(L.X, L.Y - 6), 0), Dir, Len, 16)) OnHit.ExecuteIfBound(E, GetVisualCenter(E));
 	Punch(.08f, .25f, .1f, TEXT("#ffe27a"));
@@ -3786,7 +3847,7 @@ void UARRelicVfxSubsystem::CopyAttack(const FVector2D& At, double FaceAng, const
 		Pr.Draw = [Col](FPB& B, const FARRelicProjectile& Q) { for (int32 I = 0; I < Q.Trail.Num(); ++I) { B.Alpha = (float)(.2 + I * .12); B.Rect(Q.Trail[I].X - 1, Q.Trail[I].Y - 1, 2, 2, Col); } B.Alpha = 1.f; B.Orb(Q.P.X, Q.P.Y, 3, Col, H(TEXT("#ffffff")), H(TEXT("#ffffff"))); };
 		TWeakObjectPtr<UARRelicCombatHub> WH(Hb);
 		Pr.OnHit = [WH, Multiplier, RelicId](AActor* E) { if (WH.IsValid()) WH->ApplyRelicDamage(E, Multiplier, EARDamageAttribute::Physical, RelicId, EARRelicDamageKind::Summon); };
-		Projectiles.Add(MoveTemp(Pr));
+		QueueProjectile(MoveTemp(Pr));
 		return;
 	}
 	for (AActor* E : Hb->GetLivingEnemies())
@@ -3812,7 +3873,7 @@ void UARRelicVfxSubsystem::StartMirror()
 		const double A = I / 8.0 * 6.283;
 		FARRelicFlyer Fl; Fl.Start = FVector2D(M.P.X + FMath::Cos(A) * 26, M.P.Y - 4 + FMath::Sin(A) * 16); Fl.LastTo = FVector2D(M.P.X, M.P.Y - 4); Fl.Dur = .18; Fl.H = 0;
 		Fl.Draw = [](FPB& B, const FARRelicFlyer& F) { static const FColor Gp[3] = { H(TEXT("#6a8aa8")), H(TEXT("#c8dcf0")), H(TEXT("#ffffff")) }; B.DrawShard({ FVector2D(F.Cur.X - 2, F.Cur.Y), FVector2D(F.Cur.X, F.Cur.Y - 3), FVector2D(F.Cur.X + 2, F.Cur.Y + 1) }, Gp); };
-		Flyers.Add(MoveTemp(Fl));
+		QueueFlyer(MoveTemp(Fl));
 	}
 	// drawMirror: 유리색 실루엣 두 겹(.8 / .35)
 	SpawnPlayerGhostEx(Mw, 3, FLinearColor(Glass(1)), .8, .8, FVector2D::ZeroVector, false);
@@ -3846,7 +3907,7 @@ void UARRelicVfxSubsystem::DoublesAttack(bool bMirror)
 			if (AActor* O = Hb->GetNearestEnemy(World(D.P, 0), 200, nullptr)) { const FVector2D Op = Demo(O->GetActorLocation()); D.Face = FMath::Atan2(Op.Y - D.P.Y, Op.X - D.P.X); }
 			D.Sw = .14; CopyAttack(D.P, D.Face, H(TEXT("#bfe8ff")), 1, TEXT("N111"));
 		}
-		else { D.Face = Face; D.Sw = .14; CopyAttack(D.P, D.Face, H(TEXT("#cdb8ff")), 1, TEXT("N122")); }
+		else { D.Face = Face; D.Sw = .14; CopyAttack(D.P, D.Face, H(TEXT("#cdb8ff")), .35f, TEXT("N122")); }
 	}
 }
 
@@ -3870,12 +3931,12 @@ bool UARRelicVfxSubsystem::ShadowDagger(AActor* Target)
 	{
 		AActor* Tg = F.Target.Get();
 		if (!Tg || !WH.IsValid() || !WH->IsEnemyActor(Tg)) return;
-		WH->ApplyRelicDamageIgnoreDefense(Tg, 2.5f, EARDamageAttribute::Physical, TEXT("N122"), EARRelicDamageKind::Extra);
+		WH->ApplyRelicDamageIgnoreDefense(Tg, 2.f, EARDamageAttribute::Physical, TEXT("N122"), EARRelicDamageKind::Extra);
 		if (!Self.IsValid()) return;
 		Self->FxFlash(GetVisualCenter(Tg), 0, -6, 12, 14, TEXT("#cdb8ff"), .2f);
 		Self->Punch(.07f, .2f, .1f, TEXT("#8a6ab8"));
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 	return true;
 }
 
@@ -3904,13 +3965,12 @@ void UARRelicVfxSubsystem::N125OnKill(AActor* Dead)
 	PlayRelicSound(TEXT("RU01")); // 유물 효과음(2026-11-30)
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!bN125 || !Hb || !Dead) return;
-	const double S = PendingSum();
-	if (S <= .5) return;
-	Delays.Reset();
+	const float Heal = static_cast<float>(PendingSum() * .3);
+	if (Heal <= 0.f) return;
 	const FVector2D P = PlayerDemo();
 	FxRing(World(P, 0), 9, 0, 4, 18, TEXT("#f2c04a"), .35f, 12);
 	TWeakObjectPtr<UARRelicCombatHub> WH(Hb); APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0);
-	LaunchOrbNative(GetVisualCenter(Dead), -8, Pl, TEXT("#f2c04a"), 3, .35f, 10, [WH, S]() { if (WH.IsValid()) WH->HealPlayer((float)S, TEXT("N125")); });
+	LaunchOrbNative(GetVisualCenter(Dead), -8, Pl, TEXT("#f2c04a"), 3, .35f, 10, [WH, Heal]() { if (WH.IsValid()) WH->HealPlayer(Heal, TEXT("N125")); });
 }
 
 static void DrawRedBlade(FARRelicPixelBuffer& B, double X, double Y, double Ang, double Len)
@@ -3949,16 +4009,16 @@ void UARRelicVfxSubsystem::RedExcalibur()
 		const FVector2D P = Self->PlayerDemo(); const FPal Bl = Pal(TEXT("blood"));
 		Self->AddFx(.62, [P](FPB& B, double K, double) { const FPal Bl2 = Pal(TEXT("blood")); B.ArcSlashFrame(P.X, P.Y - 4, 0, 44, Bl2.C, FMath::Min(1.0, K * .62 / .45), 6.283, .62); });
 		Self->AddFx(.62, [P](FPB& B, double K, double) { static const FColor C2[3] = { H(TEXT("#5a1010")), H(TEXT("#ff6a5a")), H(TEXT("#ffffff")) }; B.ArcSlashFrame(P.X, P.Y - 4, 0, 36, C2, FMath::Min(1.0, K * .62 / .4), 6.283, .62); });
-		for (AActor* E : WH->GetEnemiesWithin(World(P, 0), 52, TArray<AActor*>()))
+		for (AActor* E : WH->GetEnemiesWithin(World(P, 0), 300.f / AARRelicPixelLayer::UnitsPerPixel, TArray<AActor*>()))
 		{
-			WH->ApplyRelicFlatDamage(E, (float)(Blood * 3), EARDamageAttribute::Physical, TEXT("N125"), EARRelicDamageKind::Summon);
+			WH->ApplyRelicFlatDamage(E, static_cast<float>(Blood * 2), EARDamageAttribute::Physical, TEXT("N125"), EARRelicDamageKind::Summon);
 			Self->Sparks(GetVisualCenter(E), 0, -6, 8, TEXT("blood"), 90, .3f);
 		}
 		Self->Punch(.1f, .35f);
 	};
-	Flyers.Add(MoveTemp(Timer));
+	QueueFlyer(MoveTemp(Timer));
 	FARRelicFlyer End; End.Dur = .9; End.H = 0; End.OnArrive = [Self](FARRelicFlyer&) { if (Self.IsValid()) Self->bRedSword = false; };
-	Flyers.Add(MoveTemp(End));
+	QueueFlyer(MoveTemp(End));
 }
 
 // ---- 이상한 띠의 검
@@ -3997,7 +4057,7 @@ void UARRelicVfxSubsystem::N129OnKill(AActor* Dead)
 			Self->Punch(.12f, .3f, .25f, TEXT("#f2c04a"));
 		}
 	};
-	Flyers.Add(MoveTemp(Fl));
+	QueueFlyer(MoveTemp(Fl));
 }
 
 void UARRelicVfxSubsystem::GhostWave(const FVector2D& Sp)
@@ -4021,7 +4081,7 @@ void UARRelicVfxSubsystem::GhostWave(const FVector2D& Sp)
 	FARRelicProjectile Pr; Pr.P = FVector2D(Sp.X, Sp.Y - 4); Pr.V = FVector2D(FMath::Cos(Ang), FMath::Sin(Ang)) * 300; Pr.Life = Range / 300; Pr.R = 14 + Size * 3; Pr.bPierce = true;
 	Pr.Draw = [Ang, Size, K0](FPB& B, const FARRelicProjectile& Q) { const FColor C = K0 >= 8 ? H(TEXT("#fff3c8")) : H(TEXT("#ffd77a")); const double R = 8 + Size * 3; for (int32 I = 0; I < 9; ++I) { const double Aa = Ang - .9 + I / 8.0 * 1.8; B.Rect(FPB::JsRound(Q.P.X + FMath::Cos(Aa) * R), FPB::JsRound(Q.P.Y + FMath::Sin(Aa) * R), Size + 1, Size + 1, C); } };
 	Pr.OnHit = [WH, Mult](AActor* E) { if (WH.IsValid()) WH->ApplyRelicDamage(E, Mult, EARDamageAttribute::Physical, TEXT("N129"), EARRelicDamageKind::Summon); };
-	Projectiles.Add(MoveTemp(Pr));
+	QueueProjectile(MoveTemp(Pr));
 }
 
 void UARRelicVfxSubsystem::N129OnAttack()
@@ -4045,16 +4105,22 @@ FVector2D UARRelicVfxSubsystem::SpearAim(int32 I, int32 N, double& Ang) const
 void UARRelicVfxSubsystem::N131OnAttack()
 {
 	UARRelicCombatHub* Hb = Hub.Get();
-	if (!bN131 || !Hb || Hb->GetPlayerHealthFraction() <= .1f || Spears + SpearRise.Num() >= 5) return;
+	if (!bN131 || !Hb || Spears + SpearRise.Num() >= 5 || !Hb->TryCooldown(TEXT("N131.Spear"), 1.f)) return;
 	const float Spent = Hb->SpendPlayerHealth(Hb->GetPlayerMaxHealth() * .01f, 1);
+	if (Spent <= 0.f) return;
 	Hb->AddBloodSpent(Spent);
-	SpearRise.Add(Now());
+	const double RiseTime = Now();
+	SpearRise.Add(RiseTime);
 	const FVector2D P = PlayerDemo(); const FPal Bl = Pal(TEXT("blood"));
 	for (int32 Q = 0; Q < 4; ++Q) AddParticle(FVector2D(P.X + Rnd(-4, 4), P.Y - 2), FVector2D(Rnd(-10, 10), Rnd(10, 30)), 120, .35, Bl.C[Q % 2], 1);
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this);
 	FARRelicFlyer Timer; Timer.Dur = .2; Timer.H = 0;
-	Timer.OnArrive = [Self](FARRelicFlyer&) { if (!Self.IsValid()) return; if (Self->SpearRise.Num()) Self->SpearRise.RemoveAt(0); Self->Spears = FMath::Min(5, Self->Spears + 1); };
-	Flyers.Add(MoveTemp(Timer));
+	Timer.OnArrive = [Self, RiseTime](FARRelicFlyer&)
+	{
+		if (!Self.IsValid() || !Self->bN131 || Self->SpearRise.RemoveSingle(RiseTime) == 0) return;
+		Self->Spears = FMath::Min(5, Self->Spears + 1);
+	};
+	QueueFlyer(MoveTemp(Timer));
 }
 
 void UARRelicVfxSubsystem::N131OnHit(AActor* Target, int32 Depth, float Amount)
@@ -4063,7 +4129,7 @@ void UARRelicVfxSubsystem::N131OnHit(AActor* Target, int32 Depth, float Amount)
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!bN131 || !Hb || !Target) return;
 	if (const TPair<double, double>* In = SpearIn.Find(Target); In && In->Key > Now() && Amount > 0) Hb->Lifesteal(Target, Amount * .1f, TEXT("N131"));
-	if (Depth != 0 || Spears <= 0) return;
+	if (Depth != 0 || Spears < 5) return;
 	const int32 N = Spears; Spears = 0;
 	TWeakObjectPtr<UARRelicVfxSubsystem> Self(this); TWeakObjectPtr<AActor> WE(Target);
 	for (int32 K = 0; K < N; ++K)
@@ -4081,7 +4147,7 @@ void UARRelicVfxSubsystem::N131OnHit(AActor* Target, int32 Depth, float Amount)
 		Timer.OnArrive = [Self, WE, S0, A0](FARRelicFlyer&)
 		{
 			AActor* E = WE.Get();
-			if (!Self.IsValid() || !E) return;
+			if (!Self.IsValid() || !Self->bN131 || !E) return;
 			const FVector2D Sx(S0.X - FMath::Cos(A0) * 7, S0.Y - FMath::Sin(A0) * 7); const FVector2D Ed = Demo(GetVisualCenter(E)) + FVector2D(0, -8);
 			FARRelicFlyer Fl; Fl.Start = Sx; Fl.Target = E; Fl.LastTo = Ed; Fl.Dur = FMath::Max(.1, FVector2D::Distance(Sx, Ed) / 520); Fl.H = 0;
 			Fl.Draw = [Self, A0](FPB& B, const FARRelicFlyer& F)
@@ -4095,11 +4161,11 @@ void UARRelicVfxSubsystem::N131OnHit(AActor* Target, int32 Depth, float Amount)
 			};
 			Fl.OnArrive = [Self, A0](FARRelicFlyer& F)
 			{
-				AActor* E2 = F.Target.Get(); UARRelicCombatHub* H2 = Self.IsValid() ? Self->Hub.Get() : nullptr;
+				AActor* E2 = F.Target.Get(); UARRelicCombatHub* H2 = Self.IsValid() && Self->bN131 ? Self->Hub.Get() : nullptr;
 				if (!E2 || !H2 || !H2->IsEnemyActor(E2)) return;
 				double G = A0; const int32 Nn = F.Trail.Num();
 				if (Nn >= 2) G = FMath::Atan2(F.Trail[Nn - 1].Y - F.Trail[Nn - 2].Y, F.Trail[Nn - 1].X - F.Trail[Nn - 2].X);
-				H2->ApplyRelicDamage(E2, .4f, EARDamageAttribute::Physical, TEXT("N131"), EARRelicDamageKind::Extra);
+				H2->ApplyRelicDamage(E2, .35f, EARDamageAttribute::Physical, TEXT("N131"), EARRelicDamageKind::Extra);
 				Self->SpearIn.Add(E2, TPair<double, double>(Self->Now() + 5, G));
 				Self->Punch(.03f, .06f);
 				const FVector2D Pe = Demo(GetVisualCenter(E2)) + FVector2D(0, -6);
@@ -4112,16 +4178,16 @@ void UARRelicVfxSubsystem::N131OnHit(AActor* Target, int32 Depth, float Amount)
 				const FPal Bl = Pal(TEXT("blood"));
 				for (int32 Q = 0; Q < 8; ++Q) { const double A = G + PI + Rnd(-.7, .7), V = Rnd(40, 90); Self->AddParticle(Pe, FVector2D(FMath::Cos(A) * V, FMath::Sin(A) * V - 20), 220, .45, Bl.C[Q % 3], Q % 3 ? 1 : 2); }
 			};
-			Self->Flyers.Add(MoveTemp(Fl));
+			Self->QueueFlyer(MoveTemp(Fl));
 		};
-		Flyers.Add(MoveTemp(Timer));
+		QueueFlyer(MoveTemp(Timer));
 	}
 }
 
 void UARRelicVfxSubsystem::N131Throw()
 {
 	PlayRelicSound(TEXT("RU02")); // 유물 효과음(2026-11-30)
-	// builds.js N131.q: 가장 가까운 적 쪽 220px로 창을 모두 던져 길 위 적 위력의 (100 + 30 × 창)%, 꽂힘 5초, 갈라진 땅 4초(그 위 적 받는 피해 +30%)
+	// 창을 모두 던져 직선 피해를 주고 4초 동안 갈라진 땅을 남긴다.
 	UARRelicCombatHub* Hb = Hub.Get();
 	if (!bN131 || !Hb) return;
 	const FVector2D P = PlayerDemo(); AActor* Near = Hb->GetNearestEnemy(World(P, 0), 100000, nullptr); double Ang;
@@ -4135,7 +4201,7 @@ void UARRelicVfxSubsystem::N131Throw()
 			B.Sprite(S->Pixels, S->SheetWidth, S->FrameWidth, S->Height, S->Frames, 0, X0 + FMath::Cos(Ang) * Len * Kk, Y0 - 10 + FMath::Sin(Ang) * Len * Kk, Ang);
 	});
 	const FVector Dir(-FMath::Sin(Ang), FMath::Cos(Ang), 0);
-	for (AActor* E : Hb->GetEnemiesOnLine(World(FVector2D(X0, Y0 - 10), 0), Dir, Len, 16)) { Hb->ApplyRelicDamage(E, 1 + .3f * N, EARDamageAttribute::Physical, TEXT("N131"), EARRelicDamageKind::Summon); SpearIn.Add(E, TPair<double, double>(Now() + 5, Ang)); }
+	for (AActor* E : Hb->GetEnemiesOnLine(World(FVector2D(X0, Y0 - 10), 0), Dir, Len, 16)) { Hb->ApplyRelicDamage(E, .8f + .25f * N, EARDamageAttribute::Physical, TEXT("N131"), EARRelicDamageKind::Summon); SpearIn.Add(E, TPair<double, double>(Now() + 5, Ang)); }
 	FCrackLine Cl; Cl.P = FVector2D(X0, Y0); Cl.Ang = Ang; Cl.Len = Len; Cl.End = Now() + 4; CrackLines.Add(Cl);
 	Punch(.07f, .25f, .12f, TEXT("#c0302a"));
 }
@@ -4174,7 +4240,7 @@ void UARRelicVfxSubsystem::TickRemain3(float Dt)
 	if (Hb)
 		for (const FCrackLine& C : CrackLines)
 			for (AActor* E : Hb->GetEnemiesOnLine(World(FVector2D(C.P.X, C.P.Y - 10), 0), FVector(-FMath::Sin(C.Ang), FMath::Cos(C.Ang), 0), C.Len, 18))
-				Hb->ApplyEnemyStatTimed(E, TEXT("N131.Crack"), EARStatType::OverallDamageTakenIncrease, EARStatModifierOperation::Flat, 30, .2f);
+				Hb->ApplyEnemyStatTimed(E, TEXT("N131.Crack"), EARStatType::OverallDamageTakenIncrease, EARStatModifierOperation::Flat, 25, .2f);
 	for (auto It = SpearIn.CreateIterator(); It; ++It) if (!It.Key().IsValid() || It.Value().Key <= T) It.RemoveCurrent();
 	// 카른웨난 그림자 상태: 플레이어 몸을 짙게 물들임(.45)
 	if (APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0))

@@ -9,5 +9,6 @@ namespace ARLifetimeTimer
 	void Clear(UWorld* World, TArray<FTimerHandle>& OwnedHandles);
 	FTimerHandle StartGrouped(UObject* Owner, FTimerDynamicDelegate Event, float Time, bool bLooping,
 		EARTimeGroup TimeGroup, float InitialStartDelay, float InitialStartDelayVariance, bool bMaxOncePerFrame,
-		TFunction<bool()> IsLifetimeActive, TArray<FTimerHandle>& OwnedHandles, bool& bSuccess);
+		TFunction<bool()> IsLifetimeActive, TArray<FTimerHandle>& OwnedHandles, bool& bSuccess,
+		TFunction<void(const FTimerDynamicDelegate&)> ExecuteEvent = {});
 }

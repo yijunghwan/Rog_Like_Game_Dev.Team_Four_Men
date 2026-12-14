@@ -1,4 +1,6 @@
 #include "Relics/ARRelicPresentation.h"
+#include "Relics/ARRelicRules.h"
+#include "Acquisition/ARRunDescription.h"
 #include "Acquisition/ARRunDesignerView.h"
 #include "Acquisition/ARRunUIWidget.h"
 #include "Acquisition/ARRunUIComponent.h"
@@ -233,7 +235,7 @@ void UARRunUIWidget::RefreshFacility()
             auto* IconCanvas=Canvas(WidgetTree); B->SetContent(IconCanvas);
             Keep(FName(*(TEXT("OwnedIcon_")+Item->InstanceId.ToString())),
                 Picture(WidgetTree,IconCanvas,{0.5,0},{24,24},Item->Definition->Icon.LoadSynchronous()));
-            UARRunTooltip::Attach(B,Style,FText::FromString(Item->Definition->DisplayName.ToString()+TEXT("\n")+Item->Definition->ShortDescription.ToString()+TEXT("\n좌클릭 · 상세 보기")));
+            UARRunTooltip::Attach(B,Style,FText::FromString(Item->Definition->DisplayName.ToString()+TEXT("\n")+ARRunDescription::WithoutTermIcons(Item->Definition->ShortDescription.ToString(),Style)+TEXT("\n좌클릭 · 상세 보기")));
         }
         else Frame(WidgetTree,Style,C,At,{32,32},TEXT("slot.normal"),Name);
     };
@@ -256,7 +258,7 @@ void UARRunUIWidget::RefreshFacility()
         Label(WidgetTree,Style,Page,{76,90},{488,20},FText::FromString(TEXT("내려놓을 패시브 유물을 선택하세요")),NameSize,ETextJustify::Center,NAME_None,true);
         auto* Scroll=WidgetTree->ConstructWidget<UScrollBox>(); ScrollStyle(Scroll,Style); Place(Page,Scroll,{78,117},{484,107});
         auto* List=WidgetTree->ConstructWidget<UVerticalBox>(); Scroll->AddChild(List);
-        TArray<FARLoadoutItemSnapshot> Passives=Items.FilterByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::PassiveRelic && I.Definition;});
+        TArray<FARLoadoutItemSnapshot> Passives=Items.FilterByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::PassiveRelic && I.Definition && UARRelicRuleSubsystem::IsRelicDiscardable(I.Definition);});
         for (int32 I=0;I<Passives.Num();I+=3)
         {
             auto* Row=Canvas(WidgetTree); auto* Box=WidgetTree->ConstructWidget<USizeBox>(); Box->SetHeightOverride(51); Box->SetContent(Row); List->AddChild(Box);
@@ -285,14 +287,15 @@ void UARRunUIWidget::RefreshFacility()
         auto* List=WidgetTree->ConstructWidget<UVerticalBox>(); Scroll->AddChild(List);
         if (S.Offers.IsEmpty()) Label(WidgetTree,Style,Page,{49,125},{212,65},FText::FromString(TEXT("진열 상품이 없습니다.\nNPC의 상품 그룹을 설정해 주세요.")),Small,ETextJustify::Center);
         if (!S.Offers.ContainsByPredicate([&](const auto& O){return O.Id==SelectedOffer;})) SelectedOffer=S.Offers.IsEmpty()?FGuid():S.Offers[0].Id;
-        for (int32 I=0;I<S.Offers.Num();I+=2)
+        // 0.10.0.7: 3 columns x 3 rows (9 offers) fit the offer area without scrolling.
+        for (int32 I=0;I<S.Offers.Num();I+=ShopOfferColumns)
         {
-            auto* Row=Canvas(WidgetTree); auto* Box=WidgetTree->ConstructWidget<USizeBox>(); Box->SetHeightOverride(57); Box->SetContent(Row); List->AddChild(Box);
-            for (int32 J=0;J<2 && I+J<S.Offers.Num();++J)
+            auto* Row=Canvas(WidgetTree); auto* Box=WidgetTree->ConstructWidget<USizeBox>(); Box->SetHeightOverride(ShopOfferHeight+ShopOfferGap); Box->SetContent(Row); List->AddChild(Box);
+            for (int32 J=0;J<ShopOfferColumns && I+J<S.Offers.Num();++J)
             {
                 const auto& O=S.Offers[I+J]; const auto* G=Facility->Settings.Groups.FindByPredicate([&](const auto& V){return V.Id==O.GroupId;}); if (!G) continue;
                 const FText Name=O.Reward.Relic?O.Reward.Relic->DisplayName:G->Name;
-                auto* B=Tile(Row,{J*116.f,0},{110,51},Name,EARRunUIAction::FacilitySelect,O.Id,O.Revision,O.Id==SelectedOffer);
+                auto* B=Tile(Row,{J*(ShopOfferWidth+ShopOfferGap),0},{ShopOfferWidth,ShopOfferHeight},Name,EARRunUIAction::FacilitySelect,O.Id,O.Revision,O.Id==SelectedOffer);
                 Keep(FName(*(TEXT("OfferButton_")+O.Id.ToString())),B);
                 auto* Content=Keep(FName(*(TEXT("OfferContent_")+O.Id.ToString())),Canvas(WidgetTree)); B->SetContent(Content); Content->SetClipping(EWidgetClipping::ClipToBoundsAlways);
                 Keep(FName(*(TEXT("OfferIcon_")+O.Id.ToString())),Picture(WidgetTree,Content,{4,9},{28,28},O.Reward.Relic?O.Reward.Relic->Icon.LoadSynchronous():G->Icon.LoadSynchronous()));

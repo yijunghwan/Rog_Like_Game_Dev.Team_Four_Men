@@ -74,6 +74,11 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FARLoadoutChangedSignature, int32, R
 /** 유물 재설계 v6 훅(2026-11-29, 사용자 허락): 스킬 비용을 쓰기 전에 고칠 수 있음(아이템, 스킬 이름, 비용). C++ 전용 */
 DECLARE_MULTICAST_DELEGATE_ThreeParams(FARModifySkillCostNative, const class UARLoadoutItemInstance*, FName, struct FARResourceCost&);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FARRegisteredSkillsChangedSignature);
+// 0.10.0.7 1-C: 유물 공용 규칙(UARRelicRuleSubsystem)이 듣는 C++ 알림
+DECLARE_MULTICAST_DELEGATE_TwoParams(FARItemUnregisteredNative, const class UARLoadoutItemInstance*, EARItemRemovalReason);
+DECLARE_MULTICAST_DELEGATE_OneParam(FARItemRegisteredNative, const class UARLoadoutItemInstance*);
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FARCanExecuteSkillNative, const class UARLoadoutItemInstance*, const struct FARSkillDefinition&, bool& /*bBlock*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FARSkillCommittedNative, class UARLoadoutItemInstance*, const struct FARSkillDefinition&);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FARLoadoutItemUIStateChangedSignature, FGuid, ItemInstanceId, const FARItemUIState&, State, bool, bRemoved);
 
 UCLASS(ClassGroup=(ARFoundation), meta=(BlueprintSpawnableComponent))
@@ -113,6 +118,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category="유물|제거", meta=(DisplayName="소유 유물 파괴", ToolTip="실제 소유 인스턴스와 대상 종류를 검사합니다. 무기는 허용하지 않으며 기존 월드 드롭 노드는 변경하지 않습니다."))
 	bool DestroyOwnedRelic(UPARAM(DisplayName="유물 인스턴스") FGuid InstanceId,
 		UPARAM(DisplayName="대상 종류") EARLoadoutItemKind ExpectedKind, UPARAM(DisplayName="처리 결과") FARRequestStatus& Status);
+
+	/** 0.10.0.7 S01: 사유를 지정해 파괴한다. 버리기(상점·성소·범용 제거 화면) = Discarded, 자체 파괴 = Destroyed, 조건 변환 = Transformed. */
+	bool DestroyOwnedRelicWithReason(FGuid InstanceId, EARLoadoutItemKind ExpectedKind, EARItemRemovalReason Reason, FARRequestStatus& Status);
+	/** 0.10.0.7 S09: 보상 절차 없이 유물을 바로 준다. 패시브 유물칸 상한을 무시한다(조건부 지급). 액티브 칸이 가득이면 실패. */
+	UARLoadoutItemInstance* GrantRelicIgnoringCapacity(const UARItemDefinition* Definition, FARRequestStatus& Status);
+	FARItemUnregisteredNative OnItemUnregisteredNative;
+	FARItemRegisteredNative OnItemRegisteredNative;
+	FARCanExecuteSkillNative OnCanExecuteSkillNative;
+	FARSkillCommittedNative OnSkillCommittedNative;
 
 	UFUNCTION(BlueprintPure, Category="유물|보유 한도", meta=(DisplayName="현재 패시브 유물 수 조회"))
 	int32 GetPassiveRelicCount() const { return PassiveRelics.Num(); }
@@ -244,6 +258,7 @@ private:
 	bool bEndingPlay = false;
 	bool bRegisteringItem = false;
 	bool bRemovingOwnedRelic = false;
+	bool bIgnorePassiveCapacity = false;
 	TSet<FSoftObjectPath> AcquiredDefinitions;
 	mutable TMap<FARRememberedSkillKey, FARRememberedSkillCooldown> RememberedCooldowns;
 	int32 LoadoutRevision = 0;

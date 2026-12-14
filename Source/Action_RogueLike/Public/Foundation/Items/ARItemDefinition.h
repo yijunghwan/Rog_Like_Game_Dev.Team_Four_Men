@@ -58,6 +58,8 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Stats") TArray<FARStatModifierSpec> DefaultStatModifiers;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Skills") TArray<FARSkillDefinition> SkillDefinitions;
+	/** 0.10.0.7 1-C 유물 공용 규칙(S01~S18). 값만 넣으면 UARRelicRuleSubsystem이 실행한다. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="유물 규칙", meta=(DisplayName="유물 규칙")) FARRelicRuleData RelicRules;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Runtime") TSubclassOf<UARItemInstance> RuntimeBehaviorClass;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UI") TArray<FARUIStateDisplayDefinition> UIStateDisplayDefinitions;
 	/** Presentation only; does not unregister skills or change legacy HUD behavior. */

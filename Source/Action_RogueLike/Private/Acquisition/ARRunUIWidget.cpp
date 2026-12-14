@@ -1,4 +1,5 @@
 #include "Acquisition/ARRunUIWidget.h"
+#include "Acquisition/ARRunDescription.h"
 #include "ARRunStatSourceText.h"
 #include "Acquisition/ARRunUIComponent.h"
 #include "Acquisition/ARRunUIStyle.h"
@@ -7,6 +8,7 @@
 #include "Acquisition/ARRunRichText.h"
 #include "Acquisition/ARRunDesignerView.h"
 #include "Acquisition/ARRewardSessionComponent.h"
+#include "Acquisition/ARAcquisitionLibrary.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Acquisition/ARFacilityServiceComponent.h"
 #include "ARRunUIPrimitives.h"
@@ -259,6 +261,7 @@ void UARRunUIWidget::RefreshInventory()
 			Rich(Content,FText::FromString(Copy));
 		}
 		for (const auto& S:Detail.Skills) { Rich(Content,FText::FromString(TEXT("<강조>")+S.SkillDisplayName.ToString()+TEXT("</>")),NameSize); Rich(Content,S.SkillDescription); }
+		{const FString Glossary=ARRunDescription::TermGlossary(UARItemDefinition::CombineDescriptions(Detail.DetailedDescription,Detail.PassiveDescription).ToString(),Style); if (!Glossary.IsEmpty()) Rich(Content,FText::FromString(Glossary));}
 		if (Detail.Kind==EARLoadoutItemKind::ActiveRelic) ActionAt(Left,{176,220},{108,22},FText::FromString(TEXT("버리기…")),EARRunUIAction::ConfirmDiscard,SelectedItem);
 	}
 	else
@@ -326,8 +329,8 @@ void UARRunUIWidget::RefreshReward()
 		auto* C=Canvas(WidgetTree); Border->SetContent(C); C->SetClipping(EWidgetClipping::ClipToBoundsAlways);
 		const float Width=144-2*Pad; const int32 Small=Style?Style->SmallSize:9,NameSize=Style?Style->NameSize:11;
 		FText Name=FText::FromString(TEXT("골드")),Description=FText::FromString(TEXT("이 골드를 획득합니다")),Kind=Name; UTexture2D* Icon=Style && Style->Images.Contains(TEXT("service.money"))?Style->Images[TEXT("service.money")].Get():nullptr;
-		if (Card.Relic) { Name=Card.Relic->DisplayName; Description=Card.Relic->ShortDescription; Icon=Card.Relic->Icon.LoadSynchronous(); Kind=RewardRelicKind(Card.Relic.Get()); }
-		else if (Card.Kind==EARRewardKind::Stat) { Name=Card.Stat.Name; Description=Card.Stat.Description; Icon=Card.Stat.Icon.LoadSynchronous(); Kind=FText::FromString(TEXT("스탯 강화")); }
+		if (Card.Relic) { Name=Card.Relic->DisplayName; Description=FText::FromString(ARRunDescription::WithoutTermIcons(Card.Relic->ShortDescription.ToString(),Style)); Icon=Card.Relic->Icon.LoadSynchronous(); Kind=RewardRelicKind(Card.Relic.Get()); }
+		else if (Card.Kind==EARRewardKind::Stat) { Name=UARAcquisitionLibrary::GetRewardStatName(Card); Description=UARAcquisitionLibrary::GetRewardStatDescription(Card); Icon=Card.Stat.Icon.LoadSynchronous(); Kind=FText::FromString(TEXT("스탯 강화")); }
 		Label(WidgetTree,Style,C,{3,3},{Width-6,16},Kind,Small,ETextJustify::Center);
 		Picture(WidgetTree,C,{(Width-24)*.5f,31},{24,24},Icon);
 		auto* NameText=Label(WidgetTree,Style,C,{4,65},{Width-8,32},Name,NameSize,ETextJustify::Center,NAME_None,true); NameText->SetAutoWrapText(true); NameText->SetClipping(EWidgetClipping::ClipToBoundsAlways);

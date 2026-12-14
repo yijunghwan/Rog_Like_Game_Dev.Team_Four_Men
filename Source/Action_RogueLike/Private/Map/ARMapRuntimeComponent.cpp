@@ -233,6 +233,12 @@ void UARMapRuntimeComponent::StageRoom()
 		Mask = R->EntranceMask;
 	}
 	if (CurrentHost) CurrentHost->SetRoomActive(false);
+	// 0.10.0.7: a room without combat (treasure room) rolls its clear reward on first entry; the host spawns it in Prepare.
+	if (!PendingRecord.Definition->bUseCombat && !PendingRecord.bRewardRolled && !PendingContext.RoomKey.bCheckpoint)
+	{
+		PendingRecord.bRewardRolled = true;
+		PendingRecord.bRewardSelected = RollClearReward(bFloorChange ? PendingFloorNumber : FloorNumber,PendingContext.RoomKey.Coord,PendingRecord.Definition->ClearReward.SpawnChance);
+	}
 	if (!Host->Prepare(this,PendingRecord.Definition,PendingContext,Mask,PendingRecord,Failure)) { Finish(false,Failure); return; }
 	if (!IsValid(Candidate) || !IsValid(Host) || (HadOldRoom && (!IsValid(CurrentHost) || !IsValid(CurrentHost->GetOwner()))))
 	{ Finish(false,FARMapFailure::Make(TEXT("RollbackFailed"),TEXT("준비 콜백 중 방 객체가 제거됐습니다. 기록을 유지하며 안전 복귀가 필요합니다."))); return; }
@@ -484,7 +490,18 @@ bool UARMapRuntimeComponent::CanUseMapContext(const FARMapContext& C) const
 	const auto* Encounter = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>();
 	return Encounter && Encounter->GetEncounterState() == EARMapRoomState::Combat;
 }
+bool UARMapRuntimeComponent::RollClearReward(int32 Floor,FIntPoint Coord,double Chance) const
+{
+	// Stable per-room chance, independent of frame order and revisit count.
+	FARMapRandom Random(FARMapRandom::Mix(uint64(MasterSeed) ^ uint64(Floor) ^ uint64(uint32(Coord.X))*0xD1B54A32D192ED03ULL ^ uint64(uint32(Coord.Y))));
+	return Random.Unit() < Chance;
+}
 FARMapRoomRecord* UARMapRuntimeComponent::FindCurrentRecord() { return Records.Find(CurrentContext.RoomKey.ToName()); }
+bool UARMapRuntimeComponent::IsCurrentRoomUnclearedCombat() const
+{
+	const FARMapRoomRecord* R = Records.Find(CurrentContext.RoomKey.ToName());
+	return R && R->Definition && R->Definition->bUseCombat && !R->bCleared;
+}
 void UARMapRuntimeComponent::NotifyCleared(const FARMapContext& C)
 {
 	if (!IsCurrent(C)) return;
@@ -493,9 +510,7 @@ void UARMapRuntimeComponent::NotifyCleared(const FARMapContext& C)
 	if (!R->bRewardRolled)
 	{
 		R->bRewardRolled = true;
-		// Stable per-room chance, independent of frame order and revisit count.
-		FARMapRandom Random(FARMapRandom::Mix(uint64(MasterSeed) ^ uint64(FloorNumber) ^ uint64(uint32(C.RoomKey.Coord.X))*0xD1B54A32D192ED03ULL ^ uint64(uint32(C.RoomKey.Coord.Y))));
-		R->bRewardSelected = Random.Unit() < R->Definition->ClearReward.SpawnChance;
+		R->bRewardSelected = RollClearReward(FloorNumber,C.RoomKey.Coord,R->Definition->ClearReward.SpawnChance);
 	}
 	auto* Definition = R->Definition.Get();
 	FARMapFailure F; if (!CurrentHost->SpawnClearReward(*R,F)) UE_LOG(LogTemp,Warning,TEXT("Map reward: %s"),*F.Message.ToString());

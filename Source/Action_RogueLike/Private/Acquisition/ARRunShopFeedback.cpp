@@ -8,6 +8,9 @@
 #include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Relics/ARRelicPresentation.h"
+#include "Acquisition/ARRunFloatingNumber.h"
+#include "Blueprint/SlateBlueprintLibrary.h"
+#include "Kismet/GameplayStatics.h"
 
 namespace
 {
@@ -46,9 +49,12 @@ void UARRunUIWidget::BuyShopOffer(FGuid Id,int32 Revision,FGuid Target)
 			ReadIconRect(FacilityValues.FindRef(TileKey).Get(),Feedback.From,Feedback.Size);
 	}
 
+	FVector2D TileAbs=FVector2D::ZeroVector,TileAbsSize=FVector2D::ZeroVector;
+	const bool bTile=ReadIconRect(FacilityValues.FindRef(TileKey).Get(),TileAbs,TileAbsSize);
 	const FARAcquisitionResult Result=Facility->Buy(Id,Revision,Target);
 	ShowResult(Result);
 	if (!Result.IsSuccess() || !Result.bOutcomeKnown) return;
+	if (Facility->GetLastPayout()>=0 && bTile) ShowShopPayout(Facility->GetLastPayout(),TileAbs,TileAbsSize);
 	if (auto* Buy=Cast<UButton>(FacilityValues.FindRef(TEXT("Buy")).Get())) Buy->SetIsEnabled(false);
 	if (bRemoving)
 	{
@@ -76,6 +82,7 @@ void UARRunUIWidget::BuyShopOffer(FGuid Id,int32 Revision,FGuid Target)
 void UARRunUIWidget::TickShopFeedback()
 {
 	ActiveShopFeedback.RemoveAll([](const auto& Icon) { return !Icon.IsValid() || !Icon->IsInViewport(); });
+	ActiveShopNumbers.RemoveAll([](const auto& Number) { return !Number.IsValid() || !Number->IsInViewport(); });
 	if (PendingShopFeedback.IsEmpty()) return;
 	auto* World=GetWorld();
 	auto* Presentation=World?World->GetSubsystem<UARRelicPresentationSubsystem>():nullptr;
@@ -114,8 +121,26 @@ void UARRunUIWidget::TickShopFeedback()
 	}
 }
 
+void UARRunUIWidget::ShowShopPayout(int32 Gold,const FVector2D& IconAbs,const FVector2D& IconAbsSize)
+{
+	auto* Controller=UGameplayStatics::GetPlayerController(GetWorld(),0);
+	if (!Controller || IconAbsSize.GetMin()<=1.) return;
+	FVector2D Pixel,PixelEnd,Ignored;
+	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(),IconAbs,Pixel,Ignored);
+	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(),IconAbs+IconAbsSize,PixelEnd,Ignored);
+	// Icon is ShopOfferIconSize layout units wide, so this ratio is the UI's screen-pixel scale.
+	const float Scale=float((PixelEnd.X-Pixel.X)/ShopOfferIconSize);
+	auto* Number=CreateWidget<UARRunFloatingNumber>(Controller,UARRunFloatingNumber::StaticClass());
+	if (!Number) return;
+	Number->AddToViewport(76);
+	Number->Launch(Style,FText::FromString(FString::Printf(TEXT("+%d G"),Gold)),FVector2D((Pixel.X+PixelEnd.X)*.5,Pixel.Y),Scale);
+	ActiveShopNumbers.Add(Number);
+}
+
 void UARRunUIWidget::ClearShopFeedback()
 {
+	for (const auto& Number:ActiveShopNumbers) if (Number.IsValid()) Number->RemoveFromParent();
+	ActiveShopNumbers.Reset();
 	PendingShopFeedback.Reset();
 	for (const auto& Icon:ActiveShopFeedback) if (Icon.IsValid()) Icon->RemoveFromParent();
 	ActiveShopFeedback.Reset();

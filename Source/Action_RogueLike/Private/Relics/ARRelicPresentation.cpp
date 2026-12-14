@@ -1,4 +1,5 @@
 #include "Relics/ARRelicPresentation.h"
+#include "Relics/ARRelicRules.h"
 #include "Relics/ARRelicVfx.h"
 
 #include "Blueprint/UserWidget.h"
@@ -106,8 +107,10 @@ const FARRelicSetInfo* UARRelicPresentationSettings::FindSet(FName SetId) const
 
 FLinearColor UARRelicPresentationSettings::TierColor(int32 Tier) const
 {
-	static const FLinearColor Fallback[4] = { FLinearColor(FColor(232, 226, 207)), FLinearColor(FColor(111, 176, 240)), FLinearColor(FColor(185, 138, 232)), FLinearColor(FColor(242, 192, 74)) };
-	const int32 Index = FMath::Clamp(Tier, 1, 4) - 1;
+	// 0.10.0.7 S19: 5 = T5, 6 = 저주, 7 = 조건부
+	static const FLinearColor Fallback[7] = { FLinearColor(FColor(232, 226, 207)), FLinearColor(FColor(111, 176, 240)), FLinearColor(FColor(185, 138, 232)), FLinearColor(FColor(242, 192, 74)),
+		FLinearColor(FColor(255, 92, 92)), FLinearColor(FColor(150, 70, 110)), FLinearColor(FColor(90, 214, 196)) };
+	const int32 Index = FMath::Clamp(Tier, 1, 7) - 1;
 	return TierColors.IsValidIndex(Index) ? TierColors[Index] : Fallback[Index];
 }
 
@@ -119,19 +122,63 @@ int32 UARRelicPresentationLibrary::ParseTier(const TArray<FString>& Tags)
 	{
 		const FString Tag = Raw.TrimStartAndEnd();
 		if (Tag.Len() == 2 && (Tag[0] == TEXT('T') || Tag[0] == TEXT('t')) && FChar::IsDigit(Tag[1]))
-			Best = FMath::Max(Best, FMath::Clamp(Tag[1] - TEXT('0'), 0, 4));
+			Best = FMath::Max(Best, FMath::Clamp(Tag[1] - TEXT('0'), 0, 5));
 	}
 	return Best;
 }
 
 FName UARRelicPresentationLibrary::ParseSetId(const TArray<FString>& Tags)
 {
+	const TArray<FName> Ids = ParseSetIds(Tags);
+	return Ids.Num() ? Ids[0] : NAME_None;
+}
+
+TArray<FName> UARRelicPresentationLibrary::ParseSetIds(const TArray<FString>& Tags)
+{
+	TArray<FName> Ids;
 	for (const FString& Raw : Tags)
 	{
 		const FString Tag = Raw.TrimStartAndEnd();
-		if (Tag.StartsWith(TEXT("Set."), ESearchCase::IgnoreCase) && Tag.Len() > 4) return FName(*Tag.Mid(4).ToUpper());
+		if (Tag.StartsWith(TEXT("Set."), ESearchCase::IgnoreCase) && Tag.Len() > 4) Ids.AddUnique(FName(*Tag.Mid(4).ToUpper()));
 	}
-	return NAME_None;
+	return Ids;
+}
+
+EARRelicTierKind UARRelicPresentationLibrary::ParseTierKind(const TArray<FString>& Tags)
+{
+	for (const FString& Raw : Tags)
+	{
+		const FString Tag = Raw.TrimStartAndEnd();
+		if (Tag.Equals(TEXT("Curse"), ESearchCase::IgnoreCase)) return EARRelicTierKind::Curse;
+		if (Tag.Equals(TEXT("Conditional"), ESearchCase::IgnoreCase)) return EARRelicTierKind::Conditional;
+	}
+	const int32 Tier = ParseTier(Tags);
+	return Tier > 0 ? static_cast<EARRelicTierKind>(Tier) : EARRelicTierKind::None;
+}
+
+int32 UARRelicPresentationLibrary::TierKindToDisplayTier(EARRelicTierKind Kind)
+{
+	return static_cast<int32>(Kind);  // None 0, T1~T5 1~5, Curse 6, Conditional 7
+}
+
+TArray<FName> UARRelicPresentationLibrary::GetRelicSetIds(const UARItemDefinition* Definition)
+{
+	return Definition ? ParseSetIds(Definition->AdditionalTags) : TArray<FName>();
+}
+
+bool UARRelicPresentationLibrary::IsRelicInSet(const UARItemDefinition* Definition, FName SetId)
+{
+	return !SetId.IsNone() && GetRelicSetIds(Definition).Contains(SetId);
+}
+
+EARRelicTierKind UARRelicPresentationLibrary::GetRelicTierKind(const UARItemDefinition* Definition)
+{
+	return Definition ? ParseTierKind(Definition->AdditionalTags) : EARRelicTierKind::None;
+}
+
+int32 UARRelicPresentationLibrary::GetRelicDisplayTier(const UARItemDefinition* Definition)
+{
+	return TierKindToDisplayTier(GetRelicTierKind(Definition));
 }
 
 int32 UARRelicPresentationLibrary::GetRelicTier(const UARItemDefinition* Definition)
@@ -209,7 +256,7 @@ void UARRelicPresentationLibrary::DecorateRelicCard(UUserWidget* Card, const UAR
 	const UARRelicPresentationSettings* Settings = GetSettings();
 	const int32 Tier = GetRelicTier(Relic);
 	const bool bTier = Settings && Relic && Tier > 0;
-	const FLinearColor Color = bTier ? Settings->TierColor(Tier) : FLinearColor::White;
+	const FLinearColor Color = bTier ? Settings->TierColor(FMath::Max(Tier, GetRelicDisplayTier(Relic))) : FLinearColor::White;
 	auto Find = [Card](const TCHAR* Name) { return Card->GetWidgetFromName(FName(Name)); };
 	static const TCHAR* Edges[] = { TEXT("TierTop"), TEXT("TierBottom"), TEXT("TierLeft"), TEXT("TierRight") };
 	for (const TCHAR* Name : Edges)
@@ -301,7 +348,7 @@ void UARRelicPresentationLibrary::DecorateShopOffer(UUserWidget* Cell, const UAR
 	const UARRelicPresentationSettings* Settings = GetSettings();
 	const int32 Tier = GetRelicTier(Relic);
 	const bool bTier = Settings && Relic && Tier > 0;
-	const FLinearColor Color = bTier ? Settings->TierColor(Tier) : FLinearColor::White;
+	const FLinearColor Color = bTier ? Settings->TierColor(FMath::Max(Tier, GetRelicDisplayTier(Relic))) : FLinearColor::White;
 	// The offer content fills the cell vertically but is inset horizontally, so inset the tier frame top/bottom by the same margin.
 	constexpr float Inset = 2.f;
 	const TPair<const TCHAR*, FMargin> Frame[] = {
@@ -324,7 +371,7 @@ void UARRelicPresentationLibrary::DecorateShopDetail(UUserWidget* Page, const UA
 	const UARRelicPresentationSettings* Settings = GetSettings();
 	const int32 Tier = GetRelicTier(Relic);
 	if (auto* Title = Cast<UTextBlock>(Page->GetWidgetFromName(TEXT("OfferTitle"))))
-		Title->SetColorAndOpacity(Settings && Relic && Tier > 0 ? Settings->TierColor(Tier) : ARRelicPresentation::Accent(Style));
+		Title->SetColorAndOpacity(Settings && Relic && Tier > 0 ? Settings->TierColor(FMath::Max(Tier, GetRelicDisplayTier(Relic))) : ARRelicPresentation::Accent(Style));
 	UWidget* Line = Page->GetWidgetFromName(TEXT("OfferSetLine"));
 	auto* LineText = Cast<UTextBlock>(Page->GetWidgetFromName(TEXT("OfferSetLineText")));
 	UWidget* Type = Page->GetWidgetFromName(TEXT("OfferType"));
@@ -630,6 +677,7 @@ void UARRelicPresentationSubsystem::Shake(float Scale) const
 
 void UARRelicPresentationSubsystem::NotifyChestOpened(AActor* Chest, int32 BestTier)
 {
+	if (UWorld* W = GetWorld()) if (UARRelicRuleSubsystem* Rules = W->GetSubsystem<UARRelicRuleSubsystem>()) Rules->NotifyChestOpened();  // 0.10.0.7 S06 N139
 	if (!Chest || !GetWorld()) return;
 	LastChest = Chest; LastChestTime = GetWorld()->GetRealTimeSeconds();
 	const UARRelicPresentationSettings* Settings = UARRelicPresentationLibrary::GetSettings();
@@ -661,7 +709,8 @@ void UARRelicPresentationSubsystem::PlayAcquire(const UARItemDefinition* Definit
 	if (!Current || !Settings || !Definition || !GetWorld()) return;
 	++AnnouncedRelics;
 	const int32 Tier = FMath::Clamp(UARRelicPresentationLibrary::GetRelicTier(Definition), 1, 4);
-	const FLinearColor Color = Settings->TierColor(Tier);
+	const int32 DisplayTier = UARRelicPresentationLibrary::GetRelicDisplayTier(Definition);  // 0.10.0.7 S19
+	const FLinearColor Color = Settings->TierColor(FMath::Max(Tier, DisplayTier));
 	const double Now = GetWorld()->GetRealTimeSeconds();
 	const bool bFromChest = LastChest.IsValid() && Now - LastChestTime < 600;
 	const FVector From = bFromChest ? LastChest->GetActorLocation() : ARBody::Center(Current);
@@ -679,7 +728,7 @@ void UARRelicPresentationSubsystem::PlayAcquire(const UARItemDefinition* Definit
 			if (auto* Inner = Spawn(ARBody::Center(Current))) Inner->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Color * FLinearColor(.6f, .6f, .6f, 1), FVector::ZeroVector, Current, FVector2D(0, -10), Dots[I], 6, Radius[I] * .7f, .55f, 3, Seconds[I], .1f, 2);
 	}
 	if (Tier >= 3) Shake(Tier == 4 ? 1.f : .5f);
-	ShowBanner(false, FText::FromString(Tier >= 4 ? FString(TEXT("T4 전설")) : FString::Printf(TEXT("T%d"), Tier)), Definition->DisplayName, Definition->ShortDescription, Color, Tier >= 3 ? 2.8f : 2.2f);
+	ShowBanner(false, FText::FromString(DisplayTier == 6 ? FString(TEXT("저주")) : DisplayTier == 7 ? FString(TEXT("조건부")) : DisplayTier == 5 ? FString(TEXT("T5")) : Tier >= 4 ? FString(TEXT("T4 전설")) : FString::Printf(TEXT("T%d"), Tier)), Definition->DisplayName, Definition->ShortDescription, Color, Tier >= 3 ? 2.8f : 2.2f);
 }
 
 void UARRelicPresentationSubsystem::PlayStage(FName SetId, int32 Stage)

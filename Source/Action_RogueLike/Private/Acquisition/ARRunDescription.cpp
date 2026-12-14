@@ -55,11 +55,25 @@ bool Closing(const FString& V,int32 Start,int32& Begin,int32& End)
 	}
 	return false;
 }
+// <용어 id="..."/> (0.10.0.7): returns the registered term, or null (then the tag stays literal).
+const FARRunDescriptionTerm* FindTerm(const FToken& T,const UARRunUIStyle* Style,FString& OutId)
+{
+	if (!Style || T.Name!=TEXT("용어") || !T.bSelf || T.Attrs.Num()!=1 || !T.Attrs.Contains(TEXT("id"))) return nullptr;
+	OutId=T.Attrs[TEXT("id")].TrimStartAndEnd();
+	return OutId.IsEmpty()?nullptr:Style->DescriptionTerms.Find(FName(*OutId));
+}
+FString TermName(const FARRunDescriptionTerm& Term,const FString& Id) { return Term.Name.IsEmpty()?Id:Term.Name.ToString(); }
+FString TermColor(const FARRunDescriptionTerm& Term,const UARRunUIStyle* Style,const FString& Fallback)
+{
+	if (!Term.ColorKey.IsNone() && Style->DescriptionColors.Contains(Term.ColorKey)) return Term.ColorKey.ToString();
+	return Style->DescriptionColors.Contains(FName(TEXT("용어")))?FString(TEXT("용어")):Fallback;
+}
 struct FRenderer
 {
 	const UARRunUIStyle* Style;
 	const ARRunDescription::FTagCounts& Counts;
 	bool bPlain;
+	bool bTermIcons=true;
 	FString Emit(const FString& V,const FString& Color) const
 	{
 		if (bPlain) return V;
@@ -99,6 +113,12 @@ struct FRenderer
 				if (!bPlain && Style && Icon && Icon->Image) Result+=FString::Printf(TEXT("<img id=\"%s\"/>"),*Escape(Id));
 				else Result+=Emit(Icon && !Icon->Label.IsEmpty()?Icon->Label.ToString():Id,Color);
 			}
+			else if (FString TermId; const auto* Term=FindTerm(T,Style,TermId))
+			{
+				const FString IconKey=ARRunDescription::TermIconPrefix()+TermId; const auto* Icon=Style->DescriptionIcons.Find(FName(*IconKey));
+				if (!bPlain && bTermIcons && Icon && Icon->Image) Result+=FString::Printf(TEXT("<img id=\"%s\"/>"),*Escape(IconKey));
+				Result+=Emit(TermName(*Term,TermId),bCondition?Color:TermColor(*Term,Style,Color));
+			}
 			else if (!T.bSelf && T.Attrs.IsEmpty() && Style && (Style->DescriptionColors.Contains(FName(T.Name)) || T.Name==TEXT("세트활성") || T.Name==TEXT("세트미활성")))
 				Result+=Render(V.Mid(T.End,BodyEnd-T.End),Depth+1,bCondition?Color:T.Name,bCondition);
 			else Result+=Emit(Literal,Color);
@@ -127,6 +147,50 @@ ARRunDescription::FTagCounts ARRunDescription::Collect(AActor* Viewer)
 FString ARRunDescription::Convert(const FString& V,const UARRunUIStyle* Style,const FTagCounts& Counts,bool bPlain)
 {
 	return ARRunDescriptionPrivate::FRenderer{Style,Counts,bPlain}.Render(V);
+}
+const TCHAR* ARRunDescription::TermIconPrefix() { return TEXT("용어."); }
+FString ARRunDescription::TermGlossary(const FString& V,const UARRunUIStyle* Style)
+{
+	using namespace ARRunDescriptionPrivate;
+	if (!Style || Style->DescriptionTerms.IsEmpty()) return {};
+	TArray<FString> Seen; FString Result; int32 At=0;
+	const bool bDim=Style->DescriptionColors.Contains(FName(TEXT("약함")));
+	while (At<V.Len())
+	{
+		const int32 Next=V.Find(TEXT("<"),ESearchCase::CaseSensitive,ESearchDir::FromStart,At);
+		if (Next==INDEX_NONE) break;
+		At=Next+1; FToken T; FString Id;
+		if (!Read(V,Next,T)) continue;
+		const auto* Term=FindTerm(T,Style,Id);
+		if (!Term || Term->Meaning.IsEmpty() || Seen.Contains(Id)) continue;
+		Seen.Add(Id);
+		if (!Result.IsEmpty()) Result+=TEXT("\n");
+		Result+=(bDim?TEXT("<약함>용어 ·</> "):TEXT("용어 · "))+FString::Printf(TEXT("<용어 id=\"%s\"/>: "),*Id)+Term->Meaning.ToString();
+	}
+	return Result;
+}
+FString ARRunDescription::AppendTermGlossary(const FString& V,const UARRunUIStyle* Style)
+{
+	const FString Glossary=TermGlossary(V,Style);
+	return Glossary.IsEmpty()?V:V+(V.IsEmpty()?TEXT(""):TEXT("\n\n"))+Glossary;
+}
+FString ARRunDescription::WithoutTermIcons(const FString& V,const UARRunUIStyle* Style)
+{
+	using namespace ARRunDescriptionPrivate;
+	if (!Style || Style->DescriptionTerms.IsEmpty()) return V;
+	FString Result; int32 At=0;
+	while (At<V.Len())
+	{
+		const int32 Next=V.Find(TEXT("<"),ESearchCase::CaseSensitive,ESearchDir::FromStart,At);
+		if (Next==INDEX_NONE) { Result+=V.Mid(At); break; }
+		Result+=V.Mid(At,Next-At); FToken T; FString Id;
+		const auto* Term=Read(V,Next,T)?FindTerm(T,Style,Id):nullptr;
+		if (!Term) { Result+=TEXT("<"); At=Next+1; continue; }
+		const FString Color=TermColor(*Term,Style,FString()),Name=TermName(*Term,Id);
+		Result+=Color.IsEmpty()?Name:FString::Printf(TEXT("<%s>%s</>"),*Color,*Name);
+		At=T.End;
+	}
+	return Result;
 }
 int32 UARRunDescriptionLibrary::GetEquippedTagCount(AActor* Viewer,const FString& Tag)
 {

@@ -1,4 +1,5 @@
 #include "Acquisition/ARAcquisitionComponent.h"
+#include "Relics/ARRelicRules.h"
 #include "Foundation/Blueprint/ARResourceBlueprintLibrary.h"
 #include "Foundation/Blueprint/ARStatsBlueprintLibrary.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
@@ -64,6 +65,18 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedRew
 		*Reward.Stat.RewardId.ToString(), Reward.Gold, Price, int32(Spec.StatType), int32(Spec.Operation),
 		double(Spec.Value), double(Spec.Duration), int32(Spec.bStackOnly), int32(Spec.bGuaranteeInvulnerability),
 		int32(Spec.bGuaranteeEvasion), int32(Spec.bRecoverMaxHealthIncrease), *Spec.StackGroupHandle.Id.ToString());
+	FString FullKey = Key;
+	for (const EARStatType T : Reward.Stat.AlsoStats) FullKey += FString::Printf(TEXT("|&%d"), int32(T));
+	for (const auto& Extra : Reward.ExtraStats)
+	{
+		FullKey += FString::Printf(TEXT("|+%s|%d|%d|%.9g"), *Extra.RewardId.ToString(), int32(Extra.Modifier.StatType), int32(Extra.Modifier.Operation), double(Extra.Modifier.Value));
+		for (const EARStatType T : Extra.AlsoStats) FullKey += FString::Printf(TEXT("|&%d"), int32(T));
+	}
+	return ExecuteRewardWithKey(Reward, Price, RequestId, FullKey);
+}
+FARAcquisitionResult UARAcquisitionComponent::ExecuteRewardWithKey(const FARResolvedReward& Reward, int32 Price, FGuid RequestId, const FString& Key)
+{
+	const auto& Spec = Reward.Stat.Modifier;
 	FARAcquisitionResult R; if (!Prepare(RequestId, Key, R)) return R;
 	TGuardValue<bool> Guard(bProcessing, true);
 	TStrongObjectPtr<AARPlayerCharacter> OwnerGuard(Player());
@@ -85,7 +98,8 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedRew
 			R.Message = FText::FromString(TEXT("유물 보유 한도 또는 정의를 확인하세요.")); return Finish(RequestId, Key, R);
 		}
 	}
-	else if (Reward.Kind == EARRewardKind::Stat && (Reward.Stat.RewardId.IsNone() || !FMath::IsFinite(Spec.Value)))
+	else if (Reward.Kind == EARRewardKind::Stat && (Reward.Stat.RewardId.IsNone() || !FMath::IsFinite(Spec.Value)
+		|| Reward.ExtraStats.ContainsByPredicate([](const FARRewardStatDefinition& E) { return E.RewardId.IsNone() || !FMath::IsFinite(E.Modifier.Value); })))
 		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidStat"), TEXT("강화 설정이 올바르지 않습니다.")));
 	else if (Reward.Kind != EARRewardKind::Stat && Reward.Kind != EARRewardKind::Gold)
 		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidDefinition, TEXT("InvalidReward"), TEXT("지원하지 않는 보상 종류입니다.")));
@@ -97,7 +111,8 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedRew
 			return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("비용 결제에 실패했습니다.")));
 		}
 		bool bApplied = Reward.Kind == EARRewardKind::Gold;
-		FARStatModifierHandle ModifierHandle;
+		TArray<TPair<FARStatModifierHandle, FARStatModifierSpec>> AppliedStats;
+		bool bStatUndoFailed = false;
 		float MaxHealthRecovery = 0.0f;
 		FARSourceInfo RecoverySource;
 		UARLoadoutItemInstance* Instance = nullptr;
@@ -109,33 +124,59 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteReward(const FARResolvedRew
 		}
 		else if (Reward.Kind == EARRewardKind::Stat)
 		{
-			FARStatModifierSpec Applied = Spec;
-			Applied.Duration = -1; Applied.Source.Category = EARModifierSourceCategory::Other; Applied.Source.SourceId = Reward.Stat.RewardId;
-			Applied.bAffectedByTenacity = false;
-			// Owned-item AddStatModifier deliberately rejects permanent base edits.
-			// Rewards use the public application path, whose success is independent of a handle.
-			const float OldMaximum = Stats->GetFinalStat(EARStatType::MaxHealth);
-			Applied.bRecoverMaxHealthIncrease = false;
-			ModifierHandle = UARStatsBlueprintLibrary::ApplyStatModifier(P, Applied, bApplied);
-			if (bApplied && Spec.bRecoverMaxHealthIncrease && !Spec.bStackOnly && Spec.StatType == EARStatType::MaxHealth)
+			// A bundle card (0.10.0.7) applies every stat or none.
+			TArray<const FARRewardStatDefinition*> All = {&Reward.Stat};
+			for (const auto& Extra : Reward.ExtraStats) All.Add(&Extra);
+			bApplied = true;
+			TArray<TPair<const FARRewardStatDefinition*, FARStatModifierSpec>> Specs;
+			for (const FARRewardStatDefinition* Def : All)
 			{
-				MaxHealthRecovery = Stats->GetFinalStat(EARStatType::MaxHealth) - OldMaximum;
-				RecoverySource = Applied.Source;
+				Specs.Add({Def, Def->Modifier});
+				for (const EARStatType T : Def->AlsoStats) { FARStatModifierSpec Also = Def->Modifier; Also.StatType = T; Specs.Add({Def, Also}); }
+			}
+			for (const auto& Entry : Specs)
+			{
+				const FARRewardStatDefinition* Def = Entry.Key;
+				const auto& One = Entry.Value;
+				FARStatModifierSpec Applied = One;
+				Applied.Duration = -1; Applied.Source.Category = EARModifierSourceCategory::Other; Applied.Source.SourceId = Def->RewardId;
+				Applied.bAffectedByTenacity = false;
+				// Owned-item AddStatModifier deliberately rejects permanent base edits.
+				// Rewards use the public application path, whose success is independent of a handle.
+				const float OldMaximum = Stats->GetFinalStat(EARStatType::MaxHealth);
+				Applied.bRecoverMaxHealthIncrease = false;
+				bool bOne = false;
+				const FARStatModifierHandle Handle = UARStatsBlueprintLibrary::ApplyStatModifier(P, Applied, bOne);
+				if (!bOne) { bApplied = false; break; }
+				AppliedStats.Add({Handle, One});
+				if (One.bRecoverMaxHealthIncrease && !One.bStackOnly && One.StatType == EARStatType::MaxHealth)
+				{
+					MaxHealthRecovery += Stats->GetFinalStat(EARStatType::MaxHealth) - OldMaximum;
+					RecoverySource = Applied.Source;
+				}
+			}
+			if (!bApplied)
+			{
+				for (const auto& Done : AppliedStats)
+					if (!(Done.Key.IsValid() ? Stats->RemoveStatModifier(Done.Key) : Stats->ApplyPermanentFlat(Done.Value.StatType, -Done.Value.Value))) bStatUndoFailed = true;
+				AppliedStats.Reset(); MaxHealthRecovery = 0;
 			}
 		}
 		TStrongObjectPtr<UARLoadoutItemInstance> GrantedPin(Instance);
 		if (!bApplied)
 		{
 			R = Failure(RequestId, EARRequestResult::Rejected, TEXT("ApplyFailed"), TEXT("보상을 적용하지 못했습니다."));
-			if (Price > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, float(Price))) R.bOutcomeKnown = false;
+			if (bStatUndoFailed || (Price > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, float(Price)))) R.bOutcomeKnown = false;
 		}
 		else if (P->IsActorBeingDestroyed() || P->GetHealthComponent()->IsDead()
 			|| (Reward.Gold > 0 && !Stats->ApplyPermanentFlat(EARStatType::Money, float(Reward.Gold))))
 		{
 			R = Failure(RequestId, EARRequestResult::Rejected, TEXT("Interrupted"), TEXT("보상 확정 중 플레이어 상태가 변경되었습니다."));
 			bool bUndone = true;
-			if (Instance) { FARRequestStatus Status; bUndone = L->DestroyOwnedRelic(Instance->GetInstanceId(), Reward.Relic->GetItemKind(), Status); }
-			else if (Reward.Kind == EARRewardKind::Stat) bUndone = ModifierHandle.IsValid() ? Stats->RemoveStatModifier(ModifierHandle) : Stats->ApplyPermanentFlat(Spec.StatType, -Spec.Value);
+			if (Instance) { FARRequestStatus Status; bUndone = L->DestroyOwnedRelicWithReason(Instance->GetInstanceId(), Reward.Relic->GetItemKind(), EARItemRemovalReason::Manual, Status); }
+			else if (Reward.Kind == EARRewardKind::Stat)
+				for (const auto& Done : AppliedStats)
+					bUndone = (Done.Key.IsValid() ? Stats->RemoveStatModifier(Done.Key) : Stats->ApplyPermanentFlat(Done.Value.StatType, -Done.Value.Value)) && bUndone;
 			if (Price > 0) bUndone = Stats->ApplyPermanentFlat(EARStatType::Money, float(Price)) && bUndone;
 			R.bOutcomeKnown = bUndone;
 		}
@@ -161,6 +202,11 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteRelicRemoval(FGuid Instance
 	const auto Owned = L->GetLoadoutInventory();
 	if (!Owned.ContainsByPredicate([&](const FARLoadoutItemSnapshot& Item) { return Item.InstanceId == InstanceId && Item.Kind == Kind; }))
 		return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::InvalidHandle, TEXT("InvalidTarget"), TEXT("제거할 소유 유물이 없습니다.")));
+	{
+		const FARLoadoutItemSnapshot* Target = Owned.FindByPredicate([&](const FARLoadoutItemSnapshot& Item) { return Item.InstanceId == InstanceId; });
+		if (Target && !UARRelicRuleSubsystem::IsRelicDiscardable(Target->Definition))  // 0.10.0.7 S01: 저주·거래
+			return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::Rejected, TEXT("CannotDiscard"), TEXT("이 유물은 버릴 수 없습니다.")));
+	}
 	if (GetMoney() < Price) return Finish(RequestId, Key, Failure(RequestId, EARRequestResult::NotEnoughResource, TEXT("NotEnoughMoney"), TEXT("골드가 부족합니다.")));
 	{
 		const UARStatsComponent::FScopedNotifications Notifications(Stats);

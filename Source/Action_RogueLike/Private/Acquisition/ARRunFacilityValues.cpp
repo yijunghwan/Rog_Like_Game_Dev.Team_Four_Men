@@ -1,4 +1,5 @@
 #include "Relics/ARRelicPresentation.h"
+#include "Acquisition/ARRunDescription.h"
 #include "Acquisition/ARRunUIWidget.h"
 #include "Acquisition/ARRunDesignerView.h"
 #include "Acquisition/ARRunUIComponent.h"
@@ -7,6 +8,9 @@
 #include "Acquisition/ARRunRichText.h"
 #include "Acquisition/ARRunTooltip.h"
 #include "ARRunUIPrimitives.h"
+#include "Components/Image.h"
+#include "Components/ScaleBox.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Components/Button.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
@@ -60,23 +64,33 @@ FString UARRunUIWidget::FacilityStructureKey() const
 void UARRunUIWidget::ArrangeShopOffer(UCanvasPanel* Content,UTextBlock* Name,UTextBlock* Price,FGuid Id)
 {
 	if (!Content || !Name || !Price) return;
+	// 0.10.0.7 3x3 cell (74x51): icon top-left, price and status to its right, name below over two lines.
+	for (UWidget* Child:Content->GetAllChildren())
+		if (Child && (Child->IsA<UImage>() || Child->IsA<UScaleBox>()))  // designer cells wrap the icon in a ScaleBox
+			if (auto* IconSlot=Cast<UCanvasPanelSlot>(Child->Slot))
+			{
+				IconSlot->SetPosition({3,1});
+				IconSlot->SetSize({ShopOfferIconSize,ShopOfferIconSize});
+				break;
+			}
 	if (auto* NameSlot=Cast<UCanvasPanelSlot>(Name->Slot))
 	{
-		NameSlot->SetPosition({36,4});
-		NameSlot->SetSize({69,26});
+		NameSlot->SetPosition({3,25});
+		NameSlot->SetSize({ShopOfferWidth-6,25});
 	}
 	Name->SetJustification(ETextJustify::Left);
 	Name->SetAutoWrapText(true);
 	Name->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
 	if (auto* PriceSlot=Cast<UCanvasPanelSlot>(Price->Slot))
 	{
-		PriceSlot->SetPosition({36,31});
-		PriceSlot->SetSize({29,13});
+		PriceSlot->SetPosition({28,2});
+		PriceSlot->SetSize({ShopOfferWidth-29,12});
 	}
 	Price->SetJustification(ETextJustify::Left);
 	Price->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
-	auto* Status=ARRunPixelUI::Label(WidgetTree,Style,Content,{62,31},{40,13},FText::GetEmpty(),
-		Style?Style->SmallSize:9,ETextJustify::Right);
+	auto* Status=ARRunPixelUI::Label(WidgetTree,Style,Content,{28,13},{ShopOfferWidth-29,12},FText::GetEmpty(),
+		Style?Style->SmallSize:9,ETextJustify::Left);
+	Status->SetTextOverflowPolicy(ETextOverflowPolicy::Clip);  // "구매 가능" fits the 3x3 cell without an ellipsis
 	Status->SetVisibility(ESlateVisibility::HitTestInvisible);
 	FacilityValues.Add(ARFacilityViewPrivate::OfferKey(TEXT("OfferStatus_"),Id),Status);
 }
@@ -238,7 +252,7 @@ bool UARRunUIWidget::RefreshFacilityValues()
 				for (const auto& Binding:Bindings) if (Binding && Binding->Button==Button) { Binding->Revision=Offer.Revision; break; }
 				const FName TooltipKey=OfferKey(TEXT("OfferTip_"),Offer.Id);
 				const FText Hover=FText::Format(NSLOCTEXT("ARRunUI","ShopOfferTooltip","{0}\n{1}\n{2}"),
-					Name,Offer.Reward.Relic?Offer.Reward.Relic->ShortDescription:Group->Description,
+					Name,Offer.Reward.Relic?FText::FromString(ARRunDescription::WithoutTermIcons(Offer.Reward.Relic->ShortDescription.ToString(),Style)):Group->Description,
 					bBuyable?FText::Format(NSLOCTEXT("ARRunUI","ShopFullPrice","{0} 골드"),FText::AsNumber(Offer.Price)):Reason);
                 const auto* Old=FacilityTexts.Find(TooltipKey);
                 if (!Old || !Old->EqualTo(Hover)) { UARRunTooltip::Attach(Button,Style,Hover); FacilityTexts.Add(TooltipKey,Hover); }

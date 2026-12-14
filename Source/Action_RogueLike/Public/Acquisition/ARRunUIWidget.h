@@ -151,6 +151,14 @@ private:
 	void ClearShopFeedback();
 	TArray<FShopFeedback> PendingShopFeedback;
 	TArray<TWeakObjectPtr<UARRelicFlyIcon>> ActiveShopFeedback;
+	TArray<TWeakObjectPtr<class UARRunFloatingNumber>> ActiveShopNumbers;
+	void ShowShopPayout(int32 Gold,const FVector2D& IconAbs,const FVector2D& IconAbsSize);
+	/** 0.10.0.7: shop is a 3x3 grid of 76x51 cells (4 gap) inside the 236x172 offer area; icon 24. */
+	static constexpr float ShopOfferWidth=76;
+	static constexpr float ShopOfferHeight=51;
+	static constexpr float ShopOfferGap=4;
+	static constexpr float ShopOfferIconSize=24;
+	static constexpr int32 ShopOfferColumns=3;
 	void PrepareLayout();
 	void CloseFacilityTooltip() const;
 	// Shared value targets for all NPCs. The key changes only when the widget structure changes.

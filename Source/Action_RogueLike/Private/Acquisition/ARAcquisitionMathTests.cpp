@@ -9,23 +9,32 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARLuckProbabilityTest, "AR.Acquisition.Selecti
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FARLuckProbabilityTest::RunTest(const FString& Parameters)
 {
+	// 0.10.0.7: luck adds to the weights of enhanced candidates.
 	TArray<FARWeightedChoice> C; C.SetNum(3);
-	C[0].Weight = 1; C[0].bLuckEnhanced = true;
-	C[1].Weight = 2; C[1].MinimumPercent = 15;
-	C[2].Weight = 7; C[2].MinimumPercent = 5;
+	C[0].Weight = 70; C[1].Weight = 30; C[1].bLuckEnhanced = true; C[2].Weight = 10; C[2].bLuckEnhanced = true;
 	TArray<double> P; FText Error;
 	TestTrue(TEXT("Valid base weights"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 0, 1, P, Error));
-	TestTrue(TEXT("Base ratio"), FMath::IsNearlyEqual(P[0], 10.0) && FMath::IsNearlyEqual(P[1], 20.0));
-	TestTrue(TEXT("Luck transfer"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 30, 1, P, Error));
-	TestTrue(TEXT("Thirty points added once, not per candidate"), FMath::IsNearlyEqual(P[0], 40.0));
-	TestTrue(TEXT("Low donor respects floor"), FMath::IsNearlyEqual(P[1], 15.0));
-	TestTrue(TEXT("Unused reduction redistributed"), FMath::IsNearlyEqual(P[2], 45.0));
-	TestTrue(TEXT("No arbitrary luck cap"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 1000000, 1, P, Error));
-	TestTrue(TEXT("Transfer limited only by donor floors"), FMath::IsNearlyEqual(P[0], 80.0) && FMath::IsNearlyEqual(P[1], 15.0) && FMath::IsNearlyEqual(P[2], 5.0));
+	TestTrue(TEXT("Base ratio"), FMath::IsNearlyEqual(P[0], 7000.0 / 110) && FMath::IsNearlyEqual(P[2], 1000.0 / 110));
+	TestTrue(TEXT("Luck 1"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 1, 1, P, Error));
+	TestTrue(TEXT("70/31/11 weights"), FMath::IsNearlyEqual(P[0], 7000.0 / 112) && FMath::IsNearlyEqual(P[1], 3100.0 / 112) && FMath::IsNearlyEqual(P[2], 1100.0 / 112));
+	TestTrue(TEXT("Rate scales the added weight"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 2, 5, P, Error));
+	TestTrue(TEXT("70/40/20 weights"), FMath::IsNearlyEqual(P[0], 7000.0 / 130) && FMath::IsNearlyEqual(P[1], 4000.0 / 130));
+	TestTrue(TEXT("Huge luck"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 1000000, 1, P, Error));
+	TestTrue(TEXT("Enhanced share approaches but never takes all"), P[0] > 0 && P[0] < 0.01 && FMath::IsNearlyEqual(P[1], P[2], 0.01));
+	TestTrue(TEXT("Negative luck"), UARAcquisitionLibrary::BuildLuckProbabilities(C, -20, 1, P, Error));
+	TestTrue(TEXT("Negative luck subtracts, floored at 0"), FMath::IsNearlyEqual(P[0], 7000.0 / 80) && FMath::IsNearlyEqual(P[2], 0.0));
 	for (auto& Choice : C) Choice.bLuckEnhanced = true;
-	TestTrue(TEXT("All enhanced is a no-op"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 200, 1, P, Error));
-	TestTrue(TEXT("All-enhanced ratio preserved"), FMath::IsNearlyEqual(P[0], 10.0) && FMath::IsNearlyEqual(P[2], 70.0));
-	C[0].MinimumPercent = 11;
+	TestTrue(TEXT("All enhanced"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 10, 1, P, Error));
+	TestTrue(TEXT("All enhanced still adds to every weight"), FMath::IsNearlyEqual(P[0], 8000.0 / 140) && FMath::IsNearlyEqual(P[2], 2000.0 / 140));
+	C[0].Weight = 0;
+	TestTrue(TEXT("Zero weight"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 10, 1, P, Error));
+	TestTrue(TEXT("Zero-weight candidate stays disabled"), FMath::IsNearlyEqual(P[0], 0.0) && FMath::IsNearlyEqual(P[1], 40.0 / 60 * 100));
+	// Floors: a non-enhanced candidate is pinned at its minimum, the rest share by weight.
+	C[0].Weight = 70; C[0].bLuckEnhanced = false; C[0].MinimumPercent = 50;
+	TestTrue(TEXT("Floor"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 100, 1, P, Error));
+	TestTrue(TEXT("Low candidate respects floor"), FMath::IsNearlyEqual(P[0], 50.0));
+	TestTrue(TEXT("Remainder shared by weight 130:110"), FMath::IsNearlyEqual(P[1], 50.0 * 130 / 240) && FMath::IsNearlyEqual(P[2], 50.0 * 110 / 240));
+	C[0].MinimumPercent = 70;
 	TestFalse(TEXT("Impossible floor rejected"), UARAcquisitionLibrary::BuildLuckProbabilities(C, 0, 1, P, Error));
 	TestTrue(TEXT("Failed output cleared"), P.IsEmpty());
 	C[0].MinimumPercent = 0; C[1].Weight = std::numeric_limits<double>::quiet_NaN();

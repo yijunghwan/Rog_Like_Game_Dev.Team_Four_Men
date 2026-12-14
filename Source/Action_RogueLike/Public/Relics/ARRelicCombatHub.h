@@ -8,6 +8,7 @@
 #include "ARRelicCombatHub.generated.h"
 
 class AARPlayerCharacter;
+class UARCombatSubsystem;
 
 /**
  * 유물 재설계 v6 구현 2단계: 유물 전용 공용 장치와 전투 허브.
@@ -705,6 +706,8 @@ public:
 	/** 시험용: 상태 규칙만 시간 dt만큼 진행(피해·기절 없이) */
 	void AdvanceStatesForTest(float DeltaTime) { SimTime += DeltaTime; AdvanceEnemyStates(DeltaTime, false); AdvancePlayerSide(DeltaTime); }
 	FARRelicEnemyState& StateForTest(AActor* Target) { return EnemyStates.FindOrAdd(Target); }
+	/** 시험용: 스킬 비용 훅 한 번 */
+	void SkillCostForTest(const class UARLoadoutItemInstance* Item, FName SkillId, struct FARResourceCost& Cost) { HandleSkillCost(Item, SkillId, Cost); }
 	/** 연출이 매 프레임 읽는 적 상태 */
 	const TMap<TWeakObjectPtr<AActor>, FARRelicEnemyState>& GetEnemyStatesNative() const { return EnemyStates; }
 	/** 사냥감 목록(연출용) */
@@ -712,7 +715,14 @@ public:
 	const TArray<FARRelicWisp>& GetWispsNative() const { return Wisps; }
 	bool IsEnemyActor(const AActor* Actor) const { return IsEnemy(Actor); }
 
+	static float GetWeaponRelicOnHitScale(const FARSourceInfo& Source);
+	void DispatchCombatHit(UARCombatSubsystem& Combat, AActor* Subject, const FARCombatDamageResult& Result);
+	float GetActiveOnHitDamageScale() const { return ActiveOnHitDamageScale; }
+	void WithOnHitDamageScale(float Scale, TFunctionRef<void()> Callback);
+	void ApplyOnHitDamageScale(FARCombatDamageRequest& Request) const;
+
 private:
+	float ActiveOnHitDamageScale = 1.0f;
 	UFUNCTION() void HandleDamageHit(AActor* Subject, const FARCombatDamageResult& Result);
 	UFUNCTION() void HandleDamageReceived(AActor* Subject, const FARCombatDamageResult& Result);
 	UFUNCTION() void HandleDamageEvaded(AActor* Subject, const FARCombatDamageResult& Result);

@@ -1,10 +1,13 @@
 #include "Acquisition/ARRunUIWidget.h"
+#include "Relics/ARRelicRules.h"
+#include "Acquisition/ARRunDescription.h"
 #include "Acquisition/ARRunDesignerView.h"
 #include "Acquisition/ARRunUIStyle.h"
 #include "Acquisition/ARRunUIComponent.h"
 #include "Acquisition/ARFacilityServiceComponent.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Acquisition/ARRewardSessionComponent.h"
+#include "Acquisition/ARAcquisitionLibrary.h"
 #include "Acquisition/ARRunRichText.h"
 #include "Acquisition/ARRunTooltip.h"
 #include "Acquisition/ARRunPlayerPreview.h"
@@ -14,6 +17,7 @@
 #include "Components/WrapBox.h"
 #include "Components/Button.h"
 #include "Components/Image.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/ScrollBox.h"
 #include "Components/CanvasPanel.h"
@@ -96,16 +100,19 @@ void UARRunUIWidget::RefreshDesignerFacility()
   for(const TCHAR* N:{TEXT("RemovalCopy"),TEXT("RemovalConfirm"),TEXT("RemovalHint")})Keep(N,Find(Removal,N));
   DesignerBind(Removal,TEXT("RemovalConfirm"),EARRunUIAction::FacilityConfirmPassive);
   auto* List=Cast<UPanelWidget>(Find(Removal,TEXT("PassiveList")));
-  for(const auto& I:Items)if(I.Kind==EARLoadoutItemKind::PassiveRelic&&I.Definition)
+  for(const auto& I:Items)if(I.Kind==EARLoadoutItemKind::PassiveRelic&&I.Definition&&UARRelicRuleSubsystem::IsRelicDiscardable(I.Definition))
   {auto* Cell=DesignerPart(TEXT("removal.item"),List);Image(Cell,TEXT("Icon"),I.Definition->Icon.LoadSynchronous());ARRunDesigner::Text(Cell,TEXT("Name"),I.Definition->DisplayName);DesignerBind(Cell,TEXT("Action"),EARRunUIAction::FacilitySelectPassive,I.InstanceId);Keep(Key(TEXT("PassiveButton_"),I.InstanceId),Find(Cell,TEXT("Action")));UARRunTooltip::Attach(Find(Cell,TEXT("Action")),Style,I.Definition->GetCombinedDescription());}
   return;
  }
  if(Shop)
  {
   auto* List=Cast<UPanelWidget>(Find(DesignerPage,TEXT("OfferList")));
+  if(auto* Wrap=Cast<UWrapBox>(List))Wrap->SetInnerSlotPadding(FVector2D(ShopOfferGap,6));// 3 x 76 + 2 x 4 = 236
   for(const auto& O:S.Offers)
   {
    auto* Cell=DesignerPart(TEXT("shop.offer"),List);DesignerBind(Cell,TEXT("Action"),EARRunUIAction::FacilitySelect,O.Id,O.Revision);
+   // 0.10.0.7: 3x3 grid. The part asset is 110x51; the cell width is set here so the WrapBox lays out 3 per row.
+   if(Cell)if(auto* SB=Cast<USizeBox>(Cell->GetRootWidget())){SB->SetWidthOverride(ShopOfferWidth);SB->SetHeightOverride(ShopOfferHeight);}
    Keep(Key(TEXT("OfferButton_"),O.Id),Find(Cell,TEXT("Action")));Keep(Key(TEXT("OfferContent_"),O.Id),Find(Cell,TEXT("Content")));
    for(const TCHAR* N:{TEXT("Icon"),TEXT("Name"),TEXT("Price")})Keep(Key(*(FString(TEXT("Offer"))+N+TEXT("_")),O.Id),Find(Cell,N));
    ArrangeShopOffer(Cast<UCanvasPanel>(Find(Cell,TEXT("Content"))),Cast<UTextBlock>(Find(Cell,TEXT("Name"))),Cast<UTextBlock>(Find(Cell,TEXT("Price"))),O.Id);
@@ -220,6 +227,7 @@ void UARRunUIWidget::RefreshDesignerInventory()
   };
   PlaceStats(InfoText,bInfoTag);PlaceStats(PassiveText,bPassiveTag);
   if(!bInfoTag&&!bPassiveTag&&!StatsBlock.IsEmpty())InfoText+=(InfoText.IsEmpty()?TEXT(""):TEXT("\n\n"))+StatsBlock;
+  InfoText=ARRunDescription::AppendTermGlossary(InfoText,Style);// 0.10.0.7: meanings of <용어> used in the long description
   FString EffectText;
   for(const auto& S:Detail.Skills){if(!EffectText.IsEmpty())EffectText+=TEXT("\n\n");EffectText+=TEXT("<강조>")+S.SkillDisplayName.ToString()+TEXT("</>\n")+S.SkillDescription.ToString();}
   if(!PassiveText.IsEmpty())EffectText+=(EffectText.IsEmpty()?TEXT(""):TEXT("\n\n"))+PassiveText;
@@ -295,7 +303,7 @@ void UARRunUIWidget::RefreshDesignerReward()
  for(const auto& Card:Session.Cards)
  {
   auto* V=DesignerPart(TEXT("reward.card"),Cards);FText Name=Txt(TEXT("골드")),Description=Txt(TEXT("이 골드를 획득합니다")),Kind=Name;UTexture2D* Icon=Style->Images.Contains(TEXT("service.money"))?Style->Images[TEXT("service.money")].Get():nullptr;
-  if(Card.Relic){Name=Card.Relic->DisplayName;Description=Card.Relic->ShortDescription;Icon=Card.Relic->Icon.LoadSynchronous();Kind=RewardRelicKind(Card.Relic.Get());}else if(Card.Kind==EARRewardKind::Stat){Name=Card.Stat.Name;Description=Card.Stat.Description;Icon=Card.Stat.Icon.LoadSynchronous();Kind=Txt(TEXT("스탯 강화"));}
+  if(Card.Relic){Name=Card.Relic->DisplayName;Description=Txt(ARRunDescription::WithoutTermIcons(Card.Relic->ShortDescription.ToString(),Style));Icon=Card.Relic->Icon.LoadSynchronous();Kind=RewardRelicKind(Card.Relic.Get());}else if(Card.Kind==EARRewardKind::Stat){Name=UARAcquisitionLibrary::GetRewardStatName(Card);Description=UARAcquisitionLibrary::GetRewardStatDescription(Card);Icon=Card.Stat.Icon.LoadSynchronous();Kind=Txt(TEXT("스탯 강화"));}
   ARRunDesigner::Text(V,TEXT("Name"),Name);ARRunDesigner::Text(V,TEXT("Kind"),Kind);Image(V,TEXT("Icon"),Icon);Copy(V,TEXT("Copy"),Style,Description,P);RelicCards.Emplace(V,Card.Relic.Get());UARRunTooltip::Attach(V,Style,Card.Relic?RewardRelicTooltip(Card.Relic.Get()):Txt(Name.ToString()+TEXT("\n")+Description.ToString()));
   FText Reason;bool Can=Reward->CanChoose(Card.CardId,Reason);ARRunDesigner::Text(V,TEXT("ChooseLabel"),Can?Txt(FString::Printf(TEXT("+%d 골드"),Card.Gold)):Reason);DesignerBind(V,TEXT("Choose"),EARRunUIAction::ChooseReward,Card.CardId,Card.Revision,Can);ChoiceButtons.Add(Cast<UButton>(Find(V,TEXT("Choose"))));
   auto* R=DesignerPart(TEXT("reward.reroll"),Rerolls);DesignerBind(R,TEXT("Action"),EARRunUIAction::RerollReward,Card.CardId,Card.Revision,Session.RerollsRemaining>0&&!Session.bCompleted&&!Session.bOutcomeUncertain);RerollButtons.Add(Cast<UButton>(Find(R,TEXT("Action"))));

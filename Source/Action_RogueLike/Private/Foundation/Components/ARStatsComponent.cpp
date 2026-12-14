@@ -164,9 +164,9 @@ FARStatModifierHandle UARStatsComponent::AddStatModifier(const FARStatModifierSp
 		UE_LOG(LogARFoundation, Warning, TEXT("Rejected invalid stat modifier on %s."), *GetNameSafe(GetOwner()));
 		return Handle;
 	}
-	if (!Spec.bStackOnly && Spec.Operation == EARStatModifierOperation::IndependentDamageReduction && !IsReductionStat(Spec.StatType))
+	if (!Spec.bStackOnly && Spec.Operation == EARStatModifierOperation::IndependentDamageReduction && !UsesIndependentStacking(Spec.StatType))
 	{
-		UE_LOG(LogARFoundation, Warning, TEXT("Independent damage reduction is only valid for reduction stats."));
+		UE_LOG(LogARFoundation, Warning, TEXT("Independent (multiplicative stacking) operation is only valid for damage reductions, Evasion and CooldownReduction."));
 		return Handle;
 	}
 	if (Spec.bStackOnly && (Spec.bGuaranteeInvulnerability || Spec.bGuaranteeEvasion))
@@ -516,31 +516,21 @@ float UARStatsComponent::GetDamageRemainingMultiplier(EARStatType ReductionStat)
 	{
 		return 1.0f;
 	}
+	return CalculateIndependentRemaining(ReductionStat, CalculateGeneralStat(ReductionStat));
+}
 
-	float Flat = BaseStats.FindRef(ReductionStat);
-	float AdditivePercent = 0.0f;
-	float Multiplicative = 1.0f;
-	TArray<float> IndependentValues;
+float UARStatsComponent::CalculateIndependentRemaining(EARStatType StatType, float CombinedValue) const
+{
+	// Shared by damage reductions, Evasion and CooldownReduction (0.10.0.7): the Flat/%/x part is one
+	// combined source, then every IndependentDamageReduction source multiplies what is left by (1 - V/100).
+	float Remaining = FMath::Max(0.0f, 1.0f - CombinedValue / 100.0f);
 	for (const FARActiveStatModifier& Modifier : ActiveModifiers)
 	{
-		if (Modifier.Spec.bStackOnly || Modifier.Spec.StatType != ReductionStat)
+		if (!Modifier.Spec.bStackOnly && Modifier.Spec.StatType == StatType
+			&& Modifier.Spec.Operation == EARStatModifierOperation::IndependentDamageReduction)
 		{
-			continue;
+			Remaining *= FMath::Max(0.0f, 1.0f - Modifier.Spec.Value / 100.0f);
 		}
-		switch (Modifier.Spec.Operation)
-		{
-		case EARStatModifierOperation::Flat: Flat += Modifier.Spec.Value; break;
-		case EARStatModifierOperation::AdditivePercent: AdditivePercent += Modifier.Spec.Value; break;
-		case EARStatModifierOperation::Multiplicative: Multiplicative *= Modifier.Spec.Value; break;
-		case EARStatModifierOperation::IndependentDamageReduction: IndependentValues.Add(Modifier.Spec.Value); break;
-		default: break;
-		}
-	}
-	const float BaseReduction = Flat * (1.0f + AdditivePercent / 100.0f) * Multiplicative;
-	float Remaining = FMath::Max(0.0f, 1.0f - BaseReduction / 100.0f);
-	for (const float IndependentValue : IndependentValues)
-	{
-		Remaining *= FMath::Max(0.0f, 1.0f - IndependentValue / 100.0f);
 	}
 	return Remaining;
 }
@@ -602,6 +592,8 @@ void UARStatsComponent::RecalculateStat(EARStatType StatType)
 	const float OldValue = CachedFinalStats.FindRef(StatType);
 	const float NewValue = IsReductionStat(StatType)
 		? (1.0f - GetDamageRemainingMultiplier(StatType)) * 100.0f
+		: UsesIndependentStacking(StatType)
+		? ApplySafetyRules(StatType, (1.0f - CalculateIndependentRemaining(StatType, CalculateGeneralStat(StatType))) * 100.0f)
 		: ApplySafetyRules(StatType, CalculateGeneralStat(StatType));
 	CachedFinalStats.FindOrAdd(StatType) = NewValue;
 	if (!FMath::IsNearlyEqual(OldValue, NewValue))
@@ -722,4 +714,9 @@ bool UARStatsComponent::IsReductionStat(EARStatType StatType)
 		|| StatType == EARStatType::PhysicalDamageReduction
 		|| StatType == EARStatType::FireDamageReduction
 		|| StatType == EARStatType::MagicDamageReduction;
+}
+
+bool UARStatsComponent::UsesIndependentStacking(EARStatType StatType)
+{
+	return IsReductionStat(StatType) || StatType == EARStatType::Evasion || StatType == EARStatType::CooldownReduction;
 }

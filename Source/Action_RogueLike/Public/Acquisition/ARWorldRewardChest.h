@@ -72,6 +72,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 외형", meta=(DisplayName="닫힌 상자")) TObjectPtr<UPaperSprite> ClosedSprite;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 외형", meta=(DisplayName="열린 상자")) TObjectPtr<UPaperSprite> OpenedSprite;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 외형", meta=(DisplayName="개봉 애니메이션")) TObjectPtr<UPaperFlipbook> OpeningAnimation;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 외형", meta=(DisplayName="등장 상자 애니메이션")) TObjectPtr<UPaperFlipbook> AppearanceBodyAnimation;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 외형", meta=(DisplayName="공용 등장 효과")) TObjectPtr<UPaperFlipbook> AppearanceEffectAnimation;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 외형", meta=(DisplayName="개봉 연출 시간(초)",ClampMin="0.1",ClampMax="1")) float OpeningSeconds=.5f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 외형", meta=(DisplayName="표시 재질")) TObjectPtr<UMaterialInterface> VisualMaterial;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상호작용", meta=(DisplayName="F 안내 이미지")) TArray<TObjectPtr<UTexture2D>> PromptFrames;
@@ -97,12 +99,17 @@ private:
 	void FinishOpening();
 	float OpeningDuration() const { return FMath::IsFinite(OpeningSeconds)?FMath::Clamp(OpeningSeconds,.1f,1.f):.5f; }
 	void UpdatePresentation();
+	bool UpdateAppearance(UPaperFlipbookComponent* Component,const FVector& At,const FQuat& Facing) const;
 	void CloseOwnedScreen();
 	bool PersistState();
 	int32 RewardSeed=0;
 	UPROPERTY(Transient) TWeakObjectPtr<AARPlayerCharacter> OpeningPlayer;
+	UPROPERTY(VisibleAnywhere, Category="상자 외형", meta=(DisplayName="등장 상자 표시")) TObjectPtr<UPaperFlipbookComponent> AppearanceBodySprite;
+	UPROPERTY(VisibleAnywhere, Category="상자 외형", meta=(DisplayName="공용 등장 효과 표시")) TObjectPtr<UPaperFlipbookComponent> AppearanceEffectSprite;
 	bool bSeedAssigned=false,bActive=true,bCleaning=false,bRestoring=false,bOpened=false,bOpening=false,bAssetsReady=false,bFinishing=false,bRecorded=false;
 	float OpeningElapsed=0,CompletionElapsed=0,RecordRetry=0;
+	float AppearanceElapsed=0;
+	bool bRestoredForAppearance=false;
 };
 
 /** Registered map reward anchor. Its selected child is owned/cleaned/captured only here. */
@@ -120,7 +127,7 @@ public:
 	virtual void BeginMapCleanup_Implementation(FName Reason) override;
 	virtual bool PrepareMapReward_Implementation(FName Key,UDataAsset* Config,UARMapActorState* State) override;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 종류", meta=(DisplayName="상자 후보 목록")) TArray<FARChestCandidate> Candidates;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 종류", meta=(DisplayName="행운 1당 확률 증가량(%p)",ClampMin="0")) double LuckPercentPerPoint=1;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 종류", meta=(DisplayName="행운 1당 가중치 증가량", ToolTip="행운으로 확률 증가 후보의 기본 가중치에 행운 × 이 값을 더합니다(0.10.0.7). 예: 70·30·10, 실버·골드 체크, 행운 1 → 70·31·11.",ClampMin="0")) double LuckPercentPerPoint=1;
 	UFUNCTION(BlueprintPure, Category="상자 종류", meta=(DisplayName="선택된 실제 상자")) AARRewardChest* GetChest() const;
 	UFUNCTION(BlueprintPure, Category="상자 종류", meta=(DisplayName="생성 때 확정된 행운")) double GetSelectionLuck() const { return SelectionLuck; }
 	bool ChildStateChanged();

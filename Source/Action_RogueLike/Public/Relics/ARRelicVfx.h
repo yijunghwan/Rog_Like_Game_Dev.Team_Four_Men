@@ -83,6 +83,7 @@ struct FARRelicFlyer
 	TFunction<void(FARRelicFlyer&)> OnArrive;
 	/** 있으면 매 프레임 도착점을 다시 구함(HUD 바·플레이어 몸) */
 	TFunction<bool(FVector2D&)> ToFn;
+	float OnHitDamageScale = 1.0f;
 };
 
 struct FARRelicProjectile
@@ -94,6 +95,7 @@ struct FARRelicProjectile
 	bool bPierce = false;
 	TFunction<void(FARRelicPixelBuffer&, const FARRelicProjectile&)> Draw;
 	TFunction<void(AActor*)> OnHit;
+	float OnHitDamageScale = 1.0f;
 };
 
 struct FARRelicZone
@@ -111,6 +113,7 @@ struct FARRelicZone
 	TArray<FVector> Spots;
 	/** 0보다 크면 안의 적 이동 속도를 이 %만큼 낮춘다(시연 slowE: 0.2초씩 계속 갱신) */
 	float SlowPercent = 0.f;
+	float OnHitDamageScale = 1.0f;
 };
 
 struct FARRelicIceCrack
@@ -457,7 +460,7 @@ public:
 	/** 접힌 성벽 문장(relics_v7 N104): 앞쪽(30·22px)에 성벽 Seconds초, 26px 안 적 투사체를 막음(파편) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|보호막", meta=(DisplayName="성벽 세우기"))
 	void DeployWall(AActor* AimAt, float Seconds);
-	/** 위네브그르두헤르(vfx_v15 N123) 켜기·끄기: 조각 6개·막기·되쏘기·거대한 방패·흩어짐을 모두 처리 */
+	/** 위네브그르두헤르(N123) 켜기·끄기: 조각 3개·막기·되쏘기·거대한 방패·흩어짐을 모두 처리 */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|보호막", meta=(DisplayName="위네브그르두헤르"))
 	void SetN123Active(bool bOn);
 	/** 롱고미니아드(relics_v7 N121·vfx_v9): 던지기(박힘 4초, 100px 끌어당김) / 회수(경로 위 적 알림) */
@@ -503,7 +506,7 @@ public:
 	void N129OnAttack();
 	/** 피 흘리는 성창(builds.js N131 + vfx_v9·v10) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|흡혈", meta=(DisplayName="성창"))
-	void SetN131Active(bool bOn) { bN131 = bOn; if (!bOn) { Spears = 0; SpearRise.Reset(); } }
+	void SetN131Active(bool bOn) { bN131 = bOn; if (!bOn) { Spears = 0; SpearRise.Reset(); SpearIn.Reset(); CrackLines.Reset(); } }
 	UFUNCTION(BlueprintCallable, Category="유물|연출|흡혈", meta=(DisplayName="성창 공격"))
 	void N131OnAttack();
 	UFUNCTION(BlueprintCallable, Category="유물|연출|흡혈", meta=(DisplayName="성창 적중"))
@@ -623,6 +626,11 @@ private:
 	TArray<FARRelicFlyer> Flyers;
 	TArray<FARRelicProjectile> Projectiles;
 	TArray<FARRelicZone> Zones;
+	void QueueFlyer(FARRelicFlyer Flyer);
+	void QueueProjectile(FARRelicProjectile Projectile);
+	void QueueZone(FARRelicZone Zone);
+	float GetOnHitDamageScale() const;
+	void RunRelicCallback(float DamageScale, TFunctionRef<void()> Callback);
 	TMap<TWeakObjectPtr<AActor>, TArray<FARRelicIceCrack>> IceCracks;
 	TMap<FName, int32> PlayerMarkers;
 	TArray<FARRelicFxItem> GroundFx;  // 바닥층에 그리는 시간 효과(탄 자국 등)
@@ -647,7 +655,7 @@ private:
 	void SpawnPlayerGhostEx(const FVector& At, double Duration, const FLinearColor& SolidColor, double SolidA0, double SolidA1, const FVector2D& SolidOffset, bool bShade);
 	void RazorNext(AActor* From, int32 N);
 	void RazorEnd(int32 N);
-	struct FDash { FVector Start, To; double T = 0, D = .3, Every = .04, Acc = 0; FLinearColor After; TFunction<void()> OnEnd; };
+	struct FDash { FVector Start, To; double T = 0, D = .3, Every = .04, Acc = 0; FLinearColor After; TFunction<void()> OnEnd; float OnHitDamageScale = 1.0f; };
 	TArray<FDash> Dashes;
 	bool bRazor = false;
 	struct FLink { FName Key; TArray<TWeakObjectPtr<AActor>> Members; TArray<const AActor*> Raw; double Until = 0; bool bDraw = false; };
@@ -675,7 +683,7 @@ private:
 	struct FWall { FVector2D P; double End = 0, Born = 0; };
 	TArray<FWall> Walls;
 	struct FFrag { double Cd = -100, Kick = 0, Flash = -100, Spin = 0; };
-	bool bN123 = false; double WnRot = 0, WnAng = PI / 2, WnGiant = 0, WnAsmAt = -9, WnBurstAt = -9, WnPushAt = -9; int32 WnCharge = 0; FFrag Frags[6];
+	bool bN123 = false; double WnRot = 0, WnAng = PI / 2, WnGiant = 0, WnAsmAt = -9, WnBurstAt = -9; int32 WnCharge = 0; FFrag Frags[3];
 	FVector2D WnFragPos(int32 I, bool& bBack) const;
 	void WnBlock(int32 I);
 	void WnReflect(AActor* Proj, const FVector2D& From);

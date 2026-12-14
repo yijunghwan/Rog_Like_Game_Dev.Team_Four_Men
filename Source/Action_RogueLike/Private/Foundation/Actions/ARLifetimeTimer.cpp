@@ -17,7 +17,8 @@ void ARLifetimeTimer::Clear(UWorld* World, TArray<FTimerHandle>& OwnedHandles)
 
 FTimerHandle ARLifetimeTimer::StartGrouped(UObject* Owner, FTimerDynamicDelegate Event, float Time, bool bLooping,
 	EARTimeGroup TimeGroup, float InitialStartDelay, float Variance, bool bMaxOncePerFrame,
-	TFunction<bool()> IsLifetimeActive, TArray<FTimerHandle>& OwnedHandles, bool& bSuccess)
+	TFunction<bool()> IsLifetimeActive, TArray<FTimerHandle>& OwnedHandles, bool& bSuccess,
+	TFunction<void(const FTimerDynamicDelegate&)> ExecuteEvent)
 {
 	bSuccess = false;
 	UWorld* World = IsValid(Owner) ? Owner->GetWorld() : nullptr;
@@ -37,14 +38,15 @@ FTimerHandle ARLifetimeTimer::StartGrouped(UObject* Owner, FTimerDynamicDelegate
 	const TSharedRef<FTimerHandle> Handle = MakeShared<FTimerHandle>();
 	const TWeakObjectPtr<UARTimeSubsystem> WeakClock(Clock);
 	FTimerDelegate Callback = FTimerDelegate::CreateWeakLambda(Owner,
-		[Event, IsLifetimeActive = MoveTemp(IsLifetimeActive), Handle, WeakClock]()
+		[Event, IsLifetimeActive = MoveTemp(IsLifetimeActive), ExecuteEvent = MoveTemp(ExecuteEvent), Handle, WeakClock]()
 		{
 			if (!Event.IsBound() || !IsLifetimeActive())
 			{
 				if (UARTimeSubsystem* Current = WeakClock.Get()) Current->ClearTimeGroupTimer(*Handle);
 				return;
 			}
-			Event.ExecuteIfBound();
+			if (ExecuteEvent) ExecuteEvent(Event);
+			else Event.ExecuteIfBound();
 		});
 	FTimerManagerTimerParameters Parameters;
 	Parameters.bLoop = bLooping;

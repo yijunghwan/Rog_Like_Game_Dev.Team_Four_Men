@@ -44,7 +44,9 @@ enum class EARStatModifierOperation : uint8
 	Flat,
 	AdditivePercent,
 	Multiplicative,
-	IndependentDamageReduction,
+	/** Multiplicative stacking (곱누적): each source multiplies the remaining fraction by (1 - Value/100).
+	 * Valid for the six damage reductions, Evasion and CooldownReduction. */
+	IndependentDamageReduction UMETA(DisplayName="Independent (곱누적)"),
 	/** Directly changes the target's base value; only the general Apply Stat Modifier node supports this. */
 	PermanentFlat = 4 UMETA(DisplayName="Permanent Flat")
 };
@@ -67,7 +69,8 @@ enum class EARStatType : uint8
 	Evasion,
 	AttackPower,
 	SpellPower,
-	StaggerPower,
+	/** Percent increase of stagger damage dealt (1 + V/100). Shown as "경직 피해 증가" in the 증폭 UI group (0.10.0.7). */
+	StaggerPower UMETA(DisplayName="경직 피해 증가"),
 	MoveSpeed,
 	AttackSpeed,
 	Range,

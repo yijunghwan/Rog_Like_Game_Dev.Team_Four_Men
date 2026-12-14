@@ -4052,4 +4052,55 @@ bool FARItemCooldownMemoryTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARAbsorptionOverkillTest,
+	"AR.Foundation.Combat.AbsorptionOverkill",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+// 0.10.0.7: life steal uses the damage actually removed (shield + health), not overkill FinalDamage.
+bool FARAbsorptionOverkillTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld TestWorld;
+	AARPlayerCharacter* Attacker = TestWorld.World->SpawnActor<AARPlayerCharacter>();
+	AARBaseEnemy* Target = TestWorld.World->SpawnActor<AARBaseEnemy>();
+	AARBaseEnemy* Sturdy = TestWorld.World->SpawnActor<AARBaseEnemy>();
+	if (!TestNotNull(TEXT("Attacker spawned"), Attacker) || !TestNotNull(TEXT("Target spawned"), Target) || !TestNotNull(TEXT("Sturdy target spawned"), Sturdy)) return false;
+	ARFoundationTests::BeginCombatActor(Attacker, 100.0f);
+	ARFoundationTests::BeginCombatActor(Target, 1.0f);
+	ARFoundationTests::BeginCombatActor(Sturdy, 1000.0f);
+	UARCombatSubsystem* Combat = TestWorld.World->GetSubsystem<UARCombatSubsystem>();
+	const auto MakeRequest = [](AActor* From, AActor* To, float Damage)
+	{
+		FARCombatDamageRequest Request;
+		Request.Attacker = From;
+		Request.Target = To;
+		Request.BaseDamage = Damage;
+		Request.bCanCrit = false;
+		Request.bApplyEvasion = false;
+		Request.bApplyAmplification = false;
+		Request.bIgnoreDefense = true;
+		Request.bApplyGroggyDamage = false;
+		return Request;
+	};
+	// Wound the attacker to 50 so healing is observable.
+	TestTrue(TEXT("Attacker wounded"), Combat->ApplyCombatDamage(MakeRequest(Sturdy, Attacker, 50.0f)).WasApplied());
+	UARHealthComponent* AttackerHealth = Attacker->GetHealthComponent();
+	TestEqual(TEXT("Attacker at 50"), AttackerHealth->GetCurrentHealth(), 50.0f);
+	Attacker->GetStatsComponent()->SetBaseStat(EARStatType::Absorption, 1000.0f); // 100% life steal
+
+	FARCombatDamageRequest Overkill = MakeRequest(Attacker, Target, 40.0f);
+	Overkill.bApplyAbsorption = true;
+	const FARCombatDamageResult Killing = Combat->ApplyCombatDamage(Overkill);
+	TestTrue(TEXT("Overkill hit applied"), Killing.WasApplied());
+	TestTrue(TEXT("Target killed"), Killing.bKilledTarget);
+	TestEqual(TEXT("Only one health was actually removed"), Killing.ShieldDamage + Killing.HealthDamage, 1);
+	TestEqual(TEXT("Final damage reports the damage actually dealt"), Killing.FinalDamage, 1);
+	TestEqual(TEXT("Absorption heals only the 1 damage actually dealt"), AttackerHealth->GetCurrentHealth(), 51.0f);
+
+	FARCombatDamageRequest Normal = MakeRequest(Attacker, Sturdy, 20.0f);
+	Normal.bApplyAbsorption = true;
+	TestTrue(TEXT("Normal hit applied"), Combat->ApplyCombatDamage(Normal).WasApplied());
+	TestEqual(TEXT("Normal hit absorbs the full damage dealt"), AttackerHealth->GetCurrentHealth(), 71.0f);
+	return true;
+}
+
 #endif

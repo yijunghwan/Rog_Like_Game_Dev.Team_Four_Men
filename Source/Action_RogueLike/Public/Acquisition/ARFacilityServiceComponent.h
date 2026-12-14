@@ -35,9 +35,15 @@ public:
 	UFUNCTION(BlueprintCallable,Category="NPC 서비스",meta=(DisplayName="성소 골드 선물 수령")) FARAcquisitionResult Gift();
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="성소 선물 조건 만족")) bool CanGift() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="성소 회복이 필요한가")) bool NeedsHealing() const;
-	int32 GetShrinePrice() const { return Record.bUsed ? 100 : 0; }
+	/** First use of this shrine is free; later uses (heal/removal) cost Repeat + Step x (uses - 1), optionally capped. */
+	int32 GetShrinePrice() const { return CalculateShrinePrice(Settings,FMath::Max(Record.ShrineUses,Record.bUsed?1:0)); }
+	static int32 CalculateShrinePrice(const FARFacilitySettings& Value,int32 Uses);
+	/** Shop group allocation only (no relic lookup): minimums, shared one-slot sets, then weights. */
+	static bool AllocateOffers(const FARFacilitySettings& Settings,FRandomStream& Random,TArray<FARShopOffer>& Offers,FText& Error);
 	int32 GetShrineGiftGold() const { return 75; }
 	int32 GetShrineRevision() const { return Record.ShrineRevision; }
+	/** Gold paid out by the last successful gamble (random gold) purchase; -1 otherwise. */
+	int32 GetLastPayout() const { return LastPayout; }
 	bool CanAffordShrineService() const;
 	float GetExpectedHealthRecovery() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="상품 구매 가능 조회")) bool CanBuy(UPARAM(DisplayName="상품 식별자") FGuid OfferId,UPARAM(DisplayName="구매 불가 사유") FText& Reason) const;
@@ -58,6 +64,7 @@ private:
 	UPROPERTY(Transient) TWeakObjectPtr<AARPlayerCharacter> Player;
 	EARFacilityType Kind=EARFacilityType::Shop;
 	bool bProcessing=false,bActive=true,bPublishing=false;
+	int32 LastPayout=-1;
 	FARAcquisitionResult Reject(FName Reason,const TCHAR* Message) const;
 	FARAcquisitionResult Finish(FARAcquisitionResult Result,FName Event);
 	FARAcquisitionResult FinishShrineUse(FARAcquisitionResult Result,FName Event);

@@ -269,9 +269,20 @@ TArray<FName> UARMapRoomHostComponent::FindMarkers(FName Rule) const
 }
 bool UARMapRoomHostComponent::SpawnClearReward(const FARMapRoomRecord& Record,FARMapFailure& Failure)
 {
-	FARMapSavedReward Reward; Reward.Key = TEXT("ClearReward"); Reward.Definition = RoomDefinition->ClearReward; Reward.bSelected = Record.bRewardSelected;
-	if (!GetMarker(Reward.Definition.MarkerId,Reward.Transform)) Reward.Transform = GetOwner()->GetActorTransform();
-	return SpawnManagedReward(Reward,Record,Failure);
+	// Copy first: reward callbacks may touch the definition's owner arrays.
+	TArray<FARMapRewardDefinition> All = {RoomDefinition->ClearReward};
+	All.Append(RoomDefinition->ExtraClearRewards);
+	bool bOk = true;
+	for (int32 I=0; I<All.Num(); ++I)
+	{
+		FARMapSavedReward Reward; Reward.Key = I == 0 ? FName(TEXT("ClearReward")) : FName(*FString::Printf(TEXT("ClearReward/%d"),I));
+		Reward.Definition = All[I]; Reward.bSelected = Record.bRewardSelected;
+		if (!GetMarker(Reward.Definition.MarkerId,Reward.Transform)) Reward.Transform = GetOwner()->GetActorTransform();
+		Reward.Transform.AddToTranslation(Reward.Definition.LocationOffset);
+		FARMapFailure One;
+		if (!SpawnManagedReward(Reward,Record,One)) { if (bOk) Failure = One; bOk = false; }
+	}
+	return bOk;
 }
 bool UARMapRoomHostComponent::SpawnManagedReward(const FARMapSavedReward& InReward,const FARMapRoomRecord& Record,FARMapFailure& Failure)
 {

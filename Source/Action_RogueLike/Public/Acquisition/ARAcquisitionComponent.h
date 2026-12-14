@@ -35,6 +35,7 @@ public:
 	UFUNCTION(BlueprintPure, Category="획득|조회", meta=(DisplayName="최근 거래 결과")) FARAcquisitionResult GetLastResult() const { return LastResult; }
 	UPROPERTY(BlueprintAssignable, Category="획득|이벤트", meta=(DisplayName="거래 처리 완료")) FARAcquisitionFinished OnAcquisitionFinished;
 private:
+	FARAcquisitionResult ExecuteRewardWithKey(const FARResolvedReward& Reward, int32 Price, FGuid RequestId, const FString& Key);
 	struct FReceipt { FString Key; FARAcquisitionResult Result; };
 	TMap<FGuid,FReceipt> Receipts;
 	UPROPERTY(Transient) FARAcquisitionResult LastResult;

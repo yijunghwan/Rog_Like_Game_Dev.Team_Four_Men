@@ -56,12 +56,23 @@ AARRewardChest::AARRewardChest()
 	RewardSession=CreateDefaultSubobject<UARRewardSessionComponent>(TEXT("RewardSession"));
 	ChestSprite=CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("ChestSprite"));
 	OpeningSprite=CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("OpeningSprite"));
-	for (UMeshComponent* Visual:{static_cast<UMeshComponent*>(ChestSprite.Get()),static_cast<UMeshComponent*>(OpeningSprite.Get())})
+	AppearanceBodySprite=CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("AppearanceBodySprite"));
+	AppearanceEffectSprite=CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("AppearanceEffectSprite"));
+	UMeshComponent* Visuals[]={ChestSprite,OpeningSprite,AppearanceBodySprite,AppearanceEffectSprite};
+	for (UMeshComponent* Visual:Visuals)
 	{
 		Visual->SetupAttachment(RootComponent); Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Visual->SetCastShadow(false); Visual->SetCanEverAffectNavigation(false); Visual->TranslucencySortPriority=1;
 	}
 	OpeningSprite->SetLooping(false); OpeningSprite->SetVisibility(false);
+	for (auto* Visual:{AppearanceBodySprite.Get(),AppearanceEffectSprite.Get()})
+	{
+		Visual->SetLooping(false);
+		Visual->Stop();
+		Visual->SetVisibility(false);
+		Visual->PrimaryComponentTick.bStartWithTickEnabled=false;
+	}
+	AppearanceEffectSprite->TranslucencySortPriority=0;
 	Prompt=CreateDefaultSubobject<UWidgetComponent>(TEXT("InteractionPrompt")); Prompt->SetupAttachment(RootComponent);
 	Prompt->SetWidgetSpace(EWidgetSpace::Screen); Prompt->SetWidgetClass(UMapInteractionPromptWidget::StaticClass());
 	Prompt->SetDrawSize({40,40}); Prompt->SetPivot({.5f,1}); Prompt->SetCollisionEnabled(ECollisionEnabled::NoCollision); Prompt->SetVisibility(false);
@@ -76,6 +87,8 @@ void AARRewardChest::BeginPlay()
 {
 	Super::BeginPlay(); RewardSession->OnSessionChanged.AddUniqueDynamic(this,&AARRewardChest::SessionChanged);
 	if (!bSeedAssigned) bSeedAssigned=ARWorldChest::Seed(this,TEXT("Cards"),RewardSeed);
+	AppearanceBodySprite->SetFlipbook(AppearanceBodyAnimation);
+	AppearanceEffectSprite->SetFlipbook(AppearanceEffectAnimation);
 	Prompt->InitWidget(); if (auto* Widget=Cast<UMapInteractionPromptWidget>(Prompt->GetUserWidgetObject())) Widget->SetFrames(PromptFrames);
 	RefreshRewardAssets(); UpdatePresentation();
 }
@@ -178,13 +191,29 @@ void AARRewardChest::UpdatePresentation()
 	Prompt->SetWorldLocation(GetActorLocation()+Up*PromptHeightPixels*3.125f+FVector(0,0,5));
 	const bool Playing=bOpened && !bFinishing && OpeningAnimation && OpeningElapsed<OpeningDuration();
 	ChestSprite->SetSprite(bOpened && OpenedSprite?OpenedSprite.Get():ClosedSprite.Get());
-	ChestSprite->SetVisibility(bActive && !Playing); OpeningSprite->SetVisibility(bActive && Playing);
+	const bool AppearingBody=UpdateAppearance(AppearanceBodySprite,At,Facing);
+	UpdateAppearance(AppearanceEffectSprite,At,Facing);
+	ChestSprite->SetVisibility(bActive && !Playing && !AppearingBody); OpeningSprite->SetVisibility(bActive && Playing);
 	const float Alpha=bFinishing?1-FMath::Clamp(CompletionElapsed/FMath::Max(.05f,CompletionSeconds),0.f,1.f):1;
 	ChestSprite->SetSpriteColor(FLinearColor(1,1,1,Alpha));
+}
+bool AARRewardChest::UpdateAppearance(UPaperFlipbookComponent* Component,const FVector& At,const FQuat& Facing) const
+{
+	const auto* Flipbook=Component->GetFlipbook();
+	const bool bVisible=bActive && !bOpened && !bFinishing && !bRestoredForAppearance
+		&& Flipbook && AppearanceElapsed<Flipbook->GetTotalDuration();
+	if (bVisible)
+	{
+		Component->SetWorldLocationAndRotation(At,Facing);
+		Component->SetPlaybackPosition(AppearanceElapsed,false);
+	}
+	Component->SetVisibility(bVisible);
+	return bVisible;
 }
 void AARRewardChest::Tick(float Delta)
 {
 	Super::Tick(Delta); if (!bActive || bCleaning) return;
+	AppearanceElapsed+=Delta;
 	RefreshRewardAssets();
 	if (bOpening)
 	{
@@ -226,6 +255,7 @@ bool AARRewardChest::RestoreMapActorState_Implementation(UARMapActorState* State
 	TGuardValue<bool> Restoring(bRestoring,true);
 	if (Saved->Session.SessionId.IsValid() && !RewardSession->Restore(Saved->Session,Saved->Settings)) return false;
 	RewardSession->Settings=Saved->Settings; AssignSeed(Saved->Seed); bOpened=Saved->Session.SessionId.IsValid();
+	bRestoredForAppearance=true;
 	bFinishing=Saved->Session.bCompleted; bRecorded=bFinishing; OpeningElapsed=OpeningDuration();
 	CompletionElapsed=0; UpdatePresentation(); return true;
 }

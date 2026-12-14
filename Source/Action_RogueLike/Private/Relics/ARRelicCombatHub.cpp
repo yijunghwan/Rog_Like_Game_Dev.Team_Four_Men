@@ -1,4 +1,5 @@
 #include "Relics/ARRelicCombatHub.h"
+#include "Relics/ARRelicRules.h"
 
 #include "EngineUtils.h"
 #include "Acquisition/ARAcquisitionComponent.h"
@@ -265,33 +266,88 @@ void UARRelicCombatHub::HandleDamageHit(AActor* Subject, const FARCombatDamageRe
 	if (!Target || Target->GetCombatTeam() != EARCombatTeam::Enemy) return;
 	FARRelicHitInfo Info = MakeHitInfo(Result);
 	Info.bWasCharged = IsCharged(Result.HitContext.Target.Get());
-	// 구리 접지못(재설계안 v6): 전하 적은 그로기 +20%. 이 적중의 그로기 피해에 비율만큼 게이지를 더 깎는다(0으로는 내리지 않아 그로기 진입은 원래 규칙에 맡김)
-	if (ChargedGroggyBonus > 0.f && Info.bWasCharged && Result.FinalGroggyDamage > 0 && !Result.bKilledTarget)
-		if (UARStaggerComponent* Stagger = Result.HitContext.Target->FindComponentByClass<UARStaggerComponent>())
-			if (Stagger->GetCurrentGroggy() > 1.f)
-				Stagger->ResetGroggyGauge(FMath::Max(1.f, Stagger->GetCurrentGroggy() - Result.FinalGroggyDamage * ChargedGroggyBonus));
-	if (AActor* Lt = Result.HitContext.Target.Get(); Lt && LeadTargets.Contains(Lt)) { LeadTargets.Remove(Lt); OnLeadHit.Broadcast(Lt, UARRelicVfxSubsystem::GetVisualCenter(Lt)); }
 	if (Info.bWeapon) LastWeaponHitTime = Now();
 	AActor* TargetActor = Result.HitContext.Target.Get();
-	// 시연 B_FROST(서리 강화안 buff_v8 + v10 금): 빙결된 적이 깊이 0 적중을 받으면 금, 3번째 금에 깨짐. 옛 규칙이면 곧바로 깨짐
-	const bool bFrozenHit = Info.Depth == 0 && !Result.bKilledTarget && IsFrozen(TargetActor);
-	if (bFrozenHit && bFrostCrackRule)
+	if (GetWeaponRelicOnHitScale(Result.HitContext.SourceSnapshot) > 0.0f)
 	{
-		const int32 N = AddCrack(TargetActor);
-		if (N >= 3) Shatter(TargetActor, CrackShatterMultiplier * N, FrostAttribute, TEXT("BaseFrost"));
+		// 구리 접지못: 적중으로 추가 그로기 피해를 주되 직접 그로기를 발생시키지 않는다.
+		if (ChargedGroggyBonus > 0.f && Info.bWasCharged && Result.FinalGroggyDamage > 0 && !Result.bKilledTarget)
+			if (UARStaggerComponent* Stagger = TargetActor->FindComponentByClass<UARStaggerComponent>())
+				if (Stagger->GetCurrentGroggy() > 1.f)
+					Stagger->ResetGroggyGauge(FMath::Max(1.f, Stagger->GetCurrentGroggy() - Result.FinalGroggyDamage * ChargedGroggyBonus));
+		if (LeadTargets.Remove(TargetActor) > 0)
+		{
+			OnLeadHit.Broadcast(TargetActor, UARRelicVfxSubsystem::GetVisualCenter(TargetActor));
+		}
+		const bool bFrozenHit = Info.Depth == 0 && !Result.bKilledTarget && IsFrozen(TargetActor);
+		if (bFrozenHit && bFrostCrackRule)
+		{
+			const int32 N = AddCrack(TargetActor);
+			if (N >= 3) Shatter(TargetActor, CrackShatterMultiplier * N, FrostAttribute, TEXT("BaseFrost"));
+		}
+		OnPlayerHit.Broadcast(Info);
+		if (bFrozenHit && !bFrostCrackRule && bAutoShatterOnHit && IsFrozen(TargetActor))
+		{
+			Shatter(TargetActor, ShatterMultiplier, FrostAttribute, TEXT("BaseFrost"));
+		}
 	}
-	OnPlayerHit.Broadcast(Info);
-	if (bFrozenHit && !bFrostCrackRule && bAutoShatterOnHit && IsFrozen(TargetActor)) Shatter(TargetActor, ShatterMultiplier, FrostAttribute, TEXT("BaseFrost"));
 	// 시연 순서: 적중 → 처치. 적중이 따라오는 피해의 처치는 여기서 보낸다
 	if (Result.bKilledTarget)
 	{
 		const bool bWasPrey = Preys.Contains(TargetActor);
 		Preys.Remove(TargetActor);
 		if (bWasPrey) RecentlyDeadPreys.Add(TargetActor);
-		OnPlayerKill.Broadcast(Info);
+		WithOnHitDamageScale(1.0f, [&]() { OnPlayerKill.Broadcast(Info); });
 		RecentlyDeadPreys.Reset();
 		ForgetEnemy(TargetActor);
 	}
+}
+
+float UARRelicCombatHub::GetWeaponRelicOnHitScale(const FARSourceInfo& Source)
+{
+	static const FName TorchNormal(TEXT("Excalibur.Torch"));
+	static const FName MoonHalo(TEXT("MerlinStaff.MoonHalo"));
+	static const FName StarSeeker(TEXT("MerlinStaff.StarSeeker"));
+	if (Source.Category != EARModifierSourceCategory::Weapon) return 1.0f;
+	if (Source.SourceId == TorchNormal || Source.SourceId == MoonHalo) return 0.0f;
+	return Source.SourceId == StarSeeker ? 0.5f : 1.0f;
+}
+
+void UARRelicCombatHub::WithOnHitDamageScale(float Scale, TFunctionRef<void()> Callback)
+{
+	const TGuardValue<float> Scope(ActiveOnHitDamageScale, Scale);
+	Callback();
+}
+
+void UARRelicCombatHub::ApplyOnHitDamageScale(FARCombatDamageRequest& Request) const
+{
+	if (ActiveOnHitDamageScale != 1.0f && Request.Source.Category == EARModifierSourceCategory::Relic)
+	{
+		Request.ExtraDamageMultiplier *= ActiveOnHitDamageScale;
+	}
+}
+
+void UARRelicCombatHub::DispatchCombatHit(UARCombatSubsystem& Combat, AActor* Subject, const FARCombatDamageResult& Result)
+{
+	const float Scale = GetWeaponRelicOnHitScale(Result.HitContext.SourceSnapshot);
+	if (Scale == 0.0f && Subject == GetPlayer())
+	{
+		// Legacy relic BPs subscribe directly. Weapon and presentation listeners,
+		// including the relic hub's kill tracking, still receive this hit.
+		FARCombatResultEventSignature NonRelicListeners = Combat.OnDamageHit;
+		for (UObject* Listener : Combat.OnDamageHit.GetAllObjects())
+		{
+			const UARLoadoutItemInstance* Item = Cast<UARLoadoutItemInstance>(Listener);
+			const UARItemDefinition* Definition = Item ? Item->GetItemDefinition() : nullptr;
+			if (Definition && !Definition->IsConsumable() && Definition->GetItemKind() != EARLoadoutItemKind::Weapon)
+			{
+				NonRelicListeners.RemoveAll(Listener);
+			}
+		}
+		NonRelicListeners.Broadcast(Subject, Result);
+		return;
+	}
+	WithOnHitDamageScale(Scale > 0.0f ? Scale : 1.0f, [&]() { Combat.OnDamageHit.Broadcast(Subject, Result); });
 }
 
 void UARRelicCombatHub::HandleDamageReceived(AActor* Subject, const FARCombatDamageResult& Result)
@@ -1000,8 +1056,8 @@ void UARRelicCombatHub::RefreshSetCounts()
 				for (const UARLoadoutItemInstance* Item : *List)
 				{
 					if (!IsValid(Item) || !Item->IsRegistered()) continue;
-					const FName SetId = UARRelicPresentationLibrary::GetRelicSetId(Item->GetItemDefinition());
-					if (!SetId.IsNone()) Counts.FindOrAdd(SetId)++;
+					// 0.10.0.7 S11: 한 유물이 여러 세트에 속할 수 있다(N148 [갑옷][골드])
+					for (const FName& SetId : UARRelicPresentationLibrary::GetRelicSetIds(Item->GetItemDefinition())) Counts.FindOrAdd(SetId)++;
 				}
 		}
 	}
@@ -1034,7 +1090,7 @@ bool UARRelicCombatHub::IsSetEffectOwner(const UObject* Instance, FName SetId, i
 	for (const TArray<UARLoadoutItemInstance*>* List : { &Loadout->GetPassiveRelics(), &Loadout->GetActiveRelics() })
 		for (const UARLoadoutItemInstance* Item : *List)
 		{
-			if (!IsValid(Item) || !Item->IsRegistered() || UARRelicPresentationLibrary::GetRelicSetId(Item->GetItemDefinition()) != SetId) continue;
+			if (!IsValid(Item) || !Item->IsRegistered() || !UARRelicPresentationLibrary::IsRelicInSet(Item->GetItemDefinition(), SetId)) continue;
 			const FString Name = GetNameSafe(Item->GetItemDefinition());
 			if (!First || Name < FirstName) { First = Item; FirstName = Name; }
 		}
@@ -1828,14 +1884,15 @@ void UARRelicCombatHub::HandleModifyDamage(FARCombatDamageRequest& Request)
 		if (GroggyTakenMul != 1.f && IsGroggy(T)) Request.ExtraDamageMultiplier *= GroggyTakenMul;
 		if (!bRelic && Request.Delivery == EARDamageDelivery::Direct)
 		{
+			const bool bApplyRelicHitEffects = GetWeaponRelicOnHitScale(Request.Source) > 0.0f;
 			// 쐐기(N016): 같은 적이면 +25% × 쌓인 수, 그 뒤 쌓임 갱신(시연 poiseMul → hit 순서)
-			if (bWedge)
+			if (bApplyRelicHitEffects && bWedge)
 			{
 				if (WedgeTarget.Get() == T) Request.ExtraGroggyAmplification += 25.f * WedgeCount;
 				if (WedgeTarget.Get() == T) WedgeCount = FMath::Min(5, WedgeCount + 1); else { WedgeTarget = T; WedgeCount = 1; }
 			}
 			// 납탄(N053): 1.5초 이상 무기 적중이 없다가 친 한 방 피해 ×1.6, 그로기 ×2
-			if (bLeadHit && Now() - LastWeaponHitTime >= 1.5) { Request.ExtraDamageMultiplier *= 1.6f; Request.ExtraGroggyAmplification += 100.f; LeadTargets.Add(T); }
+			if (bApplyRelicHitEffects && bLeadHit && Now() - LastWeaponHitTime >= 1.5) { Request.ExtraDamageMultiplier *= 1.6f; Request.ExtraGroggyAmplification += 100.f; LeadTargets.Add(T); }
 			// 마나 스킬 피해(N107): 마나 스킬을 쓴 뒤 2초 안
 			if (ManaSkillDmgUntil > Now() && Now() - LastManaSkillAt <= 2.0) Request.ExtraDamageMultiplier *= ManaSkillDmgMul;
 		}
@@ -1869,9 +1926,12 @@ void UARRelicCombatHub::HandlePreCC(AActor* Target, EARCrowdControlType Type, fl
 
 void UARRelicCombatHub::HandleSkillCost(const UARLoadoutItemInstance* Item, FName SkillId, FARResourceCost& Cost)
 {
+	// 0.10.0.7 1-C(사용자 결정 12-13): 현재 마나 비율 비용을 먼저 정한다. 비율 비용 스킬(N222)은 무료 마나(N064)를 받지 않고,
+	// 무료 상태는 소모되지 않은 채 다음 고정 비용 스킬을 기다린다. 마나 비용 배율은 비율 비용에도 그대로 곱한다.
+	const bool bFractionCost = UARRelicRuleSubsystem::ApplyCurrentManaFractionCost(Item, SkillId, Cost);
 	if (Cost.Mana <= 0) return;
 	LastManaSkillAt = Now();
-	if (FreeMana.Num())
+	if (FreeMana.Num() && !bFractionCost)
 	{
 		const float Orig = Cost.Mana;
 		Cost.Mana = 0;
