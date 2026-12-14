@@ -278,6 +278,14 @@ bool UARMapRoomHostComponent::SpawnClearReward(const FARMapRoomRecord& Record,FA
 		FARMapSavedReward Reward; Reward.Key = I == 0 ? FName(TEXT("ClearReward")) : FName(*FString::Printf(TEXT("ClearReward/%d"),I));
 		Reward.Definition = All[I]; Reward.bSelected = Record.bRewardSelected;
 		if (!GetMarker(Reward.Definition.MarkerId,Reward.Transform)) Reward.Transform = GetOwner()->GetActorTransform();
+		// 2026-12-12 보물방 장식: 그림 자료가 보상 자리를 정하면 그 그림 px(받침대 윗면)로 옮긴다. 높이는 그대로.
+		if (Art && Art->GetArt() && Art->GetArt()->bUseRewardPixel)
+		{
+			const FIntPoint Px = Art->GetArt()->RewardPixel;
+			FVector At = GetOwner()->GetActorTransform().TransformPosition(Art->PixelToLocal(Px.X,Px.Y,0.0));
+			At.Z = Reward.Transform.GetLocation().Z;
+			Reward.Transform.SetLocation(At);
+		}
 		Reward.Transform.AddToTranslation(Reward.Definition.LocationOffset);
 		FARMapFailure One;
 		if (!SpawnManagedReward(Reward,Record,One)) { if (bOk) Failure = One; bOk = false; }

@@ -278,12 +278,12 @@ void UARRelicPresentationLibrary::DecorateRelicCard(UUserWidget* Card, const UAR
 			bool bReach = false;
 			MakeSetLine(*Set, CountOwnedSetMembers(Player, Set->SetId), bReach);
 			// Same look for every set: accent-gold outline and text. Only a card that would reach a stage glows (pulses).
-			const FLinearColor Gold = ARRelicPresentation::Accent(Style);
+			const FLinearColor RelicGold = ARRelicPresentation::Accent(Style);
 			auto* Box = Cast<UBorder>(LineWidget);
-			if (Box) { Box->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor::Transparent, Gold)); Box->SetBrushColor(FLinearColor::White); Box->SetPadding(FMargin(4, 0, 4, 0)); }
+			if (Box) { Box->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor::Transparent, RelicGold)); Box->SetBrushColor(FLinearColor::White); Box->SetPadding(FMargin(4, 0, 4, 0)); }
 			if (KindLabel) TagText->SetFont(KindLabel->GetFont());
 			TagText->SetText(Set->DisplayName);
-			TagText->SetColorAndOpacity(Gold);
+			TagText->SetColorAndOpacity(RelicGold);
 			TagText->SetVisibility(ESlateVisibility::HitTestInvisible);
 			if (auto* TagSlot = Cast<UCanvasPanelSlot>(LineWidget->Slot))
 			{
@@ -385,13 +385,13 @@ void UARRelicPresentationLibrary::DecorateShopDetail(UUserWidget* Page, const UA
 	}
 	bool bReach = false;
 	MakeSetLine(*Set, CountOwnedSetMembers(Player, Set->SetId), bReach);
-	const FLinearColor Gold = ARRelicPresentation::Accent(Style);
+	const FLinearColor RelicGold = ARRelicPresentation::Accent(Style);
 	if (auto* Box = Cast<UBorder>(Line))
 	{
 		if (!LineText->GetText().EqualTo(Set->DisplayName)) // new offer: reset the glow state to plain gold
 		{
-			Box->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor::Transparent, Gold)); Box->SetBrushColor(FLinearColor::White); Box->SetPadding(FMargin(4, 0, 4, 0));
-			LineText->SetColorAndOpacity(Gold);
+			Box->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor::Transparent, RelicGold)); Box->SetBrushColor(FLinearColor::White); Box->SetPadding(FMargin(4, 0, 4, 0));
+			LineText->SetColorAndOpacity(RelicGold);
 		}
 	}
 	if (const auto* TypeText = Cast<UTextBlock>(Type)) LineText->SetFont(TypeText->GetFont());
@@ -636,11 +636,11 @@ void UARRelicPresentationSubsystem::Tick(float DeltaTime)
 		if (bGlow != Entry.bGlowOn)
 		{
 			Entry.bGlowOn = bGlow;
-			const FLinearColor Gold = ARRelicPresentation::Accent(Entry.Style.Get());
-			const FLinearColor Outline = bGlow ? ARRelicPresentation::Bright : Gold;
+			const FLinearColor RelicGold = ARRelicPresentation::Accent(Entry.Style.Get());
+			const FLinearColor Outline = bGlow ? ARRelicPresentation::Bright : RelicGold;
 			if (auto* Pill = Cast<UBorder>(Host))
 			{
-				const FLinearColor Fill = bGlow ? FLinearColor(Gold.R, Gold.G, Gold.B, .35f) : FLinearColor::Transparent;
+				const FLinearColor Fill = bGlow ? FLinearColor(RelicGold.R, RelicGold.G, RelicGold.B, .35f) : FLinearColor::Transparent;
 				Pill->SetBrush(ARRelicPresentation::OutlinePill(Fill, Outline));
 				if (auto* Text = Cast<UTextBlock>(Pill->GetContent())) Text->SetColorAndOpacity(Outline);
 			}
@@ -936,8 +936,8 @@ UWidget* UARRelicSetPanel::MakeEntry(const UARItemDefinition* Definition, bool b
 	auto* Column = WidgetTree->ConstructWidget<UVerticalBox>();
 	Box->AddChild(Column);
 	auto* Frame = WidgetTree->ConstructWidget<UBorder>();
-	const FLinearColor Gold = ARRelicPresentation::Accent(Style);
-	Frame->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor(0, 0, 0, .25f), bThisCard ? Gold : FLinearColor(1, 1, 1, .15f)));
+	const FLinearColor RelicGold = ARRelicPresentation::Accent(Style);
+	Frame->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor(0, 0, 0, .25f), bThisCard ? RelicGold : FLinearColor(1, 1, 1, .15f)));
 	Frame->SetBrushColor(FLinearColor::White);
 	Frame->SetPadding(FMargin(5, 2));
 	Frame->SetHorizontalAlignment(HAlign_Center);
@@ -950,7 +950,7 @@ UWidget* UARRelicSetPanel::MakeEntry(const UARItemDefinition* Definition, bool b
 	auto* Name = WidgetTree->ConstructWidget<UTextBlock>();
 	Name->SetText(Definition->DisplayName);
 	if (Style) Name->SetFont(Style->TextFont(Style->SmallSize));
-	Name->SetColorAndOpacity(bThisCard ? Gold : (Style ? Style->TextColor : FLinearColor::White));
+	Name->SetColorAndOpacity(bThisCard ? RelicGold : (Style ? Style->TextColor : FLinearColor::White));
 	Name->SetJustification(ETextJustify::Center);
 	Name->SetWrapTextAt(56.f);
 	Name->SetVisibility(ESlateVisibility::HitTestInvisible);

@@ -35,12 +35,12 @@ namespace
 	constexpr int32 BodySize = 8;
 	constexpr int32 HeadingSize = 10;
 	constexpr int32 TitleSize = 16;
-	const FLinearColor Gold(0.92f, 0.72f, 0.41f);
+	const FLinearColor MenuAccentGold(0.92f, 0.72f, 0.41f);
 	const FLinearColor Parchment(0.92f, 0.88f, 0.78f);
 	const FLinearColor FailureColor(FColor(198, 134, 125));
 	const FLinearColor FailureShadow(FColor(163, 69, 73));
 	const FSlateColorBrush Black(FLinearColor::Black);
-	const FSlateColorBrush Shade(FLinearColor(0.015f, 0.025f, 0.04f, 0.65f));
+	const FSlateColorBrush MenuShadeBrush(FLinearColor(0.015f, 0.025f, 0.04f, 0.65f));
 	const FSlateColorBrush BrandRule(FLinearColor(FColor(107, 93, 68)));
 	const FSlateColorBrush VolumeTrack(FLinearColor(FColor(107, 93, 68)));
 
@@ -421,7 +421,7 @@ TSharedRef<SWidget> UARMenuFlowSubsystem::MakeStepper(const FText& Label, TAttri
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
 			SNew(SBox).WidthOverride(90.0f).HAlign(HAlign_Center)
-			[SNew(STextBlock).Text(Value).Font(MenuFont(BodySize)).ColorAndOpacity(Gold)]
+			[SNew(STextBlock).Text(Value).Font(MenuFont(BodySize)).ColorAndOpacity(MenuAccentGold)]
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[Arrow(1)];
@@ -431,7 +431,7 @@ TSharedRef<SVerticalBox> UARMenuFlowSubsystem::BuildOptions()
 {
 	TSharedRef<SVerticalBox> Options = SNew(SVerticalBox);
 	Options->AddSlot().AutoHeight().Padding(0, 0, 0, 8)
-	[SNew(STextBlock).Text(LOCTEXT("SettingsHeading", "설정")).Font(MenuFont(HeadingSize)).ColorAndOpacity(Gold)];
+	[SNew(STextBlock).Text(LOCTEXT("SettingsHeading", "설정")).Font(MenuFont(HeadingSize)).ColorAndOpacity(MenuAccentGold)];
 
 	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
 	const auto AddTab = [this, &Tabs](EOptionTab Tab, const FText& Label)
@@ -502,7 +502,7 @@ TSharedRef<SVerticalBox> UARMenuFlowSubsystem::BuildOptions()
 				+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
 				[
 					SNew(SBox).WidthOverride(38.0f).HAlign(HAlign_Right)
-					[SNew(STextBlock).Font(MenuFont(BodySize)).ColorAndOpacity(Gold)
+					[SNew(STextBlock).Font(MenuFont(BodySize)).ColorAndOpacity(MenuAccentGold)
 						.Text_Lambda([this, Member] { return FText::AsPercent(Draft.*Member); })]
 				]
 			];
@@ -549,7 +549,7 @@ TSharedRef<SVerticalBox> UARMenuFlowSubsystem::BuildOptions()
 	Options->AddSlot().AutoHeight().Padding(0, 4, 0, 0)
 	[
 		SNew(SBox).HeightOverride(34).VAlign(VAlign_Top)
-		[SNew(STextBlock).Font(MenuFont(BodySize)).ColorAndOpacity(Gold).WrapTextAt(285.0f)
+		[SNew(STextBlock).Font(MenuFont(BodySize)).ColorAndOpacity(MenuAccentGold).WrapTextAt(285.0f)
 			.Text_Lambda([this] { return ErrorText; })]
 	];
 	return Options;
@@ -560,7 +560,7 @@ TSharedRef<SVerticalBox> UARMenuFlowSubsystem::BuildCustom()
 	TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
 	Body->AddSlot().AutoHeight().Padding(0,0,0,9)
 	[
-		SNew(STextBlock).Text(LOCTEXT("CustomMode","커스텀 모드")).Font(MenuFont(HeadingSize)).ColorAndOpacity(Gold)
+		SNew(STextBlock).Text(LOCTEXT("CustomMode","커스텀 모드")).Font(MenuFont(HeadingSize)).ColorAndOpacity(MenuAccentGold)
 	];
 	Body->AddSlot().AutoHeight().Padding(0,0,0,6)
 	[
@@ -615,7 +615,7 @@ TSharedRef<SVerticalBox> UARMenuFlowSubsystem::BuildCustom()
 	];
 	Body->AddSlot().AutoHeight().Padding(0,4,0,0)
 	[
-		SNew(STextBlock).Font(MenuFont(BodySize)).ColorAndOpacity(Gold).WrapTextAt(265.0f)
+		SNew(STextBlock).Font(MenuFont(BodySize)).ColorAndOpacity(MenuAccentGold).WrapTextAt(265.0f)
 		.Text_Lambda([this] { return ErrorText; })
 		.Visibility_Lambda([this] { return ErrorText.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
 	];
@@ -665,7 +665,7 @@ void UARMenuFlowSubsystem::BuildPage()
 		Canvas->AddSlot().Alignment(FVector2D::ZeroVector).Offset(FMargin(556, 166, 30, 38))[SNew(SImage).Image(&TorchBrush)];
 		Canvas->AddSlot().Alignment(FVector2D::ZeroVector).Offset(FMargin(441, 240, 64, 64))[SNew(SImage).Image(&IdleBrush)];
 		Canvas->AddSlot().Alignment(FVector2D::ZeroVector).Offset(FMargin(55, 69, 400, 36))
-		[SNew(STextBlock).Text(Routes->Title).Font(MenuFont(TitleSize)).ColorAndOpacity(Gold)
+		[SNew(STextBlock).Text(Routes->Title).Font(MenuFont(TitleSize)).ColorAndOpacity(MenuAccentGold)
 			.ShadowOffset(FVector2D(2, 3)).ShadowColorAndOpacity(FLinearColor(FColor(8, 14, 21)))];
 		Canvas->AddSlot().Alignment(FVector2D::ZeroVector).Offset(FMargin(55, 115, 154, 1))[SNew(SImage).Image(&BrandRule)];
 	}
@@ -705,7 +705,7 @@ void UARMenuFlowSubsystem::BuildPage()
 	];
 	if (Page != EPage::Main && Page != EPage::Death)
 	{
-		AddShade(Shade);
+		AddShade(MenuShadeBrush);
 	}
 
 	TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
@@ -728,7 +728,7 @@ void UARMenuFlowSubsystem::BuildPage()
 		else
 		{
 			Body->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 8)
-			[SNew(STextBlock).Text(LOCTEXT("PauseHeading", "일시정지")).Font(MenuFont(HeadingSize)).ColorAndOpacity(Gold)];
+			[SNew(STextBlock).Text(LOCTEXT("PauseHeading", "일시정지")).Font(MenuFont(HeadingSize)).ColorAndOpacity(MenuAccentGold)];
 			AddButton(LOCTEXT("Resume", "계속하기"), [this] { Resume(); }, Focus == EMenuFocus::First);
 		}
 		AddButton(LOCTEXT("Settings", "설정"), [this] { OpenOptions(); }, Focus == EMenuFocus::Settings);
@@ -773,7 +773,7 @@ void UARMenuFlowSubsystem::BuildPage()
 	if (Page != EPage::Options && Page != EPage::Custom && !ErrorText.IsEmpty())
 	{
 		Body->AddSlot().AutoHeight().Padding(0, 4, 0, 0)
-		[SNew(STextBlock).Text(ErrorText).Font(MenuFont(BodySize)).ColorAndOpacity(Gold).WrapTextAt(265.0f)];
+		[SNew(STextBlock).Text(ErrorText).Font(MenuFont(BodySize)).ColorAndOpacity(MenuAccentGold).WrapTextAt(265.0f)];
 	}
 	if (Page == EPage::Main)
 	{

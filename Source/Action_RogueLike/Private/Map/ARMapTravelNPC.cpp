@@ -1,10 +1,22 @@
 #include "Map/ARMapTravelNPC.h"
 #include "Map/ARMapRuntimeComponent.h"
+#include "Map/ARMapDefinition.h"
 #include "Map/ARMapActorContract.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 
 FText AARMapTravelNPC::GetInteractionPrompt_Implementation(AARPlayerCharacter*) const
-{ return FText::FromString(bNextFloor ? TEXT("다음 계층으로 이동") : TEXT("중간 점검방으로 이동")); }
+{
+	// 2026-12-12: 중간 점검방이 없는 층(3층)의 보스방 포털은 바로 다음 계층으로 간다.
+	bool bDirect = bNextFloor;
+	if (!bDirect)
+	{
+		const AActor* Room = GetOwner(); const AActor* Manager = IsValid(Room) ? Room->GetOwner() : nullptr;
+		const auto* Runtime = IsValid(Manager) ? Manager->FindComponentByClass<UARMapRuntimeComponent>() : nullptr;
+		const auto* Floor = Runtime ? Runtime->GetCurrentFloor() : nullptr;
+		bDirect = Floor && !Floor->CheckpointRoom && Floor->NextFloor;
+	}
+	return FText::FromString(bDirect ? TEXT("다음 계층으로 이동") : TEXT("중간 점검방으로 이동"));
+}
 FARRequestStatus AARMapTravelNPC::Interact_Implementation(AARPlayerCharacter* Interactor)
 {
 	FARRequestStatus Status; FText Failure;
