@@ -291,15 +291,21 @@ bool AARChestSelector::SelectAndSpawn()
 	TArray<FARWeightedChoice> Choices; TSet<FName> Ids;
 	for (const auto& Candidate:Candidates)
 	{
-		if (Candidate.Selection.Id.IsNone() || Ids.Contains(Candidate.Selection.Id) || Candidate.ChestClass.IsNull()) return false;
+		if (Candidate.Selection.Id.IsNone() || Ids.Contains(Candidate.Selection.Id) || (!Candidate.bNoChest && Candidate.ChestClass.IsNull())) return false;
 		Ids.Add(Candidate.Selection.Id); Choices.Add(Candidate.Selection);
 	}
 	TArray<double> Probabilities; FText Error;
 	if (!UARAcquisitionLibrary::BuildLuckProbabilities(Choices,SelectionLuck,LuckPercentPerPoint,Probabilities,Error)) return false;
 	FRandomStream Random(Seed); const int32 Index=UARAcquisitionLibrary::SelectWeighted(Probabilities,Random);
 	if (!Candidates.IsValidIndex(Index)) return false;
-	SelectedClass=Candidates[Index].ChestClass; bSelected=true;
+	if (Candidates[Index].bNoChest) { MarkNoChest(); return true; } // 0.11.0.1: 상자 없음 — 빈 결과를 소비됨으로 저장
+	SelectedClass=Candidates[Index].ChestClass; bSelected=true; bNoChestSelected=false;
 	return SpawnSelected(nullptr);
+}
+void AARChestSelector::MarkNoChest()
+{
+	DestroyChild(); SelectedClass.Reset(); bSelected=true; bNoChestSelected=true;
+	LastChestState=NewObject<UARRewardChestState>(this); LastChestState->bConsumed=true; LastChestState->Transform=GetActorTransform();
 }
 bool AARChestSelector::SpawnSelected(UARRewardChestState* Saved)
 {
@@ -332,15 +338,15 @@ bool AARChestSelector::CaptureMapActorState_Implementation(UObject* Outer,UARMap
 		LastChestState=Cast<UARRewardChestState>(Snapshot);
 	}
 	if (!LastChestState) return false;
-	auto* Saved=NewObject<UARChestSelectorState>(Outer); Saved->SelectedClass=SelectedClass; Saved->SelectionLuck=SelectionLuck; Saved->Seed=Seed;
+	auto* Saved=NewObject<UARChestSelectorState>(Outer); Saved->SelectedClass=SelectedClass; Saved->bNoChest=bNoChestSelected; Saved->SelectionLuck=SelectionLuck; Saved->Seed=Seed;
 	Saved->ChestState=DuplicateObject<UARRewardChestState>(LastChestState,Saved); Saved->bConsumed=LastChestState->bConsumed; Saved->Transform=GetActorTransform(); State=Saved; return true;
 }
 bool AARChestSelector::RestoreMapActorState_Implementation(UARMapActorState* State)
 {
 	const auto* Saved=Cast<UARChestSelectorState>(State);
-	if (!Saved || Saved->Version!=1 || Saved->SelectedClass.IsNull() || !Saved->ChestState || Saved->bConsumed!=Saved->ChestState->bConsumed || bCleaning) return false;
+	if (!Saved || Saved->Version!=1 || (Saved->SelectedClass.IsNull() && !Saved->bNoChest) || !Saved->ChestState || Saved->bConsumed!=Saved->ChestState->bConsumed || bCleaning) return false;
 	TGuardValue<bool> Restoring(bRestoring,true); DestroyChild();
-	SelectedClass=Saved->SelectedClass; SelectionLuck=Saved->SelectionLuck; Seed=Saved->Seed; bSelected=true;
+	SelectedClass=Saved->SelectedClass; SelectionLuck=Saved->SelectionLuck; Seed=Saved->Seed; bSelected=true; bNoChestSelected=Saved->bNoChest;
 	LastChestState=DuplicateObject<UARRewardChestState>(Saved->ChestState,this); return SpawnSelected(LastChestState);
 }
 void AARChestSelector::SetMapActorActive_Implementation(bool Active)

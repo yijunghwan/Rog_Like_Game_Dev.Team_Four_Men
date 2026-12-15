@@ -2511,6 +2511,15 @@ int32 UARRelicVfxSubsystem::PlantBanner()
 	return CountBannersNear();
 }
 
+void UARRelicVfxSubsystem::ClearRoomScoped()
+{
+	// 0.11.0.1 E1(Q16): 방을 넘어가면 N117 군기와 방 안 월드 연출을 비운다. 군기가 없으면 다음 갱신에서 공격 속도 판정도 0이 된다
+	Banners.Reset();
+	Particles.Reset(); Fx.Reset(); Flyers.Reset(); Projectiles.Reset(); Zones.Reset(); GroundFx.Reset();
+	Pickups.Reset(); IceCracks.Reset(); Links.Reset(); Walls.Reset(); CrackLines.Reset();
+	FireThread.Reset(); ThreadBurn.Reset(); SpearIn.Reset();
+}
+
 int32 UARRelicVfxSubsystem::CountBannersNear() const
 {
 	const FVector2D P = PlayerDemo(); int32 N = 0;
@@ -3623,7 +3632,7 @@ void UARRelicVfxSubsystem::WnReflect(AActor* Proj, const FVector2D& From)
 				if (!Player.IsValid() || !WH.IsValid() || !Self.IsValid() || !Self->bN123) return;
 				FARShieldSpec Shield;
 				Shield.Amount = WH->GetPlayerMaxHealth() * .03f;
-				Shield.Duration = 10.f;
+				Shield.Duration = 5.f; // 0.11.0.1 E3: 10초 → 5초
 				Shield.Source.Category = EARModifierSourceCategory::Relic;
 				Shield.Source.SourceId = TEXT("N123");
 				Shield.bReplaceTimedShieldsFromSameSource = true;

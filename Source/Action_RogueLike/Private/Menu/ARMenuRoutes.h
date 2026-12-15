@@ -37,6 +37,10 @@ public:
 	TSoftObjectPtr<UWorld> PlayMap;
 	UPROPERTY(EditAnywhere, Category="레벨", meta=(DisplayName="데모 플레이 레벨"))
 	TSoftObjectPtr<UWorld> DemoMap;
+	UPROPERTY(EditAnywhere, Category="레벨", meta=(DisplayName="데모 런 시드 무작위", ToolTip="켜면 데모 플레이를 누를 때마다 플레이처럼 무작위 런 시드로 시작합니다(0.11.0). 끄면 맵의 기본 시드를 씁니다."))
+	bool bDemoRandomSeed = true;
+	UPROPERTY(EditAnywhere, Category="레벨", meta=(DisplayName="데모 시작 추가 골드", ClampMin="0", ToolTip="데모 플레이로 시작하면 처음 한 번 이만큼 골드를 더 줍니다(0.11.0)."))
+	int32 DemoStartGold = 100;
 	UPROPERTY(EditAnywhere, Category="레벨", meta=(DisplayName="커스텀 모드 레벨", TitleProperty="DisplayName"))
 	TArray<FARCustomLevelRoute> CustomLevels;
 

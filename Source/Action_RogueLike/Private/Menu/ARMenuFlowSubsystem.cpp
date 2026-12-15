@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARHealthComponent.h"
+#include "Foundation/Components/ARStatsComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Framework/Application/IInputProcessor.h"
 #include "Framework/Application/SlateApplication.h"
@@ -39,6 +40,7 @@ namespace
 	const TCHAR* RunSeedOption = TEXT("ARRunSeed");
 	const TCHAR* PlayRun = TEXT("Play");
 	const TCHAR* CustomRun = TEXT("Custom");
+	const TCHAR* DemoRun = TEXT("Demo");
 
 	bool ParseRunSeed(const FString& Text,int64& Seed)
 	{
@@ -174,6 +176,7 @@ bool UARMenuFlowSubsystem::TryReadRunSeed(const UWorld& World,int64& Seed) const
 	if (!Routes || !Mode || World.GetNetMode() != NM_Standalone) return false;
 	const FString Start = UGameplayStatics::ParseOption(Mode->OptionsString,RunStartOption);
 	const bool bUsesSeed = (Start == PlayRun && IsRoute(&World,Routes->PlayMap))
+		|| (Start == DemoRun && IsRoute(&World,Routes->DemoMap))
 		|| (Start == CustomRun && CustomLevelIndices.ContainsByPredicate([this, &World](int32 Index)
 		{
 			const auto& Route = Routes->CustomLevels[Index];
@@ -203,6 +206,17 @@ bool UARMenuFlowSubsystem::Tick(float DeltaTime)
 	LocalController = PC;
 	const double Now = FPlatformTime::Seconds();
 	TrackPawn(Cast<AARPlayerCharacter>(PC->GetPawn()));
+	if (bDemoGoldPending)
+	{
+		// 0.11.0: demo run start bonus gold, once per demo world, after the pawn has begun play.
+		AARPlayerCharacter* Pawn = ActivePawn.Get();
+		UARStatsComponent* Stats = Pawn && Pawn->HasActorBegunPlay() ? Pawn->GetStatsComponent() : nullptr;
+		if (Stats)
+		{
+			bDemoGoldPending = false;
+			if (Routes && Routes->DemoStartGold > 0) Stats->ApplyPermanentFlat(EARStatType::Money, float(Routes->DemoStartGold));
+		}
+	}
 	if (AARPlayerCharacter* Pawn = ActivePawn.Get())
 	{
 		if (Pawn->GetTopDownCamera() != ConfiguredCamera.Get())
@@ -255,6 +269,11 @@ void UARMenuFlowSubsystem::EnterWorld(UWorld& World, APlayerController& PC)
 	ParentPage = EPage::None;
 	ErrorText = FText::GetEmpty();
 	bMainWorld = World.GetAuthGameMode<AARMenuGameMode>() != nullptr || IsRoute(&World, Routes->MainMenuMap);
+	{
+		const auto* Mode = World.GetAuthGameMode();
+		bDemoGoldPending = Mode && World.GetNetMode() == NM_Standalone && IsRoute(&World, Routes->DemoMap)
+			&& UGameplayStatics::ParseOption(Mode->OptionsString, RunStartOption) == DemoRun;
+	}
 	const bool bCustomWorld = CustomLevelIndices.ContainsByPredicate([this,&World](int32 Index)
 	{
 		return IsRoute(&World,Routes->CustomLevels[Index].Level);
@@ -569,14 +588,14 @@ bool UARMenuFlowSubsystem::TravelTo(const TSoftObjectPtr<UWorld>& Target,ERunSta
 		return false;
 	}
 	Destination = Package;
-	if (Start == ERunStart::Play)
+	if (Start == ERunStart::Play || (Start == ERunStart::Demo && Routes && Routes->bDemoRandomSeed))
 	{
 		const FGuid Random = FGuid::NewGuid();
 		Seed = int64((uint64(Random.A & 0x7fffffffu) << 32) | Random.B);
 	}
 	DestinationOptions = Seed.IsSet()
-		? FString::Printf(TEXT("%s=%s?%s=%lld"),RunStartOption,Start == ERunStart::Play ? PlayRun : CustomRun,RunSeedOption,Seed.GetValue())
-		: FString();
+		? FString::Printf(TEXT("%s=%s?%s=%lld"),RunStartOption,Start == ERunStart::Play ? PlayRun : Start == ERunStart::Demo ? DemoRun : CustomRun,RunSeedOption,Seed.GetValue())
+		: Start == ERunStart::Demo ? FString::Printf(TEXT("%s=%s"),RunStartOption,DemoRun) : FString();
 	PhaseAt = FPlatformTime::Seconds();
 	CoverUntil = PhaseAt + FadeOutSeconds;
 	CoverAlpha = 0.0f;

@@ -33,7 +33,9 @@ struct ACTION_ROGUELIKE_API FARChestCandidate
 {
 	GENERATED_BODY()
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="상자 추첨 설정")) FARWeightedChoice Selection;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="생성할 실제 상자 BP")) TSoftClassPtr<AARRewardChest> ChestClass;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="생성할 실제 상자 BP", EditCondition="!bNoChest")) TSoftClassPtr<AARRewardChest> ChestClass;
+	/** 0.11.0.1: 이 후보가 뽑히면 상자를 만들지 않는다(빈 결과도 저장해 재방문 때 다시 굴리지 않음). 상자 BP는 비워 둔다 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="상자 없음")) bool bNoChest=false;
 };
 
 UCLASS()
@@ -42,6 +44,8 @@ class ACTION_ROGUELIKE_API UARChestSelectorState : public UARMapActorState
 	GENERATED_BODY()
 public:
 	UPROPERTY() TSoftClassPtr<AARRewardChest> SelectedClass;
+	/** 0.11.0.1: '상자 없음'이 뽑혔다(SelectedClass는 비어 있음) */
+	UPROPERTY() bool bNoChest=false;
 	UPROPERTY() double SelectionLuck=0;
 	UPROPERTY() int32 Seed=0;
 	UPROPERTY(Instanced) TObjectPtr<UARRewardChestState> ChestState;
@@ -130,6 +134,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="상자 종류", meta=(DisplayName="행운 1당 가중치 증가량", ToolTip="행운으로 확률 증가 후보의 기본 가중치에 행운 × 이 값을 더합니다(0.10.0.7). 예: 70·30·10, 실버·골드 체크, 행운 1 → 70·31·11.",ClampMin="0")) double LuckPercentPerPoint=1;
 	UFUNCTION(BlueprintPure, Category="상자 종류", meta=(DisplayName="선택된 실제 상자")) AARRewardChest* GetChest() const;
 	UFUNCTION(BlueprintPure, Category="상자 종류", meta=(DisplayName="생성 때 확정된 행운")) double GetSelectionLuck() const { return SelectionLuck; }
+	UFUNCTION(BlueprintPure, Category="상자 종류", meta=(DisplayName="상자 없음이 뽑힘")) bool IsNoChestSelected() const { return bSelected && bNoChestSelected; }
 	bool ChildStateChanged();
 private:
 	UPROPERTY(Transient) TObjectPtr<AARRewardChest> Chest;
@@ -137,8 +142,9 @@ private:
 	UPROPERTY(Transient) TSoftClassPtr<AARRewardChest> SelectedClass;
 	double SelectionLuck=0;
 	int32 Seed=0;
-	bool bSelected=false,bActive=true,bCleaning=false,bRestoring=false;
+	bool bSelected=false,bActive=true,bCleaning=false,bRestoring=false,bNoChestSelected=false;
 	bool SelectAndSpawn();
+	void MarkNoChest();
 	bool SpawnSelected(UARRewardChestState* Saved);
 	void DestroyChild();
 };

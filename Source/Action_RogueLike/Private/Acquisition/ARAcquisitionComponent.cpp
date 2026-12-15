@@ -240,18 +240,7 @@ FARAcquisitionResult UARAcquisitionComponent::ExecuteEvolution(UARItemDefinition
 		Evolved = L->CommitWeaponEvolution(Actual.Token, Candidate, R.Status);
 	}
 	if (R.IsSuccess() && !Evolved) R.Status.Result = EARRequestResult::Rejected;
-	if (R.IsSuccess())
-	{
-		auto* Health = OwnerGuard->GetHealthComponent();
-		if (!OwnerGuard->IsActorBeingDestroyed() && !Health->IsDead())
-		{
-			FARSourceInfo Source;
-			Source.SourceId = TEXT("WeaponEvolution");
-			Health->RestoreHealthWithCause(0.0f, Source, EARHealthRestoreCause::FullRestore);
-			auto* Mana = OwnerGuard->GetManaComponent();
-			Mana->Restore(Mana->GetMax(), Source);
-		}
-	}
+	// 0.11.0.1 D(Q22): 진화 성공 회복은 없앴다. 회복은 진화 정령과 대화를 시작할 때 1회(UARFacilityServiceComponent::Open).
 	R.Reason = R.IsSuccess() ? TEXT("Success") : TEXT("CannotEvolve");
 	return Finish(RequestId, Key, R);
 }

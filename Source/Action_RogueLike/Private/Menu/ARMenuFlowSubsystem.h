@@ -43,7 +43,7 @@ public:
 
 private:
 	enum class EPage { None, Main, Custom, Pause, Options, ConfirmExit, ConfirmVideo, Death };
-	enum class ERunStart { Default, Play, Custom };
+	enum class ERunStart { Default, Play, Custom, Demo };
 	enum class ETravel { None, Covering, Opening, WaitingForRoom, Revealing };
 	enum class EOptionTab { Sound, Display, Frame };
 	enum class EMenuFocus { First, Settings, Quit };
@@ -136,6 +136,7 @@ private:
 	TWeakObjectPtr<UWorld> ActiveWorld;
 	TWeakObjectPtr<APlayerController> LocalController;
 	TWeakObjectPtr<AARPlayerCharacter> ActivePawn;
+	bool bDemoGoldPending = false;
 	TWeakObjectPtr<UCameraComponent> ConfiguredCamera;
 	TWeakObjectPtr<UGameViewportClient> LayerViewport;
 	TSharedPtr<IInputProcessor> InputProcessor;

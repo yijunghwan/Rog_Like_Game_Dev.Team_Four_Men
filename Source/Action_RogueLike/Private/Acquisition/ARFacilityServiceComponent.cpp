@@ -8,6 +8,7 @@
 #include "Acquisition/ARRunUIComponent.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARHealthComponent.h"
+#include "Foundation/Components/ARManaComponent.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
@@ -45,6 +46,16 @@ UARMapRuntimeComponent* UARFacilityServiceComponent::Map(UARMapActorContextCompo
 	for (AActor* A=GetOwner();IsValid(A);A=A->GetOwner()) if (auto* M=A->FindComponentByClass<UARMapRuntimeComponent>()) return M;
 	return nullptr;
 }
+bool UARFacilityServiceComponent::TryEvolutionTalkHeal(AARPlayerCharacter* P)
+{
+	// 0.11.0.1 D(Q22): 진화 성공 회복 대신, 진화 정령과 대화를 시작할 때 체력·마나를 가득(정령마다 1회, 방 기록에 저장)
+	if (Record.bTalkHealed || !IsValid(P) || !P->GetHealthComponent()) return false;
+	Record.bTalkHealed=true;
+	FARSourceInfo Source; Source.SourceId=TEXT("EvolutionSpiritTalk");
+	P->GetHealthComponent()->RestoreHealthWithCause(0.0f,Source,EARHealthRestoreCause::FullRestore);
+	if (auto* Mana=P->GetManaComponent()) Mana->Restore(Mana->GetMax(),Source);
+	return true;
+}
 bool UARFacilityServiceComponent::Open(AARPlayerCharacter* P,EARFacilityType Value,FText& Error)
 {
 	PrepareAssets();
@@ -57,6 +68,7 @@ bool UARFacilityServiceComponent::Open(AARPlayerCharacter* P,EARFacilityType Val
 		Record.Random.Initialize(Seed); Record.DialogueRandom.Initialize(Seed ^ 0x57A21);
 	}
 	if (Kind==EARFacilityType::Shop && !Record.bInitialized && !InitializeStock(Error)) { Player.Reset(); return false; }
+	if (Kind==EARFacilityType::Evolution) TryEvolutionTalkHeal(P);
 	Say(TEXT("열기"));
 	IntroLine=PickDialogue(TEXT("첫인사"));
 	Persist(); return true;

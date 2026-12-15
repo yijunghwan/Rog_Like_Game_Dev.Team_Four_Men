@@ -109,7 +109,9 @@ void AARRelicFxPlayer::Setup(const UARRelicFxDefinition* Definition, const TArra
 		}
 	}
 	Place();
-	if (Pieces.IsEmpty()) Destroy();
+	if (Pieces.IsEmpty()) { Destroy(); return; }
+	// 0.11.0.1 E1: 월드 한 자리에 남는 반복 연출은 기본 생존 시간 30초(멈추지 않은 채 쌓이지 않게). 대상을 따라가는 것은 대상이 끝낸다
+	if (!InFollow && HasLoopingParts()) SetLifeSpan(30.f);
 }
 
 void AARRelicFxPlayer::RebuildTiles(int32 PartIndex)

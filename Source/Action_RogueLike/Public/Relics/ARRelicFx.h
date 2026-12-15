@@ -102,6 +102,8 @@ public:
 	/** 0.10.0.7 5부 후속: 그림 전체 배율(N197 불사르기 범위 2.5배). 정수 배율이 픽셀을 지킨다 */
 	void SetVisualScale(float InScale) { VisualScale = InScale; Place(); }
 	bool HasLoopingParts() const;
+	/** 0.11.0.1 E1: 따라가는 대상(플레이어에 붙은 오라·고리는 방을 넘어도 남긴다) */
+	AActor* GetFollow() const { return Follow.Get(); }
 	/** 처음부터 Seconds 뒤에 보이기 시작한다(오라 on → loop) */
 	void DelayStart(float Seconds);
 	bool IsWaiting() const { return bWaiting; }

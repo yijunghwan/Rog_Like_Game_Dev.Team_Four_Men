@@ -48,6 +48,8 @@ public:
 	float GetExpectedHealthRecovery() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="상품 구매 가능 조회")) bool CanBuy(UPARAM(DisplayName="상품 식별자") FGuid OfferId,UPARAM(DisplayName="구매 불가 사유") FText& Reason) const;
 	bool Open(AARPlayerCharacter* Player,EARFacilityType Kind,FText& Error);
+	/** 0.11.0.1 D: 진화 정령과 대화를 시작할 때 1회 체력·마나 가득. 회복했으면 true(이미 했으면 false). Open이 부른다. */
+	bool TryEvolutionTalkHeal(AARPlayerCharacter* Player);
 	void Close();
 	UFUNCTION(BlueprintCallable,Category="NPC 서비스",meta=(DisplayName="변경한 서비스 자료 준비")) void PrepareAssets();
 	EARFacilityType GetKind() const { return Kind; }

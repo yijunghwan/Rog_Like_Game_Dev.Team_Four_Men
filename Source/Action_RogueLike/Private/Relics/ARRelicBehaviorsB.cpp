@@ -8,6 +8,7 @@
 #include "PaperFlipbook.h"
 #include "PaperFlipbookComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SphereComponent.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 #include "Foundation/Blueprint/ARCombatBlueprintLibrary.h"
@@ -242,6 +243,8 @@ void UARRelicBSubsystem::RefreshPrecisionRing()
 	if (Ring.IsValid()) return;
 	if (UARRelicFxDefinition* Fx = UARRelicFxLibrary::LoadRelicFxDefinition(Owner))
 		Ring = UARRelicFxLibrary::PlayRelicFx(this, Fx, TEXT("ring_idle"), P, FVector::ZeroVector, FVector::ZeroVector);
+	// 0.11.0.1 E2: 거리 250~350cm → 200~300cm. 고리 그림(250~350 기준)을 가운데 반경 비율(250/300)로 줄인다(그림 재제작 없음)
+	if (AARRelicFxPlayer* R = Ring.Get()) R->SetVisualScale(250.f / 300.f);
 }
 
 void UARRelicBSubsystem::PlayPrecisionHit(AActor* Target)
@@ -539,7 +542,7 @@ void UARRelicB_N149::OnGoldChanged(int32 O, int32 N) { Aura(N >= 300); }
 
 void UARRelicB_N154::OnCombatEnter()
 {
-	if (UARRelicSupportSubsystem* S = Support()) S->GainShieldPercentTimed(25.f, 10.f, RelicId());
+	if (UARRelicSupportSubsystem* S = Support()) S->GainShieldPercentTimed(25.f, 5.f, RelicId()); // 0.11.0.1 E3: 10초 → 5초
 }
 
 namespace ARRelicB
@@ -559,7 +562,7 @@ namespace ARRelicB
 void UARRelicB_N155::OnCombatEnter()
 {
 	PowerStats(this, [&](const TCHAR* K, EARStatType S, EARStatModifierOperation O, float V) { TimedStat(K, S, O, V, 10.f); });
-	if (UARRelicSupportSubsystem* S = Support()) S->GainShieldPercentTimed(20.f, 10.f, RelicId());
+	if (UARRelicSupportSubsystem* S = Support()) S->GainShieldPercentTimed(20.f, 5.f, RelicId()); // 0.11.0.1 E3: 10초 → 5초
 	Aura(true);
 	if (UWorld* W = GetWorld()) W->GetTimerManager().SetTimer(Off, FTimerDelegate::CreateWeakLambda(this, [this]() { Aura(false); }), 10.f, false);
 }
@@ -672,7 +675,7 @@ void UARRelicB_Sweet::OnRemoved(EARItemRemovalReason R)
 void UARRelicB_Sweet::OnHit(const FARRelicHitInfo& Hit)
 {
 	UARRelicRuleSubsystem* R = Rules();
-	if (!IsEffectHit(Hit) || !R || !R->IsTargetInDistanceRange(Hit.Target, 250.f, 350.f)) return;
+	if (!IsEffectHit(Hit) || !R || !R->IsTargetInDistanceRange(Hit.Target, 200.f, 300.f)) return;
 	if (UARRelicBSubsystem* B = BSys()) B->PlayPrecisionHit(Hit.Target);
 	OnSweetHit(Hit.Target);
 }
@@ -801,30 +804,42 @@ void UARRelicB_Stack::OnHit(const FARRelicHitInfo& Hit)
 {
 	if (!IsEffectHit(Hit)) return;
 	Expire = Now() + 5.0; // 적중하면 시간 갱신
-	if (Stacks >= 6) return;
-	++Stacks;
-	Apply(Stacks);
-	ShowStacks();
-	// Q47: 칸이 찰 때마다 소리 +1반음(연출 정의의 fill 파트 소리는 끄고 여기서 음높이를 준다)
-	Play(Stacks >= 6 ? FName(TEXT("max6")) : FName(*FString::Printf(TEXT("fill_%d"), Stacks)));
-	if (UARRelicVfxSubsystem* V = GetWorld() ? GetWorld()->GetSubsystem<UARRelicVfxSubsystem>() : nullptr)
-		V->PlayRelicSound(Stacks >= 6 ? FName(TEXT("S-STACK-MAX")) : FName(TEXT("S-STACK-FILL")), FMath::Pow(2.f, (Stacks - 1) / 12.f));
+	if (Stacks < 6)
+	{
+		++Stacks;
+		Apply(Stacks);
+		// Q47: 칸이 찰 때마다 소리 +1반음. 0.11.0.1 E5: 머리 위 fill·max6 그림은 끄고 소리만 남긴다
+		if (UARRelicVfxSubsystem* V = GetWorld() ? GetWorld()->GetSubsystem<UARRelicVfxSubsystem>() : nullptr)
+			V->PlayRelicSound(Stacks >= 6 ? FName(TEXT("S-STACK-MAX")) : FName(TEXT("S-STACK-FILL")), FMath::Pow(2.f, (Stacks - 1) / 12.f));
+	}
+	ShowStacks(); // 남은 시간 갱신
 }
 
 void UARRelicB_Stack::OnTickBehavior(float Dt)
 {
-	if (Stacks > 0 && Now() >= Expire) { Stacks = 0; Apply(0); ShowStacks(); Play(TEXT("stack_0")); }
+	if (Stacks > 0 && Now() >= Expire) { Stacks = 0; Apply(0); ShowStacks(); }
 }
 
 void UARRelicB_Stack::OnRemoved(EARItemRemovalReason R) { Stacks = 0; Apply(0); ShowStacks(); }
 
 void UARRelicB_Stack::ShowStacks()
 {
-	// HUD 버프 칸: 유물 아이콘 + 스택 수(계획 §HUD 버프·스택 아이콘, 새 그림 0). 0이면 지운다
-	UARRelicVfxSubsystem* V = GetWorld() ? GetWorld()->GetSubsystem<UARRelicVfxSubsystem>() : nullptr;
-	if (!V) return;
-	if (Stacks > 0 && IsRegistered()) V->SetHudCounter(this, Stacks, true, Stacks >= 6 ? .4f : 0.f);
-	else V->RemoveHudCounter(this);
+	// 0.11.0.1 E5(Q5): 스택을 공용 버프창(ARResourceHUDWidget StatEffectIcons)에 띄운다 — 스탯은 바꾸지 않는 표시 전용 스택
+	// N개(아이콘 = 유물 아이콘, 이름 = 유물 이름, 남은 시간 = 마지막 적중 후 5초). 유물 HUD 카운터는 쓰지 않는다
+	AARPlayerCharacter* P = Player();
+	if (!P) return;
+	const FName Id = Key(TEXT("Hud"));
+	UARStatsBlueprintLibrary::RemoveStatModifiersBySource(P, EARModifierSourceCategory::Relic, Id);
+	if (Stacks <= 0 || !IsRegistered()) return;
+	const UARItemDefinition* D = GetItemDefinition();
+	const float Remain = FMath::Max(.1f, float(Expire - Now()));
+	for (int32 I = 0; I < Stacks; ++I)
+	{
+		FARStatModifierSpec Spec; Spec.bStackOnly = true; Spec.Duration = Remain; Spec.Source = Src(Id);
+		Spec.HUDDisplay = EARStatEffectDisplay::Buff;
+		if (D) { Spec.HUDName = D->DisplayName; Spec.HUDIcon = D->Icon; }
+		bool bOk = false; UARStatsBlueprintLibrary::ApplyStatModifier(P, Spec, bOk);
+	}
 }
 
 void UARRelicB_N187::Apply(int32 N)
@@ -1266,7 +1281,7 @@ void UARRelicB_N195::OnRemoved(EARItemRemovalReason R)
 void UARRelicB_N196::OnSkill(FARActionHandle H)
 {
 	bActive = true; At = Center(); EndAt = Now() + 10.0; NextTick = Now() + .5;
-	if (UARRelicSupportSubsystem* S = Support()) S->GainShieldPercentTimed(10.f, 10.f, RelicId());
+	if (UARRelicSupportSubsystem* S = Support()) S->GainShieldPercentTimed(10.f, 5.f, RelicId()); // 0.11.0.1 E3: 보호막만 10초 → 5초(결계는 10초 그대로)
 	Play(TEXT("cast"), nullptr, At);
 	if (AARRelicFxPlayer* L = Play(TEXT("loop"), nullptr, At)) Loop = L;
 	EndSkillAction(H); // 쿨타임은 결계가 끝날 때 처음부터 다시(Finish)
@@ -1793,7 +1808,18 @@ void UARRelicB_N222::Fire()
 AARRelicWanderer::AARRelicWanderer()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
+	// 0.11.0.1 E4(Q26): 작은 몸 충돌. 벽(WorldStatic·ARWorldObstacle·물리 몸)만 막히고 적·플레이어·공격 판정과는 상관없다.
+	// 물체 종류는 낮은 장애물과 같은 PhysicsBody — 플레이어 공격 추적은 이 종류를 찾지 않는다(ARMapRoomArt 낮은 장애물 참고)
+	USphereComponent* Collider = CreateDefaultSubobject<USphereComponent>(TEXT("Root"));
+	Collider->InitSphereRadius(12.f);
+	Collider->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Collider->SetCollisionObjectType(ECC_PhysicsBody);
+	Collider->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Collider->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+	Collider->SetCollisionResponseToChannel(ECC_GameTraceChannel7, ECR_Block); // ARWorldObstacle
+	Collider->SetGenerateOverlapEvents(false);
+	Collider->SetCanEverAffectNavigation(false);
+	SetRootComponent(Collider);
 	Body = CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("Body"));
 	Body->SetupAttachment(GetRootComponent());
 	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Q23: 맞지 않음
@@ -1888,8 +1914,20 @@ void AARRelicWanderer::ReturnToPlayer()
 {
 	if (AARRelicFxPlayer* F = DazedFx.Get()) { F->StopLoops(); F->Destroy(); }
 	State = EState::Idle; NextAuto = 5.f; Velocity = FVector::ZeroVector;
-	SetActorLocation(FollowPoint());
+	TeleportToPlayer();
 	Face(FVector(-1, 0, 0), false, false);
+}
+
+void AARRelicWanderer::TeleportToPlayer()
+{
+	// 플레이어 자리(벽 안이 아님)로 옮긴 뒤 옆자리까지 쓸어 이동 — 옆자리가 벽 속이어도 벽 앞에서 멈춘다
+	const UARRelicB_N179* O = OwnerRelic.Get();
+	if (const AARPlayerCharacter* P = O ? O->GetItemOwner() : nullptr)
+	{
+		SetActorLocation(P->GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
+		SetActorLocation(FollowPoint(), true, nullptr, ETeleportType::TeleportPhysics);
+	}
+	StuckTime = 0.f; bRoamSet = false;
 }
 
 void AARRelicWanderer::Tick(float DeltaSeconds)
@@ -1912,9 +1950,18 @@ void AARRelicWanderer::Tick(float DeltaSeconds)
 		FVector D = To - GetActorLocation(); D.Z = 0.f;
 		const bool bMoving = D.Size2D() > 8.f;
 		// 플레이어에서 멀어지면(400cm 넘게) 빨리 따라가고, 둘레에서는 천천히 걷는다
-		const float Speed = FVector::Dist2D(PL, GetActorLocation()) > 400.f ? 600.f : 220.f;
-		if (bMoving) SetActorLocation(GetActorLocation() + D.GetClampedToMaxSize(Speed * DeltaSeconds));
-		else if ((RoamWait -= DeltaSeconds) <= 0.f) PickRoam();
+		const float Away = FVector::Dist2D(PL, GetActorLocation());
+		const float Speed = Away > 400.f ? 600.f : 220.f;
+		// 0.11.0.1 E4(Q26): 플레이어와 600cm 넘게 떨어지거나 1초 넘게 벽에 끼이면 플레이어 옆으로 순간이동
+		if (Away > 600.f || StuckTime > 1.f) { TeleportToPlayer(); break; }
+		if (bMoving)
+		{
+			FHitResult Block;
+			SetActorLocation(GetActorLocation() + D.GetClampedToMaxSize(Speed * DeltaSeconds), true, &Block); // 벽에 막히는 이동
+			if (Block.bBlockingHit) { StuckTime += DeltaSeconds; bRoamSet = false; } // 막히면 다른 자리를 고른다
+			else StuckTime = 0.f;
+		}
+		else { StuckTime = 0.f; if ((RoamWait -= DeltaSeconds) <= 0.f) PickRoam(); }
 		Face(bMoving ? D : FVector(-1, 0, 0), false, bMoving);
 		if (State == EState::Cooldown) { Timer -= DeltaSeconds; if (Timer <= 0.f) { State = EState::Idle; NextAuto = 0.f; } break; }
 		NextAuto -= DeltaSeconds;

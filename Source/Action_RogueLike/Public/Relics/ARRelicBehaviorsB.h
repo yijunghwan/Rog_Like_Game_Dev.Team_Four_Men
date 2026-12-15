@@ -387,6 +387,9 @@ private:
 	float RoamWait = 0.f;
 	bool bRoamSet = false;
 	void PickRoam();
+	/** 0.11.0.1 E4: 벽에 막혀 못 움직인 누적 시간(초) */
+	float StuckTime = 0.f;
+	void TeleportToPlayer();
 };
 
 /** N179 우왕-좌왕: 자동 돌진(약 5초, 800cm 안 적, 800cm — Q23 600·400cm를 12-15 사용자 요청으로 늘림) AP 100%(소환물 피해, 적중 아님 Q08). 부딪히면 좌왕이 → 주우면 4초 보호막 15%·보상(방마다 1회) → 4초 뒤 다시 */

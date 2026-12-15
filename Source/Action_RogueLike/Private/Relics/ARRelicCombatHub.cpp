@@ -14,6 +14,8 @@
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Relics/ARRelicPresentation.h"
 #include "Relics/ARRelicVfx.h"
+#include "Relics/ARRelicFx.h"
+#include "Relics/ARRelicSupport.h"
 #include "Foundation/Components/ARStaggerComponent.h"
 #include "Foundation/Blueprint/ARResourceBlueprintLibrary.h"
 #include "Map/ARMapRuntimeComponent.h"
@@ -1240,7 +1242,42 @@ AActor* UARRelicCombatHub::GetRandomEnemy() const
 
 void UARRelicCombatHub::HandleRoomEntered(const FARMapContext& Context, UARMapRoomDefinition* Room)
 {
+	ClearRoomScopedRelicWorld();
 	OnRoomEntered.Broadcast();
+}
+
+void UARRelicCombatHub::ClearRoomScopedRelicWorld()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	const AActor* Player = GetPlayer();
+	int32 Removed = 0;
+	for (TActorIterator<AARRelicFxPlayer> It(W); It; ++It)
+		if (!It->IsActorBeingDestroyed() && (!Player || It->GetFollow() != Player)) { It->StopLoops(); It->Destroy(); ++Removed; }
+	for (TActorIterator<AARRelicProjectile> It(W); It; ++It) if (!It->IsActorBeingDestroyed()) { It->Destroy(); ++Removed; }
+	for (TActorIterator<AARRelicSummon> It(W); It; ++It) if (!It->IsActorBeingDestroyed()) { It->Destroy(); ++Removed; }
+	for (TActorIterator<AARRelicFxActor> It(W); It; ++It) if (!It->IsActorBeingDestroyed()) { It->Destroy(); ++Removed; }
+	// 유물 BP가 직접 만드는 투사체·장판·연출(Relics/*/Runtime의 *_Projectile · *_Area · BP_EmberFanVisual). 플레이어에 붙은 것은 남긴다
+	for (TActorIterator<AActor> It(W); It; ++It)
+	{
+		AActor* A = *It;
+		if (!A || A->IsActorBeingDestroyed() || A == Player || (Player && A->IsAttachedTo(Player))) continue;
+		const FString Path = A->GetClass()->GetPathName();
+		if (!Path.StartsWith(TEXT("/Game/Game/Objects/Items/Relics/"))) continue;
+		const FString Name = A->GetClass()->GetName();
+		if (Name.Contains(TEXT("_Projectile")) || Name.Contains(TEXT("_Area")) || Name.StartsWith(TEXT("BP_EmberFanVisual"))) { A->Destroy(); ++Removed; }
+	}
+	if (UARRelicVfxSubsystem* V = W->GetSubsystem<UARRelicVfxSubsystem>()) V->ClearRoomScoped(); // N117 군기(ClearBanners) 포함
+	// 죽은 적을 가리키는 기록(약한 참조)도 비운다 — 방을 지날수록 쌓이지 않게
+	for (auto It = EnemyStates.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+	for (auto& M : Marks) for (auto It = M.Value.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+	for (auto& M : TargetCooldowns) for (auto It = M.Value.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+	for (auto It = GroggyTimeBase.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+	for (auto It = TargetCounters.CreateIterator(); It; ++It) if (!It.Key().Value.IsValid()) It.RemoveCurrent();
+	Preys.RemoveAll([](const TWeakObjectPtr<AActor>& P) { return !P.IsValid(); });
+	RecentlyDeadPreys.RemoveAll([](const TWeakObjectPtr<AActor>& P) { return !P.IsValid(); });
+	Displaces.Reset(); PendingFreezes.Reset();
+	UE_LOG(LogTemp, Verbose, TEXT("유물 방 범위 정리: 액터 %d개"), Removed);
 }
 
 float UARRelicCombatHub::GetPlayerShieldPercent() const
@@ -1256,7 +1293,7 @@ void UARRelicCombatHub::GainShieldPercent(float Percent, FName RelicId)
 	AARPlayerCharacter* P = GetPlayer();
 	const UARHealthComponent* H = P ? P->FindComponentByClass<UARHealthComponent>() : nullptr;
 	if (!H) return;
-	FARShieldSpec Spec; Spec.Amount = H->GetMaxHealth() * Percent / 100.f; Spec.Duration = 10.f; // 0.10.0.7 5부 후속(#62): A 유물 보호막은 10초(서류의 "10초 동안"과 맞춤)
+	FARShieldSpec Spec; Spec.Amount = H->GetMaxHealth() * Percent / 100.f; Spec.Duration = 5.f; // 0.11.0.1 E3(Q11): A 유물 보호막 10초 → 5초(0.10.0.7 #62의 10초에서 줄임)
 	Spec.Source.Category = EARModifierSourceCategory::Relic; Spec.Source.SourceId = RelicId;
 	bool bOk = false; float Total = 0.f;
 	TrackRelic(RelicId, 2, Percent);

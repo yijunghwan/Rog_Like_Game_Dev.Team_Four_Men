@@ -298,6 +298,8 @@ public:
 	int32 CountBannersNear() const;
 	UFUNCTION(BlueprintCallable, Category="유물|연출|연타", meta=(DisplayName="군기 모두 치우기"))
 	void ClearBanners() { Banners.Reset(); }
+	/** 0.11.0.1 E1: 방 범위 월드 연출 목록을 비운다(군기·입자·바닥 효과·장판·날아가는 것·줍기·얼음 금·연결선·벽 등). 플레이어 표시·돌진 같은 진행 중 상태는 남긴다 */
+	void ClearRoomScoped();
 	/** 쇠뇌 볼트(vfx_v16 bolt6): 쇠뇌가 그 방향으로 돌아 끝에서 발사, 반동. 적중 = 위력 × 배율(깊이 0) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|연타", meta=(DisplayName="쇠뇌 볼트"))
 	void FireCrossbowBolt(float AngleOffset, AActor* AimAt, float Multiplier, bool bPierce, FName RelicId);

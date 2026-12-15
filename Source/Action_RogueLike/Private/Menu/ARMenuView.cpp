@@ -719,7 +719,7 @@ void UARMenuFlowSubsystem::BuildPage()
 		if (Page == EPage::Main)
 		{
 			AddButton(LOCTEXT("Play", "플레이"), [this] { TravelTo(Routes->PlayMap,ERunStart::Play); }, Focus == EMenuFocus::First);
-			AddButton(LOCTEXT("Demo", "데모 플레이"), [this] { TravelTo(Routes->DemoMap); });
+			AddButton(LOCTEXT("Demo", "데모 플레이"), [this] { TravelTo(Routes->DemoMap,ERunStart::Demo); });
 			if (!CustomLevelIndices.IsEmpty())
 			{
 				AddButton(LOCTEXT("CustomMode","커스텀 모드"),[this] { OpenCustom(); });

@@ -757,6 +757,9 @@ private:
 	UFUNCTION() void HandleShieldBroken(AActor* Target, float PreviousShield, EARResourceChangeReason Reason);
 	UFUNCTION() void HandleRoomCleared(const struct FARMapContext& Context, class UARMapRoomDefinition* Room);
 	UFUNCTION() void HandleRoomEntered(const struct FARMapContext& Context, class UARMapRoomDefinition* Room);
+	/** 0.11.0.1 E1: 방을 넘어가면 유물이 월드에 만든 것(연출·투사체·소환물·짧은 그림·VFX 서브시스템의 방 범위 목록·N117 군기)을 모두 지운다.
+	 *  남기는 것: 플레이어를 따라가는 연출(오라·스윗 스팟 고리), N179 우왕이 본체 */
+	void ClearRoomScopedRelicWorld();
 	UFUNCTION() void HandleHealthRestored(AActor* Target, float Applied, const FARSourceInfo& Source, EARHealthRestoreCause Cause);
 
 	void BindPlayer();
