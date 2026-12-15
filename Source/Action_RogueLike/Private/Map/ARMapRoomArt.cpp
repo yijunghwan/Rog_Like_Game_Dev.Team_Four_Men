@@ -12,6 +12,7 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "PhysicsEngine/BodySetup.h"
+#include "Materials/MaterialInterface.h"
 
 namespace
 {
@@ -60,6 +61,13 @@ AARMapRoomArtBody::AARMapRoomArtBody()
 	Sprite->SetCanEverAffectNavigation(false);
 	Sprite->SetCastShadow(false);
 	Sprite->SetGenerateOverlapEvents(false);
+	Flipbook = CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("Flipbook"));
+	Flipbook->SetupAttachment(Root);
+	Flipbook->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Flipbook->SetCanEverAffectNavigation(false);
+	Flipbook->SetCastShadow(false);
+	Flipbook->SetGenerateOverlapEvents(false);
+	Flipbook->SetLooping(true);
 	YSort = CreateDefaultSubobject<UARYSortComponent>(TEXT("YSort"));
 	YSort->bUseSpriteFeet = false;                       // 기준 = 액터 위치(앞 모서리)
 	YSort->bUseCapsuleBottom = false;
@@ -127,9 +135,13 @@ bool UARMapRoomArtComponent::Setup(UARMapRoomArt* InArt, FARMapFailure& Failure)
 		DoorSprites[D] = Sprite(Door.Frames[0], Door.PixelMin.X, Door.PixelMin.Y, 0.7, TEXT("ArtDoor"));
 		DoorSprites[D]->SetVisibility(false);
 	}
+	DoorOverride.Init(-1.f, 4);
+	FlameParts.Reset(); FlameLightParts.Reset(); FlameLitAt.Reset();
 	if (Art->Flame)
-		for (const FIntPoint& At : Art->Flames)
-			NewPart<UPaperFlipbookComponent>(Owner, TEXT("ArtFlame"), [&](UPaperFlipbookComponent* Part)
+		for (int32 I = 0; I < Art->Flames.Num(); ++I)
+		{
+			const FIntPoint At = Art->Flames[I];
+			UPaperFlipbookComponent* Flame = NewPart<UPaperFlipbookComponent>(Owner, TEXT("ArtFlame"), [&](UPaperFlipbookComponent* Part)
 			{
 				Part->SetFlipbook(Art->Flame);
 				Part->SetRelativeLocationAndRotation(PixelToLocal(At.X, At.Y, 0.8), RoomArtSpriteRotation);
@@ -137,7 +149,22 @@ bool UARMapRoomArtComponent::Setup(UARMapRoomArt* InArt, FARMapFailure& Failure)
 				Part->SetCanEverAffectNavigation(false);
 				Part->SetCastShadow(false);
 				Part->SetLooping(true);
-			})->Play();
+			});
+			Flame->Play();
+			FlameParts.Add(Flame);
+			FlameLitAt.Add(Art->bLightFlamesOnApproach ? -1.0 : 0.0);
+			UPaperSpriteComponent* Light = nullptr;
+			if (Art->bLightFlamesOnApproach && Art->FlameLights.IsValidIndex(I) && Art->FlameLights[I].Sprite)
+			{
+				// 빛 그림: 바탕(0.6)과 문(0.7) 사이, 반투명으로 서서히 나타난다.
+				Light = Sprite(Art->FlameLights[I].Sprite, Art->FlameLights[I].PixelMin.X, Art->FlameLights[I].PixelMin.Y, 0.65, TEXT("ArtFlameLight"));
+				Light->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Paper2D/TranslucentUnlitSpriteMaterial.TranslucentUnlitSpriteMaterial")));
+				Light->SetSpriteColor(FLinearColor(1, 1, 1, 0));
+				Light->SetVisibility(false);
+			}
+			FlameLightParts.Add(Light);
+			if (Art->bLightFlamesOnApproach) Flame->SetVisibility(false);
+		}
 	if (Art->Black)
 	{
 		const double W = GC * 32 + 2 * Art->GameOffset.X, H = GR * 32 + Art->GameOffset.Y + 32, M = 1600.0;
@@ -263,20 +290,53 @@ bool UARMapRoomArtComponent::Setup(UARMapRoomArt* InArt, FARMapFailure& Failure)
 		Box((Mid - 2) * 32, GR * 32 + Gap, 5 * 32, 32, HostBlocker, DoorHalf, false, TEXT("ArtDoorBackstop"));
 		Box((Mid - 2) * 32, -32 - Gap, 5 * 32, 32, HostBlocker, DoorHalf, false, TEXT("ArtDoorBackstop"));
 		for (const auto& R : Art->Blocks)
-			if (R.Size.X > 0 && R.Size.Y > 0) Box(R.Min.X, R.Min.Y, R.Size.X, R.Size.Y, Tiles, WallHalf, true, TEXT("ArtBlock"));
+			if (R.Size.X > 0 && R.Size.Y > 0)
+				if (UBoxComponent* Part = Box(R.Min.X, R.Min.Y, R.Size.X, R.Size.Y, Tiles, WallHalf, true, R.bLow ? TEXT("ArtLowBlock") : TEXT("ArtBlock")); Part && R.bLow)
+				{
+					// 낮은 장애물: 이동만 막는다. 공격 추적(BP 오브젝트 추적 WorldStatic·WorldDynamic·Pawn·AREnemy·ARWorldObstacle,
+					// 적 투사체 구체 WorldDynamic)은 이 종류를 찾지도, 막히지도 않는다.
+					Part->SetCollisionObjectType(ECC_PhysicsBody);
+					Part->SetCollisionResponseToAllChannels(ECR_Ignore);
+					Part->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+				}
 	}
 
 	// 4) 몸 그림: 앞 모서리를 액터 위치로 두고 Y 정렬.
 	for (const auto& Body : Art->Bodies)
 	{
-		if (!Body.Sprite) continue;
+		if (!Body.Sprite && !Body.Flipbook) continue;
 		const FTransform At(Owner->GetActorTransform().TransformPosition(PixelToLocal(Body.PixelMin.X, Body.FrontY, 0.0)));
 		auto* Actor = GetWorld()->SpawnActorDeferred<AARMapRoomArtBody>(AARMapRoomArtBody::StaticClass(), At, Owner, nullptr,
 			ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 		if (!Actor) return Fail(TEXT("몸 그림 생성에 실패했습니다."));
-		Actor->Sprite->SetSprite(Body.Sprite);
-		Actor->Sprite->SetRelativeLocationAndRotation(FVector((Body.FrontY - Body.PixelMin.Y) * CmPerPx, 0.0, 0.0), RoomArtSpriteRotation);
+		const FVector Offset((Body.FrontY - Body.PixelMin.Y) * CmPerPx, 0.0, 0.0);
+		if (Body.Flipbook)
+		{
+			Actor->Sprite->SetVisibility(false);
+			Actor->Flipbook->SetFlipbook(Body.Flipbook);
+			Actor->Flipbook->SetRelativeLocationAndRotation(Offset, RoomArtSpriteRotation);
+		}
+		else
+		{
+			Actor->Flipbook->SetVisibility(false);
+			Actor->Sprite->SetSprite(Body.Sprite);
+			Actor->Sprite->SetRelativeLocationAndRotation(Offset, RoomArtSpriteRotation);
+		}
 		UGameplayStatics::FinishSpawningActor(Actor, At);
+		if (Body.Flipbook) Actor->Flipbook->PlayFromStart();
+		Actor->AttachToActor(Owner, FAttachmentTransformRules::KeepWorldTransform);
+		Bodies.Add(Actor);
+	}
+	// 5) 놓을 액터(엔딩 성배 등): 몸 그림과 같이 방에 붙이고, 방을 숨기거나 지울 때 함께 숨기고 지운다.
+	for (const auto& Spot : Art->Actors)
+	{
+		if (!Spot.ActorClass) continue;
+		FActorSpawnParameters Params;
+		Params.Owner = Owner;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		const FVector At = Owner->GetActorTransform().TransformPosition(PixelToLocal(Spot.Pixel.X, Spot.Pixel.Y, 0.0));
+		AActor* Actor = GetWorld()->SpawnActor<AActor>(Spot.ActorClass, At, FRotator::ZeroRotator, Params);
+		if (!Actor) return Fail(TEXT("방 그림 액터 생성에 실패했습니다."));
 		Actor->AttachToActor(Owner, FAttachmentTransformRules::KeepWorldTransform);
 		Bodies.Add(Actor);
 	}
@@ -303,25 +363,63 @@ bool UARMapRoomArtComponent::HostBlocked(int32 D) const
 	return Box && Box->GetCollisionEnabled() != ECollisionEnabled::NoCollision;
 }
 
+void UARMapRoomArtComponent::SetBossDoors(UARMapBossDoorArt* InBossArt, int32 InMask)
+{
+	AActor* Owner = GetOwner();
+	BossArt = InBossArt;
+	BossDoorSprites.Init(nullptr, 4);
+	if (!Art || !BossArt || !Owner) return;
+	for (int32 D = 0; D < 4; ++D)
+	{
+		if (!(InMask & (1 << D)) || !Art->Doors.IsValidIndex(D) || !BossArt->Doors.IsValidIndex(D)) continue;
+		const auto& Door = BossArt->Doors[D];
+		if (Door.Frames.Num() != 8 || Door.Frames.Contains(nullptr)) continue;
+		const FIntPoint At = Art->Doors[D].PixelMin + Door.PixelMin;
+		BossDoorSprites[D] = NewPart<UPaperSpriteComponent>(Owner, TEXT("ArtBossDoor"), [&](UPaperSpriteComponent* Part)
+		{
+			Part->SetSprite(Door.Frames[0]);
+			Part->SetRelativeLocationAndRotation(PixelToLocal(At.X, At.Y, 0.72), RoomArtSpriteRotation);     // 일반 문(0.7) 자리 위
+			Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Part->SetCanEverAffectNavigation(false);
+			Part->SetCastShadow(false);
+			Part->SetGenerateOverlapEvents(false);
+		});
+		BossDoorSprites[D]->SetVisibility(false);
+		if (DoorSprites.IsValidIndex(D) && DoorSprites[D]) DoorSprites[D]->SetVisibility(false);
+	}
+	ShownFrames.Init(-2, 4);
+	UpdateDoors();
+}
+
+bool UARMapRoomArtComponent::IsDoorSpriteVisible(int32 D) const
+{
+	const UPaperSpriteComponent* Part = IsBossDoor(D) ? BossDoorSprites[D].Get() : (DoorSprites.IsValidIndex(D) ? DoorSprites[D].Get() : nullptr);
+	return Part && Part->IsVisible();
+}
+
 void UARMapRoomArtComponent::UpdateDoors()
 {
 	if (!Art) return;
 	for (int32 D = 0; D < 4; ++D)
 	{
 		const bool bConnected = Connected(D);
-		if (DoorSprites[D])
+		const float Override = DoorOverride.IsValidIndex(D) ? DoorOverride[D] : -1.f;
+		const bool bBoss = IsBossDoor(D);
+		UPaperSpriteComponent* Part = bBoss ? BossDoorSprites[D].Get() : DoorSprites[D].Get();
+		if (Part)
 		{
-			const int32 F = bConnected ? FMath::Clamp(Frame(D), 0, 7) : -1;
+			const int32 F = bConnected ? (Override >= 0.f ? FMath::Clamp(FMath::RoundToInt(Override * 7.f), 0, 7) : FMath::Clamp(Frame(D), 0, 7)) : -1;
 			if (F != ShownFrames[D])
 			{
-				if (F >= 0) DoorSprites[D]->SetSprite(Art->Doors[D].Frames[F]);
-				DoorSprites[D]->SetVisibility(F >= 0);
+				if (F >= 0) Part->SetSprite(bBoss ? BossArt->Doors[D].Frames[F] : Art->Doors[D].Frames[F]);
+				Part->SetVisibility(F >= 0);
 				ShownFrames[D] = F;
 			}
 		}
 		if (DoorBlockers[D])
 		{
-			const ECollisionEnabled::Type Want = !bConnected || HostBlocked(D) ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
+			const bool bHeld = Override >= 0.f && Override < 1.f;      // 문 연출 중에는 다 열릴 때까지 막는다
+			const ECollisionEnabled::Type Want = !bConnected || HostBlocked(D) || bHeld ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
 			if (DoorBlockers[D]->GetCollisionEnabled() != Want) DoorBlockers[D]->SetCollisionEnabled(Want);
 		}
 	}
@@ -431,7 +529,58 @@ void UARMapRoomArtComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateStageExitShift();
 	PlaceDoorTriggers();          // 기존 방 BP가 문 위치를 다시 정해도 방 끝으로 되돌린다
 	UpdateDoors();
+	UpdateFlames();
 	HideLegacy();
+}
+
+void UARMapRoomArtComponent::SetDoorOverride(int32 D, float Open01)
+{
+	if (!DoorOverride.IsValidIndex(D) || DoorOverride[D] == Open01) return;
+	DoorOverride[D] = Open01;
+	UpdateDoors();
+}
+
+FVector UARMapRoomArtComponent::GetDoorEdgeLocal(int32 D) const
+{
+	if (!Art) return FVector::ZeroVector;
+	return D < 2 ? FVector(100.0 * SideShiftCells, OuterEdge(D), 0.0) : FVector(OuterEdge(D), 0.0, 0.0);
+}
+
+int32 UARMapRoomArtComponent::GetLitFlameCount() const
+{
+	int32 N = 0;
+	for (const double T : FlameLitAt) N += T >= 0.0;
+	return N;
+}
+
+void UARMapRoomArtComponent::UpdateFlames()
+{
+	if (!Art || !Art->bLightFlamesOnApproach || FlameParts.IsEmpty()) return;
+	const APawn* Pawn = UGameplayStatics::GetPlayerPawn(this, 0);
+	const AActor* Owner = GetOwner();
+	if (!Pawn || !Owner) return;
+	const double Now = GetWorld()->GetTimeSeconds();
+	const FVector Local = Owner->GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation());
+	for (int32 I = 0; I < FlameParts.Num(); ++I)
+	{
+		if (FlameLitAt[I] < 0.0)
+		{
+			// 그림 y가 클수록 남쪽(호스트 X가 작음). 플레이어가 횃불 그림 y + 거리보다 북쪽에 오면 켠다.
+			const FIntPoint At = Art->Flames[I];
+			const double LightX = PixelToLocal(At.X, At.Y + Art->FlameLightReachPx, 0.0).X;
+			if (Local.X < LightX) continue;
+			FlameLitAt[I] = Now;
+			if (FlameParts[I]) { FlameParts[I]->SetVisibility(true); FlameParts[I]->PlayFromStart(); }
+			if (FlameLightParts[I]) FlameLightParts[I]->SetVisibility(true);
+			if (Art->FlameLightSound) UGameplayStatics::PlaySoundAtLocation(this, Art->FlameLightSound, Owner->GetActorTransform().TransformPosition(PixelToLocal(At.X, At.Y, 0.0)));
+		}
+		if (UPaperSpriteComponent* Light = FlameLightParts[I])
+		{
+			const double K = FMath::Clamp((Now - FlameLitAt[I]) / 0.45, 0.0, 1.0);
+			const float A = float(K * K * (3.0 - 2.0 * K));
+			if (Light->GetSpriteColor().A != A) Light->SetSpriteColor(FLinearColor(1, 1, 1, A));
+		}
+	}
 }
 
 void UARMapRoomArtComponent::OnComponentDestroyed(bool bDestroyingHierarchy)

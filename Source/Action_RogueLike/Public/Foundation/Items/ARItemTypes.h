@@ -5,6 +5,7 @@
 #include "Foundation/Actions/ARActionTypes.h"
 #include "Foundation/Components/ARStatsComponent.h"
 #include "Foundation/Core/ARFoundationTypes.h"
+#include "Relics/ARRelicRuleTypes.h"
 #include "ARItemTypes.generated.h"
 
 class UTexture2D;
@@ -35,7 +36,11 @@ enum class EARItemRemovalReason : uint8
 	Discarded,
 	Evolved,
 	OwnerDestroyed,
-	Manual
+	Manual,
+	/** 0.10.0.7 S01: 유물이 스스로 부서지거나 다 써서 사라짐(N138 · N210 · N207). "버릴 때" 효과는 실행하지 않는다. */
+	Destroyed UMETA(DisplayName="부서짐"),
+	/** 0.10.0.7 S09: 조건 변환·세트 교체로 사라짐(N202 → N210, 변화 세트). "버릴 때" 효과는 실행하지 않는다. */
+	Transformed UMETA(DisplayName="변환")
 };
 
 UENUM(BlueprintType)
@@ -113,6 +118,15 @@ struct ACTION_ROGUELIKE_API FARSkillDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cooldown") bool bScaleWithAttackSpeed = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Cooldown") EARTimeGroup CooldownTimeGroup = EARTimeGroup::World;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Action") FARActionRequest ActionRequest;
+	// 0.10.0.7 1-C S04 액티브 방식(유물 공용 규칙이 처리한다. 기본값이면 기존과 같다)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="S04 액티브 방식", meta=(DisplayName="충전 방식")) EARSkillChargeMode ChargeMode = EARSkillChargeMode::None;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="S04 액티브 방식", meta=(DisplayName="최대 충전", ClampMin="1", EditCondition="ChargeMode != EARSkillChargeMode::None", EditConditionHides)) int32 MaxCharges = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="S04 액티브 방식", meta=(DisplayName="1 충전 시간(초)", ClampMin="0", EditCondition="ChargeMode == EARSkillChargeMode::Timed", EditConditionHides)) float ChargeSeconds = 0.f;
+	/** 0 = 무제한. 다 쓰면 유물이 "부서짐"으로 사라지고, 바뀔 유물이 있으면 지급한다(N207 → N194). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="S04 액티브 방식", meta=(DisplayName="사용 횟수(0 = 무제한)", ClampMin="0")) int32 MaxUses = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="S04 액티브 방식", meta=(DisplayName="다 쓰면 바뀔 유물", EditCondition="MaxUses > 0", EditConditionHides)) TSoftObjectPtr<UARItemDefinition> ReplaceWhenUsedUp;
+	/** 0보다 크면 마나 비용 = 현재 마나 × 비율(N222 0.33). DA 마나 비용 대신 쓴다. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="S04 액티브 방식", meta=(DisplayName="마나 비용 = 현재 마나 비율", ClampMin="0", ClampMax="1")) float ManaCostFractionOfCurrent = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display", meta=(DisplayName="스킬 이름")) FText SkillDisplayName;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display", meta=(MultiLine="true", DisplayName="스킬 설명", ToolTip="인벤토리 상세의 '스킬·효과' 탭에 스킬 이름과 함께 표시합니다.")) FText SkillDescription;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Display") TSoftObjectPtr<UTexture2D> SkillIcon;

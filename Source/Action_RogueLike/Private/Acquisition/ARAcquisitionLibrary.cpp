@@ -48,37 +48,36 @@ bool UARAcquisitionLibrary::BuildLuckProbabilities(const TArray<FARWeightedChoic
 		Base.Add(P); EnhancedCount += C.bLuckEnhanced ? 1 : 0;
 	}
 	Probabilities = Base;
-	if (EnhancedCount == 0 || EnhancedCount == Choices.Num() || Luck == 0 || Rate == 0) return true;
+	if (EnhancedCount == 0 || Luck == 0 || Rate == 0) return true;
+	// 0.10.0.7: luck adds Luck x Rate to the *weight* of each enhanced candidate (70/30/10, silver+gold, luck 1 -> 70/31/11).
+	// A candidate whose base weight is 0 stays disabled. Negative luck subtracts, never below 0.
 	const double Delta = Luck * Rate;
 	if (!FMath::IsFinite(Delta)) return Fail(TEXT("행운 보정 결과가 유효한 수치 범위를 벗어났습니다."));
-	TArray<int32> Donors, Receivers;
-	double Capacity = 0, ReceiverBase = 0;
-	for (int32 I = 0; I < Choices.Num(); ++I)
+	TArray<double> Weights; double Adjusted = 0;
+	for (const auto& C : Choices)
 	{
-		if (Choices[I].bLuckEnhanced == (Delta > 0)) { Receivers.Add(I); ReceiverBase += Base[I]; }
-		else { Donors.Add(I); Capacity += Base[I] - Choices[I].MinimumPercent; }
+		const double W = C.bLuckEnhanced && C.Weight > 0 ? FMath::Max(0.0, C.Weight + Delta) : C.Weight;
+		Weights.Add(W); Adjusted += W;
 	}
-	if (ReceiverBase <= 0 || Capacity <= 1e-9) return true;
-	double Remaining = FMath::Min(FMath::Abs(Delta), Capacity);
-	const double Intended = Remaining;
-	for (int32 Pass = 0; Pass <= Choices.Num() && Remaining > 1e-9; ++Pass)
+	if (!FMath::IsFinite(Adjusted)) return Fail(TEXT("행운 보정 결과가 유효한 수치 범위를 벗어났습니다."));
+	if (Adjusted <= 0) return true;
+	// Minimum percent floors: candidates below their floor are pinned there, the rest share what remains by weight.
+	TArray<bool> Pinned; Pinned.Init(false, Choices.Num());
+	for (int32 Pass = 0; Pass <= Choices.Num(); ++Pass)
 	{
-		double DonorBase = 0;
-		for (int32 I : Donors) if (Probabilities[I] - Choices[I].MinimumPercent > 1e-9) DonorBase += Base[I];
-		if (DonorBase <= 0) break;
-		double Applied = 0;
-		for (int32 I : Donors)
+		double PinnedPercent = 0, FreeWeight = 0;
+		for (int32 I = 0; I < Choices.Num(); ++I)
+			if (Pinned[I]) PinnedPercent += Choices[I].MinimumPercent; else FreeWeight += Weights[I];
+		bool bChanged = false;
+		for (int32 I = 0; I < Choices.Num(); ++I)
 		{
-			const double Available = Probabilities[I] - Choices[I].MinimumPercent;
-			if (Available <= 1e-9) continue;
-			const double Share = FMath::Min(Available, Remaining * (Base[I] / DonorBase));
-			Probabilities[I] -= Share; Applied += Share;
+			if (Pinned[I]) { Probabilities[I] = Choices[I].MinimumPercent; continue; }
+			Probabilities[I] = FreeWeight > 0 ? FMath::Max(0.0, 100 - PinnedPercent) * (Weights[I] / FreeWeight) : 0;
 		}
-		if (Applied <= 1e-12) break;
-		Remaining = FMath::Max(0.0, Remaining - Applied);
+		for (int32 I = 0; I < Choices.Num(); ++I)
+			if (!Pinned[I] && Probabilities[I] + 1e-9 < Choices[I].MinimumPercent) { Pinned[I] = true; bChanged = true; }
+		if (!bChanged) break;
 	}
-	const double Moved = Intended - Remaining;
-	for (int32 I : Receivers) Probabilities[I] += Moved * (Base[I] / ReceiverBase);
 	return true;
 }
 
@@ -117,6 +116,12 @@ bool UARAcquisitionLibrary::MatchesItemFilter(const UARItemDefinition* Definitio
 {
 	FText Error;
 	if (!Definition || !ValidateTagFilter(Filter, Error) || Definition->ItemTypeTag != Filter.TypeFilter) return false;
+	// 0.10.0.7 1-C: "Excluded" 태그 DA는 어떤 보상 풀에도 나오지 않는다(에셋 · 구현은 보존).
+	if (Definition->HasAdditionalTag(TEXT("Excluded"))) return false;
+	// 0.10.0.7 5부 N134: "Pool.<이름>" 태그가 있는 DA는 그 태그를 검색 태그에 적은 보상 그룹에서만 나온다
+	const TArray<FString> FilterTags = ARAcquisitionMath::UniqueTags(Filter);
+	for (const FString& Tag : Definition->AdditionalTags)
+		if (Tag.StartsWith(TEXT("Pool.")) && !FilterTags.Contains(Tag)) return false;
 	int32 Matches = 0;
 	for (const auto& Tag : ARAcquisitionMath::UniqueTags(Filter)) Matches += Definition->HasAdditionalTag(Tag) ? 1 : 0;
 	return Matches >= Filter.MinimumMatches;
@@ -160,4 +165,20 @@ bool UARAcquisitionLibrary::RollMoney(const FARMoneyRange& Range, FRandomStream&
 	do { Value = Random.GetUnsignedInt(); } while (Value >= Limit);
 	Gold = int32(int64(Range.Minimum) + int64(Value % Count));
 	return true;
+}
+
+FText UARAcquisitionLibrary::GetRewardStatName(const FARResolvedReward& Card)
+{
+	if (Card.ExtraStats.IsEmpty()) return Card.Stat.Name;
+	FString Out=Card.Stat.Name.ToString();
+	for (const auto& Extra:Card.ExtraStats) Out+=TEXT(" · ")+Extra.Name.ToString();
+	return FText::FromString(Out);
+}
+FText UARAcquisitionLibrary::GetRewardStatDescription(const FARResolvedReward& Card)
+{
+	if (Card.ExtraStats.IsEmpty()) return Card.Stat.Description;
+	FString Out=Card.Stat.Description.ToString();
+	for (const auto& Extra:Card.ExtraStats)
+		if (!Extra.Description.IsEmpty()) Out+=(Out.IsEmpty()?TEXT(""):TEXT("\n"))+Extra.Description.ToString();
+	return FText::FromString(Out);
 }

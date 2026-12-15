@@ -65,6 +65,9 @@ public:
 	AARPlayerCharacter* Player() const;
 	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="새 런 HUD 사용 중")) static bool UsesRunHUD(UPARAM(DisplayName="플레이어") AActor* Actor);
 	int32 GetFloorNumber() const;
+	const UARMapRuntimeComponent* GetMapRuntime() const;
+	bool CanTravelFromMap(const FARMapContext& From,FIntPoint Coordinate) const;
+	bool TravelFromMap(const FARMapContext& From,FIntPoint Coordinate);
 	UFUNCTION(BlueprintPure, Category="런 UI", meta=(DisplayName="발견한 지도 표시 조회")) FARRunMapView GetMiniMap() const;
 	/** Display only: graph displacement projected using the actual room entrances and camera. */
 	FVector2D MiniMapScreenOffset(FIntPoint Delta) const;

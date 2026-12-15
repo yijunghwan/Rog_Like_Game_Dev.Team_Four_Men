@@ -32,6 +32,15 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item", meta=(DisplayName="On Item First Acquired"))
 	void ReceiveItemFirstAcquired();
 
+	// 0.10.0.7 5부: C++ 유물 동작(ARRelicBehaviorsB)용 훅. 같은 이름의 BP 이벤트 바로 앞에 부른다. 기본은 아무 일도 하지 않는다.
+	virtual void NativeItemFirstAcquired() {}
+	virtual void NativeItemRegistered() {}
+	virtual void NativeItemUnregistered(EARItemRemovalReason Reason) {}
+	virtual void NativeExecuteItemSkill(FName SkillId, FARActionHandle ActionHandle) {}
+	virtual void NativeItemSkillInputReleased(FName SkillId, FARActionHandle ActionHandle) {}
+	virtual void NativeItemSkillInputCancelled(FName SkillId, FARActionHandle ActionHandle) {}
+	virtual void NativeItemSkillCancelled(FName SkillId, FARActionHandle ActionHandle, EARActionCancelReason Reason) {}
+
 	UFUNCTION(BlueprintImplementableEvent, Category="AR|Item", meta=(DisplayName="On Item Registered"))
 	void ReceiveItemRegistered();
 
@@ -61,6 +70,11 @@ public:
 	 * No stat/floor recalculation or change to future uses. */
 	UFUNCTION(BlueprintCallable, Category="AR|Item|Skill|Cooldown")
 	bool SetItemSkillCooldown(FName SkillId, float CooldownSeconds);
+
+	/** Adds DeltaSeconds to this item's running skill cooldown (negative shortens). Total is kept, so the HUD ratio stays smooth.
+	 * Ready skills stay ready. Returns false when the skill is not registered by this item. */
+	UFUNCTION(BlueprintCallable, Category="AR|Item|Skill|Cooldown")
+	bool ModifyItemSkillCooldown(FName SkillId, float DeltaSeconds, float& NewRemaining);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Item")
 	FARStatModifierHandle ApplyItemStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess);

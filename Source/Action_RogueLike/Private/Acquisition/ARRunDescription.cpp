@@ -5,6 +5,7 @@
 #include "Foundation/Items/ARLoadoutItemInstance.h"
 #include "Internationalization/Regex.h"
 #include "GameFramework/Actor.h"
+#include "Engine/Texture2D.h"
 
 namespace ARRunDescriptionPrivate
 {
@@ -55,11 +56,25 @@ bool Closing(const FString& V,int32 Start,int32& Begin,int32& End)
 	}
 	return false;
 }
+// <용어 id="..."/> (0.10.0.7): returns the registered term, or null (then the tag stays literal).
+const FARRunDescriptionTerm* FindTerm(const FToken& T,const UARRunUIStyle* Style,FString& OutId)
+{
+	if (!Style || T.Name!=TEXT("용어") || !T.bSelf || T.Attrs.Num()!=1 || !T.Attrs.Contains(TEXT("id"))) return nullptr;
+	OutId=T.Attrs[TEXT("id")].TrimStartAndEnd();
+	return OutId.IsEmpty()?nullptr:Style->DescriptionTerms.Find(FName(*OutId));
+}
+FString TermName(const FARRunDescriptionTerm& Term,const FString& Id) { return Term.Name.IsEmpty()?Id:Term.Name.ToString(); }
+FString TermColor(const FARRunDescriptionTerm& Term,const UARRunUIStyle* Style,const FString& Fallback)
+{
+	if (!Term.ColorKey.IsNone() && Style->DescriptionColors.Contains(Term.ColorKey)) return Term.ColorKey.ToString();
+	return Style->DescriptionColors.Contains(FName(TEXT("용어")))?FString(TEXT("용어")):Fallback;
+}
 struct FRenderer
 {
 	const UARRunUIStyle* Style;
 	const ARRunDescription::FTagCounts& Counts;
 	bool bPlain;
+	bool bTermIcons=true;
 	FString Emit(const FString& V,const FString& Color) const
 	{
 		if (bPlain) return V;
@@ -97,7 +112,15 @@ struct FRenderer
 			{
 				const FString Id=T.Attrs[TEXT("id")]; const auto* Icon=Style?Style->DescriptionIcons.Find(FName(Id)):nullptr;
 				if (!bPlain && Style && Icon && Icon->Image) Result+=FString::Printf(TEXT("<img id=\"%s\"/>"),*Escape(Id));
+				else if (!bPlain && Style && ARRunDescription::FindRuntimeIcon(FName(Id))) Result+=FString::Printf(TEXT("<img id=\"%s\"/>"),*Escape(Id));
+				else if (ARRunDescription::FindRuntimeIcon(FName(Id))) {}
 				else Result+=Emit(Icon && !Icon->Label.IsEmpty()?Icon->Label.ToString():Id,Color);
+			}
+			else if (FString TermId; const auto* Term=FindTerm(T,Style,TermId))
+			{
+				const FString IconKey=ARRunDescription::TermIconPrefix()+TermId; const auto* Icon=Style->DescriptionIcons.Find(FName(*IconKey));
+				if (!bPlain && bTermIcons && Icon && Icon->Image) Result+=FString::Printf(TEXT("<img id=\"%s\"/>"),*Escape(IconKey));
+				Result+=Emit(TermName(*Term,TermId),bCondition?Color:TermColor(*Term,Style,Color));
 			}
 			else if (!T.bSelf && T.Attrs.IsEmpty() && Style && (Style->DescriptionColors.Contains(FName(T.Name)) || T.Name==TEXT("세트활성") || T.Name==TEXT("세트미활성")))
 				Result+=Render(V.Mid(T.End,BodyEnd-T.End),Depth+1,bCondition?Color:T.Name,bCondition);
@@ -128,6 +151,50 @@ FString ARRunDescription::Convert(const FString& V,const UARRunUIStyle* Style,co
 {
 	return ARRunDescriptionPrivate::FRenderer{Style,Counts,bPlain}.Render(V);
 }
+const TCHAR* ARRunDescription::TermIconPrefix() { return TEXT("용어."); }
+FString ARRunDescription::TermGlossary(const FString& V,const UARRunUIStyle* Style)
+{
+	using namespace ARRunDescriptionPrivate;
+	if (!Style || Style->DescriptionTerms.IsEmpty()) return {};
+	TArray<FString> Seen; FString Result; int32 At=0;
+	const bool bDim=Style->DescriptionColors.Contains(FName(TEXT("약함")));
+	while (At<V.Len())
+	{
+		const int32 Next=V.Find(TEXT("<"),ESearchCase::CaseSensitive,ESearchDir::FromStart,At);
+		if (Next==INDEX_NONE) break;
+		At=Next+1; FToken T; FString Id;
+		if (!Read(V,Next,T)) continue;
+		const auto* Term=FindTerm(T,Style,Id);
+		if (!Term || Term->Meaning.IsEmpty() || Seen.Contains(Id)) continue;
+		Seen.Add(Id);
+		if (!Result.IsEmpty()) Result+=TEXT("\n");
+		Result+=(bDim?TEXT("<약함>용어 ·</> "):TEXT("용어 · "))+FString::Printf(TEXT("<용어 id=\"%s\"/>: "),*Id)+Term->Meaning.ToString();
+	}
+	return Result;
+}
+FString ARRunDescription::AppendTermGlossary(const FString& V,const UARRunUIStyle* Style)
+{
+	const FString Glossary=TermGlossary(V,Style);
+	return Glossary.IsEmpty()?V:V+(V.IsEmpty()?TEXT(""):TEXT("\n\n"))+Glossary;
+}
+FString ARRunDescription::WithoutTermIcons(const FString& V,const UARRunUIStyle* Style)
+{
+	using namespace ARRunDescriptionPrivate;
+	if (!Style || Style->DescriptionTerms.IsEmpty()) return V;
+	FString Result; int32 At=0;
+	while (At<V.Len())
+	{
+		const int32 Next=V.Find(TEXT("<"),ESearchCase::CaseSensitive,ESearchDir::FromStart,At);
+		if (Next==INDEX_NONE) { Result+=V.Mid(At); break; }
+		Result+=V.Mid(At,Next-At); FToken T; FString Id;
+		const auto* Term=Read(V,Next,T)?FindTerm(T,Style,Id):nullptr;
+		if (!Term) { Result+=TEXT("<"); At=Next+1; continue; }
+		const FString Color=TermColor(*Term,Style,FString()),Name=TermName(*Term,Id);
+		Result+=Color.IsEmpty()?Name:FString::Printf(TEXT("<%s>%s</>"),*Color,*Name);
+		At=T.End;
+	}
+	return Result;
+}
 int32 UARRunDescriptionLibrary::GetEquippedTagCount(AActor* Viewer,const FString& Tag)
 {
 	return ARRunDescription::Collect(Viewer).FindRef(ARRunDescriptionPrivate::Key(Tag));
@@ -136,3 +203,10 @@ FText UARRunDescriptionLibrary::FormatDescription(AActor* Viewer,const FText& So
 {
 	return FText::FromString(ARRunDescription::Convert(Source.ToString(),Style,ARRunDescription::Collect(Viewer),bPlain));
 }
+
+// 0.10.0.7 5부 후속: 스타일 밖 그림(무기 스킬 아이콘). 에셋 텍스처라 약한 참조로 둔다
+static TMap<FName,TWeakObjectPtr<UTexture2D>>& RuntimeIconMap() { static TMap<FName,TWeakObjectPtr<UTexture2D>> M; return M; }
+void ARRunDescription::SetRuntimeIcon(FName Id,UTexture2D* Image) { if (Image) RuntimeIconMap().Add(Id,Image); else RuntimeIconMap().Remove(Id); }
+UTexture2D* ARRunDescription::FindRuntimeIcon(FName Id) { const auto* W=RuntimeIconMap().Find(Id); return W?W->Get():nullptr; }
+void ARRunDescription::ForEachRuntimeIcon(TFunctionRef<void(FName,UTexture2D*)> Visit) { for (const auto& P:RuntimeIconMap()) if (UTexture2D* T=P.Value.Get()) Visit(P.Key,T); }
+FString ARRunDescription::SkillIconId(FName SkillId) { return TEXT("스킬.")+SkillId.ToString(); }

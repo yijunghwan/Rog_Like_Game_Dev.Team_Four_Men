@@ -31,6 +31,8 @@ bool UARMapRoomDefinition::ValidateDefinition(FARMapFailure& Failure) const
 	{ return FMath::IsFinite(S.SearchRadiusCm) && S.SearchRadiusCm >= 0 && S.CandidateLimit > 0 && S.CandidateLimit <= 1024 && FMath::IsFinite(S.ClearanceCm) && S.ClearanceCm >= 0; };
 	if (VariantId.IsNone() || uint8(RoomKind) > 8 || RoomHostClass.IsNull()) return Fail(TEXT("방 ID·유형·호스트 클래스를 확인하세요."));
 	if (!Chance(ClearReward.SpawnChance) || !SafetyValid(ClearReward.Safety) || (ClearReward.SpawnChance > 0 && ClearReward.ActorClass.IsNull())) return Fail(TEXT("클리어 보상 확률·클래스·안전 배치를 확인하세요."));
+	for (const auto& Extra : ExtraClearRewards)
+		if (Extra.ActorClass.IsNull() || !SafetyValid(Extra.Safety) || Extra.LocationOffset.ContainsNaN()) return Fail(TEXT("추가 클리어 보상의 클래스·안전 배치·오프셋을 확인하세요."));
 	TSet<FName> QuotaIds;
 	for (const auto& Q : Quotas)
 	{

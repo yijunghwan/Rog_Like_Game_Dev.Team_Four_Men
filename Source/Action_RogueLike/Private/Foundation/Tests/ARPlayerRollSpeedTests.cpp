@@ -19,7 +19,7 @@ bool FARPlayerRollSpeedTest::RunTest(const FString& Parameters)
 	World->AddToRoot(); GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
 	World->InitializeActorsForPlay(FURL());
 	AARPlayerCharacter* P = World->SpawnActor<AARPlayerCharacter>(); P->DispatchBeginPlay();
-	P->RollCooldown = 0; P->GetStatsComponent()->SetBaseStat(EARStatType::RollStaminaCost, 0);
+	P->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 0); P->GetStatsComponent()->SetBaseStat(EARStatType::RollStaminaCost, 0);
 	TestFalse(TEXT("Existing pawn opts out"), P->bUseRollSpeedStat);
 	TestEqual(TEXT("Legacy duration preserved"), P->GetCalculatedRollDuration(), .2f);
 	P->bUseRollSpeedStat = true;
@@ -43,6 +43,17 @@ bool FARPlayerRollSpeedTest::RunTest(const FString& Parameters)
 	P->GetStatsComponent()->SetBaseStat(EARStatType::RollSpeed, 700);
 	P->GetStatsComponent()->SetBaseStat(EARStatType::RollDistance, 700);
 	TestEqual(TEXT("Changed distance used by next roll"), P->GetCalculatedRollDuration(), 1.f);
+	// RollCooldown stat: milliseconds (1000 = 1 Player second), counted from the roll's end or cancel.
+	TestEqual(TEXT("RollCooldown appended"), uint8(EARStatType::RollCooldown), uint8(55));
+	TestEqual(TEXT("Default roll cooldown 500 ms"), GetDefault<UARStatsComponent>()->GetBaseStat(EARStatType::RollCooldown), 500.f);
+	P->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 1000);
+	TestEqual(TEXT("1000 ms = 1 s"), P->GetRollCooldownSeconds(), 1.f);
+	TestTrue(TEXT("Roll accepted"), P->TryStartRoll());
+	P->GetActionComponent()->CancelAction(P->ActiveRollHandle, EARActionCancelReason::Death);
+	TestTrue(TEXT("Cooldown from stat after roll end"), FMath::IsNearlyEqual(P->GetRollCooldownRemaining(), 1.f, .01f));
+	TestFalse(TEXT("Roll blocked during cooldown"), P->TryStartRoll());
+	P->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, -50);
+	TestEqual(TEXT("Negative cooldown clamped"), P->GetRollCooldownSeconds(), 0.f);
 	P->RouteEndPlay(EEndPlayReason::EndPlayInEditor); GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false); World->RemoveFromRoot(); return true;
 }

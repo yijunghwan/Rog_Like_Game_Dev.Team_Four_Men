@@ -3,6 +3,7 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Core/ARBodyCenter.h"
 #include "Foundation/Interfaces/ARInteractableInterface.h"
 
 namespace
@@ -80,7 +81,7 @@ void UARInteractionComponent::RefreshInteractionCandidate()
 	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ARInteractionScan), false, PlayerOwner);
 	GetWorld()->OverlapMultiByObjectType(
 		Overlaps,
-		PlayerOwner->GetActorLocation(),
+		ARBody::Center(PlayerOwner), // 0.10.0.1 Q4: 거리는 몸 중심
 		FQuat::Identity,
 		ObjectQuery,
 		FCollisionShape::MakeSphere(InteractionRadius),
@@ -106,7 +107,7 @@ void UARInteractionComponent::RefreshInteractionCandidate()
 			continue;
 		}
 		const int32 Priority = IARInteractableInterface::Execute_GetInteractionPriority(Candidate, PlayerOwner);
-		const float DistanceSq = FVector::DistSquared2D(PlayerOwner->GetActorLocation(), Candidate->GetActorLocation());
+		const float DistanceSq = FVector::DistSquared2D(ARBody::Center(PlayerOwner), Candidate->GetActorLocation());
 		if (Priority > BestPriority || (Priority == BestPriority && DistanceSq < BestDistanceSq))
 		{
 			Best = Candidate;

@@ -6,6 +6,7 @@
 #include "ARPlayerCharacter.generated.h"
 
 class UARCameraFollowComponent;
+class UARBodyCenterComponent;
 class UARManaComponent;
 class UARStaminaComponent;
 class UARLoadoutComponent;
@@ -49,6 +50,8 @@ struct ACTION_ROGUELIKE_API FARActiveRelicSlotInputBinding
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FARAimWorldLocationChangedSignature, AARPlayerCharacter*, Player, FVector, WorldLocation);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FARPassiveRelicCapacityChangedSignature, int32, Maximum);
+/** 0.10.0.7 5부 N206: 구르기 입력을 가로챈다(참을 돌려주면 구르지 않는다). C++ 전용 */
+DECLARE_DELEGATE_RetVal(bool, FARRollInputOverride);
 
 UCLASS(Blueprintable)
 class ACTION_ROGUELIKE_API AARPlayerCharacter : public AARBaseCharacter
@@ -73,9 +76,13 @@ public:
 	UFUNCTION() void HandlePassiveCapacityStatChanged(AActor* Target, EARStatType StatType, float OldValue, float NewValue);
 
 	UFUNCTION(BlueprintCallable, Category="AR|Roll") bool TryStartRoll(bool bForceMouseDirection = false);
+	/** 0.10.0.7 5부 N206 되받이 칼: 켜져 있는 동안 구르기 키가 패링이 된다(사용자 Q36). 구르기 입력(키·마우스)만 가로챈다 */
+	FARRollInputOverride RollInputOverride;
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetRollCooldownRemaining() const;
 	/** Preview of the next accepted roll. Invalid/nonpositive speed or distance returns zero. */
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetCalculatedRollDuration() const;
+	/** Final RollCooldown stat (ms) in Player seconds; counted from the moment a roll ends or is cancelled. */
+	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetRollCooldownSeconds() const;
 	/** Uses the actual root-motion clock, not a second Blueprint timer. Zero when inactive. */
 	UFUNCTION(BlueprintPure, Category="AR|Roll") float GetActiveRollProgress() const;
 	UFUNCTION(BlueprintPure, Category="AR|Roll") bool IsRolling() const;
@@ -94,6 +101,8 @@ public:
 	UFUNCTION(BlueprintPure, Category="AR|Player") UARUIManagerComponent* GetUIManagerComponent() const { return UIManagerComponent; }
 	UFUNCTION(BlueprintPure, Category="획득", meta=(DisplayName="획득·거래 컴포넌트 조회")) UARAcquisitionComponent* GetAcquisitionComponent() const { return AcquisitionComponent; }
 	UFUNCTION(BlueprintPure, Category="AR|Player") UCameraComponent* GetTopDownCamera() const { return TopDownCamera; }
+	/** 보이는 몸 가운데 부품. 액터 원점은 발 쪽 판정 중심이다(0.10.0.1). */
+	UFUNCTION(BlueprintPure, Category="AR|Player", meta=(DisplayName="몸 중심 부품 조회")) UARBodyCenterComponent* GetBodyCenterComponent() const { return BodyCenter; }
 	UFUNCTION(BlueprintPure, Category="AR|Player|Aim") FVector GetAimWorldLocation() const { return AimWorldLocation; }
 	UFUNCTION(BlueprintPure, Category="AR|Player|Aim") bool HasAimWorldLocation() const { return bHasAimWorldLocation; }
 	UFUNCTION(BlueprintCallable, Category="AR|Player|Aim") bool SetAimWorldLocation(FVector WorldLocation);
@@ -149,8 +158,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="AR|Input") TObjectPtr<UInputAction> InventoryAction;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="AR|Input") TObjectPtr<UInputAction> UIBackAction;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Roll", meta=(ClampMin="0.01")) float RollDuration = 0.20f;
-	/** Time after a roll ends before another roll can start. Zero disables cooldown. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Roll", meta=(ClampMin="0.0")) float RollCooldown = 0.50f;
 	/** Direct, non-Void damage grants this much normal invulnerability. Zero disables it. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="AR|Damage", meta=(ClampMin="0.0")) float PostHitInvulnerabilityDuration = 0.0f;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARStaminaComponent> StaminaComponent;
@@ -161,6 +168,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARUIManagerComponent> UIManagerComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="획득", meta=(DisplayName="획득·거래 처리")) TObjectPtr<UARAcquisitionComponent> AcquisitionComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="런 UI", meta=(DisplayName="런 UI 연결")) TObjectPtr<UARRunUIComponent> RunUIComponent;
+	/** 몸 중심(0.10.0.1). 루트(발 쪽 판정)에 붙고 몸 그림(Sprite0)이 이 부품에 붙는다. 상대 위치는 BP에서 정한다(C++ 기본 0). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components", meta=(DisplayName="몸 중심")) TObjectPtr<UARBodyCenterComponent> BodyCenter;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<USceneComponent> CameraAnchor;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UCameraComponent> TopDownCamera;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARCameraFollowComponent> CameraFollowComponent;

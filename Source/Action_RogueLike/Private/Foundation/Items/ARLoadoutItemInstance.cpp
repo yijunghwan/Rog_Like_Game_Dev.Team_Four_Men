@@ -9,6 +9,7 @@
 #include "Foundation/Core/ARLogChannels.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Foundation/Actions/ARLifetimeTimer.h"
+#include "Relics/ARRelicCombatHub.h"
 
 UWorld* UARLoadoutItemInstance::GetWorld() const
 {
@@ -61,10 +62,11 @@ bool UARLoadoutItemInstance::RegisterItem(TArray<FARStatModifierHandle>* OutReco
 	}
 	if (UARLoadoutComponent* Loadout = ItemOwner->GetLoadoutComponent())
 	{
-		if (Loadout->RecordFirstItemAcquisition(Definition)) ReceiveItemFirstAcquired();
+		if (Loadout->RecordFirstItemAcquisition(Definition)) { NativeItemFirstAcquired(); ReceiveItemFirstAcquired(); }
 	}
 	// The first-acquisition callback may remove the item or destroy its owner.
 	if (!bRegistered || !ItemOwner.IsValid() || ItemOwner->IsActorBeingDestroyed()) return false;
+	NativeItemRegistered();
 	ReceiveItemRegistered();
 	return bRegistered;
 }
@@ -90,6 +92,7 @@ void UARLoadoutItemInstance::UnregisterItem(EARItemRemovalReason Reason)
 	}
 	ARLifetimeTimer::Clear(GetWorld(), OwnTimerHandles);
 	const UARStatsComponent::FScopedNotifications Notifications(ItemOwner.IsValid() ? ItemOwner->GetStatsComponent() : nullptr);
+	NativeItemUnregistered(Reason);
 	ReceiveItemUnregistered(Reason);
 	if (ItemOwner.IsValid())
 	{
@@ -131,6 +134,15 @@ bool UARLoadoutItemInstance::SetItemSkillCooldown(FName SkillId, float CooldownS
 	if (!bRegistered || bUnregistering || !IsValid(Owner) || Owner->IsActorBeingDestroyed()) return false;
 	UARLoadoutComponent* Loadout = Owner->GetLoadoutComponent();
 	return Loadout && Loadout->SetItemSkillCooldown(this, SkillId, CooldownSeconds);
+}
+
+bool UARLoadoutItemInstance::ModifyItemSkillCooldown(FName SkillId, float DeltaSeconds, float& NewRemaining)
+{
+	NewRemaining = 0.0f;
+	AARPlayerCharacter* Owner = ItemOwner.Get();
+	if (!bRegistered || bUnregistering || !IsValid(Owner) || Owner->IsActorBeingDestroyed()) return false;
+	UARLoadoutComponent* Loadout = Owner->GetLoadoutComponent();
+	return Loadout && Loadout->ModifyItemSkillCooldown(this, SkillId, DeltaSeconds, NewRemaining);
 }
 
 FARStatModifierHandle UARLoadoutItemInstance::ApplyItemStatModifier(const FARStatModifierSpec& Spec, bool& bSuccess)
@@ -192,13 +204,30 @@ FTimerHandle UARLoadoutItemInstance::SetGroupedItemTimerByEvent(FTimerDynamicDel
 	bSuccess = false;
 	if (!bRegistered || bUnregistering || !ItemOwner.IsValid() || ItemOwner->IsActorBeingDestroyed()) return FTimerHandle();
 	const TWeakObjectPtr<UARLoadoutItemInstance> WeakOwner(this);
+	TFunction<void(const FTimerDynamicDelegate&)> ExecuteEvent;
+	if (Definition && !Definition->IsConsumable() && Definition->GetItemKind() != EARLoadoutItemKind::Weapon)
+	{
+		UARRelicCombatHub* RelicHub = GetWorld() ? GetWorld()->GetSubsystem<UARRelicCombatHub>() : nullptr;
+		const float Scale = RelicHub ? RelicHub->GetActiveOnHitDamageScale() : 1.0f;
+		if (Scale != 1.0f)
+		{
+			ExecuteEvent = [WeakHub = TWeakObjectPtr<UARRelicCombatHub>(RelicHub), Scale](const FTimerDynamicDelegate& Callback)
+			{
+				if (UARRelicCombatHub* Hub = WeakHub.Get())
+				{
+					Hub->WithOnHitDamageScale(Scale, [&]() { Callback.ExecuteIfBound(); });
+				}
+				else Callback.ExecuteIfBound();
+			};
+		}
+	}
 	return ARLifetimeTimer::StartGrouped(this, Event, Time, bLooping, TimeGroup, InitialStartDelay,
 		InitialStartDelayVariance, bMaxOncePerFrame,
 		[WeakOwner]()
 		{
 			const AARPlayerCharacter* Owner = WeakOwner.IsValid() ? WeakOwner->GetItemOwner() : nullptr;
 			return WeakOwner.IsValid() && WeakOwner->IsRegistered() && IsValid(Owner) && !Owner->IsActorBeingDestroyed();
-		}, OwnTimerHandles, bSuccess);
+		}, OwnTimerHandles, bSuccess, MoveTemp(ExecuteEvent));
 }
 
 FARSuperArmorHandle UARLoadoutItemInstance::ApplyItemSuperArmor(const FARSuperArmorSpec& Spec, bool& bSuccess)

@@ -31,6 +31,7 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual EARCombatTeam GetCombatTeam() const override { return CombatTeam; }
 	virtual bool CanBeCombatTarget() const override;
+	bool IsApplyingGaugeGroggy() const { return bApplyingGaugeGroggy; }
 
 	UFUNCTION(BlueprintPure, Category="AR|Character") FVector GetAimDirection() const { return AimDirection; }
 	UFUNCTION(BlueprintCallable, Category="AR|Character") void SetAimDirection(FVector NewAimDirection);
@@ -85,6 +86,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="AR|Components") TObjectPtr<UARYSortComponent> YSortComponent;
 
 private:
+	bool bApplyingGaugeGroggy = false;
 	UPROPERTY(Transient) FVector AimDirection = FVector::ForwardVector;
 	UPROPERTY(Transient) FARMovementLockHandle StatusMovementLock;
 	UPROPERTY(Transient) FARMovementLockHandle StaggerMovementLock;

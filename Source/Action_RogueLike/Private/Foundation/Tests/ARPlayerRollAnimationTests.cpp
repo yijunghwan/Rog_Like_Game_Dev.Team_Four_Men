@@ -136,7 +136,7 @@ bool FARPlayerRollAnimationEventsTest::RunTest(const FString& Parameters)
 	AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
 	if (!TestNotNull(TEXT("Player spawned"), Player)) return false;
 	Player->DispatchBeginPlay();
-	Player->RollCooldown = 0;
+	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 0.0f);
 	Player->RollDuration = .35f;
 	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollStaminaCost, 0);
 	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollDistance, 420);
@@ -233,7 +233,7 @@ bool FARPlayerRollAnimationEventsTest::RunTest(const FString& Parameters)
 
 	// Separate player avoids carrying the stagger state into callback-reentrancy cases.
 	AARPlayerCharacter* Reentrant = TestWorld.World->SpawnActor<AARPlayerCharacter>();
-	Reentrant->DispatchBeginPlay(); Reentrant->RollCooldown = 0;
+	Reentrant->DispatchBeginPlay(); Reentrant->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 0.0f);
 	Reentrant->GetStatsComponent()->SetBaseStat(EARStatType::RollStaminaCost, 0);
 	Hooks.Records.Reset();
 	Hooks.OnStart = [](AARPlayerCharacter* P, FARActionHandle Handle)

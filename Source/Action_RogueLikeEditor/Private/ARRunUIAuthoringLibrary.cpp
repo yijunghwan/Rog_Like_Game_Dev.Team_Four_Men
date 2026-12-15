@@ -260,6 +260,14 @@ UARLoadoutItemInstance* UARRunUIAuthoringLibrary::GiveProbeRelic(AARPlayerCharac
 	FARRequestStatus Status; return P->GetLoadoutComponent()->CommitLoadoutAcquisition(Request.Token,Status);
 }
 
+bool UARRunUIAuthoringLibrary::SetProbeRelicRules(UARLoadoutItemInstance* Item,int32 DiscardGold,bool bCannotDiscard)
+{
+	UARItemDefinition* D=Item?const_cast<UARItemDefinition*>(Item->GetItemDefinition()):nullptr;
+	if (!D || D->IsAsset() || D->GetOuter()!=Item->GetItemOwner()) return false;  // GiveProbeRelic가 만든 정의(바깥 = 플레이어)만
+	D->RelicRules.OnDiscarded.Gold=FMath::Max(0,DiscardGold); D->RelicRules.bCannotDiscard=bCannotDiscard;
+	return true;
+}
+
 UWidget* UARRunUIAuthoringLibrary::FindNamedWidget(UUserWidget* Screen,FName Name) { return ARRunDesigner::Find(Screen,Name); }
 bool UARRunUIAuthoringLibrary::ClickWidget(UWidget* Widget,FName ButtonName)
 {

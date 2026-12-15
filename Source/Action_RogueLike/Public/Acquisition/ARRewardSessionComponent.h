@@ -39,7 +39,12 @@ private:
 	bool bProcessing = false;
 	bool bRequestsEnabled = true;
 	bool ValidateSettings(const FARRewardChestSettings& Value, double Luck, FText& Error) const;
-	bool Draw(FARRewardSession& Value, int32 ReplaceIndex, FARResolvedReward& Out, FText& Error) const;
+	bool Draw(FARRewardSession& Value, int32 ReplaceIndex, bool bGuaranteedSlot, FARResolvedReward& Out, FText& Error) const;
+public:
+	/** Picks the stats of one stat card (bundle aware). With Random null it only checks that a card can be made. */
+	static bool PickStats(const FARRewardGroupDefinition& Group, const FARRewardSession& Session, int32 ReplaceIndex,
+		FRandomStream* Random, TArray<FARRewardStatDefinition>& Out);
+private:
 	bool IsPlayerUsable() const;
 	FARAcquisitionResult ValidateRequest(FGuid SessionId, FGuid CardId = FGuid(), int32 Revision = -1) const;
 	static FARAcquisitionResult Fail(FName Reason, const TCHAR* Message, EARRequestResult Code = EARRequestResult::Rejected);

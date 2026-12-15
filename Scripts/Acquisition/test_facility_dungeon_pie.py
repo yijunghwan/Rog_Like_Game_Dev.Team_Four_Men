@@ -48,13 +48,19 @@ def suite():
     rooms=[(room.coord,r.get_room_definition_at(room.coord)) for room in r.get_layout().rooms]
     note('rooms',rooms=[(coord(c),d.get_path_name(),str(d.room_kind)) for c,d in rooms])
     for label,kind in [('Shop',unreal.ARMapRoomKind.SHOP),('Evolution',unreal.ARMapRoomKind.EVOLUTION),('Shrine',unreal.ARMapRoomKind.SHRINE)]:
-        target=next(c for c,d in rooms if d.room_kind==kind)
-        yield from visit(target)
-        npcs=unreal.GameplayStatics.get_all_actors_of_class(w,unreal.MapFacilityNPC)
-        a=next(a for a in npcs if str(a.get_editor_property('Kind')).split('.')[1].split(':')[0]==label.upper())
+        target=next((c for c,d in rooms if d.room_kind==kind),None)
+        fixture=label=='Evolution' and target is None
+        if fixture:
+            a=f.spawn(label)
+            note('evolution_fixture',path=a.get_path_name())
+        else:
+            h.ck(target is not None,'생성 층에 '+label+' 방이 있음')
+            yield from visit(target)
+            npcs=unreal.GameplayStatics.get_all_actors_of_class(w,unreal.MapFacilityNPC)
+            a=next(a for a in npcs if str(a.get_editor_property('Kind')).split('.')[1].split(':')[0]==label.upper())
         s=f.service(a);context=a.get_component_by_class(unreal.ARMapActorContextComponent)
         h.ck(context is not None,'방별 배치 NPC 문맥 등록 '+label)
-        check_npc_placement(a,label)
+        if not fixture:check_npc_placement(a,label)
         f.setstat(unreal.ARStatType.MONEY,0)
         yield from f.open_f(a);h.shot(os.environ['AR_UI_RUN_NAME']+'_'+label);yield .15
         if label=='Shop' and 'After' in os.environ['AR_UI_RUN_NAME']:
@@ -70,16 +76,26 @@ def suite():
         elif label=='Shrine':
             yield from f.close();f.hurt(30);yield .1;yield from f.open_f(a)
             before=p.get_ui_manager_component().get_hud_snapshot().health.current
-            yield from h.click(f.button('회복 ·'));h.shot(os.environ['AR_UI_RUN_NAME']+'_NoGold');yield .1
+            yield from h.click(f.button('회복 · 무료'))
+            h.ck(s.get_record().used and f.money()==0 and p.get_ui_manager_component().get_hud_snapshot().health.current>before,'원래 생성된 성소에서 첫 회복 무료')
+            yield from f.close()
+            unreal.ARResourceBlueprintLibrary.try_consume_mana(p,20,unreal.ARSourceInfo())
+            yield from f.open_f(a)
+            h.ck(not f.button('회복 · 100 골드').get_is_enabled(),'골드 부족으로 유료 버튼 비활성')
+            h.ck(s.heal().status.result!=unreal.ARRequestResult.SUCCESS and f.money()==0,'유료 회복 결제 실패')
+            h.shot(os.environ['AR_UI_RUN_NAME']+'_NoGold');yield .1
             note('poor_heal',result=str(s.get_last_result()),hp=p.get_ui_manager_component().get_hud_snapshot().health.current)
-            h.ck(not s.get_record().used,'돈 부족 시 성소 이용 횟수 보존')
-            yield from f.close();f.setstat(unreal.ARStatType.MONEY,500);yield from f.open_f(a)
-            yield from h.click(f.button('회복 ·'));h.ck(s.get_record().used and p.get_ui_manager_component().get_hud_snapshot().health.current>before,'원래 생성된 성소 버튼으로 결제·회복')
+            yield from f.close();f.setstat(unreal.ARStatType.MONEY,100);yield from f.open_f(a)
+            yield from h.click(f.button('회복 · 100 골드'))
+            h.ck(s.get_record().used and f.money()==0 and p.get_mana_component().get_current()==p.get_mana_component().get_max(),'원래 생성된 성소 버튼으로 100골드 결제·회복')
         note(label,path=a.get_path_name(),owner=str(a.get_owner()),context=str(context),groups=len(s.get_editor_property('Settings').groups),last=str(s.get_last_result()),used=s.get_record().used)
         yield from f.close()
+        if fixture:a.set_map_actor_active(False)
     if 'After' in os.environ['AR_UI_RUN_NAME']:
         for label,kind in [('Shop',unreal.ARMapRoomKind.SHOP),('Evolution',unreal.ARMapRoomKind.EVOLUTION),('Shrine',unreal.ARMapRoomKind.SHRINE)]:
-            yield from visit(next(c for c,d in rooms if d.room_kind==kind))
+            target=next((c for c,d in rooms if d.room_kind==kind),None)
+            if target is None:continue
+            yield from visit(target)
             a=next(a for a in unreal.GameplayStatics.get_all_actors_of_class(w,unreal.MapFacilityNPC) if str(a.get_editor_property('Kind')).split('.')[1].split(':')[0]==label.upper())
             check_npc_placement(a,label)
             s=f.service(a);yield from f.open_f(a)

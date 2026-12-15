@@ -6,6 +6,7 @@
 #include "Foundation/Combat/ARCombatSubsystem.h"
 #include "Foundation/Components/ARHealthComponent.h"
 #include "Foundation/Components/ARStatsComponent.h"
+#include "Foundation/Interfaces/ARCombatTargetInterface.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Map/ARMapRuntimeComponent.h"
 #include "UObject/UObjectIterator.h"
@@ -90,7 +91,7 @@ namespace ARPresentation
             const float Range=FMath::IsFinite(Profile->CutAngleRandomRange)?FMath::Clamp(Profile->CutAngleRandomRange,0.f,90.f):0;
             Direction=Aim.RotateAngleAxis((FMath::IsFinite(Base)?Base:0)+FMath::FRandRange(-Range,Range),FVector::UpVector);
         }
-        FVector Location=Result.HitContext.TargetLocationSnapshot;Location.Z+=10;
+        FVector Location=Result.HitContext.TargetLocationSnapshot+ARPresentation::VisualOffset(Result.HitContext.Target.Get());Location.Z+=10;
         if (auto* Effect=Owner->GetWorld()->SpawnActor<AARCombatSpriteEffect>(Location,FRotator::ZeroRotator)) Effect->StartHit(*Animation,Direction);
     }
 }
@@ -172,7 +173,7 @@ void AARCombatSpriteEffect::Tick(float DeltaSeconds)
     if (bEndWithSource && (!SourceExecution.IsValid() || ARPresentation::Flag(SourceExecution.Get(),TEXT("Finished")))) { Destroy();return; }
     if (FollowingPlayer.IsValid())
     {
-        SetActorLocation(FollowingPlayer->GetActorLocation()+FVector(0,0,5));
+        SetActorLocation(ARBody::Center(FollowingPlayer.Get())+FVector(0,0,5));
         if (const auto* Camera=UGameplayStatics::GetPlayerCameraManager(this,0))
             for (auto* C:{Flipbook.Get(),FrontWind.Get()}) if (auto* M=Cast<UMaterialInstanceDynamic>(C->GetMaterial(0)))
                 M->SetScalarParameterValue(TEXT("ClipDistance"),float(FVector::DotProduct(GetActorLocation(),Camera->GetCameraRotation().Quaternion().GetUpVector())));
@@ -184,7 +185,7 @@ void AARCombatSpriteEffect::Tick(float DeltaSeconds)
         const double Rate=FMath::Max(.01,ARPresentation::Number(SourceExecution.Get(),TEXT("TimeScale")));
         const double When=ARPresentation::Number(SourceExecution.Get(),TEXT("StartTime"))+FMath::Max(0.,ARPresentation::Number(SourceExecution.Get(),TEXT("HitAt"))-PendingWind.LeadSeconds)/Rate;
         if (ARPresentation::Now(this)<When) return;
-        bWindPending=false;SetActorLocation(PendingPlayer->GetActorLocation()+FVector(0,0,5));
+        bWindPending=false;SetActorLocation(ARBody::Center(PendingPlayer.Get())+FVector(0,0,5));
         if (PendingWind.bFollowPlayer) FollowingPlayer=PendingPlayer;
         // InitializeExecution computes Aim after the BP entry hook. Read the
         // committed values now, rather than caching that entry's default +X.
@@ -246,7 +247,11 @@ void UARDamageNumberComponent::DamageApplied(AActor* Target,const FARCombatDamag
         if (RecentHits.Num()>=64) RecentHits.RemoveAt(0);
         RecentHits.Add(Result.HitContext.HitId);
     }
-    Flash();
+    const auto* CombatTarget = Cast<IARCombatTargetInterface>(Target);
+    if (Result.HitContext.Delivery == EARDamageDelivery::Direct || !CombatTarget || CombatTarget->GetCombatTeam() != EARCombatTeam::Enemy)
+    {
+        Flash();
+    }
     if (!bShowDamageNumbers) return;
     const FARCombatDamageResult Snapshot=Result;
     ActiveNumbers.RemoveAll([](const auto& A){return !A.IsValid();});
@@ -334,7 +339,25 @@ void UARPlayerFeedbackComponent::Received(AActor* Target,const FARCombatDamageRe
     if (auto* H=Target->FindComponentByClass<UARHealthComponent>();R.ShieldDamage>0 && H && H->GetCurrentShield()<=0) PlayCue(TEXT("P06"));
 }
 void UARPlayerFeedbackComponent::Hit(AActor* Subject,const FARCombatDamageResult& R)
-{ if (Subject==GetOwner() && R.Outcome==EARDamageOutcome::Applied && R.FinalDamage>0) PlayCue(TEXT("P11")); }
+{
+    if (Subject != GetOwner() || R.Outcome != EARDamageOutcome::Applied || R.FinalDamage <= 0)
+    {
+        return;
+    }
+
+    if (R.bCritical)
+    {
+        const auto* Settings = ARPresentation::Resolve(Profile);
+        const auto* CriticalCue = Settings ? Settings->Sounds.Find(TEXT("P11-Critical")) : nullptr;
+        if (CriticalCue && CriticalCue->Sound)
+        {
+            PlayCue(TEXT("P11-Critical"));
+            return;
+        }
+    }
+
+    PlayCue(TEXT("P11"));
+}
 void UARPlayerFeedbackComponent::Evaded(AActor* Target,const FARCombatDamageResult& R)
 { if (Target==GetOwner()) PlayCue(TEXT("P09")); }
 void UARPlayerFeedbackComponent::HealthRestored(AActor* Target,float Applied,const FARSourceInfo& Source,EARHealthRestoreCause Cause)
@@ -351,14 +374,21 @@ void UARPlayerFeedbackComponent::MoneyChanged(AActor* Target,EARStatType Stat,fl
 }
 void UARPlayerFeedbackComponent::Acquired(const FARAcquisitionResult& Result)
 {
-    if (Result.IsSuccess()) PublishMoneyChange();
+    if (Result.IsSuccess()) PublishMoneyChange(Result.bOutcomeKnown);
     else if (auto* Stats=GetOwner()->FindComponentByClass<UARStatsComponent>()) LastMoney=Stats->GetBaseStat(EARStatType::Money);
 }
-void UARPlayerFeedbackComponent::PublishMoneyChange()
+void UARPlayerFeedbackComponent::PublishMoneyChange(bool bConfirmedReward)
 {
     auto* Stats=GetOwner()->FindComponentByClass<UARStatsComponent>();if (!Stats) return;
     const double Money=Stats->GetBaseStat(EARStatType::Money),Delta=Money-LastMoney;LastMoney=Money;
-    if (Delta>0) PlayCue(Delta>=100?TEXT("R01c"):Delta>=30?TEXT("R01b"):TEXT("R01a"));
+    if (Delta > 0)
+    {
+        PlayCue(Delta>=100?TEXT("R01c"):Delta>=30?TEXT("R01b"):TEXT("R01a"));
+        if (bConfirmedReward)
+        {
+            if (auto* Feedback = GetOwner()->FindComponentByClass<UARPlayerHitFeedbackComponent>()) Feedback->NotifyGoldGained();
+        }
+    }
     else if (Delta<0) PlayCue(TEXT("R06"));
 }
 void UARPlayerFeedbackComponent::TickComponent(float DeltaTime,ELevelTick TickType,FActorComponentTickFunction* TickFunction)
@@ -372,6 +402,17 @@ void UARPlayerFeedbackComponent::TickComponent(float DeltaTime,ELevelTick TickTy
     if (!Settings || !Settings->bFootstepSounds) { Walked=0;return; }
     Walked+=Distance;
     if (Walked>=FMath::Max(20.f,FootstepDistance)) { Walked=FMath::Fmod(Walked,FMath::Max(20.f,FootstepDistance));PlayCue((Step++%2)?TEXT("P01-2"):TEXT("P01-1")); }
+}
+
+void UARCombatPresentationLibrary::FlashLegacyEnemyOnDirectDamage(AActor* Enemy,const FARCombatDamageResult& DamageResult)
+{
+    if (!IsValid(Enemy) || DamageResult.HitContext.Delivery != EARDamageDelivery::Direct) return;
+    // Preserve the authored flash for direct hits and the independent Blueprint phase-flash calls.
+    static const FName HitFlashName(TEXT("HitFlash"));
+    if (UFunction* HitFlash = Enemy->FindFunction(HitFlashName); HitFlash && HitFlash->ParmsSize == 0)
+    {
+        Enemy->ProcessEvent(HitFlash,nullptr);
+    }
 }
 
 void UARCombatPresentationLibrary::PlayWeaponCue(AActor* Owner,FName Cue)
@@ -405,7 +446,7 @@ void UARCombatPresentationLibrary::PlayAttackPhase(AActor* Owner,int32 PatternKi
     if (const auto* Vfx=Profile->PhaseEffects.Find(Key);Vfx && Vfx->Animation && IsValid(Owner))
     {
         auto* Player=ARPresentation::Actor(Owner,TEXT("Player"));if (!IsValid(Player)) return;
-        const FVector Position=Vfx->Anchor==TEXT("Player")?Player->GetActorLocation():ARPresentation::Vector(Owner,Vfx->Anchor,Player->GetActorLocation());
+        const FVector Position=Vfx->Anchor==TEXT("Player")?ARBody::Center(Player):ARPresentation::Vector(Owner,Vfx->Anchor,ARBody::Center(Player));
         FVector Aim=ARPresentation::Vector(Owner,TEXT("Aim"),FVector::ForwardVector);
         if (Vfx->bScreenAligned) if (auto* Camera=UGameplayStatics::GetPlayerCameraManager(Owner,0)) Aim=Camera->GetCameraRotation().Quaternion().GetRightVector();
         if (auto* Effect=Owner->GetWorld()->SpawnActor<AARCombatSpriteEffect>(Position+FVector(0,0,5),FRotator::ZeroRotator)) Effect->StartPhase(*Vfx,Owner,Player,Aim);
@@ -432,7 +473,24 @@ void UARCombatPresentationLibrary::ShowAttackHit(AActor* Owner,const FARCombatDa
         {
             Owner->Tags.AddUnique(ImpactOnce);
             if (auto* SlowMotion=Owner->GetWorld()->GetSubsystem<UARImpactSlowMotionSubsystem>())
-                SlowMotion->QueueImpact(Profile->TorchFullImpactSeconds,Profile->TorchFullImpactRate,ARPresentation::Actor(Owner,TEXT("Player")));
+            {
+                // ManaFactor = held seconds / 3 (BP CommitTorchFullAttack). 1.5 s charged -> 3 s full scales the stop.
+                const float Held=float(ARPresentation::Number(Owner,TEXT("ManaFactor")))*3.f;
+                const float Charge=FMath::Clamp((Held-1.5f)/1.5f,0.f,1.f);
+                const bool bFull=Held>=2.99f;
+                SlowMotion->QueueImpact(FMath::Lerp(Profile->TorchChargedImpactSeconds,Profile->TorchFullImpactSeconds,Charge),Profile->TorchFullImpactRate,
+                    ARPresentation::Actor(Owner,TEXT("Player")),bFull?Profile->TorchFullShakeSeconds:0,bFull?Profile->TorchFullShakeCentimeters:0);
+            }
+        }
+    }
+    if (IsValid(Owner) && PatternKind>=11 && PatternKind<=14 && Result.Outcome==EARDamageOutcome::Applied && Result.FinalDamage>0 && Profile->bSkillOneImpactSlowMotion)
+    {
+        static const FName SkillOneOnce(TEXT("AR.Presentation.SkillOneImpact"));
+        if (!Owner->ActorHasTag(SkillOneOnce))
+        {
+            Owner->Tags.AddUnique(SkillOneOnce);
+            if (auto* SlowMotion=Owner->GetWorld()->GetSubsystem<UARImpactSlowMotionSubsystem>())
+                SlowMotion->QueueImpact(Profile->SkillOneImpactSeconds,Profile->SkillOneImpactRate,ARPresentation::Actor(Owner,TEXT("Player")));
         }
     }
     if (PatternKind==14 && Result.HitContext.Attribute!=EARDamageAttribute::Physical)
@@ -594,7 +652,7 @@ void UARCombatPresentationLibrary::StartAttackWind(AActor* Execution,AActor* Pla
     }
     static const FName Scheduled(TEXT("AR.Presentation.WindScheduled"));
     if (Execution->ActorHasTag(Scheduled)) return;
-    FVector Location=Player->GetActorLocation();Location.Z+=5;
+    FVector Location=ARBody::Center(Player);Location.Z+=5;
     auto* Effect=Execution->GetWorld()->SpawnActor<AARCombatSpriteEffect>(Location,FRotator::ZeroRotator);
     if (!Effect) return;
     Execution->Tags.AddUnique(Scheduled);

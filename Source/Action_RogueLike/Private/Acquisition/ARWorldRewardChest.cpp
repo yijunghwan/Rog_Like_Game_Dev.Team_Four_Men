@@ -4,6 +4,7 @@
 #include "Acquisition/ARAcquisitionLibrary.h"
 #include "Acquisition/ARRewardAssetCache.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Core/ARBodyCenter.h"
 #include "Foundation/Components/ARHealthComponent.h"
 #include "Foundation/Components/ARInteractionComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
@@ -55,12 +56,23 @@ AARRewardChest::AARRewardChest()
 	RewardSession=CreateDefaultSubobject<UARRewardSessionComponent>(TEXT("RewardSession"));
 	ChestSprite=CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("ChestSprite"));
 	OpeningSprite=CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("OpeningSprite"));
-	for (UMeshComponent* Visual:{static_cast<UMeshComponent*>(ChestSprite.Get()),static_cast<UMeshComponent*>(OpeningSprite.Get())})
+	AppearanceBodySprite=CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("AppearanceBodySprite"));
+	AppearanceEffectSprite=CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("AppearanceEffectSprite"));
+	UMeshComponent* Visuals[]={ChestSprite,OpeningSprite,AppearanceBodySprite,AppearanceEffectSprite};
+	for (UMeshComponent* Visual:Visuals)
 	{
 		Visual->SetupAttachment(RootComponent); Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Visual->SetCastShadow(false); Visual->SetCanEverAffectNavigation(false); Visual->TranslucencySortPriority=1;
 	}
 	OpeningSprite->SetLooping(false); OpeningSprite->SetVisibility(false);
+	for (auto* Visual:{AppearanceBodySprite.Get(),AppearanceEffectSprite.Get()})
+	{
+		Visual->SetLooping(false);
+		Visual->Stop();
+		Visual->SetVisibility(false);
+		Visual->PrimaryComponentTick.bStartWithTickEnabled=false;
+	}
+	AppearanceEffectSprite->TranslucencySortPriority=0;
 	Prompt=CreateDefaultSubobject<UWidgetComponent>(TEXT("InteractionPrompt")); Prompt->SetupAttachment(RootComponent);
 	Prompt->SetWidgetSpace(EWidgetSpace::Screen); Prompt->SetWidgetClass(UMapInteractionPromptWidget::StaticClass());
 	Prompt->SetDrawSize({40,40}); Prompt->SetPivot({.5f,1}); Prompt->SetCollisionEnabled(ECollisionEnabled::NoCollision); Prompt->SetVisibility(false);
@@ -75,6 +87,8 @@ void AARRewardChest::BeginPlay()
 {
 	Super::BeginPlay(); RewardSession->OnSessionChanged.AddUniqueDynamic(this,&AARRewardChest::SessionChanged);
 	if (!bSeedAssigned) bSeedAssigned=ARWorldChest::Seed(this,TEXT("Cards"),RewardSeed);
+	AppearanceBodySprite->SetFlipbook(AppearanceBodyAnimation);
+	AppearanceEffectSprite->SetFlipbook(AppearanceEffectAnimation);
 	Prompt->InitWidget(); if (auto* Widget=Cast<UMapInteractionPromptWidget>(Prompt->GetUserWidgetObject())) Widget->SetFrames(PromptFrames);
 	RefreshRewardAssets(); UpdatePresentation();
 }
@@ -101,7 +115,7 @@ bool AARRewardChest::CanOpenFor(AARPlayerCharacter* Player,FText& Reason) const
 	const auto Value=RewardSession->GetSession();
 	if (Value.bCompleted || Value.bOutcomeUncertain) return false;
 	const auto* Interaction=Player->GetInteractionComponent();
-	return Interaction && FVector::DistSquared2D(Player->GetActorLocation(),GetActorLocation())<=FMath::Square(Interaction->InteractionRadius+InteractionVolume->GetScaledSphereRadius());
+	return Interaction && FVector::DistSquared2D(ARBody::Center(Player),GetActorLocation())<=FMath::Square(Interaction->InteractionRadius+InteractionVolume->GetScaledSphereRadius());
 }
 FARRequestStatus AARRewardChest::Interact_Implementation(AARPlayerCharacter* Player)
 {
@@ -177,13 +191,29 @@ void AARRewardChest::UpdatePresentation()
 	Prompt->SetWorldLocation(GetActorLocation()+Up*PromptHeightPixels*3.125f+FVector(0,0,5));
 	const bool Playing=bOpened && !bFinishing && OpeningAnimation && OpeningElapsed<OpeningDuration();
 	ChestSprite->SetSprite(bOpened && OpenedSprite?OpenedSprite.Get():ClosedSprite.Get());
-	ChestSprite->SetVisibility(bActive && !Playing); OpeningSprite->SetVisibility(bActive && Playing);
+	const bool AppearingBody=UpdateAppearance(AppearanceBodySprite,At,Facing);
+	UpdateAppearance(AppearanceEffectSprite,At,Facing);
+	ChestSprite->SetVisibility(bActive && !Playing && !AppearingBody); OpeningSprite->SetVisibility(bActive && Playing);
 	const float Alpha=bFinishing?1-FMath::Clamp(CompletionElapsed/FMath::Max(.05f,CompletionSeconds),0.f,1.f):1;
 	ChestSprite->SetSpriteColor(FLinearColor(1,1,1,Alpha));
+}
+bool AARRewardChest::UpdateAppearance(UPaperFlipbookComponent* Component,const FVector& At,const FQuat& Facing) const
+{
+	const auto* Flipbook=Component->GetFlipbook();
+	const bool bVisible=bActive && !bOpened && !bFinishing && !bRestoredForAppearance
+		&& Flipbook && AppearanceElapsed<Flipbook->GetTotalDuration();
+	if (bVisible)
+	{
+		Component->SetWorldLocationAndRotation(At,Facing);
+		Component->SetPlaybackPosition(AppearanceElapsed,false);
+	}
+	Component->SetVisibility(bVisible);
+	return bVisible;
 }
 void AARRewardChest::Tick(float Delta)
 {
 	Super::Tick(Delta); if (!bActive || bCleaning) return;
+	AppearanceElapsed+=Delta;
 	RefreshRewardAssets();
 	if (bOpening)
 	{
@@ -225,6 +255,7 @@ bool AARRewardChest::RestoreMapActorState_Implementation(UARMapActorState* State
 	TGuardValue<bool> Restoring(bRestoring,true);
 	if (Saved->Session.SessionId.IsValid() && !RewardSession->Restore(Saved->Session,Saved->Settings)) return false;
 	RewardSession->Settings=Saved->Settings; AssignSeed(Saved->Seed); bOpened=Saved->Session.SessionId.IsValid();
+	bRestoredForAppearance=true;
 	bFinishing=Saved->Session.bCompleted; bRecorded=bFinishing; OpeningElapsed=OpeningDuration();
 	CompletionElapsed=0; UpdatePresentation(); return true;
 }
@@ -260,15 +291,21 @@ bool AARChestSelector::SelectAndSpawn()
 	TArray<FARWeightedChoice> Choices; TSet<FName> Ids;
 	for (const auto& Candidate:Candidates)
 	{
-		if (Candidate.Selection.Id.IsNone() || Ids.Contains(Candidate.Selection.Id) || Candidate.ChestClass.IsNull()) return false;
+		if (Candidate.Selection.Id.IsNone() || Ids.Contains(Candidate.Selection.Id) || (!Candidate.bNoChest && Candidate.ChestClass.IsNull())) return false;
 		Ids.Add(Candidate.Selection.Id); Choices.Add(Candidate.Selection);
 	}
 	TArray<double> Probabilities; FText Error;
 	if (!UARAcquisitionLibrary::BuildLuckProbabilities(Choices,SelectionLuck,LuckPercentPerPoint,Probabilities,Error)) return false;
 	FRandomStream Random(Seed); const int32 Index=UARAcquisitionLibrary::SelectWeighted(Probabilities,Random);
 	if (!Candidates.IsValidIndex(Index)) return false;
-	SelectedClass=Candidates[Index].ChestClass; bSelected=true;
+	if (Candidates[Index].bNoChest) { MarkNoChest(); return true; } // 0.11.0.1: 상자 없음 — 빈 결과를 소비됨으로 저장
+	SelectedClass=Candidates[Index].ChestClass; bSelected=true; bNoChestSelected=false;
 	return SpawnSelected(nullptr);
+}
+void AARChestSelector::MarkNoChest()
+{
+	DestroyChild(); SelectedClass.Reset(); bSelected=true; bNoChestSelected=true;
+	LastChestState=NewObject<UARRewardChestState>(this); LastChestState->bConsumed=true; LastChestState->Transform=GetActorTransform();
 }
 bool AARChestSelector::SpawnSelected(UARRewardChestState* Saved)
 {
@@ -301,15 +338,15 @@ bool AARChestSelector::CaptureMapActorState_Implementation(UObject* Outer,UARMap
 		LastChestState=Cast<UARRewardChestState>(Snapshot);
 	}
 	if (!LastChestState) return false;
-	auto* Saved=NewObject<UARChestSelectorState>(Outer); Saved->SelectedClass=SelectedClass; Saved->SelectionLuck=SelectionLuck; Saved->Seed=Seed;
+	auto* Saved=NewObject<UARChestSelectorState>(Outer); Saved->SelectedClass=SelectedClass; Saved->bNoChest=bNoChestSelected; Saved->SelectionLuck=SelectionLuck; Saved->Seed=Seed;
 	Saved->ChestState=DuplicateObject<UARRewardChestState>(LastChestState,Saved); Saved->bConsumed=LastChestState->bConsumed; Saved->Transform=GetActorTransform(); State=Saved; return true;
 }
 bool AARChestSelector::RestoreMapActorState_Implementation(UARMapActorState* State)
 {
 	const auto* Saved=Cast<UARChestSelectorState>(State);
-	if (!Saved || Saved->Version!=1 || Saved->SelectedClass.IsNull() || !Saved->ChestState || Saved->bConsumed!=Saved->ChestState->bConsumed || bCleaning) return false;
+	if (!Saved || Saved->Version!=1 || (Saved->SelectedClass.IsNull() && !Saved->bNoChest) || !Saved->ChestState || Saved->bConsumed!=Saved->ChestState->bConsumed || bCleaning) return false;
 	TGuardValue<bool> Restoring(bRestoring,true); DestroyChild();
-	SelectedClass=Saved->SelectedClass; SelectionLuck=Saved->SelectionLuck; Seed=Saved->Seed; bSelected=true;
+	SelectedClass=Saved->SelectedClass; SelectionLuck=Saved->SelectionLuck; Seed=Saved->Seed; bSelected=true; bNoChestSelected=Saved->bNoChest;
 	LastChestState=DuplicateObject<UARRewardChestState>(Saved->ChestState,this); return SpawnSelected(LastChestState);
 }
 void AARChestSelector::SetMapActorActive_Implementation(bool Active)

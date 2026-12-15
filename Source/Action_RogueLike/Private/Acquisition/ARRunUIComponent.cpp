@@ -218,6 +218,27 @@ bool UARRunUIComponent::ToggleMap()
 	if (auto* View=GetWorld()->GetGameViewport()) LastGameCapture=View->GetMouseCaptureMode();
 	return P->GetUIManagerComponent()->OpenScreen(EARUIScreen::Custom,Map).IsSuccess() && bOwnsScreen;
 }
+
+const UARMapRuntimeComponent* UARRunUIComponent::GetMapRuntime() const { return Map.Get(); }
+
+bool UARRunUIComponent::CanTravelFromMap(const FARMapContext& From,FIntPoint Coordinate) const
+{
+	const auto* P = Player();
+	if (!P || !IsValid(Map) || !bOwnsScreen || !Root || !Root->IsMapPage()
+		|| P->GetUIManagerComponent()->GetCurrentContext() != Map
+		|| (UGameplayStatics::IsGamePaused(this) && !bOwnsPause)) return false;
+	FARMapFailure Failure;
+	return Map->CanTravelToVisitedRoom(From,Coordinate,Failure);
+}
+
+bool UARRunUIComponent::TravelFromMap(const FARMapContext& From,FIntPoint Coordinate)
+{
+	if (!CanTravelFromMap(From,Coordinate)) return false;
+	const TWeakObjectPtr<UARMapRuntimeComponent> Runtime(Map.Get());
+	ForceClose();
+	return Runtime.IsValid() && Runtime->RequestVisitedRoom(From,Coordinate).bAccepted;
+}
+
 void UARRunUIComponent::HandleMapInput() { ToggleMap(); }
 void UARRunUIComponent::UpdateMapInput()
 {

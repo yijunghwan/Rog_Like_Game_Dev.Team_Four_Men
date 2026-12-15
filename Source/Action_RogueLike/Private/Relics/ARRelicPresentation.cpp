@@ -1,10 +1,12 @@
 #include "Relics/ARRelicPresentation.h"
+#include "Relics/ARRelicRules.h"
 #include "Relics/ARRelicVfx.h"
 
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Camera/CameraShakeBase.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Engine/GameViewportClient.h"
 #include "Components/Border.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/Image.h"
@@ -19,6 +21,7 @@
 #include "Components/TextBlock.h"
 #include "Acquisition/ARRunTooltip.h"
 #include "Acquisition/ARRunUIStyle.h"
+#include "Acquisition/ARRunDescription.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/SlateRenderer.h"
@@ -26,6 +29,7 @@
 #include "Engine/World.h"
 #include "Foundation/Blueprint/ARItemCatalogBlueprintLibrary.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Core/ARBodyCenter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "GameFramework/PlayerController.h"
@@ -105,8 +109,10 @@ const FARRelicSetInfo* UARRelicPresentationSettings::FindSet(FName SetId) const
 
 FLinearColor UARRelicPresentationSettings::TierColor(int32 Tier) const
 {
-	static const FLinearColor Fallback[4] = { FLinearColor(FColor(232, 226, 207)), FLinearColor(FColor(111, 176, 240)), FLinearColor(FColor(185, 138, 232)), FLinearColor(FColor(242, 192, 74)) };
-	const int32 Index = FMath::Clamp(Tier, 1, 4) - 1;
+	// 0.10.0.7 S19: 5 = T5, 6 = 저주, 7 = 조건부
+	static const FLinearColor Fallback[7] = { FLinearColor(FColor(232, 226, 207)), FLinearColor(FColor(111, 176, 240)), FLinearColor(FColor(185, 138, 232)), FLinearColor(FColor(242, 192, 74)),
+		FLinearColor(FColor(255, 92, 92)), FLinearColor(FColor(150, 70, 110)), FLinearColor(FColor(90, 214, 196)) };
+	const int32 Index = FMath::Clamp(Tier, 1, 7) - 1;
 	return TierColors.IsValidIndex(Index) ? TierColors[Index] : Fallback[Index];
 }
 
@@ -118,19 +124,63 @@ int32 UARRelicPresentationLibrary::ParseTier(const TArray<FString>& Tags)
 	{
 		const FString Tag = Raw.TrimStartAndEnd();
 		if (Tag.Len() == 2 && (Tag[0] == TEXT('T') || Tag[0] == TEXT('t')) && FChar::IsDigit(Tag[1]))
-			Best = FMath::Max(Best, FMath::Clamp(Tag[1] - TEXT('0'), 0, 4));
+			Best = FMath::Max(Best, FMath::Clamp(Tag[1] - TEXT('0'), 0, 5));
 	}
 	return Best;
 }
 
 FName UARRelicPresentationLibrary::ParseSetId(const TArray<FString>& Tags)
 {
+	const TArray<FName> Ids = ParseSetIds(Tags);
+	return Ids.Num() ? Ids[0] : NAME_None;
+}
+
+TArray<FName> UARRelicPresentationLibrary::ParseSetIds(const TArray<FString>& Tags)
+{
+	TArray<FName> Ids;
 	for (const FString& Raw : Tags)
 	{
 		const FString Tag = Raw.TrimStartAndEnd();
-		if (Tag.StartsWith(TEXT("Set."), ESearchCase::IgnoreCase) && Tag.Len() > 4) return FName(*Tag.Mid(4).ToUpper());
+		if (Tag.StartsWith(TEXT("Set."), ESearchCase::IgnoreCase) && Tag.Len() > 4) Ids.AddUnique(FName(*Tag.Mid(4).ToUpper()));
 	}
-	return NAME_None;
+	return Ids;
+}
+
+EARRelicTierKind UARRelicPresentationLibrary::ParseTierKind(const TArray<FString>& Tags)
+{
+	for (const FString& Raw : Tags)
+	{
+		const FString Tag = Raw.TrimStartAndEnd();
+		if (Tag.Equals(TEXT("Curse"), ESearchCase::IgnoreCase)) return EARRelicTierKind::Curse;
+		if (Tag.Equals(TEXT("Conditional"), ESearchCase::IgnoreCase)) return EARRelicTierKind::Conditional;
+	}
+	const int32 Tier = ParseTier(Tags);
+	return Tier > 0 ? static_cast<EARRelicTierKind>(Tier) : EARRelicTierKind::None;
+}
+
+int32 UARRelicPresentationLibrary::TierKindToDisplayTier(EARRelicTierKind Kind)
+{
+	return static_cast<int32>(Kind);  // None 0, T1~T5 1~5, Curse 6, Conditional 7
+}
+
+TArray<FName> UARRelicPresentationLibrary::GetRelicSetIds(const UARItemDefinition* Definition)
+{
+	return Definition ? ParseSetIds(Definition->AdditionalTags) : TArray<FName>();
+}
+
+bool UARRelicPresentationLibrary::IsRelicInSet(const UARItemDefinition* Definition, FName SetId)
+{
+	return !SetId.IsNone() && GetRelicSetIds(Definition).Contains(SetId);
+}
+
+EARRelicTierKind UARRelicPresentationLibrary::GetRelicTierKind(const UARItemDefinition* Definition)
+{
+	return Definition ? ParseTierKind(Definition->AdditionalTags) : EARRelicTierKind::None;
+}
+
+int32 UARRelicPresentationLibrary::GetRelicDisplayTier(const UARItemDefinition* Definition)
+{
+	return TierKindToDisplayTier(GetRelicTierKind(Definition));
 }
 
 int32 UARRelicPresentationLibrary::GetRelicTier(const UARItemDefinition* Definition)
@@ -208,7 +258,7 @@ void UARRelicPresentationLibrary::DecorateRelicCard(UUserWidget* Card, const UAR
 	const UARRelicPresentationSettings* Settings = GetSettings();
 	const int32 Tier = GetRelicTier(Relic);
 	const bool bTier = Settings && Relic && Tier > 0;
-	const FLinearColor Color = bTier ? Settings->TierColor(Tier) : FLinearColor::White;
+	const FLinearColor Color = bTier ? Settings->TierColor(FMath::Max(Tier, GetRelicDisplayTier(Relic))) : FLinearColor::White;
 	auto Find = [Card](const TCHAR* Name) { return Card->GetWidgetFromName(FName(Name)); };
 	static const TCHAR* Edges[] = { TEXT("TierTop"), TEXT("TierBottom"), TEXT("TierLeft"), TEXT("TierRight") };
 	for (const TCHAR* Name : Edges)
@@ -221,19 +271,19 @@ void UARRelicPresentationLibrary::DecorateRelicCard(UUserWidget* Card, const UAR
 	bool bLine = false;
 	UWidget* LineWidget = Find(TEXT("SetLine"));
 	auto* TagText = Cast<UTextBlock>(Find(TEXT("SetLineText")));
-	const UTextBlock* KindLabel = Cast<UTextBlock>(Find(TEXT("Kind")));
+	UTextBlock* KindLabel = Cast<UTextBlock>(Find(TEXT("Kind")));
 	if (Settings && Relic && LineWidget && TagText)
 		if (const FARRelicSetInfo* Set = Settings->FindSet(GetRelicSetId(Relic)))
 		{
 			bool bReach = false;
 			MakeSetLine(*Set, CountOwnedSetMembers(Player, Set->SetId), bReach);
 			// Same look for every set: accent-gold outline and text. Only a card that would reach a stage glows (pulses).
-			const FLinearColor Gold = ARRelicPresentation::Accent(Style);
+			const FLinearColor RelicGold = ARRelicPresentation::Accent(Style);
 			auto* Box = Cast<UBorder>(LineWidget);
-			if (Box) { Box->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor::Transparent, Gold)); Box->SetBrushColor(FLinearColor::White); Box->SetPadding(FMargin(4, 0, 4, 0)); }
+			if (Box) { Box->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor::Transparent, RelicGold)); Box->SetBrushColor(FLinearColor::White); Box->SetPadding(FMargin(4, 0, 4, 0)); }
 			if (KindLabel) TagText->SetFont(KindLabel->GetFont());
 			TagText->SetText(Set->DisplayName);
-			TagText->SetColorAndOpacity(Gold);
+			TagText->SetColorAndOpacity(RelicGold);
 			TagText->SetVisibility(ESlateVisibility::HitTestInvisible);
 			if (auto* TagSlot = Cast<UCanvasPanelSlot>(LineWidget->Slot))
 			{
@@ -244,6 +294,18 @@ void UARRelicPresentationLibrary::DecorateRelicCard(UUserWidget* Card, const UAR
 				TagSlot->SetAutoSize(false);
 				TagSlot->SetPosition(At);
 				TagSlot->SetSize(FVector2D(ARRelicPresentation::TextWidth(Set->DisplayName, TagText->GetFont()) + 10.f, Height));
+				if (auto* KindSlot = Cast<UCanvasPanelSlot>(KindLabel ? KindLabel->Slot : nullptr))
+				{
+					const FVector2D KindPosition = KindSlot->GetPosition();
+					const FVector2D KindSize = KindSlot->GetSize();
+					const double Left = FMath::Max(KindPosition.X, At.X + TagSlot->GetSize().X + 6.);
+					const double Right = KindPosition.X + KindSize.X;
+					if (Left < Right)
+					{
+						KindSlot->SetPosition({Left, KindPosition.Y});
+						KindSlot->SetSize({Right - Left, KindSize.Y});
+					}
+				}
 			}
 			auto* Presentation = Card->GetWorld() ? Card->GetWorld()->GetSubsystem<UARRelicPresentationSubsystem>() : nullptr;
 			if (!Presentation || !Presentation->RegisterSetHost(LineWidget, Set->SetId, Relic, Style, bReach))
@@ -288,7 +350,7 @@ void UARRelicPresentationLibrary::DecorateShopOffer(UUserWidget* Cell, const UAR
 	const UARRelicPresentationSettings* Settings = GetSettings();
 	const int32 Tier = GetRelicTier(Relic);
 	const bool bTier = Settings && Relic && Tier > 0;
-	const FLinearColor Color = bTier ? Settings->TierColor(Tier) : FLinearColor::White;
+	const FLinearColor Color = bTier ? Settings->TierColor(FMath::Max(Tier, GetRelicDisplayTier(Relic))) : FLinearColor::White;
 	// The offer content fills the cell vertically but is inset horizontally, so inset the tier frame top/bottom by the same margin.
 	constexpr float Inset = 2.f;
 	const TPair<const TCHAR*, FMargin> Frame[] = {
@@ -311,7 +373,7 @@ void UARRelicPresentationLibrary::DecorateShopDetail(UUserWidget* Page, const UA
 	const UARRelicPresentationSettings* Settings = GetSettings();
 	const int32 Tier = GetRelicTier(Relic);
 	if (auto* Title = Cast<UTextBlock>(Page->GetWidgetFromName(TEXT("OfferTitle"))))
-		Title->SetColorAndOpacity(Settings && Relic && Tier > 0 ? Settings->TierColor(Tier) : ARRelicPresentation::Accent(Style));
+		Title->SetColorAndOpacity(Settings && Relic && Tier > 0 ? Settings->TierColor(FMath::Max(Tier, GetRelicDisplayTier(Relic))) : ARRelicPresentation::Accent(Style));
 	UWidget* Line = Page->GetWidgetFromName(TEXT("OfferSetLine"));
 	auto* LineText = Cast<UTextBlock>(Page->GetWidgetFromName(TEXT("OfferSetLineText")));
 	UWidget* Type = Page->GetWidgetFromName(TEXT("OfferType"));
@@ -323,13 +385,13 @@ void UARRelicPresentationLibrary::DecorateShopDetail(UUserWidget* Page, const UA
 	}
 	bool bReach = false;
 	MakeSetLine(*Set, CountOwnedSetMembers(Player, Set->SetId), bReach);
-	const FLinearColor Gold = ARRelicPresentation::Accent(Style);
+	const FLinearColor RelicGold = ARRelicPresentation::Accent(Style);
 	if (auto* Box = Cast<UBorder>(Line))
 	{
 		if (!LineText->GetText().EqualTo(Set->DisplayName)) // new offer: reset the glow state to plain gold
 		{
-			Box->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor::Transparent, Gold)); Box->SetBrushColor(FLinearColor::White); Box->SetPadding(FMargin(4, 0, 4, 0));
-			LineText->SetColorAndOpacity(Gold);
+			Box->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor::Transparent, RelicGold)); Box->SetBrushColor(FLinearColor::White); Box->SetPadding(FMargin(4, 0, 4, 0));
+			LineText->SetColorAndOpacity(RelicGold);
 		}
 	}
 	if (const auto* TypeText = Cast<UTextBlock>(Type)) LineText->SetFont(TypeText->GetFont());
@@ -362,15 +424,15 @@ TSharedRef<SWidget> UARRelicFlyIcon::RebuildWidget()
 	return Super::RebuildWidget();
 }
 
-void UARRelicFlyIcon::Launch(UTexture2D* Icon, const FVector2D& FromPixel, const FVector2D& FromSize, const FVector2D& ToPixel, const FVector2D& ToSize)
+void UARRelicFlyIcon::Launch(UTexture2D* Icon, const FVector2D& FromPixel, const FVector2D& FromSize, const FVector2D& ToPixel, const FVector2D& ToSize, bool bLocalLift)
 {
-	From = FromPixel; FromSz = FromSize; To = ToPixel; ToSz = ToSize; Elapsed = 0;
+	From = FromPixel; FromSz = FromSize; To = ToPixel; ToSz = ToSize; Elapsed = 0; bLift = bLocalLift;
 	if (!Picture) TakeWidget();
 	if (Picture) Picture->SetBrushFromTexture(Icon, false);
 	SetVisibility(ESlateVisibility::HitTestInvisible);
 	SetAlignmentInViewport(FVector2D::ZeroVector);
 	const float Dpi = FMath::Max(.01f, UWidgetLayoutLibrary::GetViewportScale(this));
-	SetDesiredSizeInViewport(From.Equals(To) ? FromSz / Dpi : FromSz / Dpi);
+	SetDesiredSizeInViewport(FromSz / Dpi);
 	SetPositionInViewport(From, true);
 }
 
@@ -378,6 +440,18 @@ void UARRelicFlyIcon::NativeTick(const FGeometry& Geometry, float DeltaTime)
 {
 	Super::NativeTick(Geometry, DeltaTime);
 	Elapsed += DeltaTime;
+	if (bLift)
+	{
+		const float Phase=FMath::Clamp(Elapsed/.35f,0.f,1.f);
+		const float Rise=FMath::Sin(Phase*PI);
+		const FVector2D Size=FromSz*(1.+.18*Rise);
+		const float Dpi=FMath::Max(.01f,UWidgetLayoutLibrary::GetViewportScale(this));
+		SetDesiredSizeInViewport(Size/Dpi);
+		SetPositionInViewport(From+(FromSz-Size)*.5-FVector2D(0,FromSz.Y*.4*Rise),true);
+		SetRenderOpacity(1.f-FMath::Clamp((Phase-.55f)/.45f,0.f,1.f));
+		if (Phase>=1.f) RemoveFromParent();
+		return;
+	}
 	constexpr float Flight = .5f, Hold = .15f;
 	const float K = ARRelicPresentation::EaseOut(Elapsed / Flight);
 	// A small arc: rise a little mid-flight so it reads as "picked up" rather than a slide.
@@ -446,6 +520,30 @@ void AARRelicFxActor::Tick(float DeltaSeconds)
 	Place();
 }
 
+FVector AARRelicFxActor::CrispPlace(const FVector& At, const FVector& Right, const FVector& Up, float& OutScale) const
+{
+	using namespace ARRelicPresentation;
+	OutScale = 1.f;
+	const UWorld* World = GetWorld();
+	const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	UGameViewportClient* Viewport = World ? World->GetGameViewport() : nullptr;
+	if (!Camera || !Viewport) return At;
+	const FMinimalViewInfo& View = Camera->GetCameraCacheView();
+	FVector2D Size; Viewport->GetViewportSize(Size);
+	if (View.ProjectionMode != ECameraProjectionMode::Orthographic || View.OrthoWidth <= 0 || Size.X < 1 || Size.Y < 1) return At;
+	const double CmPerScreenPx = View.OrthoWidth / Size.X;
+	// 스프라이트 1px = 3.125cm. 화면에서 몇 px인지 정수로 맞춘다(최소 1)
+	const double Native = UnitsPerPixel / CmPerScreenPx;
+	const double Whole = FMath::Max(1.0, FMath::RoundToDouble(Native));
+	OutScale = float(Whole / Native);
+	// 화면 왼쪽 위 모서리 기준 정수 픽셀에 중심을 둔다(32px 아이콘 × 정수배 = 짝수 폭이라 가장자리도 격자 위)
+	const FVector D = At - View.Location;
+	const double Px = D | Right, Py = D | Up;
+	const double SnapX = (FMath::RoundToDouble(Px / CmPerScreenPx + Size.X * .5) - Size.X * .5) * CmPerScreenPx;
+	const double SnapY = (FMath::RoundToDouble(Py / CmPerScreenPx + Size.Y * .5) - Size.Y * .5) * CmPerScreenPx;
+	return At + Right * (SnapX - Px) + Up * (SnapY - Py);
+}
+
 void AARRelicFxActor::Place()
 {
 	using namespace ARRelicPresentation;
@@ -456,17 +554,20 @@ void AARRelicFxActor::Place()
 	// Pixel-art blink instead of fading: hide every other 0.05 s in the last quarter.
 	const bool bBlinkOff = K > .75f && FMath::FloorToInt(Local / .05f) % 2 == 1;
 	const bool bFlickerDim = Flicker > 0 && FMath::FloorToInt(Local / Flicker) % 2 == 1;
-	const FVector Base = Follow.IsValid() ? Follow->GetActorLocation() : From;
+	const FVector Base = Follow.IsValid() ? ARBody::Center(Follow.Get()) : From; // 0.10.0.1: 몸 중심
 	if (!bRing)
 	{
 		const FVector Start = From + (Right * FromPx.X + Up * FromPx.Y) * UnitsPerPixel;
 		const FVector End = Base + (Right * ToPx.X + Up * ToPx.Y) * UnitsPerPixel;
 		const float Rise = Local > MoveSeconds ? FMath::Min(4.f, (Local - MoveSeconds) * 8.f) : 0.f;
-		const FVector At = FMath::Lerp(Start, End, EaseOut(Local / MoveSeconds)) + Up * Rise * UnitsPerPixel + FVector(0, 0, 6);
+		FVector At = FMath::Lerp(Start, End, EaseOut(Local / MoveSeconds)) + Up * Rise * UnitsPerPixel + FVector(0, 0, 6);
+		float CrispScale = 1.f;
+		if (bCrisp) At = CrispPlace(At, Right, Up, CrispScale);
 		for (UPaperSpriteComponent* Part : Parts)
 		{
 			if (!Part) continue;
 			Part->SetWorldLocationAndRotation(At, Rotation);
+			if (bCrisp) Part->SetWorldScale3D(FVector(CrispScale));
 			Part->SetVisibility(bStarted && !bBlinkOff);
 			Part->SetSpriteColor(bFlickerDim ? FLinearColor(Tint.R, Tint.G, Tint.B, Tint.A * .7f) : Tint);
 		}
@@ -535,11 +636,11 @@ void UARRelicPresentationSubsystem::Tick(float DeltaTime)
 		if (bGlow != Entry.bGlowOn)
 		{
 			Entry.bGlowOn = bGlow;
-			const FLinearColor Gold = ARRelicPresentation::Accent(Entry.Style.Get());
-			const FLinearColor Outline = bGlow ? ARRelicPresentation::Bright : Gold;
+			const FLinearColor RelicGold = ARRelicPresentation::Accent(Entry.Style.Get());
+			const FLinearColor Outline = bGlow ? ARRelicPresentation::Bright : RelicGold;
 			if (auto* Pill = Cast<UBorder>(Host))
 			{
-				const FLinearColor Fill = bGlow ? FLinearColor(Gold.R, Gold.G, Gold.B, .35f) : FLinearColor::Transparent;
+				const FLinearColor Fill = bGlow ? FLinearColor(RelicGold.R, RelicGold.G, RelicGold.B, .35f) : FLinearColor::Transparent;
 				Pill->SetBrush(ARRelicPresentation::OutlinePill(Fill, Outline));
 				if (auto* Text = Cast<UTextBlock>(Pill->GetContent())) Text->SetColorAndOpacity(Outline);
 			}
@@ -605,6 +706,7 @@ void UARRelicPresentationSubsystem::Shake(float Scale) const
 
 void UARRelicPresentationSubsystem::NotifyChestOpened(AActor* Chest, int32 BestTier)
 {
+	if (UWorld* W = GetWorld()) if (UARRelicRuleSubsystem* Rules = W->GetSubsystem<UARRelicRuleSubsystem>()) Rules->NotifyChestOpened(Chest);  // 0.10.0.7 S06 N139 · 5부 N134 상자 종류
 	if (!Chest || !GetWorld()) return;
 	LastChest = Chest; LastChestTime = GetWorld()->GetRealTimeSeconds();
 	const UARRelicPresentationSettings* Settings = UARRelicPresentationLibrary::GetSettings();
@@ -636,25 +738,26 @@ void UARRelicPresentationSubsystem::PlayAcquire(const UARItemDefinition* Definit
 	if (!Current || !Settings || !Definition || !GetWorld()) return;
 	++AnnouncedRelics;
 	const int32 Tier = FMath::Clamp(UARRelicPresentationLibrary::GetRelicTier(Definition), 1, 4);
-	const FLinearColor Color = Settings->TierColor(Tier);
+	const int32 DisplayTier = UARRelicPresentationLibrary::GetRelicDisplayTier(Definition);  // 0.10.0.7 S19
+	const FLinearColor Color = Settings->TierColor(FMath::Max(Tier, DisplayTier));
 	const double Now = GetWorld()->GetRealTimeSeconds();
 	const bool bFromChest = LastChest.IsValid() && Now - LastChestTime < 600;
-	const FVector From = bFromChest ? LastChest->GetActorLocation() : Current->GetActorLocation();
+	const FVector From = bFromChest ? LastChest->GetActorLocation() : ARBody::Center(Current);
 	const bool bPaused = UGameplayStatics::IsGamePaused(GetWorld());
 	if (bPaused) { ShowBanner(false, FText::GetEmpty(), Definition->DisplayName, Definition->ShortDescription, Color, Tier >= 3 ? 2.8f : 2.2f); return; }
 	if (UPaperSprite* Icon = UARRelicPresentationLibrary::FindRelicSprite(Definition))
-		if (auto* Rise = Spawn(From)) Rise->SetupSprite(Icon, Settings->SpriteMaterial, FLinearColor::White, From, Current, FVector2D(0, bFromChest ? 10 : 20), FVector2D(0, 40), .35f, 1.4f, 0, 20);
+		if (auto* Rise = Spawn(From)) { Rise->SetupSprite(Icon, Settings->SpriteMaterial, FLinearColor::White, From, Current, FVector2D(0, bFromChest ? 10 : 20), FVector2D(0, 40), .35f, 1.4f, 0, 20); Rise->SetPixelCrisp(true); }
 	static const float Radius[] = { 22, 34, 54, 100 }, Seconds[] = { .35f, .4f, .5f, .6f };
 	static const int32 Dots[] = { 16, 20, 28, 40 };
 	const int32 I = Tier - 1;
 	if (Settings->DotSprite)
 	{
-		if (auto* Ring = Spawn(Current->GetActorLocation())) Ring->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Color, FVector::ZeroVector, Current, FVector2D(0, -10), Dots[I], 6, Radius[I], .55f, 0, Seconds[I], 0, 2);
+		if (auto* Ring = Spawn(ARBody::Center(Current))) Ring->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Color, FVector::ZeroVector, Current, FVector2D(0, -10), Dots[I], 6, Radius[I], .55f, 0, Seconds[I], 0, 2);
 		if (Tier >= 3)
-			if (auto* Inner = Spawn(Current->GetActorLocation())) Inner->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Color * FLinearColor(.6f, .6f, .6f, 1), FVector::ZeroVector, Current, FVector2D(0, -10), Dots[I], 6, Radius[I] * .7f, .55f, 3, Seconds[I], .1f, 2);
+			if (auto* Inner = Spawn(ARBody::Center(Current))) Inner->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Color * FLinearColor(.6f, .6f, .6f, 1), FVector::ZeroVector, Current, FVector2D(0, -10), Dots[I], 6, Radius[I] * .7f, .55f, 3, Seconds[I], .1f, 2);
 	}
 	if (Tier >= 3) Shake(Tier == 4 ? 1.f : .5f);
-	ShowBanner(false, FText::FromString(Tier >= 4 ? FString(TEXT("T4 전설")) : FString::Printf(TEXT("T%d"), Tier)), Definition->DisplayName, Definition->ShortDescription, Color, Tier >= 3 ? 2.8f : 2.2f);
+	ShowBanner(false, FText::FromString(DisplayTier == 6 ? FString(TEXT("저주")) : DisplayTier == 7 ? FString(TEXT("조건부")) : DisplayTier == 5 ? FString(TEXT("T5")) : Tier >= 4 ? FString(TEXT("T4 전설")) : FString::Printf(TEXT("T%d"), Tier)), Definition->DisplayName, Definition->ShortDescription, Color, Tier >= 3 ? 2.8f : 2.2f);
 }
 
 void UARRelicPresentationSubsystem::PlayStage(FName SetId, int32 Stage)
@@ -669,9 +772,9 @@ void UARRelicPresentationSubsystem::PlayStage(FName SetId, int32 Stage)
 	const bool bPaused = UGameplayStatics::IsGamePaused(GetWorld());
 	if (Settings->DotSprite && !bPaused)
 	{
-		if (auto* Ring = Spawn(Current->GetActorLocation())) Ring->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Set->Color, FVector::ZeroVector, Current, FVector2D(0, -10), bFinal ? 48 : 32, 10, bFinal ? 120 : 70, .55f, 2, bFinal ? .7f : .5f, 0, 2);
+		if (auto* Ring = Spawn(ARBody::Center(Current))) Ring->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, Set->Color, FVector::ZeroVector, Current, FVector2D(0, -10), bFinal ? 48 : 32, 10, bFinal ? 120 : 70, .55f, 2, bFinal ? .7f : .5f, 0, 2);
 		if (bFinal)
-			if (auto* White = Spawn(Current->GetActorLocation())) White->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, FLinearColor::White, FVector::ZeroVector, Current, FVector2D(0, -10), 32, 10, 80, .55f, 4, .6f, .12f, 2);
+			if (auto* White = Spawn(ARBody::Center(Current))) White->SetupRing(Settings->DotSprite, Settings->SpriteMaterial, FLinearColor::White, FVector::ZeroVector, Current, FVector2D(0, -10), 32, 10, 80, .55f, 4, .6f, .12f, 2);
 	}
 	if (bFinal && !bPaused) Shake(.4f);
 	const FARRelicSetStage* Info = UARRelicPresentationLibrary::FindStage(*Set, Stage);
@@ -704,7 +807,12 @@ void UARRelicPresentationSubsystem::ShowBanner(bool bSet, const FText& Chip, con
 		if (const auto* DescFont = Cast<UTextBlock>(View->GetWidgetFromName(TEXT("DescText")))) ChipText->SetFont(DescFont->GetFont());
 	}
 	if (auto* NameText = Cast<UTextBlock>(View->GetWidgetFromName(TEXT("NameText")))) { NameText->SetText(Name); NameText->SetColorAndOpacity(Color); }
-	if (auto* DescText = Cast<UTextBlock>(View->GetWidgetFromName(TEXT("DescText")))) DescText->SetText(Description);
+	// DescText is a plain text block: render description markup (<수치>, <용어 id/> ...) to plain words first (0.10.0.7 5부).
+	if (auto* DescText = Cast<UTextBlock>(View->GetWidgetFromName(TEXT("DescText"))))
+	{
+		const UARRunUIStyle* Style = LoadObject<UARRunUIStyle>(nullptr, TEXT("/Game/Game/UI/Styles/DA_RunUIStyle.DA_RunUIStyle"));
+		DescText->SetText(FText::FromString(ARRunDescription::Convert(Description.ToString(), Style, ARRunDescription::Collect(Player.Get()), true)));
+	}
 	if (!View->IsInViewport()) View->AddToViewport(60);
 	View->SetAnchorsInViewport(FAnchors(.5f, bSet ? .78f : .04f));
 	View->SetAlignmentInViewport(FVector2D(.5f, 0));
@@ -742,19 +850,26 @@ bool UARRelicPresentationSubsystem::RegisterSetHost(UWidget* Host, FName SetId, 
 	return true;
 }
 
-void UARRelicPresentationSubsystem::FlyIcon(UTexture2D* Icon, const FVector2D& FromAbs, const FVector2D& FromSize, const FVector2D& ToAbs, const FVector2D& ToSize)
+void UARRelicPresentationSubsystem::UnregisterSetHost(UWidget* Host)
+{
+	if (SetPanel && SetPanel->GetHost()==Host) SetPanel->RemoveFromParent();
+	SetHosts.RemoveAll([Host](const FSetHost& Entry) { return !Entry.Host.IsValid() || Entry.Host.Get()==Host; });
+}
+
+UARRelicFlyIcon* UARRelicPresentationSubsystem::FlyIcon(UTexture2D* Icon, const FVector2D& FromAbs, const FVector2D& FromSize, const FVector2D& ToAbs, const FVector2D& ToSize, bool bLocalLift)
 {
 	APlayerController* Controller = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (!Icon || !Controller) return;
+	if (!Icon || !Controller) return nullptr;
 	FVector2D FromPixel, ToPixel, FromEnd, ToEnd, Ignored;
 	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(), FromAbs, FromPixel, Ignored);
 	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(), FromAbs + FromSize, FromEnd, Ignored);
 	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(), ToAbs, ToPixel, Ignored);
 	USlateBlueprintLibrary::AbsoluteToViewport(GetWorld(), ToAbs + ToSize, ToEnd, Ignored);
 	auto* Fly = CreateWidget<UARRelicFlyIcon>(Controller, UARRelicFlyIcon::StaticClass());
-	if (!Fly) return;
+	if (!Fly) return nullptr;
 	Fly->AddToViewport(75);
-	Fly->Launch(Icon, FromPixel, FromEnd - FromPixel, ToPixel, ToEnd - ToPixel);
+	Fly->Launch(Icon, FromPixel, FromEnd - FromPixel, ToPixel, ToEnd - ToPixel, bLocalLift);
+	return Fly;
 }
 
 void UARRelicPresentationSubsystem::OpenSetPanel(const FSetHost& Entry)
@@ -821,8 +936,8 @@ UWidget* UARRelicSetPanel::MakeEntry(const UARItemDefinition* Definition, bool b
 	auto* Column = WidgetTree->ConstructWidget<UVerticalBox>();
 	Box->AddChild(Column);
 	auto* Frame = WidgetTree->ConstructWidget<UBorder>();
-	const FLinearColor Gold = ARRelicPresentation::Accent(Style);
-	Frame->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor(0, 0, 0, .25f), bThisCard ? Gold : FLinearColor(1, 1, 1, .15f)));
+	const FLinearColor RelicGold = ARRelicPresentation::Accent(Style);
+	Frame->SetBrush(ARRelicPresentation::OutlinePill(FLinearColor(0, 0, 0, .25f), bThisCard ? RelicGold : FLinearColor(1, 1, 1, .15f)));
 	Frame->SetBrushColor(FLinearColor::White);
 	Frame->SetPadding(FMargin(5, 2));
 	Frame->SetHorizontalAlignment(HAlign_Center);
@@ -835,7 +950,7 @@ UWidget* UARRelicSetPanel::MakeEntry(const UARItemDefinition* Definition, bool b
 	auto* Name = WidgetTree->ConstructWidget<UTextBlock>();
 	Name->SetText(Definition->DisplayName);
 	if (Style) Name->SetFont(Style->TextFont(Style->SmallSize));
-	Name->SetColorAndOpacity(bThisCard ? Gold : (Style ? Style->TextColor : FLinearColor::White));
+	Name->SetColorAndOpacity(bThisCard ? RelicGold : (Style ? Style->TextColor : FLinearColor::White));
 	Name->SetJustification(ETextJustify::Center);
 	Name->SetWrapTextAt(56.f);
 	Name->SetVisibility(ESlateVisibility::HitTestInvisible);

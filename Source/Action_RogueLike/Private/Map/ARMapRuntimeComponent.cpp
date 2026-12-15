@@ -6,6 +6,7 @@ UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coor
 	return Room && Variants.IsValidIndex(Room->VariantIndex)?Variants[Room->VariantIndex].Get():nullptr;
 }
 #include "Map/ARMapRoomHostComponent.h"
+#include "Map/ARMapRoomArt.h"
 #include "Map/ARMapEncounterComponent.h"
 #include "Map/ARMapGenerationTask.h"
 #include "Map/ARMapRoomPreloader.h"
@@ -28,6 +29,14 @@ UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coor
 #include "Engine/World.h"
 #include "TimerManager.h"
 #include "Misc/Crc.h"
+
+bool UARMapRuntimeComponent::GetRunSeed(int64& Seed) const
+{
+	Seed = 0;
+	if (bEnding || !CurrentFloor || !RunId.IsValid() || CurrentContext.RunId != RunId || !CurrentContext.RoomInstanceId.IsValid()) return false;
+	Seed = MasterSeed;
+	return true;
+}
 
 bool UARMapRuntimeComponent::GetRoomRandomSeed(const FARMapContext& C,FName Purpose,int32& Seed) const
 {
@@ -105,13 +114,63 @@ FARMapRequestResult UARMapRuntimeComponent::RequestAdjacentRoom(FGuid RoomId,uin
 	if (const auto* E = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>(); E && E->IsDoorLocked()) return Reject(TEXT("DoorLocked"),TEXT("전투 또는 별도 요청으로 문이 잠겨 있습니다."));
 	const auto Coord = CurrentContext.RoomKey.Coord + MapRuntimeNeighborOffsets[Direction];
 	if (!CurrentLayout.IsConnected(CurrentContext.RoomKey.Coord,Coord)) return Reject(TEXT("NotConnected"),TEXT("실제 문으로 연결된 방이 아닙니다."));
-	const auto* Slot = CurrentLayout.Rooms.FindByPredicate([&](const auto& R) { return R.Coord == Coord; });
-	if (!Slot || !Variants.IsValidIndex(Slot->VariantIndex)) return Reject(TEXT("MissingRoom"),TEXT("목적 방 설정을 찾을 수 없습니다."));
+	auto* Definition = GetRoomDefinitionAt(Coord);
+	if (!Definition) return Reject(TEXT("MissingRoom"),TEXT("목적 방 설정을 찾을 수 없습니다."));
+	return StageFloorRoom(Coord,Definition,Opposite(Direction));
+}
+
+bool UARMapRuntimeComponent::CanTravelToVisitedRoom(const FARMapContext& From,FIntPoint Coordinate,FARMapFailure& Failure) const
+{
+	if (bEnding || IsBusy() || bPresenting)
+	{
+		Failure = FARMapFailure::Make(TEXT("Busy"),TEXT("맵 이동이 진행 중입니다."));
+		return false;
+	}
+	if (!IsValid(CurrentHost) || !IsCurrent(From) || CurrentContext.RoomKey.bCheckpoint)
+	{
+		Failure = FARMapFailure::Make(TEXT("StaleContext"),TEXT("원래 방 문맥이 아닙니다."));
+		return false;
+	}
+	const auto* Player = Cast<AARPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this,0));
+	if (!Player || Player->GetHealthComponent()->IsDead())
+	{
+		Failure = FARMapFailure::Make(TEXT("PlayerUnavailable"),TEXT("이동할 수 있는 플레이어가 없습니다."));
+		return false;
+	}
+	if (const auto* Encounter = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>(); Encounter && Encounter->IsDoorLocked())
+	{
+		Failure = FARMapFailure::Make(TEXT("DoorLocked"),TEXT("전투 또는 별도 요청으로 문이 잠겨 있습니다."));
+		return false;
+	}
+	FARMapRoomKey Key;
+	Key.Coord = Coordinate;
+	const auto* Record = Records.Find(Key.ToName()); // Records are added only after a room is committed, and reset on a floor change.
+	if (Coordinate == CurrentContext.RoomKey.Coord || !Record || !Record->Definition
+		|| (Record->Definition->RoomKind == EARMapRoomKind::Boss && !Record->bCleared))
+	{
+		Failure = FARMapFailure::Make(TEXT("UnavailableDestination"),TEXT("순간이동할 수 있는 방문 방이 아닙니다."));
+		return false;
+	}
+	return true;
+}
+
+FARMapRequestResult UARMapRuntimeComponent::RequestVisitedRoom(const FARMapContext& From,FIntPoint Coordinate)
+{
+	FARMapRequestResult Result;
+	if (!CanRequest(Result.Failure) || !CanTravelToVisitedRoom(From,Coordinate,Result.Failure)) return Result;
+	FARMapRoomKey Key;
+	Key.Coord = Coordinate;
+	return StageFloorRoom(Coordinate,Records.FindChecked(Key.ToName()).Definition,4);
+}
+
+FARMapRequestResult UARMapRuntimeComponent::StageFloorRoom(FIntPoint Coordinate,UARMapRoomDefinition* Definition,uint8 Direction)
+{
 	auto Result = Accept(); bFloorChange = false; PendingFloor = CurrentFloor; PendingFloorNumber = FloorNumber;
-	PendingContext = CurrentContext; PendingContext.RoomKey.Coord = Coord; PendingContext.RoomInstanceId = FGuid::NewGuid(); PendingContext.EncounterId = FGuid::NewGuid(); PendingContext.WaveId = NAME_None;
-	PendingRecord = Records.FindRef(PendingContext.RoomKey.ToName()); PendingRecord.Key = PendingContext.RoomKey; PendingRecord.Definition = Variants[Slot->VariantIndex];
-	EntryDirection = Opposite(Direction); const FGuid Id = RequestId;
-	QueueStage(Id); return Result;
+	PendingContext = CurrentContext; PendingContext.RoomKey.Coord = Coordinate; PendingContext.RoomInstanceId = FGuid::NewGuid(); PendingContext.EncounterId = FGuid::NewGuid(); PendingContext.WaveId = NAME_None;
+	PendingRecord = Records.FindRef(PendingContext.RoomKey.ToName()); PendingRecord.Key = PendingContext.RoomKey; PendingRecord.Definition = Definition;
+	EntryDirection = Direction;
+	QueueStage(RequestId);
+	return Result;
 }
 
 FARMapRequestResult UARMapRuntimeComponent::RequestCheckpointRoom(FGuid RoomId)
@@ -119,6 +178,12 @@ FARMapRequestResult UARMapRuntimeComponent::RequestCheckpointRoom(FGuid RoomId)
 	FARMapFailure F; if (!CanRequest(F)) { FARMapRequestResult R; R.Failure = F; return R; }
 	const auto* Record = FindCurrentRecord();
 	if (!Record || RoomId != CurrentContext.RoomInstanceId || !Record->bCleared || Record->Definition->RoomKind != EARMapRoomKind::Boss || CurrentContext.RoomKey.bCheckpoint) return Reject(TEXT("BossNotCleared"),TEXT("보스방 전투를 모두 완료해야 합니다."));
+	// 2026-12-12 "3.5층 삭제": 중간 점검방이 없는 층은 보스방(클리어)에서 바로 다음 계층으로 간다.
+	if (!CurrentFloor->CheckpointRoom && CurrentFloor->NextFloor)
+	{
+		auto Result = Accept(); bFloorChange = true; PendingFloorNumber = FloorNumber + 1; BeginPresentation(false);
+		GenerateFloor(CurrentFloor->NextFloor,FloorNumber + 1); return Result;
+	}
 	if (!CurrentFloor->CheckpointRoom) return Reject(TEXT("MissingCheckpoint"),TEXT("중간 점검방 설정이 없습니다."));
 	auto Result = Accept(); bFloorChange = false; PendingFloor = CurrentFloor; PendingFloorNumber = FloorNumber;
 	PendingContext = CurrentContext; PendingContext.RoomKey.bCheckpoint = true; PendingContext.RoomKey.CheckpointId = CurrentFloor->CheckpointRoom->VariantId;
@@ -175,7 +240,30 @@ void UARMapRuntimeComponent::StageRoom()
 		Mask = R->EntranceMask;
 	}
 	if (CurrentHost) CurrentHost->SetRoomActive(false);
+	// 0.10.0.7: a room without combat (treasure room) rolls its clear reward on first entry; the host spawns it in Prepare.
+	if (!PendingRecord.Definition->bUseCombat && !PendingRecord.bRewardRolled && !PendingContext.RoomKey.bCheckpoint)
+	{
+		PendingRecord.bRewardRolled = true;
+		PendingRecord.bRewardSelected = RollClearReward(bFloorChange ? PendingFloorNumber : FloorNumber,PendingContext.RoomKey.Coord,PendingRecord.Definition->ClearReward.SpawnChance);
+	}
 	if (!Host->Prepare(this,PendingRecord.Definition,PendingContext,Mask,PendingRecord,Failure)) { Finish(false,Failure); return; }
+	// 2026-12-12 보스방 전용 문(지침 4-17): 보스방과 이어진 문 = 이 방이 보스방이면 연결된 모든 문, 아니면 이웃이 보스방인 문.
+	if (PendingFloor && PendingFloor->BossDoorArt && Host->GetRoomArt() && !PendingContext.RoomKey.bCheckpoint)
+	{
+		const auto& Map = bFloorChange ? PendingLayout : CurrentLayout;
+		const auto& Kinds = bFloorChange ? PendingVariants : Variants;
+		auto IsBoss = [&](FIntPoint C)
+		{
+			const auto* R = Map.Rooms.FindByPredicate([&](const auto& Item) { return Item.Coord == C; });
+			return R && Kinds.IsValidIndex(R->VariantIndex) && Kinds[R->VariantIndex] && Kinds[R->VariantIndex]->RoomKind == EARMapRoomKind::Boss;
+		};
+		const FIntPoint Here = PendingContext.RoomKey.Coord;
+		const bool bHereBoss = PendingRecord.Definition && PendingRecord.Definition->RoomKind == EARMapRoomKind::Boss;
+		int32 BossMask = 0;
+		for (int32 D = 0; D < 4; ++D)
+			if ((Mask & (1 << D)) && (bHereBoss || IsBoss(Here + MapRuntimeNeighborOffsets[D]))) BossMask |= 1 << D;
+		Host->GetRoomArt()->SetBossDoors(PendingFloor->BossDoorArt,BossMask);
+	}
 	if (!IsValid(Candidate) || !IsValid(Host) || (HadOldRoom && (!IsValid(CurrentHost) || !IsValid(CurrentHost->GetOwner()))))
 	{ Finish(false,FARMapFailure::Make(TEXT("RollbackFailed"),TEXT("준비 콜백 중 방 객체가 제거됐습니다. 기록을 유지하며 안전 복귀가 필요합니다."))); return; }
 	FVector Destination;
@@ -234,6 +322,17 @@ void UARMapRuntimeComponent::StageRoom()
 	if (auto* Encounter = Host->GetOwner()->FindComponentByClass<UARMapEncounterComponent>())
 		if (!Encounter->PrepareEncounter(this,Host,Failure)) { Encounter->SetFault(Failure); }
 	Host->SetRoomActive(true);
+	// 2026-12-12 보물방 장식(지침 4-15): 전투 없는 방(보물방)의 클리어 보상은 처음 들어올 때 한 번 추첨해 놓는다.
+	// 클리어 알림(OnRoomCleared)·자원 회복은 하지 않는다. 다시 들어오면 기록(bRewardSelected)으로 방 준비 때 다시 놓인다.
+	if (!PendingRecord.Definition->bUseCombat && PendingRecord.Definition->ClearReward.SpawnChance > 0)
+		if (auto* R = FindCurrentRecord(); R && !R->bRewardRolled)
+		{
+			R->bRewardRolled = true;
+			FARMapRandom Random(FARMapRandom::Mix(uint64(MasterSeed) ^ uint64(FloorNumber) ^ uint64(uint32(CurrentContext.RoomKey.Coord.X))*0xD1B54A32D192ED03ULL ^ uint64(uint32(CurrentContext.RoomKey.Coord.Y))));
+			R->bRewardSelected = Random.Unit() < R->Definition->ClearReward.SpawnChance;
+			FARMapFailure RewardFailure;
+			if (!Host->SpawnClearReward(*R,RewardFailure)) UE_LOG(LogTemp,Warning,TEXT("Map reward: %s"),*RewardFailure.Message.ToString());
+		}
 	TransitionState = EARMapTransitionState::Dispatching;
 	const FGuid Id = RequestId, RoomId = CurrentContext.RoomInstanceId;
 	OnRoomEntered.Broadcast(CurrentContext,PendingRecord.Definition);
@@ -426,7 +525,18 @@ bool UARMapRuntimeComponent::CanUseMapContext(const FARMapContext& C) const
 	const auto* Encounter = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>();
 	return Encounter && Encounter->GetEncounterState() == EARMapRoomState::Combat;
 }
+bool UARMapRuntimeComponent::RollClearReward(int32 Floor,FIntPoint Coord,double Chance) const
+{
+	// Stable per-room chance, independent of frame order and revisit count.
+	FARMapRandom Random(FARMapRandom::Mix(uint64(MasterSeed) ^ uint64(Floor) ^ uint64(uint32(Coord.X))*0xD1B54A32D192ED03ULL ^ uint64(uint32(Coord.Y))));
+	return Random.Unit() < Chance;
+}
 FARMapRoomRecord* UARMapRuntimeComponent::FindCurrentRecord() { return Records.Find(CurrentContext.RoomKey.ToName()); }
+bool UARMapRuntimeComponent::IsCurrentRoomUnclearedCombat() const
+{
+	const FARMapRoomRecord* R = Records.Find(CurrentContext.RoomKey.ToName());
+	return R && R->Definition && R->Definition->bUseCombat && !R->bCleared;
+}
 void UARMapRuntimeComponent::NotifyCleared(const FARMapContext& C)
 {
 	if (!IsCurrent(C)) return;
@@ -435,9 +545,7 @@ void UARMapRuntimeComponent::NotifyCleared(const FARMapContext& C)
 	if (!R->bRewardRolled)
 	{
 		R->bRewardRolled = true;
-		// Stable per-room chance, independent of frame order and revisit count.
-		FARMapRandom Random(FARMapRandom::Mix(uint64(MasterSeed) ^ uint64(FloorNumber) ^ uint64(uint32(C.RoomKey.Coord.X))*0xD1B54A32D192ED03ULL ^ uint64(uint32(C.RoomKey.Coord.Y))));
-		R->bRewardSelected = Random.Unit() < R->Definition->ClearReward.SpawnChance;
+		R->bRewardSelected = RollClearReward(FloorNumber,C.RoomKey.Coord,R->Definition->ClearReward.SpawnChance);
 	}
 	auto* Definition = R->Definition.Get();
 	FARMapFailure F; if (!CurrentHost->SpawnClearReward(*R,F)) UE_LOG(LogTemp,Warning,TEXT("Map reward: %s"),*F.Message.ToString());

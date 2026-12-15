@@ -1,4 +1,5 @@
 #include "Acquisition/ARFacilityServiceComponent.h"
+#include "Relics/ARRelicRules.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Acquisition/ARAcquisitionLibrary.h"
 #include "Acquisition/ARDialogueComponent.h"
@@ -7,6 +8,7 @@
 #include "Acquisition/ARRunUIComponent.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARHealthComponent.h"
+#include "Foundation/Components/ARManaComponent.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
@@ -44,6 +46,16 @@ UARMapRuntimeComponent* UARFacilityServiceComponent::Map(UARMapActorContextCompo
 	for (AActor* A=GetOwner();IsValid(A);A=A->GetOwner()) if (auto* M=A->FindComponentByClass<UARMapRuntimeComponent>()) return M;
 	return nullptr;
 }
+bool UARFacilityServiceComponent::TryEvolutionTalkHeal(AARPlayerCharacter* P)
+{
+	// 0.11.0.1 D(Q22): 진화 성공 회복 대신, 진화 정령과 대화를 시작할 때 체력·마나를 가득(정령마다 1회, 방 기록에 저장)
+	if (Record.bTalkHealed || !IsValid(P) || !P->GetHealthComponent()) return false;
+	Record.bTalkHealed=true;
+	FARSourceInfo Source; Source.SourceId=TEXT("EvolutionSpiritTalk");
+	P->GetHealthComponent()->RestoreHealthWithCause(0.0f,Source,EARHealthRestoreCause::FullRestore);
+	if (auto* Mana=P->GetManaComponent()) Mana->Restore(Mana->GetMax(),Source);
+	return true;
+}
 bool UARFacilityServiceComponent::Open(AARPlayerCharacter* P,EARFacilityType Value,FText& Error)
 {
 	PrepareAssets();
@@ -56,6 +68,7 @@ bool UARFacilityServiceComponent::Open(AARPlayerCharacter* P,EARFacilityType Val
 		Record.Random.Initialize(Seed); Record.DialogueRandom.Initialize(Seed ^ 0x57A21);
 	}
 	if (Kind==EARFacilityType::Shop && !Record.bInitialized && !InitializeStock(Error)) { Player.Reset(); return false; }
+	if (Kind==EARFacilityType::Evolution) TryEvolutionTalkHeal(P);
 	Say(TEXT("열기"));
 	IntroLine=PickDialogue(TEXT("첫인사"));
 	Persist(); return true;
@@ -101,32 +114,77 @@ FARAcquisitionResult UARFacilityServiceComponent::Finish(FARAcquisitionResult R,
 	{ TGuardValue<bool> Publishing(bPublishing,true); Persist(); }
 	OnChanged.Broadcast(); return R;
 }
-bool UARFacilityServiceComponent::InitializeStock(FText& Error)
+bool UARFacilityServiceComponent::AllocateOffers(const FARFacilitySettings& Settings,FRandomStream& Random,TArray<FARShopOffer>& Offers,FText& Error)
 {
 	auto Fail=[&](const TCHAR* S){Error=FText::FromString(S); return false;};
-	if (Settings.OfferCount<0 || Settings.OfferCount>64 || Settings.RerollBase<0 || Settings.RerollStep<0) return Fail(TEXT("상품 수 또는 리롤 비용을 확인하세요."));
-	if (Settings.Groups.IsEmpty()) { Record.Offers.Reset(); Record.bInitialized=true; return true; }
 	TSet<FName> Ids; int64 Minimum=0; TArray<int32> Counts; Counts.Init(0,Settings.Groups.Num());
+	TMap<FName,int32> SetMinimum; TSet<FName> SetUsed;
+	TMap<FName,FARShopCountLimit> Limits; TMap<FName,int32> LimitCounts; int64 LimitMinimum=0;
+	for (const auto& L:Settings.CountLimits)
+	{
+		if (L.Id.IsNone() || Limits.Contains(L.Id) || L.Minimum<0 || L.Maximum<L.Minimum) return Fail(TEXT("종류별 진열 수 제한의 식별자와 최소·최대 수를 확인하세요."));
+		Limits.Add(L.Id,L); LimitCounts.Add(L.Id,0); LimitMinimum+=L.Minimum;
+	}
+	if (LimitMinimum>Settings.OfferCount) return Fail(TEXT("종류별 최소 진열 수 합계가 진열 수보다 큽니다."));
 	for (const auto& G:Settings.Groups)
 	{
 		if (G.Id.IsNone() || Ids.Contains(G.Id) || !FMath::IsFinite(G.Weight) || G.Weight<0 || G.Minimum<0 || G.Maximum<G.Minimum || G.Maximum>64 || G.Price.Minimum<0 || G.Price.Maximum<G.Price.Minimum) return Fail(TEXT("그룹 ID/가중치/최소·최대 수/가격을 확인하세요."));
 		FText Why; if (G.Kind==EARShopProduct::Relic && !UARAcquisitionLibrary::ValidateTagFilter(G.RelicFilter,Why)) { Error=Why; return false; }
 		if (G.Kind==EARShopProduct::Relic && G.RelicFilter.TypeFilter!=ARGameplayTags::Item_Type_PassiveRelic && G.RelicFilter.TypeFilter!=ARGameplayTags::Item_Type_ActiveRelic) return Fail(TEXT("상점 유물은 패시브 또는 액티브 종류로 설정하세요."));
-		Ids.Add(G.Id); Minimum+=G.Minimum;
+		if (!G.CountGroupId.IsNone() && !Limits.Contains(G.CountGroupId)) return Fail(TEXT("그룹의 진열 수 제한 묶음이 종류별 진열 수 제한 목록에 없습니다."));
+		Ids.Add(G.Id);
+		if (!G.ExclusiveGroupId.IsNone())
+		{
+			if (G.Minimum>1) return Fail(TEXT("한 칸 공유 묶음 그룹의 최소 상품 수는 0 또는 1이어야 합니다."));
+			int32& SetMin=SetMinimum.FindOrAdd(G.ExclusiveGroupId); if (G.Minimum>SetMin) { Minimum+=G.Minimum-SetMin; SetMin=G.Minimum; }
+		}
+		else Minimum+=G.Minimum;
 		if (Minimum>Settings.OfferCount) return Fail(TEXT("최소 상품 수 합계가 진열 수보다 큽니다."));
 	}
-	TArray<FARShopOffer> Offers; FRandomStream Random=Record.Random;
-	auto Add=[&](int32 Index){auto& O=Offers.AddDefaulted_GetRef(); O.Id=FGuid::NewGuid(); O.GroupId=Settings.Groups[Index].Id; ++Counts[Index];};
-	for (int32 I=0;I<Settings.Groups.Num();++I) for (int32 N=0;N<Settings.Groups[I].Minimum;++N) Add(I);
-	while (Offers.Num()<Settings.OfferCount)
+	Offers.Reset();
+	auto Add=[&](int32 Index)
 	{
-		TArray<double> Weights; for (int32 I=0;I<Settings.Groups.Num();++I) Weights.Add(Counts[I]<Settings.Groups[I].Maximum?Settings.Groups[I].Weight:0);
-		double Total=0; for (double W:Weights) Total+=W;
-		if (Total<=0 || !FMath::IsFinite(Total)) return Fail(TEXT("남은 진열 칸에 배정할 가중치/최대 수가 부족합니다."));
-		double Pick=Random.FRand()*Total; int32 Selected=INDEX_NONE;
-		for (int32 I=0;I<Weights.Num();++I) if (Weights[I]>0) { Selected=I; Pick-=Weights[I]; if (Pick<0) break; }
-		Add(Selected);
-	}
+		const auto& G=Settings.Groups[Index];
+		auto& O=Offers.AddDefaulted_GetRef(); O.Id=FGuid::NewGuid(); O.GroupId=G.Id; ++Counts[Index];
+		if (!G.ExclusiveGroupId.IsNone()) SetUsed.Add(G.ExclusiveGroupId);
+		if (!G.CountGroupId.IsNone()) ++LimitCounts[G.CountGroupId];
+	};
+	auto Available=[&](int32 Index)
+	{
+		const auto& G=Settings.Groups[Index];
+		if (Counts[Index]>=G.Maximum || G.Weight<=0) return false;
+		if (!G.ExclusiveGroupId.IsNone() && SetUsed.Contains(G.ExclusiveGroupId)) return false;
+		return G.CountGroupId.IsNone() || LimitCounts[G.CountGroupId]<Limits[G.CountGroupId].Maximum;
+	};
+	auto PickFrom=[&](TFunctionRef<bool(int32)> Filter)
+	{
+		TArray<int32> Members; TArray<double> Weights;
+		for (int32 I=0;I<Settings.Groups.Num();++I) if (Filter(I) && Available(I)) { Members.Add(I); Weights.Add(Settings.Groups[I].Weight); }
+		const int32 Pick=UARAcquisitionLibrary::SelectWeighted(Weights,Random);
+		if (!Members.IsValidIndex(Pick)) return false;
+		Add(Members[Pick]); return true;
+	};
+	// 1) group minimums, 2) one guaranteed offer per shared slot, 3) count-limit minimums, 4) the rest by weight.
+	for (int32 I=0;I<Settings.Groups.Num();++I) if (Settings.Groups[I].ExclusiveGroupId.IsNone()) for (int32 N=0;N<Settings.Groups[I].Minimum;++N) Add(I);
+	for (const auto& Pair:SetMinimum)
+		if (Pair.Value>0 && !SetUsed.Contains(Pair.Key) && !PickFrom([&](int32 I){return Settings.Groups[I].ExclusiveGroupId==Pair.Key;}))
+			return Fail(TEXT("한 칸 공유 묶음에 가중치가 있는 그룹이 없습니다."));
+	for (const auto& L:Settings.CountLimits)
+		while (LimitCounts[L.Id]<L.Minimum && Offers.Num()<Settings.OfferCount)
+			if (!PickFrom([&](int32 I){return Settings.Groups[I].CountGroupId==L.Id;})) return Fail(TEXT("종류별 최소 진열 수를 채울 그룹이 부족합니다."));
+	while (Offers.Num()<Settings.OfferCount)
+		if (!PickFrom([](int32){return true;})) return Fail(TEXT("남은 진열 칸에 배정할 가중치/최대 수가 부족합니다."));
+	for (const auto& L:Settings.CountLimits)
+		if (LimitCounts[L.Id]<L.Minimum || LimitCounts[L.Id]>L.Maximum) return Fail(TEXT("종류별 진열 수 제한을 지킬 수 없는 설정입니다."));
+	return true;
+}
+bool UARFacilityServiceComponent::InitializeStock(FText& Error)
+{
+	auto Fail=[&](const TCHAR* S){Error=FText::FromString(S); return false;};
+	if (Settings.OfferCount<0 || Settings.OfferCount>64 || Settings.RerollBase<0 || Settings.RerollStep<0) return Fail(TEXT("상품 수 또는 리롤 비용을 확인하세요."));
+	if (Settings.Groups.IsEmpty()) { Record.Offers.Reset(); Record.bInitialized=true; return true; }
+	TArray<FARShopOffer> Offers; FRandomStream Random=Record.Random;
+	if (!AllocateOffers(Settings,Random,Offers,Error)) return false;
 	for (auto& O:Offers) RollOffer(O,Offers,Random);
 	// Group allocation is fixed; shuffle only the initial display order.
 	for (int32 I=Offers.Num()-1;I>0;--I) Offers.Swap(I,Random.RandRange(0,I));
@@ -175,6 +233,7 @@ FARAcquisitionResult UARFacilityServiceComponent::Buy(FGuid Id,int32 Revision,FG
 {
 	if (!ValidateSession() || Kind!=EARFacilityType::Shop) return Reject(TEXT("InvalidSession"),TEXT("현재 상점 화면을 확인하세요."));
 	auto* Offer=Record.Offers.FindByPredicate([&](const auto& O){return O.Id==Id;});
+	LastPayout=-1;
 	if (!Offer || Offer->Revision!=Revision) return Finish(Reject(TEXT("StaleOffer"),TEXT("변경된 상품입니다. 다시 선택하세요.")),NAME_None);
 	FText Reason; if (!CanBuy(Id,Reason))
 	{
@@ -210,8 +269,15 @@ FARAcquisitionResult UARFacilityServiceComponent::Buy(FGuid Id,int32 Revision,FG
 			if (!UARAcquisitionLibrary::RollMoney(G->Gold,Random,Reward.Gold)) return Finish(Reject(TEXT("InvalidGold"),TEXT("골드 범위를 확인하세요.")),NAME_None);
 		}
 		R=A->ExecuteReward(Reward,Copy.Price,FGuid::NewGuid());
+		// Gamble (0.10.0.7): the UI shows the paid-out amount as a rising number.
+		if (G->Kind==EARShopProduct::RandomGold && R.IsSuccess())
+		{
+			LastPayout=Reward.Gold;
+			R.Message=FText::FromString(FString::Printf(TEXT("도박 결과 %d 골드를 받았습니다. (가격 %d 골드)"),Reward.Gold,Copy.Price));
+		}
 	}
 	if (R.IsSuccess()) { Record.Random=Random; if (auto* Current=Record.Offers.FindByPredicate([&](const auto& O){return O.Id==Id;})) { Current->bSold=true; ++Current->Revision; } }
+	if (R.IsSuccess()) if (auto* Rules=GetWorld()?GetWorld()->GetSubsystem<UARRelicRuleSubsystem>():nullptr) Rules->NotifyMerchantSpend(Copy.Price,Copy.Reward.Relic);  // 0.10.0.7 S13 N228
 	return Finish(R,TEXT("구매성공"));
 }
 FARAcquisitionResult UARFacilityServiceComponent::Reroll(int32 ExpectedRerolls)
@@ -229,7 +295,9 @@ FARAcquisitionResult UARFacilityServiceComponent::Reroll(int32 ExpectedRerolls)
 	}
 	FARResolvedReward Empty; Empty.Kind=EARRewardKind::Gold;
 	auto R=Player->GetAcquisitionComponent()->ExecuteReward(Empty,RerollPrice(),FGuid::NewGuid());
+	const int32 PaidReroll=RerollPrice();
 	if (R.IsSuccess()) { Record.Offers=MoveTemp(Next); Record.Random=Random; ++Record.Rerolls; }
+	if (R.IsSuccess()) if (auto* Rules=GetWorld()?GetWorld()->GetSubsystem<UARRelicRuleSubsystem>():nullptr) Rules->NotifyMerchantSpend(PaidReroll,nullptr);  // 0.10.0.7 S13 N228
 	return Finish(R,TEXT("리롤성공"));
 }
 FARAcquisitionResult UARFacilityServiceComponent::Evolve(UARItemDefinition* Candidate)
@@ -245,6 +313,18 @@ bool UARFacilityServiceComponent::CanGift() const
 	const auto H=Player->GetUIManagerComponent()->GetHUDSnapshot();
 	return H.Health.Current>=H.Health.Maximum && Player->GetLoadoutComponent()->GetPassiveRelicCount()==0;
 }
+
+int32 UARFacilityServiceComponent::CalculateShrinePrice(const FARFacilitySettings& V,int32 Uses)
+{
+	if (Uses<=0) return 0;
+	int64 Price=int64(FMath::Max(0,V.ShrineRepeatPrice))+int64(FMath::Max(0,V.ShrineRepeatPriceStep))*int64(Uses-1);
+	if (V.ShrineRepeatPriceMax>0) Price=FMath::Min<int64>(Price,V.ShrineRepeatPriceMax);
+	return int32(FMath::Clamp<int64>(Price,0,MAX_int32));
+}
+bool UARFacilityServiceComponent::CanAffordShrineService() const
+{
+	return Player.IsValid() && Player->GetAcquisitionComponent()->GetMoney() >= GetShrinePrice();
+}
 float UARFacilityServiceComponent::GetExpectedHealthRecovery() const
 {
 	return Player.IsValid() ? Player->GetAcquisitionComponent()->PreviewHealing(Settings.HealMode, Settings.HealAmount) : 0.0f;
@@ -252,31 +332,42 @@ float UARFacilityServiceComponent::GetExpectedHealthRecovery() const
 
 bool UARFacilityServiceComponent::NeedsHealing() const
 {
-	if (!Player.IsValid() || Record.bUsed) return false;
+	if (!Player.IsValid()) return false;
 	const auto H=Player->GetUIManagerComponent()->GetHUDSnapshot();
 	return GetExpectedHealthRecovery() > 0.0f || H.Mana.Current<H.Mana.Maximum || H.Stamina.Current<H.Stamina.Maximum;
 }
 FARAcquisitionResult UARFacilityServiceComponent::Heal()
 {
-	if (!ValidateSession() || Kind!=EARFacilityType::Shrine || Record.bUsed || !NeedsHealing()) return Reject(TEXT("Unavailable"),TEXT("회복이 필요하지 않거나 이미 이용했습니다."));
+	if (!ValidateSession() || Kind!=EARFacilityType::Shrine) return Reject(TEXT("Unavailable"),TEXT("현재 성소를 이용할 수 없습니다."));
+	if (!NeedsHealing()) return Reject(TEXT("NoHealingNeeded"),TEXT("회복할 자원이 없습니다."));
 	TGuardValue<bool> Guard(bProcessing,true); TStrongObjectPtr<UARFacilityServiceComponent> Keep(this); TStrongObjectPtr<AARPlayerCharacter> P(Player.Get());
-	auto R=Player->GetAcquisitionComponent()->ExecuteHealing(Settings.HealMode,Settings.HealAmount,Settings.HealPrice,FGuid::NewGuid());
-	if (R.IsSuccess()) Record.bUsed=true; return Finish(R,TEXT("회복성공"));
+	return FinishShrineUse(P->GetAcquisitionComponent()->ExecuteHealing(Settings.HealMode,Settings.HealAmount,GetShrinePrice(),FGuid::NewGuid()),TEXT("회복성공"));
 }
 FARAcquisitionResult UARFacilityServiceComponent::RemovePassive(FGuid Target)
 {
-	if (!ValidateSession() || Kind!=EARFacilityType::Shrine || Record.bUsed) return Reject(TEXT("Unavailable"),TEXT("현재 성소를 이용할 수 없습니다."));
+	if (!ValidateSession() || Kind!=EARFacilityType::Shrine) return Reject(TEXT("Unavailable"),TEXT("현재 성소를 이용할 수 없습니다."));
 	TGuardValue<bool> Guard(bProcessing,true); TStrongObjectPtr<UARFacilityServiceComponent> Keep(this); TStrongObjectPtr<AARPlayerCharacter> P(Player.Get());
-	auto R=Player->GetAcquisitionComponent()->ExecuteRelicRemoval(Target,EARLoadoutItemKind::PassiveRelic,Settings.RemovalPrice,FGuid::NewGuid());
-	if (R.IsSuccess()) Record.bUsed=true; return Finish(R,TEXT("제거성공"));
+	return FinishShrineUse(P->GetAcquisitionComponent()->ExecuteRelicRemoval(Target,EARLoadoutItemKind::PassiveRelic,GetShrinePrice(),FGuid::NewGuid()),TEXT("제거성공"));
 }
 FARAcquisitionResult UARFacilityServiceComponent::Gift()
 {
-	if (!ValidateSession() || Kind!=EARFacilityType::Shrine || !CanGift()) return Reject(TEXT("Unavailable"),TEXT("최대 체력이고 패시브가 없을 때만 선물을 받습니다."));
+	if (!ValidateSession() || Kind!=EARFacilityType::Shrine) return Reject(TEXT("Unavailable"),TEXT("현재 성소를 이용할 수 없습니다."));
+	if (Record.bUsed) return Reject(TEXT("Unavailable"),TEXT("이번 성소의 무료 이용을 이미 마쳤습니다."));
+	if (!CanGift()) return Reject(TEXT("Unavailable"),TEXT("최대 체력이고 패시브가 없을 때만 선물을 받습니다."));
 	TGuardValue<bool> Guard(bProcessing,true); TStrongObjectPtr<UARFacilityServiceComponent> Keep(this); TStrongObjectPtr<AARPlayerCharacter> P(Player.Get());
-	FARResolvedReward Reward; Reward.Kind=EARRewardKind::Gold; Reward.Gold=Settings.GiftGold;
-	auto R=Player->GetAcquisitionComponent()->ExecuteReward(Reward,0,FGuid::NewGuid());
-	if (R.IsSuccess()) Record.bUsed=true; return Finish(R,TEXT("선물성공"));
+	FARResolvedReward Reward; Reward.Kind=EARRewardKind::Gold; Reward.Gold=GetShrineGiftGold();
+	return FinishShrineUse(P->GetAcquisitionComponent()->ExecuteReward(Reward,0,FGuid::NewGuid()),TEXT("선물성공"));
+}
+
+FARAcquisitionResult UARFacilityServiceComponent::FinishShrineUse(FARAcquisitionResult Result,FName Event)
+{
+	if (Result.IsSuccess())
+	{
+		const int32 Uses=FMath::Max(Record.ShrineUses,Record.bUsed?1:0);
+		Record.ShrineUses=Uses==MAX_int32?Uses:Uses+1; Record.bUsed=true;
+		Record.ShrineRevision=Record.ShrineRevision==MAX_int32 ? 0 : Record.ShrineRevision+1;
+	}
+	return Finish(Result,Event);
 }
 bool UARFacilityServiceComponent::Capture(UObject* Outer,UARMapActorState*& State)
 {

@@ -237,7 +237,8 @@ bool FARDeliveryReductionStatsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Direct reduction appends ID 48"), static_cast<int32>(EARStatType::DirectDamageReduction), 48);
 	TestEqual(TEXT("DOT reduction appends ID 49"), static_cast<int32>(EARStatType::DamageOverTimeReduction), 49);
 	TestEqual(TEXT("Passive capacity appends ID 54"), static_cast<int32>(EARStatType::MaxPassiveRelicCount), 54);
-	TestEqual(TEXT("Public stat count includes all appended IDs"), static_cast<int32>(EARStatType::Count), 55);
+	TestEqual(TEXT("Roll cooldown appends ID 55"), static_cast<int32>(EARStatType::RollCooldown), 55);
+	TestEqual(TEXT("Public stat count includes all appended IDs"), static_cast<int32>(EARStatType::Count), 56);
 	const UEnum* Enum = StaticEnum<EARStatType>();
 	const int32 GroupIndex = Enum->GetIndexByValue(static_cast<int64>(EARStatType::OverallDamageReduction));
 	TestEqual(TEXT("Authoring direct entry is beside overall reduction"), Enum->GetIndexByValue(48), GroupIndex + 1);
@@ -392,6 +393,58 @@ bool FARIndependentReductionTest::RunTest(const FString& Parameters)
 	Stats->AddStatModifier(Reduction, bSuccess);
 	TestEqual(TEXT("Two independent 50 percent reductions leave 25 percent damage"), Stats->GetDamageRemainingMultiplier(EARStatType::OverallDamageReduction), 0.25f);
 	TestEqual(TEXT("Displayed final reduction is 75 percent"), Stats->GetFinalStat(EARStatType::OverallDamageReduction), 75.0f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARIndependentEvasionCooldownTest,
+	"AR.Foundation.Stats.IndependentEvasionCooldown",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+// 0.10.0.7: Evasion and CooldownReduction stack multiplicatively like damage reductions; caps 50/40 stay.
+bool FARIndependentEvasionCooldownTest::RunTest(const FString& Parameters)
+{
+	UARStatsComponent* Stats = NewObject<UARStatsComponent>();
+	TestTrue(TEXT("Evasion uses multiplicative stacking"), UARStatsComponent::UsesIndependentStacking(EARStatType::Evasion));
+	TestTrue(TEXT("Cooldown reduction uses multiplicative stacking"), UARStatsComponent::UsesIndependentStacking(EARStatType::CooldownReduction));
+	TestTrue(TEXT("Damage reductions still stack multiplicatively"), UARStatsComponent::UsesIndependentStacking(EARStatType::PhysicalDamageReduction));
+	TestFalse(TEXT("Attack power does not"), UARStatsComponent::UsesIndependentStacking(EARStatType::AttackPower));
+	const auto Add = [Stats](EARStatType Type, EARStatModifierOperation Operation, float Value)
+	{
+		FARStatModifierSpec Spec;
+		Spec.StatType = Type;
+		Spec.Operation = Operation;
+		Spec.Value = Value;
+		Spec.Duration = -1.0f;
+		bool bSuccess = false;
+		const FARStatModifierHandle Handle = Stats->AddStatModifier(Spec, bSuccess);
+		return bSuccess ? Handle : FARStatModifierHandle();
+	};
+	constexpr EARStatModifierOperation Independent = EARStatModifierOperation::IndependentDamageReduction;
+	TArray<FARStatModifierHandle> Handles;
+	Handles.Add(Add(EARStatType::Evasion, Independent, 10.0f));
+	Handles.Add(Add(EARStatType::Evasion, Independent, 10.0f));
+	Handles.Add(Add(EARStatType::Evasion, Independent, 20.0f));
+	TestTrue(TEXT("Independent evasion sources are accepted"), Handles[0].IsValid() && Handles[1].IsValid() && Handles[2].IsValid());
+	TestTrue(TEXT("Evasion 10 · 10 · 20 stacks to 35.2 (0.9 x 0.9 x 0.8 hit chance)"), FMath::IsNearlyEqual(Stats->GetFinalStat(EARStatType::Evasion), 35.2f, 0.001f));
+	const FARStatModifierHandle Flat = Add(EARStatType::Evasion, EARStatModifierOperation::Flat, 10.0f);
+	TestTrue(TEXT("Flat evasion is one combined source before independent ones"), FMath::IsNearlyEqual(Stats->GetFinalStat(EARStatType::Evasion), 41.68f, 0.001f));
+	Handles.Add(Add(EARStatType::Evasion, Independent, 40.0f));
+	TestEqual(TEXT("Evasion cap 50 still applies"), Stats->GetFinalStat(EARStatType::Evasion), 50.0f);
+	for (const FARStatModifierHandle Handle : Handles) Stats->RemoveStatModifier(Handle);
+	TestEqual(TEXT("Only the flat source remains"), Stats->GetFinalStat(EARStatType::Evasion), 10.0f);
+	Stats->RemoveStatModifier(Flat);
+	TestEqual(TEXT("Removing all sources restores zero evasion"), Stats->GetFinalStat(EARStatType::Evasion), 0.0f);
+
+	const FARStatModifierHandle FirstCooldown = Add(EARStatType::CooldownReduction, Independent, 20.0f);
+	Add(EARStatType::CooldownReduction, Independent, 20.0f);
+	TestTrue(TEXT("Cooldown reduction 20 · 20 stacks to 36"), FMath::IsNearlyEqual(Stats->GetFinalStat(EARStatType::CooldownReduction), 36.0f, 0.001f));
+	Add(EARStatType::CooldownReduction, Independent, 20.0f);
+	TestEqual(TEXT("Cooldown reduction cap 40 still applies"), Stats->GetFinalStat(EARStatType::CooldownReduction), 40.0f);
+	Stats->RemoveStatModifier(FirstCooldown);
+	TestTrue(TEXT("Removing one source recomputes below the cap"), FMath::IsNearlyEqual(Stats->GetFinalStat(EARStatType::CooldownReduction), 36.0f, 0.001f));
+
+	AddExpectedError(TEXT("multiplicative stacking) operation is only valid"), EAutomationExpectedErrorFlags::Contains, 1, false);
+	TestFalse(TEXT("Independent operation is still rejected for attack power"), Add(EARStatType::AttackPower, Independent, 10.0f).IsValid());
 	return true;
 }
 

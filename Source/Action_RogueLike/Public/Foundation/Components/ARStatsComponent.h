@@ -178,6 +178,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category="AR|Stats")
 	FARStatBreakdown GetStatBreakdown(EARStatType StatType) const;
+	/** Base + Flat of StatType, before percent/multiplier modifiers, ignoring every modifier whose SourceId starts with "Conversion."
+	 * Stat conversions (e.g. AP -> SP) read this so two conversions never feed each other. */
+	float GetConversionInputValue(EARStatType StatType) const;
 
 	UFUNCTION(BlueprintPure, Category="AR|Stats")
 	TArray<FARFinalStatView> GetAllFinalStatViews() const;
@@ -193,6 +196,10 @@ public:
 
 	UFUNCTION(BlueprintPure, Category="AR|Stats")
 	float GetDamageRemainingMultiplier(EARStatType ReductionStat) const;
+
+	/** Stats whose IndependentDamageReduction sources stack multiplicatively: the six damage reductions,
+	 * Evasion and CooldownReduction (final = 100 - remaining, then the usual caps). */
+	static bool UsesIndependentStacking(EARStatType StatType);
 
 	UFUNCTION(BlueprintPure, Category="AR|Stats")
 	bool HasGuaranteedInvulnerability() const;
@@ -235,6 +242,8 @@ private:
 	void BroadcastSourceChange(const FARSourceInfo& Source);
 	double GetNow() const;
 	static bool IsReductionStat(EARStatType StatType);
+	/** Remaining fraction after the combined Flat/%/x value and every IndependentDamageReduction source of StatType. */
+	float CalculateIndependentRemaining(EARStatType StatType, float CombinedValue) const;
 	bool IsStatSupported(EARStatType StatType) const;
 	void FlushNotifications();
 	void RefreshTickState();

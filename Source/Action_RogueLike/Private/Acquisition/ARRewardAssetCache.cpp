@@ -26,10 +26,15 @@ bool UARRewardAssetCache::Prepare(const FARRewardChestSettings& Settings)
 	{
 		if (Group.Selection.Weight<=0) continue;
 		NeedsCatalog|=Group.Kind==EARRewardKind::Relic;
-		if (Group.Kind==EARRewardKind::Stat && !Group.Stat.Icon.IsNull())
+		if (Group.Kind==EARRewardKind::Stat)
 		{
-			const auto Path=Group.Stat.Icon.ToSoftObjectPath();
-			if (!ExtraIcons.Contains(Path)) { ExtraIcons.Add(Path); bIconsDirty=true; }
+			const auto AddIcon=[this](const FARRewardStatDefinition& Stat)
+			{
+				if (Stat.Icon.IsNull()) return;
+				const auto Path=Stat.Icon.ToSoftObjectPath();
+				if (!ExtraIcons.Contains(Path)) { ExtraIcons.Add(Path); bIconsDirty=true; }
+			};
+			AddIcon(Group.Stat); for (const auto& Stat:Group.StatPool) AddIcon(Stat);
 		}
 	}
 	if (NeedsCatalog) RequestCatalog();

@@ -9,6 +9,7 @@
 #include "Foundation/Components/ARCameraFollowComponent.h"
 #include "InputCoreTypes.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Presentation/AREnemyHealthBarWidget.h"
 
 AARPlayerController::AARPlayerController()
 {
@@ -69,6 +70,15 @@ void AARPlayerController::RefreshResourceHUD()
 		if (ResourceHUD) ResourceHUD->AddToViewport(10);
 	}
 	if (ResourceHUD) ResourceHUD->ObservePawn(GetPawn());
+	if (!EnemyHealthBars)
+	{
+		EnemyHealthBars = CreateWidget<UAREnemyHealthBarStackWidget>(this);
+		if (EnemyHealthBars)
+		{
+			EnemyHealthBars->SetVisibility(ESlateVisibility::HitTestInvisible);
+			EnemyHealthBars->AddToPlayerScreen(9);
+		}
+	}
 }
 
 void AARPlayerController::OnPossess(APawn* InPawn)
@@ -91,6 +101,11 @@ void AARPlayerController::OnUnPossess()
 
 void AARPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (EnemyHealthBars)
+	{
+		EnemyHealthBars->RemoveFromParent();
+		EnemyHealthBars = nullptr;
+	}
 	if (ResourceHUD)
 	{
 		ResourceHUD->ObservePawn(nullptr);

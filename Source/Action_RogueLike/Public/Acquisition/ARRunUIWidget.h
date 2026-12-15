@@ -13,13 +13,18 @@ class UPanelWidget;
 class UButton;
 class UCanvasPanel;
 class UImage;
+class UBorder;
+class UARRelicFlyIcon;
+class UTexture2D;
 class UScrollBox;
 class UARRunUIWidget;
 class UARRunRichText;
+class UARItemDefinition;
 
 UENUM()
 enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat,
-	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup,SelectItemTab,FacilityContinue };
+	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup,SelectItemTab,FacilityContinue,
+	OpenSetEffects,CloseSetEffects,ExpandSetEffect,ShopPassivePage };
 
 /** Carries a stable item/card key rather than relying on the current widget index. */
 UCLASS()
@@ -76,6 +81,27 @@ private:
  FString InventoryEquipmentKey;
  float InventoryDetailElapsed=0;
  void RefreshDesignerReward();
+ void RefreshSetEffectsControls();
+ void CloseSetEffects(bool bRestoreFocus = true);
+ void RefreshSetEffectsList();
+ UButton* SetEffectsAction(const FText& Label,EARRunUIAction Action,int32 Index=0);
+ UPROPERTY(Transient) TObjectPtr<UButton> SetEffectsButton;
+ UPROPERTY(Transient) TObjectPtr<UButton> SetEffectsDismiss;
+ UPROPERTY(Transient) TObjectPtr<UBorder> SetEffectsPanel;
+ UPROPERTY(Transient) TObjectPtr<UScrollBox> SetEffectsList;
+ UPROPERTY(Transient) TObjectPtr<UButton> SetEffectsCloseButton;
+ UPROPERTY(Transient) TArray<TObjectPtr<UARRunUIActionBinding>> SetEffectsActions;
+ TArray<TWeakObjectPtr<UButton>> SetEffectsHosts;
+ TMap<FName,TWeakObjectPtr<UWidget>> SetEffectsBodies;
+ TSet<FName> ExpandedSets;
+ TArray<FGuid> SetEffectsInventory;
+ void ClearSetEffectsRows();
+ static FText RewardRelicKind(const UARItemDefinition* Definition);
+ static FText RewardRelicTooltip(const UARItemDefinition* Definition,const UARRunUIStyle* InStyle=nullptr);
+ /** 0.10.0.7 5부 후속: 유물 스킬의 비용·쿨타임 한 줄("<약함>비용 ·</> 마나 25 · 쿨타임 6초") */
+ static FString SkillCostText(const struct FARSkillDefinition& Skill);
+ /** 0.10.0.7 5부 후속: "<강조>제공 스탯</>" 묶음(없으면 빈칸). 인벤토리 상세와 같은 글 */
+ static FString ProvidedStatsText(const TArray<struct FARStatModifierSpec>& Modifiers,const UARRunUIStyle* InStyle);
  UUserWidget* DesignerPart(FName Key,UPanelWidget* Host);
  void DesignerBind(UUserWidget* View,FName Name,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true);
 	UPROPERTY(Transient) TObjectPtr<UARRewardSessionComponent> Reward;
@@ -109,6 +135,34 @@ private:
 	void SetFacilityAction(FName Key,const FText& Label,bool bEnabled,FGuid Id=FGuid(),int32 Revision=0);
 	void SetFacilityImage(FName Key,UTexture2D* Texture);
 	void ResetFacilityView();
+	void ArrangeShopOffer(UCanvasPanel* Content,UTextBlock* Name,UTextBlock* Price,FGuid Id);
+	TArray<FGuid> VisibleShopPassives();
+	void AddShopPageButtons(UCanvasPanel* Canvas,FVector2D Position);
+	static constexpr int32 ShopPassiveSlotsPerPage=3;
+	int32 ShopPassivePage=0;
+	int32 ShopPassivePageCount=1;
+	struct FShopFeedback
+	{
+		TWeakObjectPtr<UTexture2D> Icon;
+		FGuid OfferId;
+		FGuid OwnedId;
+		FVector2D From = FVector2D::ZeroVector;
+		FVector2D Size = FVector2D::ZeroVector;
+		double QueuedAt=0;
+	};
+	void BuyShopOffer(FGuid Id,int32 Revision,FGuid Target=FGuid());
+	void TickShopFeedback();
+	void ClearShopFeedback();
+	TArray<FShopFeedback> PendingShopFeedback;
+	TArray<TWeakObjectPtr<UARRelicFlyIcon>> ActiveShopFeedback;
+	TArray<TWeakObjectPtr<class UARRunFloatingNumber>> ActiveShopNumbers;
+	void ShowShopPayout(int32 Gold,const FVector2D& IconAbs,const FVector2D& IconAbsSize);
+	/** 0.10.0.7: shop is a 3x3 grid of 76x51 cells (4 gap) inside the 236x172 offer area; icon 24. */
+	static constexpr float ShopOfferWidth=76;
+	static constexpr float ShopOfferHeight=51;
+	static constexpr float ShopOfferGap=4;
+	static constexpr float ShopOfferIconSize=24;
+	static constexpr int32 ShopOfferColumns=3;
 	void PrepareLayout();
 	void CloseFacilityTooltip() const;
 	// Shared value targets for all NPCs. The key changes only when the widget structure changes.
