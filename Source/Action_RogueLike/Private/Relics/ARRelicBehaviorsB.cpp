@@ -1016,10 +1016,18 @@ void UARRelicB_N178::OnSkill(FARActionHandle H)
 	if (Hb && Gold > 0)
 		for (AActor* E : OnLine(Hb, Center(), Aim(), 800.f, 100.f))
 		{
-			Hb->ApplyRelicFlatDamage(E, Gold * 8.f, EARDamageAttribute::Physical, RelicId(), EARRelicDamageKind::Summon);
+			Hb->ApplyRelicFlatDamage(E, Gold * 10.f, // 1.0.1.1.2(Q6): 골드 × 8 → × 10
+				 EARDamageAttribute::Physical, RelicId(), EARRelicDamageKind::Summon);
 			Play(TEXT("coin_hit"), E);
 		}
 	EndSkillAction(H);
+}
+
+float UARRelicB_N181::DamageForFloor(int32 Floor)
+{
+	// 1.0.1.1.2(Q9): 1층 500 · 2층 2,000 · 3층 4,000 · 4층 4,000(5층 이상도 4,000)
+	static constexpr float Table[] = { 500.f, 2000.f, 4000.f, 4000.f };
+	return Table[FMath::Clamp(Floor, 1, (int32)UE_ARRAY_COUNT(Table)) - 1];
 }
 
 void UARRelicB_N181::ClearPreview()
@@ -1067,7 +1075,7 @@ void UARRelicB_N181::Strike()
 			if (!UARRelicFxLibrary::IsInCone(O, Dir, UARRelicVfxSubsystem::GetVisualCenter(E), 400.f, 282.f)) continue;
 			FARCombatDamageRequest R;
 			R.Attacker = S->Player(); R.Target = E; R.Delivery = EARDamageDelivery::Direct; R.Attribute = EARDamageAttribute::Physical;
-			R.BaseDamage = 500.f * Floor; R.bGuaranteedHit = true; R.bApplyEvasion = false; R.bCanCrit = false; R.bIgnoreDefense = true;
+			R.BaseDamage = UARRelicB_N181::DamageForFloor(Floor); // 1.0.1.1.2(Q9): 층별 500 · 2,000 · 4,000 · 4,000 R.bGuaranteedHit = true; R.bApplyEvasion = false; R.bCanCrit = false; R.bIgnoreDefense = true;
 			R.bApplyOnHitEffects = true; R.Source = Src(S->RelicId());
 			R.DamageName = FName(*FString::Printf(TEXT("Relic.%s.Summon"), *S->RelicId().ToString())); // 액티브 직접 피해 = 적중(Q08)
 			R.bIgnoreDamageNameInterval = true;
@@ -1305,7 +1313,7 @@ void UARRelicB_N196::OnTickBehavior(float Dt)
 		NextTick += .5;
 		for (AActor* E : Within(Hub(), At, 500.f))
 		{
-			Hub()->ApplyRelicDamageScaled(E, .125f, EARRelicDamageScale::SpellPower, EARDamageAttribute::Magic, RelicId(), EARRelicDamageKind::Tick, false);
+			Hub()->ApplyRelicDamageScaled(E, .156f, EARRelicDamageScale::SpellPower, EARDamageAttribute::Magic, RelicId(), EARRelicDamageKind::Tick, false); // 1.0.1.1.2(Q6·Q7): SP 12.5% → 15.6%
 			Play(TEXT("tick"), E);
 		}
 	}
@@ -1362,7 +1370,7 @@ void UARRelicB_N197::OnTickBehavior(float Dt)
 	if (!M || M->GetCurrent() < Cost || !M->TryConsume(Cost, Src(RelicId()), NewMana)) { SetOn(false); return; }
 	if (UARRelicCombatHub* Hb = Hub())
 		for (AActor* E : Within(Hb, Center(), 312.5f))
-			Hb->ApplyRelicDamageScaled(E, .30f, EARRelicDamageScale::SpellPower, EARDamageAttribute::Fire, RelicId(), EARRelicDamageKind::Tick, false);
+			Hb->ApplyRelicDamageScaled(E, .375f, EARRelicDamageScale::SpellPower, EARDamageAttribute::Fire, RelicId(), EARRelicDamageKind::Tick, false); // 1.0.1.1.2(Q6): SP 30% → 37.5%
 }
 
 void UARRelicB_N197::OnRemoved(EARItemRemovalReason R) { SetOn(false); }
@@ -1417,7 +1425,7 @@ void UARRelicB_N204::OnTickBehavior(float Dt)
 	if (UARRelicCombatHub* Hb = Hub())
 		for (AActor* E : OnLine(Hb, BeamFrom, Aim(), BeamLen + 36.f * CmPerPx, 64.f)) // Q34: 폭 64cm·관통, 벽 뒤는 맞지 않음
 		{
-			Hb->ApplyRelicDamageScaled(E, 1.25f, EARRelicDamageScale::SpellPower, EARDamageAttribute::Magic, RelicId(), EARRelicDamageKind::Summon, true); // 12-15 사용자 2차: 0.25초마다 SP 125%
+			Hb->ApplyRelicDamageScaled(E, 1.5f, EARRelicDamageScale::SpellPower, EARDamageAttribute::Magic, RelicId(), EARRelicDamageKind::Summon, true); // 12-15 사용자 2차: 0.25초마다 SP 125% → 1.0.1.1.2(Q11) 150%
 			Play(TEXT("tick"), E);
 		}
 }
@@ -1482,7 +1490,7 @@ bool UARRelicB_N205::Cut()
 	Play(TEXT("slash"), nullptr, FVector::ZeroVector, Face);
 	for (AActor* En : Within(Hb, Spot, 120.f)) // Q35: 검풍 반경 약 120cm
 	{
-		Hb->ApplyRelicDamageScaled(En, 1.f, EARRelicDamageScale::AttackPower, EARDamageAttribute::Physical, RelicId(), EARRelicDamageKind::Summon, true);
+		Hb->ApplyRelicDamageScaled(En, 1.5f, EARRelicDamageScale::AttackPower, EARDamageAttribute::Physical, RelicId(), EARRelicDamageKind::Summon, true);
 		Play(TEXT("hit"), En);
 	}
 	return true;
@@ -1495,8 +1503,8 @@ void UARRelicB_N205::OnTickBehavior(float Dt)
 	AARPlayerCharacter* P = Player();
 	UARStaminaComponent* St = P ? P->GetStaminaComponent() : nullptr;
 	float NewSt = 0.f;
-	if (!St || !St->TryConsume(20.f * Dt, Src(RelicId()), NewSt)) { Stop(); return; } // 초당 스태미나 20
-	if (Now() >= NextCut) { NextCut = Now() + .25; if (!Cut()) { Stop(); return; } } // 12-15 사용자 2차: 0.25초마다 AP 100%
+	if (!St || !St->TryConsume(25.f * Dt, Src(RelicId()), NewSt)) { Stop(); return; } // 초당 스태미나 20 → 1.0.1.1.2(Q5) 25
+	if (Now() >= NextCut) { NextCut = Now() + .25; if (!Cut()) { Stop(); return; } } // 12-15 사용자 2차: 0.25초마다 AP 100% → 1.0.1.1.2(Q5) 150%
 	else if (!CanUseSkill()) Stop(); // 주변에 더 이상 적이 없으면 끝나고 쿨
 }
 
@@ -1541,10 +1549,15 @@ bool UARRelicB_N206::Parry()
 	AARPlayerCharacter* P = Player();
 	UARStaminaComponent* St = P ? P->GetStaminaComponent() : nullptr;
 	float NewSt = 0.f;
-	if (!St || Now() < ParryReady || !St->TryConsume(20.f, Src(RelicId()), NewSt)) return false; // 패링 스태미나 20 · 쿨 0.6초
-	ParryReady = Now() + .6; ParryUntil = Now() + .3; bParrySucceeded = false;
-	TimedGuaranteedEvasion(.3f);
-	TimedStat(TEXT("Guard"), EARStatType::OverallDamageReduction, EARStatModifierOperation::IndependentDamageReduction, 50.f, .3f);
+	if (!St || Now() < ParryReady || !St->TryConsume(20.f, Src(RelicId()), NewSt)) return false; // 패링 스태미나 20 · 쿨 0.7초
+	// 1.0.1.1.2(Q2·Q3): 0.4초 확정 회피 → 이어서 0.3초 받는 피해 50% 감소(총 0.7초). 성공 판정은 앞 0.4초(확정 회피 구간)만
+	ParryReady = Now() + ParryCooldown; ParryUntil = Now() + EvadeSeconds; bParrySucceeded = false;
+	TimedGuaranteedEvasion(EvadeSeconds);
+	if (UWorld* W = GetWorld())
+		W->GetTimerManager().SetTimer(GuardDelay, FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			if (IsRegistered()) TimedStat(TEXT("Guard"), EARStatType::OverallDamageReduction, EARStatModifierOperation::IndependentDamageReduction, 50.f, GuardSeconds);
+		}), EvadeSeconds, false);
 	Play(TEXT("parry"));
 	return true;
 }
@@ -1580,11 +1593,11 @@ void UARRelicB_N206::Dash(FARActionHandle H)
 	const FVector Dir = Aim(), From = Center();
 	TimedGuaranteedEvasion(.5f);
 	Play(TEXT("dash"), nullptr, From, Dir);
-	// 12-15 사용자 2차: 돌진 275 → 550cm(2배, Claude 제안값)·폭 100cm·조준 방향, 피해 AP 300% → 1000%
+	// 12-15 사용자 2차: 돌진 275 → 550cm(2배, Claude 제안값)·폭 100cm·조준 방향, 피해 AP 300% → 1000% → 1.0.1.1.2(Q4) 1500%
 	static constexpr float DashCm = 550.f;
 	for (AActor* E : OnLine(Hb, From, Dir, DashCm, 100.f))
 	{
-		Hb->ApplyRelicDamageScaled(E, 10.f, EARRelicDamageScale::AttackPower, EARDamageAttribute::Physical, RelicId(), EARRelicDamageKind::Summon, true);
+		Hb->ApplyRelicDamageScaled(E, DashAttackPower, EARRelicDamageScale::AttackPower, EARDamageAttribute::Physical, RelicId(), EARRelicDamageKind::Summon, true);
 		Play(TEXT("hit"), E);
 		if (UARRelicBSubsystem* B = BSys()) B->ApplyDot(E, RelicId(), .1f, EARRelicDamageScale::AttackPower, EARDamageAttribute::Physical, .5f, 10.f, NAME_None, NAME_None, NAME_None);
 	}
@@ -1596,7 +1609,7 @@ void UARRelicB_N206::Dash(FARActionHandle H)
 	}
 }
 
-void UARRelicB_N206::OnRemoved(EARItemRemovalReason R) { SetOn(false); Stacks = 0; if (UARRelicVfxSubsystem* V = GetWorld() ? GetWorld()->GetSubsystem<UARRelicVfxSubsystem>() : nullptr) V->RemoveHudCounter(this); } // 스택은 유물 인스턴스와 함께(없애면 사라짐)
+void UARRelicB_N206::OnRemoved(EARItemRemovalReason R) { if (UWorld* W = GetWorld()) W->GetTimerManager().ClearTimer(GuardDelay); SetOn(false); Stacks = 0; if (UARRelicVfxSubsystem* V = GetWorld() ? GetWorld()->GetSubsystem<UARRelicVfxSubsystem>() : nullptr) V->RemoveHudCounter(this); } // 스택은 유물 인스턴스와 함께(없애면 사라짐)
 
 void UARRelicB_N207::OnSkill(FARActionHandle H)
 {
@@ -1608,13 +1621,13 @@ void UARRelicB_N207::OnSkill(FARActionHandle H)
 
 void UARRelicB_N208::OnSkill(FARActionHandle H)
 {
-	if (Hub()) Hub()->SetPlayerInvulnerable(Key(TEXT("Inv")), 15.f);
+	if (Hub()) Hub()->SetPlayerInvulnerable(Key(TEXT("Inv")), 7.f); // 1.0.1.1.2(Q10): 15초 → 7초
 	Play(TEXT("on"));
 	Loop = Play(TEXT("loop"));
 	if (UWorld* W = GetWorld())
 	{
-		W->GetTimerManager().SetTimer(Warn, FTimerDelegate::CreateWeakLambda(this, [this]() { if (AARRelicFxPlayer* L = Loop.Get()) L->StopLoops(); WarnLoop = Play(TEXT("warn")); }), 12.f, false); // Q38: 끝 3초 전
-		W->GetTimerManager().SetTimer(End, FTimerDelegate::CreateWeakLambda(this, [this]() { if (AARRelicFxPlayer* L = WarnLoop.Get()) L->StopLoops(); Play(TEXT("off")); }), 15.f, false);
+		W->GetTimerManager().SetTimer(Warn, FTimerDelegate::CreateWeakLambda(this, [this]() { if (AARRelicFxPlayer* L = Loop.Get()) L->StopLoops(); WarnLoop = Play(TEXT("warn")); }), 4.f, false); // Q38: 끝 3초 전(1.0.1.1.2: 7초 중 4초에)
+		W->GetTimerManager().SetTimer(End, FTimerDelegate::CreateWeakLambda(this, [this]() { if (AARRelicFxPlayer* L = WarnLoop.Get()) L->StopLoops(); Play(TEXT("off")); }), 7.f, false);
 	}
 	EndSkillAction(H);
 }
@@ -1675,7 +1688,7 @@ void UARRelicB_N219::HitAlong(const FVector& From, const FVector& To)
 	{
 		if (Struck.Contains(E)) continue;
 		Struck.Add(E);
-		Hb->ApplyRelicDamageScaled(E, 3.f, EARRelicDamageScale::AttackPower, EARDamageAttribute::Physical, RelicId(), EARRelicDamageKind::Summon, true);
+		Hb->ApplyRelicDamageScaled(E, 3.75f, EARRelicDamageScale::AttackPower, EARDamageAttribute::Physical, RelicId(), EARRelicDamageKind::Summon, true); // 1.0.1.1.2(Q6·Q7): AP 300% → 375%
 		Hb->ApplyEnemyStatTimed(E, Key(TEXT("PDef")), EARStatType::PhysicalDefense, EARStatModifierOperation::AdditivePercent, -50.f, 15.f);
 		Hb->ApplyEnemyStatTimed(E, Key(TEXT("MDef")), EARStatType::MagicDefense, EARStatModifierOperation::AdditivePercent, -50.f, 15.f);
 		Play(TEXT("armor_down"), E);
@@ -1748,10 +1761,10 @@ void UARRelicB_N222::OnSkill(FARActionHandle H)
 	UARRelicCombatHub* Hb = Hub();
 	// 쓴 마나 = 방금 낸 비용(현재 마나 33%, DA 비용)
 	const float Spent = Now() - LastSpentAt < .2 ? LastSpent : 0.f;
-	// (쓴 마나 × 0.15 × SP), 최대 적응형 600%
+	// (쓴 마나 × 0.15 × SP), 최대 적응형 600% → 1.0.1.1.2(Q6) × 0.1875, 최대 750%
 	const float Sp = P ? UARStatsBlueprintLibrary::GetFinalStat(P, EARStatType::SpellPower) : 0.f;
 	const float Power = Hb ? Hb->GetPlayerPower() : Sp;
-	Mult = Sp > 0.f ? FMath::Min(Spent * .15f, 6.f * Power / Sp) : 0.f;
+	Mult = Sp > 0.f ? FMath::Min(Spent * .1875f, 7.5f * Power / Sp) : 0.f;
 	// 12-15 사용자: 응축(charge 0.667초) → 선딜레이 뒤 그 순간의 조준(마우스) 방향으로 발사
 	Held = H; bCharging = true; FireAt = Now() + .667;
 	ChargeFx = Play(TEXT("charge"), nullptr, FVector::ZeroVector, Aim());
