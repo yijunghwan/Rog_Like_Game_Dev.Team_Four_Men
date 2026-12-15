@@ -6,6 +6,7 @@
 #include "ARMapVisualWorkbench.generated.h"
 
 class UARMapRoomDefinition;
+class UARMapPlacementComponent;
 class UPaperSprite;
 class UPaperTileMap;
 class UStaticMesh;
@@ -49,7 +50,8 @@ public:
 	UFUNCTION(BlueprintCallable, CallInEditor, Category="5. 저장", meta=(DisplayName="배치 BP에 반영하고 저장")) void SaveLayout();
 	UFUNCTION(BlueprintCallable, CallInEditor, Category="5. 저장", meta=(DisplayName="방 템플릿 BP에 반영하고 저장")) void SaveTemplate();
 	UFUNCTION(BlueprintCallable, CallInEditor, Category="미리보기 선택", meta=(DisplayName="ID에 해당하는 표시점 선택")) void SelectHandle();
-	UFUNCTION(BlueprintCallable, CallInEditor, Category="미리보기 선택", meta=(DisplayName="ID에 해당하는 항목 삭제",ToolTip="선택할 ID의 소환점 또는 객체 배치를 제외합니다. 객체 배치 선택을 켜면 객체를 삭제합니다. 배치 BP에 반영하고 저장으로 확정하며, 저장 전 다시 열면 취소됩니다.")) void DeleteSelectedId();
+	UFUNCTION(BlueprintCallable, CallInEditor, Category="미리보기 선택", meta=(DisplayName="ID에 해당하는 항목 삭제",ToolTip="선택할 ID의 소환점이나 객체 배치를 제거합니다. 이 BP에서 만든 객체는 삭제하고 상속된 객체는 이 BP에서만 제외합니다. 배치 BP에 반영하고 저장으로 확정합니다.")) void DeleteSelectedId();
+	UFUNCTION(BlueprintCallable, CallInEditor, Category="미리보기 선택", meta=(DisplayName="ID에 해당하는 객체 배치 복원",ToolTip="선택할 ID에 입력한 제외 객체를 원래 위치에 복원합니다. 배치 BP에 반영하고 저장으로 확정합니다.")) void RestorePlacement();
 	UFUNCTION(BlueprintPure, Category="맵|제작 도구") AActor* GetPreviewRoom() const { return PreviewRoom; }
 	UFUNCTION(BlueprintPure, Category="맵|제작 도구") AActor* GetPreviewLayout() const { return PreviewLayout; }
 	UFUNCTION(BlueprintPure, Category="맵|제작 도구") AActor* GetSpawnHandle(FName Id) const;
@@ -58,15 +60,18 @@ public:
 private:
 	UPROPERTY(VisibleInstanceOnly, Transient, Category="미리보기", meta=(AllowPrivateAccess="true", DisplayName="미리보기 방")) TObjectPtr<AActor> PreviewRoom;
 	UPROPERTY(VisibleInstanceOnly, Transient, Category="미리보기", meta=(AllowPrivateAccess="true", DisplayName="미리보기 배치 BP")) TObjectPtr<AActor> PreviewLayout;
-	UPROPERTY(Transient) TObjectPtr<UPaperTileMap> OriginalTileMap;
 	UPROPERTY(VisibleInstanceOnly, Transient, Category="미리보기", meta=(AllowPrivateAccess="true", DisplayName="소환점 표시 목록")) TMap<FName,TObjectPtr<AActor>> SpawnHandles;
 	UPROPERTY(VisibleInstanceOnly, Transient, Category="미리보기", meta=(AllowPrivateAccess="true", DisplayName="객체 배치 표시 목록")) TMap<FName,TObjectPtr<AActor>> PlacementHandles;
 	UPROPERTY(Transient) TArray<TObjectPtr<AActor>> VisualActors;
 	UPROPERTY(Transient) TArray<TObjectPtr<UActorComponent>> PendingDecorations;
+	UPROPERTY(Transient) TSet<FName> PendingPlacementNodeRemovals;
 	AActor* SpawnHandle(FName Id,const FTransform& Transform,const TCHAR* Kind);
 	void SpawnVisual(UClass* Class,AActor* Handle);
+	UARMapPlacementComponent* FindPlacement(FName Id) const;
+	AActor* ShowPlacement(const UARMapPlacementComponent& Placement);
+	void RemoveOwnedPlacement(UARMapPlacementComponent& Placement);
 	bool CheckEditor();
-	bool SaveActorBlueprint(AActor*& Actor,bool bTemplate);
+	bool SaveLayoutBlueprint();
 	void SelectComponent(UActorComponent* Component);
 	void Report(const FString& Message);
 };
