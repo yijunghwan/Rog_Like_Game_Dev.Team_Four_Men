@@ -32,7 +32,7 @@
 | Ch1 `BP_Goblin_Archer` | Ch1 | BP_Archer_Base | StartBurst(Shots 1) |
 | Ch1 `BP_Blue_Slime` | Ch1 | BP_Slime_Base | 값만 |
 | Ch1 `BP_Wolf` | Ch1 | BP_Melee_Base | Leap / Claw 분기 |
-| Ch2 `BP_Ork` | Ch2 | BP_Melee_Base | 3연타 콤보 |
+| Ch2 `BP_Ork` | Ch2 | BP_Melee_Base | 단타 근접(12-15 연속 베기 제거) |
 | Ch2 `BP_Ork_Archer` | Ch2 | BP_Archer_Base | 3방향 발사 |
 | Ch2 `BP_Green_Slime` | Ch2 | BP_Slime_Base | 이동 자국 장판 |
 | Ch2 `BP_Orc_Shaman` | Ch2 | BP_EnemyBase | 엘리트, 4속성 마법 |
@@ -136,7 +136,7 @@
 | BP_Goblin_Archer | OnAttackRelease | StartBurst(Shots 1) |
 | BP_Ork_Archer | OnAttackRelease | FireProjectile → FireAtAngle(+30) → FireAtAngle(−30) |
 | BP_Wolf | OnAttackWindupStart / OnAttackRelease | AttackId Leap → PrepareLeap/StartLeap, 아니면 Parent(Claw) |
-| BP_Ork | OnAttackRelease (Parent 호출 없음) | StartCombo(3, 0.4, ✔). 바닥 전조 없음 |
+| BP_Ork | OnAttackRelease (Parent 호출 없음) | SpawnMeleeHitbox(Attack) 1회(12-15, 이전 StartCombo(3, 0.4, ✔)). 바닥 전조 없음 |
 | BP_Green_Slime | Event Tick(Parent 호출 후) | 0.1초마다 발밑 SpawnGroundZone |
 | BP_purple_Slime | Event Tick | 녹색 + Zone.bPoisonGauge ✔, 이름 `PurpleSlime_Zone` |
 | **BP_Orc_Shaman** | OnAttackWindupStart (Switch AttackId) | Fire → ShowLineTelegraph(FireballMaxDistance, 40) / Water → PrepareLob / Wind → ShowLineTelegraph(1000, 150) / Lightning → ShowSectorTelegraph |
@@ -475,6 +475,8 @@
 | 2026-12-15 | 던전 코어 MaxHealth 30000→40000(core_hp_40000_1215.py, 사용자 "던전코어 체력 40000으로"). 백업 Saved/CoreHp40000Backup_20261215_202241. 엑셀 반영 |
 | 2026-12-15 | 아서 Evasion 25→20(arthur_evasion20_1215.py, 사용자 "회피율 20%로"). 백업 Saved/ArthurEvasion20Backup_20261215_203451. 엑셀 반영 |
 | 2026-12-15 | 던전 코어 GroggyCancelEvents에서 Evt_OrbFire 제거(core_groggy_cancel_cleanup_1215.py, 사용자 "지워도 문제 없는거면 지워"). 11-21 분열 구슬 삭제 때 이벤트만 지워지고 목록에 이름이 남아, BP_BossBase BlockSkillsWhileBusy의 Is Timer Active by Function Name이 호출마다 "bad function" 경고. 코어·BossBase·EnemyBase에 없는 이름만 제거(Evt_OrbAgain은 존재해 유지) → 동작 동일. 백업 Saved/CoreGroggyCancelBackup_20261215_204958 |
+| 2026-12-15 | BP_Boss_Arthur | **2페이즈 체력바 비율 복구**(arthur_p2_hpbar_fix_1215.py, 사용자 "2페이즈 체력바가 다 달아 보여도 한참 때려야 죽어"). EnemyHealthBar 컴포넌트의 "다음 페이즈 체력바 프로필"(PhaseProfile)이 비어 2페에서도 1페 프로필(실제 HP 50~100%를 막대 전체로)을 써서, 2페 시작(HP 50%)부터 막대가 0으로 보였음. 팀원 12-12 커밋 2b90d088e에서 DA_EnemyHealthBar_ArthurP2(0~50%)로 설정했던 값이 12-15 병합 cd5ef6ff8에서 빠짐. PhaseProfile = DA_EnemyHealthBar_ArthurP2로 되돌림(다른 보스는 차이 없음). 컴파일 정상. 백업 Saved/ArthurP2BarBackup_20261215_220828 |
+| 2026-12-15 | BP_Ork | **오크 전사 연속 베기 제거 → 일반 근접**(ork_no_combo_1215.py, 사용자 "오크 전사 연속 배기 빼고 그냥 근접으로"). OnAttackRelease의 StartCombo(Hits 3, Interval 0.4, bReAim)를 SpawnMeleeHitbox(Attack) 1회로 교체(BP_Melee_Base와 같은 방식, Lifetime·StunDuration 0 그대로). 소리 노드(PlaySkillSound·PlayEnemySound SndRelease) 유지. 컴파일 오류 0, PIE 없음. 백업 Saved/OrkNoComboBackup_20261215_221642 |
 | 2026-11-25 | **비검 구체 확실히 숨김**(fix_arthur_sword_hide_sphere.py, 사용자 '원으로 된 블록 제거'). BP_ArthurSword 구성 스크립트 끝: GetComponentsByClass(StaticMeshComponent) → ForEach → SetHiddenInGame(true) → SetVisibility(false). 상속 Visual 템플릿 hidden_in_game 변경은 생성 인스턴스에 반영되지 않았음 |
 | 2026-11-25 | **공격 중 이동(오크 족장·아서)**(setup_move_while_attacking.py, 사용자 '오크족장이랑 아서는 이동하면서도 스킬을 쓸 수 있게' = 추격·공격 루프 변경 요청). BP_EnemyBase bMoveWhileAttacking(기본 false, 다른 적 그대로)·NoMoveAttacks. StartAttack: 플래그면 StopMovement 건너뜀, ActionRequest bBlockBasicMovementWhileActive = NOT 플래그. Event Tick 공격 중 분기(기존 빈 분기): 플래그 AND 현재 공격 ID가 NoMoveAttacks에 없음 AND 0.25초 경과 → ARMoveToActor(TargetActor, StopDistance). 오크 족장 켬, 아서 켬(제외 SafeBlast·EnergyBeam·Slash·Backstab·ShadowHand). 그림 재확인: 원본 변경 없음, Composite_Recipes 변경분(아서 소환검 6종)은 이미 반영. 컴파일 오류 0, 플레이 미검증 |
 | 2026-11-25 | **아서·늑대·오크 족장 추가 조정 묶음**(fix_1125d~j, apply_new_art_1125i, fix_rain_sword_contact, fix_arthur_sword_visual, reimport_wolfleader_bite). 아서: 비검 구체 메시 숨김 + SwordVis(6종 소환검 Flight 무작위, ApplyPhase2Art로 P2 같은 검), 검의 비 = 1초마다 4구역 × 2자루(RainAuto 1초, 구역 칸 안 0.1~0.9), 검의 비 6종 디자인(Hover/Fall/Embedded, RainVariant 0~5), 박힌 검 접촉 피해(ContactAttack 계수 0.2, 0.5초 반복, BlockRadius+40), 끌어당기기 선 조건 제거(맵 어디서든, PullDelay 0.1·PullStunDelay 0.6·StunRadius 550·ShadowHand 사거리 6000), 초승달 소멸 그림 방향 = Facing, 이기어검 한 자루씩(Evt_FeatherShot, FeatherShotGap 0.08), 기본 베기 경고 그림 크기 사거리/300·최소 0.3초, 모든 공격 bShowTelegraph false, 안전지대 3개를 긴 축 띠로 나눠 최소 간격, BP_ArthurBeam 시작 시 보스 박스 텔레그래프 숨김, 난도질 27줄 × 5회, 검 연사 5라운드(VolleyRounds, 그동안 다른 스킬), 2페 강화(OnPhase2Start: 공격속도 +50%, 개수 ×1.5, 속도 ×1.3, 간격·경고 ×0.7, Phase2LockScale 0.5), 변신 중간(Phase2GroggyTime×0.5) 플레이어 넉백(LaunchCharacter 2600 + 위 300, 충격 그림), 에너지 레이저 그림 시작을 손 높이(VisLift 137.5, VisForward 109; 판정선은 그대로), 회전 베기 타마다 플레이어 쪽 돌진(LaunchCharacter 2400, WhirlSpeed 0), 선딜 ×0.6·스킬 잠금 ×0.4(엑셀). 늑대 우두머리: 도약 착지 = LeapLanding LandingImpact 그림(LeapContactWorld, Saved/LeapContactImport 매니페스트 생성), 머리 위 표식 높이 그림 기준(124px), 포효 파동 배율 1. 오크 족장: 불 원형 14·연발 8, 토 12발×5회(후딜 3.4), 물 8발, 선딜 ×0.7, 스킬 잠금 ×1.5, 투사체 새 그림(FireScale 1.0 복원). 골렘·코어 표식 높이 그림 기준. 컴파일 오류 0, 플레이 미검증 |
