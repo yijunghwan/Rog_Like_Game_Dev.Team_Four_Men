@@ -1975,6 +1975,110 @@ bool FARActiveRelicSlotInputTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// 1.0.1.1.5: 액티브 유물 E·R 자리 바꾸기 — 빼고 다시 넣지 않는다(인스턴스·등록·쿨타임 그대로, 입력은 바뀐 칸을 따른다)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARActiveRelicSlotSwapTest,
+	"AR.Relic.Patch10115.ActiveSlotSwap",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARActiveRelicSlotSwapTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld TestWorld;
+	AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
+	if (!TestNotNull(TEXT("Player spawned"), Player)) return false;
+	ARFoundationTests::BeginPlayerSkillSystems(Player);
+	UARLoadoutComponent* Loadout = Player->GetLoadoutComponent();
+	auto MakeSlotRelic = [](FName SkillId, float ManaCost, float Cooldown)
+	{
+		UARItemDefinition* Definition = ARFoundationTests::MakeItem(
+			ARGameplayTags::Item_Type_ActiveRelic, UARLoadoutItemInstance::StaticClass());
+		FARSkillDefinition Skill = ARFoundationTests::MakeSkill(SkillId, ARGameplayTags::Input_Skill_1, 0, ManaCost);
+		Skill.InputMode = EARSkillInputMode::ActiveRelicSlot;
+		Skill.InputTag = FGameplayTag();
+		Skill.SlotSkillIndex = 1;
+		Skill.BaseCooldown = Cooldown;
+		Definition->SkillDefinitions.Add(Skill);
+		return Definition;
+	};
+	auto Acquire = [Loadout](const UARItemDefinition* Definition)
+	{
+		FARRequestStatus Status;
+		const FARLoadoutAcquisitionResult Request = Loadout->BeginLoadoutAcquisition(Definition);
+		UARLoadoutItemInstance* Instance = Loadout->CommitLoadoutAcquisition(Request.Token, Status);
+		return Status.IsSuccess() ? Instance : nullptr;
+	};
+	auto FindSkill = [Loadout](FName SkillId, FARRegisteredSkillUIData& Out)
+	{
+		for (const FARRegisteredSkillUIData& Skill : Loadout->GetRegisteredSkillUIData())
+			if (Skill.SkillId == SkillId) { Out = Skill; return true; }
+		return false;
+	};
+
+	TestFalse(TEXT("No active relic: nothing to swap"), Loadout->SwapActiveRelicSlots());
+	UARLoadoutItemInstance* FirstInstance = Acquire(MakeSlotRelic(TEXT("SwapSkillA"), 10.0f, 8.0f));
+	UARLoadoutItemInstance* SecondInstance = Acquire(MakeSlotRelic(TEXT("SwapSkillB"), 20.0f, 0.0f));
+	if (!TestTrue(TEXT("Two active relics equip"), FirstInstance && SecondInstance)) return false;
+	TestTrue(TEXT("E holds the first relic"), Loadout->GetActiveRelicInSlot(1) == FirstInstance);
+	TestTrue(TEXT("R holds the second relic"), Loadout->GetActiveRelicInSlot(2) == SecondInstance);
+
+	// E 유물 스킬을 써서 쿨타임을 돌린다
+	FARSkillGroupHandle Group;
+	TestTrue(TEXT("E starts the first relic"), Loadout->HandleActiveRelicSlotInput(1, 1, Group).IsSuccess());
+	Player->GetActionComponent()->CancelAllActions();
+	TestEqual(TEXT("First relic spent its mana"), Player->GetManaComponent()->GetCurrent(), 90.0f);
+	FARRegisteredSkillUIData FirstBefore, SecondBefore;
+	if (!TestTrue(TEXT("Both skills listed"), FindSkill(TEXT("SwapSkillA"), FirstBefore) && FindSkill(TEXT("SwapSkillB"), SecondBefore))) return false;
+	bool bReady = false; float RemainingBefore = 0.0f, Total = 0.0f, Ratio = 0.0f;
+	TestTrue(TEXT("Cooldown state readable"), Loadout->GetSkillCooldownState(FirstBefore.RegisteredHandle, bReady, RemainingBefore, Total, Ratio));
+	TestTrue(TEXT("First relic is cooling down"), !bReady && RemainingBefore > 0.0f);
+	TestEqual(TEXT("UI: first relic shown on E"), FirstBefore.ActiveRelicSlot, 1);
+
+	int32 Unregistered = 0, Registered = 0, LoadoutNotices = 0;
+	const FDelegateHandle UnregisteredHandle = Loadout->OnItemUnregisteredNative.AddLambda([&Unregistered](const UARLoadoutItemInstance*, EARItemRemovalReason) { ++Unregistered; });
+	const FDelegateHandle RegisteredHandle = Loadout->OnItemRegisteredNative.AddLambda([&Registered](const UARLoadoutItemInstance*) { ++Registered; });
+	const int32 RelicsBefore = Loadout->GetActiveRelics().Num();
+	TestTrue(TEXT("Swap succeeds"), Loadout->SwapActiveRelicSlots());
+	Loadout->OnItemUnregisteredNative.Remove(UnregisteredHandle);
+	Loadout->OnItemRegisteredNative.Remove(RegisteredHandle);
+	TestEqual(TEXT("Swap never removes a relic (OnRemoved 0)"), Unregistered, 0);
+	TestEqual(TEXT("Swap never re-registers a relic (OnRegistered 0)"), Registered, 0);
+	TestEqual(TEXT("Relic count unchanged"), Loadout->GetActiveRelics().Num(), RelicsBefore);
+	TestTrue(TEXT("Same instance now on E"), Loadout->GetActiveRelicInSlot(1) == SecondInstance);
+	TestTrue(TEXT("Same instance now on R"), Loadout->GetActiveRelicInSlot(2) == FirstInstance);
+	TestTrue(TEXT("Both stay registered"), FirstInstance->IsRegistered() && SecondInstance->IsRegistered());
+	float RemainingAfter = 0.0f;
+	TestTrue(TEXT("Skill handle survives the swap"), Loadout->GetSkillCooldownState(FirstBefore.RegisteredHandle, bReady, RemainingAfter, Total, Ratio));
+	TestEqual(TEXT("Remaining cooldown unchanged"), RemainingAfter, RemainingBefore);
+	FARRegisteredSkillUIData FirstAfter, SecondAfter;
+	if (FindSkill(TEXT("SwapSkillA"), FirstAfter) && FindSkill(TEXT("SwapSkillB"), SecondAfter))
+	{
+		TestEqual(TEXT("UI: cooling relic follows to R"), FirstAfter.ActiveRelicSlot, 2);
+		TestEqual(TEXT("UI: other relic follows to E"), SecondAfter.ActiveRelicSlot, 1);
+		TestEqual(TEXT("UI: cooldown shown on R unchanged"), FirstAfter.CooldownRemaining, FirstBefore.CooldownRemaining);
+		TestTrue(TEXT("UI: same registered handles"), FirstAfter.RegisteredHandle.Id == FirstBefore.RegisteredHandle.Id && SecondAfter.RegisteredHandle.Id == SecondBefore.RegisteredHandle.Id);
+	}
+	TestTrue(TEXT("E now uses the former R relic"), Loadout->HandleActiveRelicSlotInput(1, 1, Group).IsSuccess());
+	Player->GetActionComponent()->CancelAllActions();
+	TestEqual(TEXT("E spent the former R relic's cost"), Player->GetManaComponent()->GetCurrent(), 70.0f);
+	TestFalse(TEXT("R uses the cooling relic and is still blocked"), Loadout->HandleActiveRelicSlotInput(2, 1, Group).IsSuccess());
+	TestEqual(TEXT("Blocked R spends nothing"), Player->GetManaComponent()->GetCurrent(), 70.0f);
+
+	// 하나뿐이면 빈 칸으로 옮긴다(E↔R)
+	FARRequestStatus Status;
+	TestTrue(TEXT("Remove the E relic"), Loadout->DestroyOwnedRelic(SecondInstance->GetInstanceId(), EARLoadoutItemKind::ActiveRelic, Status));
+	TestTrue(TEXT("Lone relic sits on E after a removal"), Loadout->GetActiveRelicInSlot(1) == FirstInstance && !Loadout->GetActiveRelicInSlot(2));
+	TestTrue(TEXT("Lone relic swaps into the empty R"), Loadout->SwapActiveRelicSlots());
+	TestTrue(TEXT("E is empty, R holds the lone relic"), !Loadout->GetActiveRelicInSlot(1) && Loadout->GetActiveRelicInSlot(2) == FirstInstance);
+	TestEqual(TEXT("Empty E is rejected"), Loadout->HandleActiveRelicSlotInput(1, 1, Group).Result, EARRequestResult::InvalidHandle);
+	FARRegisteredSkillUIData Lone;
+	if (FindSkill(TEXT("SwapSkillA"), Lone)) TestEqual(TEXT("UI: lone relic shown on R"), Lone.ActiveRelicSlot, 2);
+	UARLoadoutItemInstance* ThirdInstance = Acquire(MakeSlotRelic(TEXT("SwapSkillC"), 5.0f, 0.0f));
+	TestTrue(TEXT("New relic fills the empty E"), ThirdInstance && Loadout->GetActiveRelicInSlot(1) == ThirdInstance && Loadout->GetActiveRelicInSlot(2) == FirstInstance);
+	TestTrue(TEXT("Lone relic moves back after the third is removed"), Loadout->DestroyOwnedRelic(ThirdInstance->GetInstanceId(), EARLoadoutItemKind::ActiveRelic, Status)
+		&& Loadout->GetActiveRelicInSlot(1) == FirstInstance && Loadout->SwapActiveRelicSlots() && Loadout->SwapActiveRelicSlots()
+		&& Loadout->GetActiveRelicInSlot(1) == FirstInstance);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARSkillTagFreeCooldownTest,
 	"AR.Foundation.Items.TagFreeSkillCooldown",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

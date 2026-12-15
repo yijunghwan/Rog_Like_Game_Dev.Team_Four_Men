@@ -190,7 +190,10 @@ UARLoadoutItemInstance* UARLoadoutComponent::CommitLoadoutAcquisitionDeferred(FA
 	}
 	else if (Definition->GetItemKind() == EARLoadoutItemKind::ActiveRelic)
 	{
-		ActiveRelics.Add(NewInstance);
+		// 1.0.1.1.5: 하나뿐인 유물을 R 칸으로 옮겨 두었으면 새 유물은 비어 있는 E 칸으로 들어간다
+		if (ActiveRelics.Num() == 1 && ActiveRelics[0] && LoneActiveRelicInSecondSlot.Get() == ActiveRelics[0]) ActiveRelics.Insert(NewInstance, 0);
+		else ActiveRelics.Add(NewInstance);
+		LoneActiveRelicInSecondSlot = nullptr;
 	}
 	else
 	{
@@ -353,12 +356,13 @@ FARRequestStatus UARLoadoutComponent::HandleActiveRelicSlotInput(int32 ActiveRel
 {
 	FARRequestStatus Status;
 	GroupHandle = FARSkillGroupHandle();
-	if (ActiveRelicSlot <= 0 || SkillIndex <= 0 || !ActiveRelics.IsValidIndex(ActiveRelicSlot - 1))
+	// 1.0.1.1.5: 칸 번호는 배열 위치가 아니라 GetActiveRelicInSlot으로 찾는다(자리 바꾸기)
+	UARLoadoutItemInstance* EquippedRelic = SkillIndex > 0 ? GetActiveRelicInSlot(ActiveRelicSlot) : nullptr;
+	if (!EquippedRelic)
 	{
 		Status.Result = EARRequestResult::InvalidHandle;
 		return Status;
 	}
-	UARLoadoutItemInstance* EquippedRelic = ActiveRelics[ActiveRelicSlot - 1];
 	TArray<FARRegisteredSkillRecord*> Candidates;
 	for (FARRegisteredSkillRecord& Skill : RegisteredSkills)
 	{
@@ -675,8 +679,7 @@ TArray<FARRegisteredSkillUIData> UARLoadoutComponent::GetRegisteredSkillUIData()
 		UI.InputTag = Skill.Definition.InputMode == EARSkillInputMode::DirectTag ? Skill.Definition.InputTag : FGameplayTag();
 		if (Skill.Definition.InputMode == EARSkillInputMode::ActiveRelicSlot)
 		{
-			const int32 SlotIndex = ActiveRelics.IndexOfByKey(Skill.Instance);
-			UI.ActiveRelicSlot = SlotIndex == INDEX_NONE ? 0 : SlotIndex + 1;
+			UI.ActiveRelicSlot = GetActiveRelicSlotOf(Skill.Instance);  // 1.0.1.1.5: 자리 바꾸기를 따라간다
 			UI.SlotSkillIndex = Skill.Definition.SlotSkillIndex;
 		}
 		UI.DisplayName = Skill.Definition.SkillDisplayName;
@@ -1207,6 +1210,39 @@ FARLoadoutItemSnapshot UARLoadoutComponent::MakeSnapshot(const UARLoadoutItemIns
 		Snapshot.UIStates = Instance->GetItemUIStates();
 	}
 	return Snapshot;
+}
+
+UARLoadoutItemInstance* UARLoadoutComponent::GetActiveRelicInSlot(int32 Slot) const
+{
+	if (Slot <= 0) return nullptr;
+	if (ActiveRelics.Num() == 1 && ActiveRelics[0] && LoneActiveRelicInSecondSlot.Get() == ActiveRelics[0])
+		return Slot == 2 ? ActiveRelics[0].Get() : nullptr;
+	return ActiveRelics.IsValidIndex(Slot - 1) ? ActiveRelics[Slot - 1].Get() : nullptr;
+}
+
+int32 UARLoadoutComponent::GetActiveRelicSlotOf(const UARLoadoutItemInstance* Instance) const
+{
+	if (!Instance) return 0;
+	const int32 Index = ActiveRelics.IndexOfByKey(Instance);
+	if (Index == INDEX_NONE) return 0;
+	return ActiveRelics.Num() == 1 && LoneActiveRelicInSecondSlot.Get() == Instance ? 2 : Index + 1;
+}
+
+bool UARLoadoutComponent::SwapActiveRelicSlots()
+{
+	// 1.0.1.1.5: 자리만 바꾼다. 인스턴스를 빼고 다시 넣지 않으므로 OnRemoved·OnRegistered·획득 효과·스택·
+	// 소환물·스킬 기록(쿨타임·충전·핸들)은 그대로다. 등록·제거 도중에는 하지 않는다.
+	if (bEndingPlay || bRegisteringItem || bRemovingOwnedRelic || ActiveRelics.IsEmpty()) return false;
+	if (ActiveRelics.Num() == 1)
+		LoneActiveRelicInSecondSlot = LoneActiveRelicInSecondSlot.Get() == ActiveRelics[0] ? nullptr : ActiveRelics[0].Get();
+	else
+	{
+		ActiveRelics.Swap(0, 1);
+		LoneActiveRelicInSecondSlot = nullptr;
+	}
+	// 소지 구성은 그대로라 LoadoutRevision을 올리지 않는다(진행 중인 획득·진화 토큰이 낡은 요청이 되지 않게). 화면만 다시 그린다
+	OnLoadoutChanged.Broadcast(LoadoutRevision);
+	return true;
 }
 
 void UARLoadoutComponent::NotifyLoadoutChanged()

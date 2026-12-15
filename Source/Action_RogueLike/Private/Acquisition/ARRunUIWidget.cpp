@@ -23,6 +23,11 @@
 #include "Components/WrapBox.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
+#include "Foundation/Items/ARLoadoutItemInstance.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/TextBlock.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "InputCoreTypes.h"
@@ -170,6 +175,27 @@ UButton* UARRunUIWidget::ActionAt(UCanvasPanel* C,FVector2D Position,FVector2D S
 	auto* B=Button(nullptr,Value,Action,Id,Revision,bEnabled); ARRunPixelUI::Place(C,B,Position,Size);
 	if (!bChrome) { FButtonStyle S; S.Normal.DrawAs=S.Hovered.DrawAs=S.Pressed.DrawAs=ESlateBrushDrawType::NoDrawType; S.SetNormalPadding(FMargin(0)); S.SetPressedPadding(FMargin(0)); B->SetStyle(S); } return B;
 }
+UButton* UARRunUIWidget::AddActiveSwapButton(UWidgetTree* Tree,UCanvasPanel* Host,FVector2D Position,FVector2D Size,UWidget* Background)
+{
+	// 1.0.1.1.5: 액티브 유물 칸과 같은 크기·테두리, 가운데 ⇄(Galmuri11·9에 있는 글자 — 제목 글꼴 Galmuri14에는 없다)
+	if (!Tree || !Host || !Connection || !Connection->Player()) return nullptr;
+	const auto* L=Connection->Player()->GetLoadoutComponent();
+	if (Background) ARRunPixelUI::Place(Host,Background,Position,Size);
+	auto* B=Tree->ConstructWidget<UButton>();
+	Bind(B,EARRunUIAction::SwapActiveRelics);  // Bind가 일반 버튼 모양을 입히므로 모양은 그 뒤에 정한다
+	FButtonStyle S;
+	if (Background || !Style) S.Normal.DrawAs=ESlateBrushDrawType::NoDrawType; else S.SetNormal(Style->Brush(TEXT("slot.normal")));
+	if (Style && Style->Images.Contains(TEXT("slot.selected"))) { S.SetHovered(Style->Brush(TEXT("slot.selected"),true)); S.SetPressed(Style->Brush(TEXT("slot.selected"),true)); }
+	else { S.Hovered=S.Normal; S.Pressed=S.Normal; }
+	S.Disabled=S.Normal; S.SetNormalPadding(FMargin(0)); S.SetPressedPadding(FMargin(0)); B->SetStyle(S);
+	auto* T=Tree->ConstructWidget<UTextBlock>(); T->SetText(FText::FromString(TEXT("⇄"))); T->SetJustification(ETextJustify::Center);
+	if (Style) { T->SetFont(Style->TextFont(FMath::Min(Style->NameSize,13))); T->SetColorAndOpacity(Style->TextColor); }
+	T->SetVisibility(ESlateVisibility::HitTestInvisible); B->SetContent(T);
+	B->SetIsEnabled(L && L->GetActiveRelics().Num()>0);
+	ARRunPixelUI::Place(Host,B,Position,Size);
+	UARRunTooltip::Attach(B,Style,FText::FromString(TEXT("E·R 자리 바꾸기")));
+	return B;
+}
 UButton* UARRunUIWidget::RewardButton(int32 Index,bool bReroll) const
 { const auto& List=bReroll?RerollButtons:ChoiceButtons; return List.IsValidIndex(Index)?List[Index].Get():nullptr; }
 void UARRunUIWidget::Refresh()
@@ -305,8 +331,8 @@ void UARRunUIWidget::RefreshInventory()
 	Label(WidgetTree,Style,Right,{SlotSize+16,28},{238-SlotSize,18},Weapon && Weapon->Definition?Weapon->Definition->DisplayName:FText::FromString(TEXT("장착 무기 없음")),NameSize,ETextJustify::Left,NAME_None,true);
 	Label(WidgetTree,Style,Right,{SlotSize+16,48},{238-SlotSize,16},FText::FromString(TEXT("좌클릭 · 상세 보기")),Small);
 	Label(WidgetTree,Style,Right,{6,70},{245,18},FText::FromString(TEXT("액티브 유물")),NameSize,ETextJustify::Left,NAME_None,true);
-	TArray<FGuid> Active; for (const auto& I:Items) if (I.Kind==EARLoadoutItemKind::ActiveRelic) Active.Add(I.InstanceId);
-	for (int32 I=0;I<2;++I) { AddSlot(Right,{6.f+I*(SlotSize+14),94},Active.IsValidIndex(I)?Active[I]:FGuid(),false); Label(WidgetTree,Style,Right,{6.f+I*(SlotSize+14),94+SlotSize+3},{SlotSize,16},FText::FromString(I?TEXT("R"):TEXT("E")),Small,ETextJustify::Center); }
+	for (int32 I=0;I<2;++I) { const auto* Relic=L->GetActiveRelicInSlot(I+1); AddSlot(Right,{6.f+I*(SlotSize+14),94},Relic?Relic->GetInstanceId():FGuid(),false); Label(WidgetTree,Style,Right,{6.f+I*(SlotSize+14),94+SlotSize+3},{SlotSize,16},FText::FromString(I?TEXT("R"):TEXT("E")),Small,ETextJustify::Center); }
+	AddActiveSwapButton(WidgetTree,Right,{6.f+2*(SlotSize+14),94},{SlotSize,SlotSize},nullptr);  // 1.0.1.1.5: R 칸 오른쪽, 같은 간격
 	const float PassiveY=116+SlotSize;
 	Label(WidgetTree,Style,Right,{6,PassiveY},{168,18},FText::FromString(TEXT("패시브 유물")),NameSize,ETextJustify::Left,NAME_None,true);
 	const FString Capacity=P->GetMaxPassiveRelicCount()<0?TEXT("∞"):FString::FromInt(P->GetMaxPassiveRelicCount());
@@ -421,6 +447,8 @@ void UARRunUIWidget::Dispatch(EARRunUIAction Action,FGuid Id,int32 Revision)
 		if (Revision==0) ShowDiscardConfirmation(Id);
 		else if (DiscardItem==Id) { ShowResult(Connection->Player()->GetAcquisitionComponent()->ExecuteRelicRemoval(Id,EARLoadoutItemKind::ActiveRelic,0,FGuid::NewGuid())); DiscardItem.Invalidate(); } break;
 	case EARRunUIAction::Cancel: DiscardItem.Invalidate(); bDirty=true; break;
+	case EARRunUIAction::SwapActiveRelics:  // 1.0.1.1.5: 자리만 바꾼다(빼고 다시 넣지 않음). 화면은 소지품 변경 알림으로 다시 그린다
+		if (bInventory) if (auto* L=Connection->Player()->GetLoadoutComponent(); L && L->SwapActiveRelicSlots()) bDirty=true; break;
 	}
 }
 void UARRunUIWidget::CloseByUser()

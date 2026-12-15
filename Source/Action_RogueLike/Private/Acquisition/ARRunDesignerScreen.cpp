@@ -24,6 +24,11 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
+#include "Foundation/Items/ARLoadoutItemInstance.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/TextBlock.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Relics/ARRelicPresentation.h"
@@ -120,8 +125,7 @@ void UARRunUIWidget::RefreshDesignerFacility()
   DesignerBind(DesignerPage,TEXT("Buy"),EARRunUIAction::FacilityBuy);DesignerBind(DesignerPage,TEXT("Reroll"),EARRunUIAction::FacilityReroll);
   auto Owned=[&](const FARLoadoutItemSnapshot* I,UPanelWidget* Host){auto* V=DesignerPart(TEXT("owned.slot"),Host);if(!I||!I->Definition)return;Image(V,TEXT("Icon"),I->Definition->Icon.LoadSynchronous());Keep(Key(TEXT("OwnedIcon_"),I->InstanceId),Find(V,TEXT("Icon")));DesignerBind(V,TEXT("Action"),EARRunUIAction::FacilityOwnedItem,I->InstanceId);UARRunTooltip::Attach(Find(V,TEXT("Action")),Style,Txt(I->Definition->DisplayName.ToString()+TEXT("\n")+I->Definition->ShortDescription.ToString()));};
   const auto* W=Items.FindByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::Weapon;});Owned(W,Cast<UPanelWidget>(Find(DesignerPage,TEXT("OwnedWeaponHost"))));ARRunDesigner::Text(DesignerPage,TEXT("OwnedWeaponName"),W&&W->Definition?W->Definition->DisplayName:Txt(TEXT("무기 없음")));
-  int32 Active=0;for(const auto& I:Items)if(I.Kind==EARLoadoutItemKind::ActiveRelic&&Active<2)Owned(&I,Cast<UPanelWidget>(Find(DesignerPage,FName(*FString::Printf(TEXT("OwnedActive%d"),Active++)))));
-  while(Active<2)Owned(nullptr,Cast<UPanelWidget>(Find(DesignerPage,FName(*FString::Printf(TEXT("OwnedActive%d"),Active++)))));
+  for(int32 Active=0;Active<2;++Active){const auto* Relic=L->GetActiveRelicInSlot(Active+1);Owned(Relic?Items.FindByPredicate([&](const auto& I){return I.InstanceId==Relic->GetInstanceId();}):nullptr,Cast<UPanelWidget>(Find(DesignerPage,FName(*FString::Printf(TEXT("OwnedActive%d"),Active)))));}  // 1.0.1.1.5: E·R 칸 그대로
   auto* Passives=Cast<UPanelWidget>(Find(DesignerPage,TEXT("OwnedPassiveList")));
   for(auto Id:VisibleShopPassives())Owned(Items.FindByPredicate([&](const auto& I){return I.InstanceId==Id;}),Passives);
   if(auto* Scroll=Cast<UScrollBox>(Find(DesignerPage,TEXT("FacilityOwnedPassives"))))Scroll->SetScrollBarVisibility(ESlateVisibility::Collapsed);
@@ -293,13 +297,21 @@ void UARRunUIWidget::RefreshDesignerInventory()
  FString EquipmentKey=FString::FromInt(Capacity);
  for(const auto& I:Items)EquipmentKey+=TEXT("|")+I.InstanceId.ToString()+GetPathNameSafe(I.Definition);
  for(const auto& Id:Order)EquipmentKey+=TEXT("|")+Id.ToString();
+ // 1.0.1.1.5: 유물이 하나뿐일 때 E↔R 이동은 소지품 순서가 같으므로 칸 배치도 열쇠에 넣는다
+ for(int32 SlotNumber=1;SlotNumber<=2;++SlotNumber){const auto* Relic=L->GetActiveRelicInSlot(SlotNumber);EquipmentKey+=FString::Printf(TEXT("|S%d:"),SlotNumber)+(Relic?Relic->GetInstanceId().ToString():FString());}
  if(EquipmentKey==InventoryEquipmentKey&&InventoryParts.FindRef(TEXT("equipment")))return;
  InventoryEquipmentKey=EquipmentKey;InventoryParts.Remove(TEXT("equipment"));
  auto* Equipment=InventoryPart(TEXT("equipment"),TEXT("inventory.equipment"));OrderChildren(Right,{Equipment});
  auto AddSlot=[&](UPanelWidget* Host,FGuid Id,bool Passive){auto* W=Cast<UARRunItemSlot>(Create(this,Style,TEXT("inventory.slot")));if(W){W->Configure(this,Id,Passive);Fill(Host,W);}};
  const auto* Weapon=Items.FindByPredicate([](const auto& I){return I.Kind==EARLoadoutItemKind::Weapon;});AddSlot(Cast<UPanelWidget>(Find(Equipment,TEXT("WeaponHost"))),Weapon?Weapon->InstanceId:FGuid(),false);ARRunDesigner::Text(Equipment,TEXT("WeaponName"),Weapon&&Weapon->Definition?Weapon->Definition->DisplayName:Txt(TEXT("장착 무기 없음")));
- int32 Active=0;for(const auto& I:Items)if(I.Kind==EARLoadoutItemKind::ActiveRelic&&Active<2)AddSlot(Cast<UPanelWidget>(Find(Equipment,FName(*FString::Printf(TEXT("Active%d"),Active++)))),I.InstanceId,false);
- while(Active<2)AddSlot(Cast<UPanelWidget>(Find(Equipment,FName(*FString::Printf(TEXT("Active%d"),Active++)))),{},false);
+ for(int32 Active=0;Active<2;++Active){const auto* Relic=L->GetActiveRelicInSlot(Active+1);AddSlot(Cast<UPanelWidget>(Find(Equipment,FName(*FString::Printf(TEXT("Active%d"),Active)))),Relic?Relic->GetInstanceId():FGuid(),false);}
+ // 1.0.1.1.5: R 칸(Active1) 오른쪽에 같은 간격·같은 크기로 E·R 자리 바꾸기 버튼. 배경은 같은 인벤토리 칸 부품(빈 칸)이라 테두리가 같다
+ if(auto* Root=Cast<UCanvasPanel>(Equipment->GetRootWidget()))if(auto* E=Find(Equipment,TEXT("Active0")))if(auto* R=Find(Equipment,TEXT("Active1")))
+ if(auto* ESlot=Cast<UCanvasPanelSlot>(E->Slot))if(auto* RSlot=Cast<UCanvasPanelSlot>(R->Slot))
+ {
+  auto* SwapBack=Cast<UARRunItemSlot>(Create(this,Style,TEXT("inventory.slot")));if(SwapBack){SwapBack->Configure(this,FGuid(),false);SwapBack->SetVisibility(ESlateVisibility::HitTestInvisible);}
+  AddActiveSwapButton(Equipment->WidgetTree,Root,RSlot->GetPosition()+(RSlot->GetPosition()-ESlot->GetPosition()),RSlot->GetSize(),SwapBack);
+ }
  const int32 Count=FMath::Max(Order.Num(),Capacity<0?Order.Num()+1:Capacity);ARRunDesigner::Text(Equipment,TEXT("Capacity"),Txt(FString::Printf(TEXT("%d/%s"),L->GetPassiveRelicCount(),Capacity<0?TEXT("∞"):*FString::FromInt(Capacity))));
  auto* PassiveList=Cast<UPanelWidget>(Find(Equipment,TEXT("PassiveList")));for(int32 I=0;I<Count;++I)AddSlot(PassiveList,Order.IsValidIndex(I)?Order[I]:FGuid(),true);
 }

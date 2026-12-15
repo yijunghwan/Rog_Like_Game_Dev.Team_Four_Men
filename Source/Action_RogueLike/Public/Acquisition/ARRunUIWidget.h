@@ -24,7 +24,9 @@ class UARItemDefinition;
 UENUM()
 enum class EARRunUIAction : uint8 { Close,Inventory,Character,SelectItem,ChooseReward,RerollReward,SkipReward,ConfirmDiscard,Cancel,SelectStat,
 	FacilitySelect,FacilityBuy,FacilityReroll,FacilityEvolve,FacilityHeal,FacilityRemove,FacilityGift,FacilitySelectPassive,FacilityConfirmPassive,FacilityOwnedItem,SelectStatGroup,SelectItemTab,FacilityContinue,
-	OpenSetEffects,CloseSetEffects,ExpandSetEffect,ShopPassivePage };
+	OpenSetEffects,CloseSetEffects,ExpandSetEffect,ShopPassivePage,
+	// 1.0.1.1.5: 인벤토리 액티브 유물 E·R 자리 바꾸기
+	SwapActiveRelics };
 
 /** Carries a stable item/card key rather than relying on the current widget index. */
 UCLASS()
@@ -202,6 +204,8 @@ private:
 	void ShowResult(const FARAcquisitionResult& Result);
 	void CloseByUser();
 	UButton* ActionAt(class UCanvasPanel* Canvas,FVector2D Position,FVector2D Size,const FText& Label,EARRunUIAction Action,FGuid Id=FGuid(),int32 Revision=0,bool bEnabled=true,bool bChrome=true);
+	/** 1.0.1.1.5: R 칸 오른쪽 E·R 자리 바꾸기 버튼. Background는 칸과 같은 테두리 위젯(없으면 slot.normal 붓으로 그린다) */
+	UButton* AddActiveSwapButton(class UWidgetTree* Tree,class UCanvasPanel* Host,FVector2D Position,FVector2D Size,UWidget* Background);
 };
 
 /** Mouse interactions only reorder passive display IDs; item registration is untouched. */
