@@ -143,6 +143,17 @@ void AARRelicFxPlayer::DelayStart(float Seconds)
 	bWaiting = true;
 }
 
+void AARRelicFxPlayer::SetPlaybackPhase(float Fraction)
+{
+	const float F = FMath::Frac(Fraction);
+	for (FPiece& P : Pieces)
+	{
+		if (!P.Comp) continue;
+		const int32 Frames = P.Comp->GetFlipbookLengthInFrames();
+		if (Frames > 0) P.Comp->SetPlaybackPositionInFrames(FMath::RoundToInt(Frames * F) % Frames, false);
+	}
+}
+
 float AARRelicFxPlayer::GroupDuration(const UARRelicFxDefinition* Definition, FName KeyOrGroup)
 {
 	if (!Definition) return 0.f;
@@ -384,15 +395,29 @@ void UARRelicFxSubsystem::RefreshShell(int32 Stacks, int32 OldStacks)
 		if (Vfx) Vfx->PlayRelicSound(TEXT("S-SHELL-BREAK"));
 	}
 	if (Stacks > OldStacks && Vfx) Vfx->PlayRelicSound(TEXT("S-SHELL-ADD"));
-	const FName Want = Stacks <= 0 ? NAME_None : Stacks == 1 ? FName(TEXT("orbit1")) : FName(TEXT("orbit2"));
-	const FName Had = OldStacks <= 0 ? NAME_None : OldStacks == 1 ? FName(TEXT("orbit1")) : FName(TEXT("orbit2"));
-	if (Want != Had || !ShellLoop.IsValid() != Want.IsNone())
+	// 1.0.1.1.2(Q12): 스택 수만큼 orbit1(최대 5개), 재생 위치를 1/N씩 어긋나게 → N개가 같은 간격으로 돈다. 스택 수가 바뀔 때만 다시 만든다
+	const int32 Want = FMath::Min(Stacks, MaxShownShells);
+	const bool bAllValid = !ShellLoops.ContainsByPredicate([](const TWeakObjectPtr<AARRelicFxPlayer>& L) { return !L.IsValid(); });
+	if (Want != ShellLoops.Num() || !bAllValid)
 	{
-		if (ShellLoop.IsValid()) { ShellLoop->StopLoops(); ShellLoop->Destroy(); }
-		ShellLoop = nullptr;
-		if (!Want.IsNone() && Def && Player) ShellLoop = UARRelicFxLibrary::PlayRelicFx(this, Def, Want, Player, FVector::ZeroVector, FVector::ZeroVector);
+		for (const TWeakObjectPtr<AARRelicFxPlayer>& L : ShellLoops) if (AARRelicFxPlayer* A = L.Get()) { A->StopLoops(); A->Destroy(); }
+		ShellLoops.Reset();
+		if (Def && Player)
+			for (int32 I = 0; I < Want; ++I)
+				if (AARRelicFxPlayer* A = UARRelicFxLibrary::PlayRelicFx(this, Def, TEXT("orbit1"), Player, FVector::ZeroVector, FVector::ZeroVector))
+				{
+					A->SetPlaybackPhase((float)I / Want);
+					ShellLoops.Add(A);
+				}
 	}
 	ShownShell = Stacks;
+}
+
+int32 UARRelicFxSubsystem::GetShellLoopCount() const
+{
+	int32 N = 0;
+	for (const TWeakObjectPtr<AARRelicFxPlayer>& L : ShellLoops) N += L.IsValid();
+	return N;
 }
 
 void UARRelicFxSubsystem::SetAura(const UARRelicFxDefinition* Definition, FName Key, bool bOn, AActor* Follow)

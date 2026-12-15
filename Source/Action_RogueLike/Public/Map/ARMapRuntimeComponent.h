@@ -12,6 +12,7 @@ class UARMapEncounterComponent;
 class UInputComponent;
 class AARPlayerCharacter;
 class UARMapRoomPreloader;
+class UARLoadoutComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FARMapRoomEvent,const FARMapContext&,Context,UARMapRoomDefinition*,Room);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FARMapFloorEvent,int32,FloorNumber,UARMapFloorDefinition*,Floor);
@@ -85,7 +86,16 @@ public:
 	void ProcessPendingEnemyRewards();
 	bool CanRequest(FARMapFailure& Failure) const;
 	void SyncLegacyView();
+	/** 1.0.1.1.2(Q14): 1층 시작방에 무기 없이 있으면 문을 잠근다(무기를 들면 풀림, 다시 들어와도 같은 판정). */
+	static bool ShouldLockStartRoomForWeapon(int32 InFloorNumber,bool bStartRoom,bool bCheckpointRoom,const UARLoadoutComponent* Loadout);
+	bool IsStartWeaponLockHeld() const { return StartWeaponLock.IsValid(); }
 private:
+	FGuid StartWeaponLock;
+	TWeakObjectPtr<UARMapEncounterComponent> StartWeaponLockRoom;
+	TWeakObjectPtr<UARLoadoutComponent> StartWeaponLoadout;
+	void UpdateStartWeaponLock(AARPlayerCharacter* Player,UARMapEncounterComponent* Encounter,bool bStartRoom);
+	void ReleaseStartWeaponLock();
+	UFUNCTION() void HandleStartWeaponLoadoutChanged(int32 Revision);
 	UPROPERTY() TObjectPtr<UARMapFloorDefinition> CurrentFloor;
 	UPROPERTY() TObjectPtr<UARMapFloorDefinition> PendingFloor;
 	UPROPERTY() TArray<TObjectPtr<UARMapRoomDefinition>> Variants;

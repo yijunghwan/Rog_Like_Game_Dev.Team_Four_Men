@@ -106,6 +106,8 @@ public:
 	AActor* GetFollow() const { return Follow.Get(); }
 	/** 처음부터 Seconds 뒤에 보이기 시작한다(오라 on → loop) */
 	void DelayStart(float Seconds);
+	/** 1.0.1.1.2(Q12): 모든 플립북의 재생 위치를 한 바퀴의 Fraction(0~1) 지점 프레임으로 옮긴다(껍질 N개를 1/N씩 어긋나게) */
+	void SetPlaybackPhase(float Fraction);
 	bool IsWaiting() const { return bWaiting; }
 	/** 파트·묶음의 가장 긴 플립북 길이(초) */
 	static float GroupDuration(const UARRelicFxDefinition* Definition, FName KeyOrGroup);
@@ -189,7 +191,7 @@ class ACTION_ROGUELIKE_API UARRelicFxSubsystem : public UWorldSubsystem
 {
 	GENERATED_BODY()
 public:
-	/** 껍질 4종은 같은 그림을 쓴다(사용자 Q50: 1스택 orbit1, 2스택 이상 orbit2). 정의는 첫 껍질 유물 N143의 것을 쓴다 */
+	/** 껍질 4종은 같은 그림을 쓴다. 1.0.1.1.2(Q12): 스택 수만큼 orbit1을 겹쳐 띄우고 재생 위치를 1/N씩 어긋나게(최대 5개). 정의는 첫 껍질 유물 N143의 것을 쓴다 */
 	static constexpr const TCHAR* ShellDefinitionPath = TEXT("/Game/Game/Objects/Items/Relics/Passive/N143/Data/DA_RelicFx_N143.DA_RelicFx_N143");
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
@@ -199,13 +201,16 @@ public:
 	bool IsAuraOn(FName Key) const { return Auras.Contains(Key); }
 	void RefreshShell(int32 Stacks, int32 OldStacks);
 	int32 GetShownShellStacks() const { return ShownShell; }
+	static constexpr int32 MaxShownShells = 5;
+	/** 지금 떠 있는 껍질 공전 연출 수(검사용) */
+	int32 GetShellLoopCount() const;
 
 private:
 	UFUNCTION() void HandleShellChanged(int32 Stacks);
 	UFUNCTION() void HandleRelicRemoved(const UARItemDefinition* Definition, EARItemRemovalReason Reason);
 	struct FAura { TWeakObjectPtr<AARRelicFxPlayer> Loop; TWeakObjectPtr<const UARRelicFxDefinition> Definition; TWeakObjectPtr<AActor> Follow; };
 	TMap<FName, FAura> Auras;
-	TWeakObjectPtr<AARRelicFxPlayer> ShellLoop;
+	TArray<TWeakObjectPtr<AARRelicFxPlayer>> ShellLoops;
 	int32 ShownShell = 0;
 };
 

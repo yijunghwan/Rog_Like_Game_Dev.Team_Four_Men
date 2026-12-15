@@ -336,9 +336,9 @@ void UARRelicRuleSubsystem::HandleRoomEnteredState(bool bUnclearedCombat)
 	RoomOnce.Reset();
 	Counters.Remove(TEXT("RoomRandom"));
 	for (auto It = Counters.CreateIterator(); It; ++It) if (It.Key().StartsWith(TEXT("RoomRandom/"))) It.RemoveCurrent();
-	// S03 껍질: 유물별 + 세트
+	// S03 껍질: 1.0.1.1.2(Q13) 유물마다 더하지 않고 가진 껍질 유물 중 최댓값(기본 2 고정) + 세트(2·3·4개 +1/+2/+3, 세트 DA)
 	int32 Shell = 0;
-	ForEachRelic([&](UARLoadoutItemInstance*, const FARRelicRuleData& R) { Shell += R.Shell.StacksOnCombatRoomEnter; });
+	ForEachRelic([&](UARLoadoutItemInstance*, const FARRelicRuleData& R) { Shell = FMath::Max(Shell, R.Shell.StacksOnCombatRoomEnter); });
 	if (Shell > 0) Shell += FMath::RoundToInt(GetSetRuleTotal(EARRelicSetRuleKind::ShellStacksOnEnter));
 	SetShellStacks(Shell);
 	// [완벽] 2세트

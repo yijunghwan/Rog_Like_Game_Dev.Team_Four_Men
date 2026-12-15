@@ -196,6 +196,18 @@ public:
 	UFUNCTION(BlueprintPure, Category="AR|Loadout")
 	const TArray<UARLoadoutItemInstance*>& GetPassiveRelics() const { return PassiveRelics; }
 
+	/** 1.0.1.1.5: 액티브 유물 E·R 자리를 맞바꾼다. 유물을 빼고 다시 넣지 않는다 — 등록·획득 효과·스택·소환물·쿨타임이 그대로다.
+	 * 하나뿐이면 빈 칸으로 옮긴다(E↔R). 액티브 유물이 없으면 false. */
+	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
+	bool SwapActiveRelicSlots();
+
+	/** 1.0.1.1.5: 칸 번호(1 = E, 2 = R)에 든 액티브 유물. 빈 칸이면 nullptr. 입력·HUD·인벤토리는 모두 이것으로 칸을 찾는다 */
+	UFUNCTION(BlueprintPure, Category="AR|Loadout")
+	UARLoadoutItemInstance* GetActiveRelicInSlot(int32 Slot) const;
+
+	/** 1.0.1.1.5: 액티브 유물이 든 칸 번호(1 = E, 2 = R). 장착한 액티브 유물이 아니면 0 */
+	int32 GetActiveRelicSlotOf(const UARLoadoutItemInstance* Instance) const;
+
 	UFUNCTION(BlueprintCallable, Category="AR|Loadout")
 	FARWeaponEvolutionResult RequestWeaponEvolution();
 
@@ -251,6 +263,8 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UARLoadoutItemInstance> EquippedWeapon;
 	UPROPERTY(Transient) TArray<TObjectPtr<UARLoadoutItemInstance>> ActiveRelics;
 	UPROPERTY(Transient) TArray<TObjectPtr<UARLoadoutItemInstance>> PassiveRelics;
+	/** 1.0.1.1.5: 액티브 유물이 하나뿐이고 그 유물을 R 칸으로 옮겼으면 그 인스턴스. ActiveRelics 배열은 빈칸 없이 둔다 */
+	TWeakObjectPtr<UARLoadoutItemInstance> LoneActiveRelicInSecondSlot;
 	UPROPERTY(Transient) TArray<FARRegisteredSkillRecord> RegisteredSkills;
 	TMap<FGuid, FARPendingAcquisition> PendingAcquisitions;
 	TMap<FGuid, FARPendingEvolution> PendingEvolutions;

@@ -23,6 +23,7 @@ UARMapRoomDefinition* UARMapRuntimeComponent::GetRoomDefinitionAt(FIntPoint Coor
 #include "Foundation/Components/ARStaminaComponent.h"
 #include "Foundation/Components/ARUIManagerComponent.h"
 #include "Foundation/Components/ARCameraFollowComponent.h"
+#include "Foundation/Components/ARLoadoutComponent.h"
 #include "Camera/ARCameraBoundsComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -320,7 +321,12 @@ void UARMapRuntimeComponent::StageRoom()
 	if (Records.FindChecked(CurrentContext.RoomKey.ToName()).bCleared && !CurrentContext.RoomKey.bCheckpoint) LastSafeCoord = CurrentContext.RoomKey.Coord;
 	SyncLegacyView();
 	if (auto* Encounter = Host->GetOwner()->FindComponentByClass<UARMapEncounterComponent>())
+	{
 		if (!Encounter->PrepareEncounter(this,Host,Failure)) { Encounter->SetFault(Failure); }
+		// 1.0.2: 본편 시작방엔 아직 무기가 없다(1.0.1.1.4 예정) → 시작방 무기 잠금은 1자 레벨 층(DA_Floor_Linear_*)에서만.
+		UpdateStartWeaponLock(Player,Encounter,CurrentFloor && PendingRecord.Definition == CurrentFloor->StartRoom && CurrentFloor->GetName().StartsWith(TEXT("DA_Floor_Linear")));
+	}
+	else ReleaseStartWeaponLock();
 	Host->SetRoomActive(true);
 	// 2026-12-12 보물방 장식(지침 4-15): 전투 없는 방(보물방)의 클리어 보상은 처음 들어올 때 한 번 추첨해 놓는다.
 	// 클리어 알림(OnRoomCleared)·자원 회복은 하지 않는다. 다시 들어오면 기록(bRewardSelected)으로 방 준비 때 다시 놓인다.
@@ -694,8 +700,34 @@ void UARMapRuntimeComponent::SyncLegacyView()
 		for (int32 I = 0; I < H.Num(); ++I) if (Variants.IsValidIndex(CurrentLayout.Rooms[I].VariantIndex)) *H.GetRawPtr(I) = uint8(Variants[CurrentLayout.Rooms[I].VariantIndex]->RoomKind);
 	}
 }
+bool UARMapRuntimeComponent::ShouldLockStartRoomForWeapon(int32 InFloorNumber,bool bStartRoom,bool bCheckpointRoom,const UARLoadoutComponent* Loadout)
+{
+	return InFloorNumber == 1 && bStartRoom && !bCheckpointRoom && Loadout && !Loadout->GetEquippedWeapon();
+}
+void UARMapRuntimeComponent::UpdateStartWeaponLock(AARPlayerCharacter* Player,UARMapEncounterComponent* Encounter,bool bStartRoom)
+{
+	ReleaseStartWeaponLock(); // 이전 방의 잠금은 그 방과 함께 사라졌다
+	UARLoadoutComponent* Loadout = Player ? Player->GetLoadoutComponent() : nullptr;
+	if (!Encounter || !ShouldLockStartRoomForWeapon(FloorNumber,bStartRoom,CurrentContext.RoomKey.bCheckpoint,Loadout)) return;
+	StartWeaponLock = Encounter->AcquireRoomDoorLock(GetOwner(),TEXT("StartRoomWeapon"));
+	if (!StartWeaponLock.IsValid()) return;
+	StartWeaponLockRoom = Encounter; StartWeaponLoadout = Loadout;
+	Loadout->OnLoadoutChanged.AddUniqueDynamic(this,&UARMapRuntimeComponent::HandleStartWeaponLoadoutChanged);
+}
+void UARMapRuntimeComponent::ReleaseStartWeaponLock()
+{
+	if (UARMapEncounterComponent* E = StartWeaponLockRoom.Get(); E && StartWeaponLock.IsValid()) E->ReleaseRoomDoorLock(GetOwner(),StartWeaponLock);
+	if (UARLoadoutComponent* L = StartWeaponLoadout.Get()) L->OnLoadoutChanged.RemoveDynamic(this,&UARMapRuntimeComponent::HandleStartWeaponLoadoutChanged);
+	StartWeaponLock.Invalidate(); StartWeaponLockRoom.Reset(); StartWeaponLoadout.Reset();
+}
+void UARMapRuntimeComponent::HandleStartWeaponLoadoutChanged(int32 Revision)
+{
+	const UARLoadoutComponent* L = StartWeaponLoadout.Get();
+	if (!L || L->GetEquippedWeapon()) ReleaseStartWeaponLock(); // 무기를 들면 문이 열린다
+}
 void UARMapRuntimeComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+	ReleaseStartWeaponLock();
 	bEnding = true; if (Generation) Generation->Cancel(); SetInputGuard(false); bPresenting = false;
 	if (Preloader) Preloader->ReleaseAll();
 	if (CurrentHost) { if (auto* E = CurrentHost->GetOwner()->FindComponentByClass<UARMapEncounterComponent>()) E->Shutdown(); CurrentHost->Cleanup(TEXT("MapEnded")); }
