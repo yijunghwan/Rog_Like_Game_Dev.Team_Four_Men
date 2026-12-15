@@ -87,6 +87,18 @@ AARMapEndingGrail::AARMapEndingGrail()
 	if (InteractionVolume) InteractionVolume->InitSphereRadius(96.0f);   // 단 앞 어디서든(단 폭 약 200px의 가운데 쪽)
 }
 
+namespace
+{
+	// 0.11.0: UPaperSprite::GetSourceSize() is editor-only (packaging failed). Baked atlas data has the same pixel size in game builds.
+	FVector2D EndingSpritePixelSize(const UPaperSprite* Sprite)
+	{
+		if (!Sprite) return FVector2D::ZeroVector;
+		const FSlateAtlasData Data = Sprite->GetSlateAtlasData();
+		const UTexture2D* Texture = Cast<UTexture2D>(Data.AtlasTexture);
+		return Texture ? Data.SizeUV * FVector2D(Texture->GetImportedSize()) : FVector2D::ZeroVector;
+	}
+}
+
 void AARMapEndingGrail::BeginPlay()
 {
 	Super::BeginPlay();
@@ -181,8 +193,8 @@ void AARMapEndingGrail::UpdateArt(double T)
 	GrailSprite->SetVisibility(true);
 	GrailSprite->SetWorldLocationAndRotation(TopLeft, Facing);
 	if (!GlowArt || T < 0.0) { GlowSprite->SetVisibility(false); return; }
-	const FVector2D GrailSize = GrailArt->GetSourceSize();
-	const FVector2D GlowSize = GlowArt->GetSourceSize();
+	const FVector2D GrailSize = EndingSpritePixelSize(GrailArt);
+	const FVector2D GlowSize = EndingSpritePixelSize(GlowArt);
 	const double Grow = 0.5 + 2.6 * EndingEaseIn(EndingRamp(T, 0.2, EndingWhiteEnd)) + 0.12 * FMath::Sin(T * 9.0);
 	const double Alpha = FMath::Clamp(EndingRamp(T, 0.0, 0.6) * (0.75 + 0.25 * FMath::Sin(T * 7.0)), 0.0, 1.0);
 	const FVector Center = TopLeft - Toward * 0.02 + (Right * GrailSize.X * 0.5 - Up * GrailSize.Y * 0.4) * EndingCmPerPx;
@@ -270,7 +282,7 @@ void AARMapEndingGrail::FocusCamera(AARPlayerCharacter* Player)
 	const FRotator View = PC->PlayerCameraManager->GetCameraCacheView().Rotation;
 	const FVector Up = View.RotateVector(FVector::ZAxisVector);
 	const FVector Right = View.RotateVector(FVector::YAxisVector);
-	const FVector2D Size = GrailArt->GetSourceSize();
+	const FVector2D Size = EndingSpritePixelSize(GrailArt);
 	const FVector Focus = GetActorLocation() + (Right * (GrailPixelOffset.X + Size.X * 0.5)
 		- Up * (GrailPixelOffset.Y + Size.Y * 0.5 - RisePixels * 0.5)) * EndingCmPerPx;
 	EndingCamera = ARMapCinema::SpawnViewCamera(Player, Focus);
