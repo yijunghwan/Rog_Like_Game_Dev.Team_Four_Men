@@ -127,6 +127,12 @@ FARCCImmunityHandle UARCombatBlueprintLibrary::ApplyCCImmunity(AActor* Target, c
 	return FARCCImmunityHandle();
 }
 
+bool UARCombatBlueprintLibrary::IsCCImmunityActive(AActor* Target)
+{
+	const UARStatusEffectComponent* Status = Target ? Target->FindComponentByClass<UARStatusEffectComponent>() : nullptr;
+	return Status && Status->IsCCImmunityActive();
+}
+
 bool UARCombatBlueprintLibrary::RemoveCCImmunity(AActor* Target, FARCCImmunityHandle Handle)
 {
 	if (UARStatusEffectComponent* Status = Target ? Target->FindComponentByClass<UARStatusEffectComponent>() : nullptr)

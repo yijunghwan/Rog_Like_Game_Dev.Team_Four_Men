@@ -40,6 +40,12 @@ public:
 	/** 유물 아이콘 숫자(engine.js drawHud icons: 자원 패널 오른쪽에 24px 아이콘, 꺼지면 흐림, 깜빡이면 금빛 테두리, 오른쪽 아래 숫자) */
 	void SetCounter(FGuid Id, UTexture2D* Icon, int32 Count, bool bOn, float Blink);
 	void RemoveCounter(FGuid Id);
+	/** 자동 시험용: 아이콘 칸 수와 첫 칸 자리 */
+	FString DescribeCountersForTest() const;
+	/** 0.10.0.7 5부 N192: 아이콘 칸 아래 게이지(0~1, 음수면 없음). 숫자는 Count < 0이면 그리지 않는다 */
+	void SetCounterFill(FGuid Id, float Fraction);
+	/** 0.10.0.7 5부 Q49: 변환으로 얻은 유물 아이콘을 따라갈 액터 머리 위에 잠깐 띄운다 */
+	void AddIconPop(UTexture2D* Icon, AActor* Follow, float Seconds);
 	bool GetCounterIconCenter(FGuid Id, FVector2D& OutViewportPixel) const;
 	/** 바의 채워진 끝(시연 HUDPOS) 화면 픽셀 좌표 */
 	bool GetBarFillEnd(EARRelicHudBar Bar, FVector2D& OutViewportPixel) const;
@@ -55,8 +61,11 @@ private:
 	float PulseLeft[3] = { 0.f, 0.f, 0.f };
 	float HealthMark = 0.f, HealthPending = 0.f;
 	bool bStaminaOutline = false, bStaminaGrey = false;
+	bool bHideCounters = false;
 	float Flow[2] = { -1.f, -1.f };
-	struct FCounter { FGuid Id; TWeakObjectPtr<UTexture2D> Icon; int32 Count = 0; bool bOn = true; float Blink = 0; };
+	struct FCounter { FGuid Id; TWeakObjectPtr<UTexture2D> Icon; int32 Count = 0; bool bOn = true; float Blink = 0; float Fill = -1.f; };
+	struct FIconPop { TWeakObjectPtr<UTexture2D> Icon; TWeakObjectPtr<AActor> Follow; float Age = 0.f, Life = 1.f; FVector2D Local = FVector2D::ZeroVector; bool bOnScreen = false; };
+	TArray<FIconPop> IconPops;
 	TArray<FCounter> Counters;
 	UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> CounterIcons;
 	bool CounterSlot(int32 Index, FVector2D& OutAbsPos, double& OutUnit) const;

@@ -7,8 +7,8 @@ class UARRunUIStyle;
 class UCanvasPanel;
 
 /**
- * M full map page (Designer part "map.screen"). Display only: it reads the same discovered-map view as the
- * minimap and never changes map progress. Drag pans, wheel zooms by whole steps around the cursor.
+ * M full map page (Designer part "map.screen"). Drag pans, wheel zooms around the cursor,
+ * and clicking an eligible visited room requests travel through the run UI.
  */
 UCLASS(Blueprintable, meta=(DisplayName="런 전체 지도 화면"))
 class ACTION_ROGUELIKE_API UARRunMapScreen : public UARRunDesignerView
@@ -45,11 +45,13 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UUserWidget>> EdgeCells;
 	UPROPERTY(Transient) TArray<TObjectPtr<UUserWidget>> LegendRows;
 	FARRunMapView View;
+	FARMapContext MapContext;
 	FIntPoint Current=FIntPoint::ZeroValue;
 	FVector2D AxisX=FVector2D(1,0),AxisY=FVector2D(0,1);
 	int32 Zoom=DefaultZoom;
 	FVector2D Pan=FVector2D::ZeroVector;
 	bool bPressed=false,bDragging=false;
+	TOptional<FIntPoint> PressedRoom;
 	FVector2D PressAt=FVector2D::ZeroVector,LastAt=FVector2D::ZeroVector;
 
 	UCanvasPanel* Nodes() const;
@@ -58,6 +60,7 @@ private:
 	FVector2D Offset(FIntPoint Coordinate) const;
 	/** Pointer position in viewport-local design units, relative to the viewport centre. */
 	bool PointerInViewport(const FPointerEvent& Event,FVector2D& Local) const;
+	TOptional<FIntPoint> RoomAt(FVector2D Local) const;
 	void ClampPan();
 	void Layout();
 	void BuildLegend();

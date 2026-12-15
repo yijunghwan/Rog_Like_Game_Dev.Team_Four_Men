@@ -9,6 +9,7 @@
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Map/ARMapDefinition.h"
+#include "Map/ARMapRuntimeComponent.h"
 
 namespace ARRunMapPrivate
 {
@@ -59,6 +60,7 @@ FText UARRunMapScreen::RoomKindName(EARMapRoomKind Kind)
 void UARRunMapScreen::Configure(UARRunUIComponent* Owner,UARRunUIStyle* Theme)
 {
 	Connection=Owner; Style=Theme; Zoom=DefaultZoom; Pan=FVector2D::ZeroVector; bPressed=bDragging=false;
+	PressedRoom.Reset();
 	// The viewport must be hit-testable so drag and wheel reach this page even between rooms.
 	if (auto* Viewport=ARRunDesigner::Find(this,TEXT("MapViewport"))) Viewport->SetVisibility(ESlateVisibility::Visible);
 	Rebuild();
@@ -84,6 +86,13 @@ void UARRunMapScreen::Rebuild()
 	using namespace ARRunMapPrivate;
 	auto* UI=Connection.Get(); auto* Host=Nodes(); if (!UI || !Style || !Host) return;
 	ARRunDesigner::Text(this,TEXT("PageTitle"),FText::FromString(FString::Printf(TEXT("지도 · %d층"),UI->GetFloorNumber())));
+	const auto* Runtime = UI->GetMapRuntime();
+	MapContext = Runtime ? Runtime->GetContext() : FARMapContext{};
+	int64 Seed = 0;
+	const bool bHasSeed = Runtime && Runtime->GetRunSeed(Seed);
+	ARRunDesigner::Text(this,TEXT("SeedLabel"),bHasSeed
+		? FText::Format(NSLOCTEXT("ARRunMap","RunSeed","시드 {0}"),FText::FromString(FString::Printf(TEXT("%lld"),Seed)))
+		: FText::GetEmpty());
 	View=UI->GetMiniMap();
 	for (const auto& N:View.Nodes) if (N.bCurrent) Current=N.Coordinate;
 	const FVector2D X=UI->MiniMapScreenOffset({1,0}),Y=UI->MiniMapScreenOffset({0,1});
@@ -117,6 +126,7 @@ void UARRunMapScreen::Rebuild()
 			const FText Kind=RoomKindName(N.Definition->RoomKind);
 			const FString Title=N.Definition->DisplayName.IsEmpty()?Kind.ToString():N.Definition->DisplayName.ToString();
 			Tip=Title+TEXT("\n")+Kind.ToString()+(N.bCurrent?TEXT(" · 현재 위치"):TEXT(""));
+			if (UI->CanTravelFromMap(MapContext,N.Coordinate)) Tip += TEXT("\n클릭 · 순간이동");
 		}
 		else Tip=TEXT("미발견 방");
 		UARRunTooltip::Attach(V,Style,FText::FromString(Tip),CompactTooltip);
@@ -204,11 +214,24 @@ bool UARRunMapScreen::PointerInViewport(const FPointerEvent& Event,FVector2D& Lo
 	return P.X>=0 && P.Y>=0 && P.X<=Size.X && P.Y<=Size.Y;
 }
 
+TOptional<FIntPoint> UARRunMapScreen::RoomAt(FVector2D Local) const
+{
+	const float HalfSize = ARRunMapPrivate::NodeSize * Zoom * .5f;
+	for (const auto& Node : View.Nodes)
+	{
+		if (!RoomCells.Contains(Node.Coordinate)) continue;
+		const FVector2D Delta = Local - Pan - Offset(Node.Coordinate);
+		if (FMath::Abs(Delta.X) <= HalfSize && FMath::Abs(Delta.Y) <= HalfSize) return Node.Coordinate;
+	}
+	return {};
+}
+
 FReply UARRunMapScreen::NativeOnMouseButtonDown(const FGeometry& Geometry,const FPointerEvent& Event)
 {
 	FVector2D Local=FVector2D::ZeroVector;
 	if (Event.GetEffectingButton()!=EKeys::LeftMouseButton || !PointerInViewport(Event,Local)) return Super::NativeOnMouseButtonDown(Geometry,Event);
 	bPressed=true; bDragging=false; PressAt=LastAt=Local;
+	PressedRoom=RoomAt(Local);
 	return FReply::Handled().CaptureMouse(TakeWidget());
 }
 
@@ -225,13 +248,25 @@ FReply UARRunMapScreen::NativeOnMouseMove(const FGeometry& Geometry,const FPoint
 FReply UARRunMapScreen::NativeOnMouseButtonUp(const FGeometry& Geometry,const FPointerEvent& Event)
 {
 	if (!bPressed || Event.GetEffectingButton()!=EKeys::LeftMouseButton) return Super::NativeOnMouseButtonUp(Geometry,Event);
+	FVector2D Local;
+	const TOptional<FIntPoint> ReleasedRoom = !bDragging && PressedRoom.IsSet() && PointerInViewport(Event,Local)
+		&& FVector2D::Distance(Local,PressAt)<=ARRunMapPrivate::DragThreshold ? RoomAt(Local) : TOptional<FIntPoint>{};
+	const bool bRoomClicked = ReleasedRoom.IsSet() && ReleasedRoom == PressedRoom;
 	bPressed=bDragging=false;
+	PressedRoom.Reset();
+	if (bRoomClicked)
+	{
+		// Travel closes this widget. Copy the context before calling into the screen owner.
+		const FARMapContext From = MapContext;
+		if (auto* UI = Connection.Get()) UI->TravelFromMap(From,ReleasedRoom.GetValue());
+	}
 	return FReply::Handled().ReleaseMouseCapture();
 }
 
 void UARRunMapScreen::NativeOnMouseCaptureLost(const FCaptureLostEvent& Event)
 {
 	bPressed=bDragging=false;
+	PressedRoom.Reset();
 	Super::NativeOnMouseCaptureLost(Event);
 }
 
@@ -239,6 +274,7 @@ FReply UARRunMapScreen::NativeOnMouseWheel(const FGeometry& Geometry,const FPoin
 {
 	FVector2D Local=FVector2D::ZeroVector;
 	if (!PointerInViewport(Event,Local) || FMath::IsNearlyZero(Event.GetWheelDelta())) return Super::NativeOnMouseWheel(Geometry,Event);
+	PressedRoom.Reset();
 	const int32 Next=FMath::Clamp(Zoom+(Event.GetWheelDelta()>0?1:-1),MinZoom,MaxZoom);
 	if (Next!=Zoom)
 	{

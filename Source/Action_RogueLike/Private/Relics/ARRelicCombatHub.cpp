@@ -1,9 +1,12 @@
 #include "Relics/ARRelicCombatHub.h"
+#include "Relics/ARRelicRules.h"
 
 #include "EngineUtils.h"
+#include "Acquisition/ARAcquisitionComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Foundation/Blueprint/ARCombatBlueprintLibrary.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
+#include "Foundation/Core/ARBodyCenter.h"
 #include "Foundation/Combat/ARCombatSubsystem.h"
 #include "Foundation/Interfaces/ARCombatTargetInterface.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
@@ -11,6 +14,8 @@
 #include "Foundation/Items/ARItemDefinition.h"
 #include "Relics/ARRelicPresentation.h"
 #include "Relics/ARRelicVfx.h"
+#include "Relics/ARRelicFx.h"
+#include "Relics/ARRelicSupport.h"
 #include "Foundation/Components/ARStaggerComponent.h"
 #include "Foundation/Blueprint/ARResourceBlueprintLibrary.h"
 #include "Map/ARMapRuntimeComponent.h"
@@ -25,6 +30,7 @@
 #include "UObject/UnrealType.h"
 #include "Foundation/Components/ARStatsComponent.h"
 #include "Foundation/Blueprint/ARStatsBlueprintLibrary.h"
+#include "Presentation/ARHitFeedback.h"
 
 namespace ARRelicHub
 {
@@ -158,7 +164,7 @@ void UARRelicCombatHub::Tick(float DeltaTime)
 		{
 			FVector Dir = Player->GetVelocity().GetSafeNormal2D();
 			if (Dir.IsNearlyZero()) Dir = Player->GetActorForwardVector().GetSafeNormal2D();
-			RollStartLoc = Player->GetActorLocation(); RollDir = Dir;
+			RollStartLoc = ARBody::Center(Player); RollDir = Dir;
 			OnRollStarted.Broadcast(Dir);
 		}
 		else if (!bRolling && bWasRolling)
@@ -236,6 +242,7 @@ FARRelicHitInfo UARRelicCombatHub::MakeHitInfo(const FARCombatDamageResult& Resu
 	Info.Target = Result.HitContext.Target;
 	Info.Location = Result.HitContext.bHasTargetSpatialSnapshot ? Result.HitContext.TargetLocationSnapshot
 		: (IsValid(Info.Target) ? Info.Target->GetActorLocation() : FVector::ZeroVector);
+	Info.Location += ARBody::Offset(Info.Target); // 0.10.0.1: 대상이 플레이어면 몸 중심(적은 0)
 	Info.bCritical = Result.bCritical;
 	Info.bKilled = Result.bKilledTarget;
 	Info.Attribute = Result.HitContext.Attribute;
@@ -261,33 +268,88 @@ void UARRelicCombatHub::HandleDamageHit(AActor* Subject, const FARCombatDamageRe
 	if (!Target || Target->GetCombatTeam() != EARCombatTeam::Enemy) return;
 	FARRelicHitInfo Info = MakeHitInfo(Result);
 	Info.bWasCharged = IsCharged(Result.HitContext.Target.Get());
-	// 구리 접지못(재설계안 v6): 전하 적은 그로기 +20%. 이 적중의 그로기 피해에 비율만큼 게이지를 더 깎는다(0으로는 내리지 않아 그로기 진입은 원래 규칙에 맡김)
-	if (ChargedGroggyBonus > 0.f && Info.bWasCharged && Result.FinalGroggyDamage > 0 && !Result.bKilledTarget)
-		if (UARStaggerComponent* Stagger = Result.HitContext.Target->FindComponentByClass<UARStaggerComponent>())
-			if (Stagger->GetCurrentGroggy() > 1.f)
-				Stagger->ResetGroggyGauge(FMath::Max(1.f, Stagger->GetCurrentGroggy() - Result.FinalGroggyDamage * ChargedGroggyBonus));
-	if (AActor* Lt = Result.HitContext.Target.Get(); Lt && LeadTargets.Contains(Lt)) { LeadTargets.Remove(Lt); OnLeadHit.Broadcast(Lt, UARRelicVfxSubsystem::GetVisualCenter(Lt)); }
 	if (Info.bWeapon) LastWeaponHitTime = Now();
 	AActor* TargetActor = Result.HitContext.Target.Get();
-	// 시연 B_FROST(서리 강화안 buff_v8 + v10 금): 빙결된 적이 깊이 0 적중을 받으면 금, 3번째 금에 깨짐. 옛 규칙이면 곧바로 깨짐
-	const bool bFrozenHit = Info.Depth == 0 && !Result.bKilledTarget && IsFrozen(TargetActor);
-	if (bFrozenHit && bFrostCrackRule)
+	if (GetWeaponRelicOnHitScale(Result.HitContext.SourceSnapshot) > 0.0f)
 	{
-		const int32 N = AddCrack(TargetActor);
-		if (N >= 3) Shatter(TargetActor, CrackShatterMultiplier * N, FrostAttribute, TEXT("BaseFrost"));
+		// 구리 접지못: 적중으로 추가 그로기 피해를 주되 직접 그로기를 발생시키지 않는다.
+		if (ChargedGroggyBonus > 0.f && Info.bWasCharged && Result.FinalGroggyDamage > 0 && !Result.bKilledTarget)
+			if (UARStaggerComponent* Stagger = TargetActor->FindComponentByClass<UARStaggerComponent>())
+				if (Stagger->GetCurrentGroggy() > 1.f)
+					Stagger->ResetGroggyGauge(FMath::Max(1.f, Stagger->GetCurrentGroggy() - Result.FinalGroggyDamage * ChargedGroggyBonus));
+		if (LeadTargets.Remove(TargetActor) > 0)
+		{
+			OnLeadHit.Broadcast(TargetActor, UARRelicVfxSubsystem::GetVisualCenter(TargetActor));
+		}
+		const bool bFrozenHit = Info.Depth == 0 && !Result.bKilledTarget && IsFrozen(TargetActor);
+		if (bFrozenHit && bFrostCrackRule)
+		{
+			const int32 N = AddCrack(TargetActor);
+			if (N >= 3) Shatter(TargetActor, CrackShatterMultiplier * N, FrostAttribute, TEXT("BaseFrost"));
+		}
+		OnPlayerHit.Broadcast(Info);
+		if (bFrozenHit && !bFrostCrackRule && bAutoShatterOnHit && IsFrozen(TargetActor))
+		{
+			Shatter(TargetActor, ShatterMultiplier, FrostAttribute, TEXT("BaseFrost"));
+		}
 	}
-	OnPlayerHit.Broadcast(Info);
-	if (bFrozenHit && !bFrostCrackRule && bAutoShatterOnHit && IsFrozen(TargetActor)) Shatter(TargetActor, ShatterMultiplier, FrostAttribute, TEXT("BaseFrost"));
 	// 시연 순서: 적중 → 처치. 적중이 따라오는 피해의 처치는 여기서 보낸다
 	if (Result.bKilledTarget)
 	{
 		const bool bWasPrey = Preys.Contains(TargetActor);
 		Preys.Remove(TargetActor);
 		if (bWasPrey) RecentlyDeadPreys.Add(TargetActor);
-		OnPlayerKill.Broadcast(Info);
+		WithOnHitDamageScale(1.0f, [&]() { OnPlayerKill.Broadcast(Info); });
 		RecentlyDeadPreys.Reset();
 		ForgetEnemy(TargetActor);
 	}
+}
+
+float UARRelicCombatHub::GetWeaponRelicOnHitScale(const FARSourceInfo& Source)
+{
+	static const FName TorchNormal(TEXT("Excalibur.Torch"));
+	static const FName MoonHalo(TEXT("MerlinStaff.MoonHalo"));
+	static const FName StarSeeker(TEXT("MerlinStaff.StarSeeker"));
+	if (Source.Category != EARModifierSourceCategory::Weapon) return 1.0f;
+	if (Source.SourceId == TorchNormal || Source.SourceId == MoonHalo) return 0.0f;
+	return Source.SourceId == StarSeeker ? 0.5f : 1.0f;
+}
+
+void UARRelicCombatHub::WithOnHitDamageScale(float Scale, TFunctionRef<void()> Callback)
+{
+	const TGuardValue<float> Scope(ActiveOnHitDamageScale, Scale);
+	Callback();
+}
+
+void UARRelicCombatHub::ApplyOnHitDamageScale(FARCombatDamageRequest& Request) const
+{
+	if (ActiveOnHitDamageScale != 1.0f && Request.Source.Category == EARModifierSourceCategory::Relic)
+	{
+		Request.ExtraDamageMultiplier *= ActiveOnHitDamageScale;
+	}
+}
+
+void UARRelicCombatHub::DispatchCombatHit(UARCombatSubsystem& Combat, AActor* Subject, const FARCombatDamageResult& Result)
+{
+	const float Scale = GetWeaponRelicOnHitScale(Result.HitContext.SourceSnapshot);
+	if (Scale == 0.0f && Subject == GetPlayer())
+	{
+		// Legacy relic BPs subscribe directly. Weapon and presentation listeners,
+		// including the relic hub's kill tracking, still receive this hit.
+		FARCombatResultEventSignature NonRelicListeners = Combat.OnDamageHit;
+		for (UObject* Listener : Combat.OnDamageHit.GetAllObjects())
+		{
+			const UARLoadoutItemInstance* Item = Cast<UARLoadoutItemInstance>(Listener);
+			const UARItemDefinition* Definition = Item ? Item->GetItemDefinition() : nullptr;
+			if (Definition && !Definition->IsConsumable() && Definition->GetItemKind() != EARLoadoutItemKind::Weapon)
+			{
+				NonRelicListeners.RemoveAll(Listener);
+			}
+		}
+		NonRelicListeners.Broadcast(Subject, Result);
+		return;
+	}
+	WithOnHitDamageScale(Scale > 0.0f ? Scale : 1.0f, [&]() { Combat.OnDamageHit.Broadcast(Subject, Result); });
 }
 
 void UARRelicCombatHub::HandleDamageReceived(AActor* Subject, const FARCombatDamageResult& Result)
@@ -364,7 +426,11 @@ FARCombatDamageResult UARRelicCombatHub::ApplyRelicDamage(AActor* Target, float 
 	// 기존 유물 규칙(옛 생성기 power_amount)과 같이 공격력·주문력 중 큰 쪽에 배율을 곱한다(시연 POW 배수)
 	const float Attack = UARStatsBlueprintLibrary::GetFinalStat(Player, EARStatType::AttackPower);
 	const float Spell = UARStatsBlueprintLibrary::GetFinalStat(Player, EARStatType::SpellPower);
-	if (Spell > Attack) Request.SpellPowerCoefficient = Multiplier; else Request.AttackPowerCoefficient = Multiplier;
+	// 0.10.0.7 5부: 계수 기준을 고른 피해(ApplyRelicDamageScaled)는 그 기준만 쓴다
+	const EARRelicDamageScale UseScale = NextScale; NextScale = EARRelicDamageScale::Adaptive;
+	if (UseScale == EARRelicDamageScale::AttackPower) Request.AttackPowerCoefficient = Multiplier;
+	else if (UseScale == EARRelicDamageScale::SpellPower) Request.SpellPowerCoefficient = Multiplier;
+	else if (Spell > Attack) Request.SpellPowerCoefficient = Multiplier; else Request.AttackPowerCoefficient = Multiplier;
 	Request.bGuaranteedHit = true;
 	Request.bApplyEvasion = false;
 	Request.bCanCrit = !bNoHit && bCanCrit;
@@ -379,6 +445,14 @@ FARCombatDamageResult UARRelicCombatHub::ApplyRelicDamage(AActor* Target, float 
 	Request.bIgnoreDefense = bNextIgnoreDefense; bNextIgnoreDefense = false;
 	const FARCombatDamageResult Res = Combat->ApplyCombatDamage(Request); TrackRelic(RelicId, 0, Res.FinalDamage);
 	return Res;
+}
+
+FARCombatDamageResult UARRelicCombatHub::ApplyRelicDamageScaled(AActor* Target, float Multiplier, EARRelicDamageScale Scale, EARDamageAttribute Attribute, FName RelicId, EARRelicDamageKind Kind, bool bCanCrit)
+{
+	NextScale = Scale;
+	const FARCombatDamageResult R = ApplyRelicDamage(Target, Multiplier, Attribute, RelicId, Kind, bCanCrit);
+	NextScale = EARRelicDamageScale::Adaptive;
+	return R;
 }
 
 int32 UARRelicCombatHub::ApplyRelicAreaDamage(FVector Center, float RadiusPixels, float Multiplier, EARDamageAttribute Attribute, FName RelicId, const TArray<AActor*>& Exclude, EARRelicDamageKind Kind)
@@ -557,9 +631,21 @@ int32 UARRelicCombatHub::AddPoison(AActor* Target, int32 Amount, int32 MaxStacks
 	return Now_;
 }
 
+int32 UARRelicCombatHub::AddPoisonTimed(AActor* Target, int32 Amount, int32 MaxStacks, float ExpireSeconds)
+{
+	const int32 Before = EnemyStates.Contains(Target) ? EnemyStates[Target].Poison : 0;
+	const int32 After = AddPoison(Target, Amount, MaxStacks);
+	if (ExpireSeconds > 0.f) if (FARRelicEnemyState* S = EnemyStates.Find(Target))
+	{
+		S->TimedPoison = FMath::Min(S->Poison, S->TimedPoison + FMath::Max(0, After - Before));
+		S->TimedPoisonLeft = ExpireSeconds;
+	}
+	return After;
+}
+
 void UARRelicCombatHub::ClearPoison(AActor* Target)
 {
-	if (FARRelicEnemyState* S = EnemyStates.Find(Target)) S->Poison = 0;
+	if (FARRelicEnemyState* S = EnemyStates.Find(Target)) { S->Poison = 0; S->TimedPoison = 0; S->TimedPoisonLeft = 0.f; }
 }
 
 void UARRelicCombatHub::AdvanceEnemyStates(float DeltaTime, bool bApplyEffects)
@@ -590,6 +676,12 @@ void UARRelicCombatHub::AdvanceEnemyStates(float DeltaTime, bool bApplyEffects)
 		{
 			S->FrozenLeft -= DeltaTime;
 			if (S->FrozenLeft <= 0.f) { S->FrozenLeft = 0.f; ThawCracks = S->Cracks; S->Cracks = 0; S->FreezeStun = FARStatusEffectHandle(); bThaw = true; }
+		}
+		// 0.10.0.7 5부 후속: 시간이 정해진 독은 끝나면 그 스택만 빠진다(N015 10초)
+		if (S->TimedPoisonLeft > 0.f)
+		{
+			S->TimedPoisonLeft -= DeltaTime;
+			if (S->TimedPoisonLeft <= 0.f) { S->Poison = FMath::Max(0, S->Poison - S->TimedPoison); S->TimedPoison = 0; S->TimedPoisonLeft = 0.f; }
 		}
 		const int32 Poison = S->Poison;
 		if (!bApplyEffects) continue;
@@ -645,7 +737,7 @@ TArray<AActor*> UARRelicCombatHub::GetPreys() const
 FVector2D UARRelicCombatHub::PlayerDemo() const
 {
 	const AARPlayerCharacter* Player = GetPlayer();
-	return Player ? WorldToDemo(Player->GetActorLocation()) : FallbackPlayerDemo;
+	return Player ? WorldToDemo(ARBody::Center(Player)) : FallbackPlayerDemo;
 }
 
 FVector UARRelicCombatHub::DemoToWorld(const FVector2D& Demo) const
@@ -899,11 +991,11 @@ void UARRelicCombatHub::SetBoostAreaRadius(int32 AreaId, float RadiusPixels)
 	for (FBoostArea& A : BoostAreas) if (A.Id == AreaId) A.R = RadiusPixels;
 }
 
-int32 UARRelicCombatHub::AddPoisonInArea(FVector Center, float RadiusPixels, int32 Amount, int32 MaxStacks, AActor* Exclude)
+int32 UARRelicCombatHub::AddPoisonInArea(FVector Center, float RadiusPixels, int32 Amount, int32 MaxStacks, AActor* Exclude, float ExpireSeconds)
 {
 	TArray<AActor*> Ex; if (Exclude) Ex.Add(Exclude);
 	const TArray<AActor*> Targets = GetEnemiesWithin(Center, RadiusPixels, Ex);
-	for (AActor* O : Targets) AddPoison(O, Amount, MaxStacks);
+	for (AActor* O : Targets) AddPoisonTimed(O, Amount, MaxStacks, ExpireSeconds);
 	return Targets.Num();
 }
 
@@ -996,8 +1088,8 @@ void UARRelicCombatHub::RefreshSetCounts()
 				for (const UARLoadoutItemInstance* Item : *List)
 				{
 					if (!IsValid(Item) || !Item->IsRegistered()) continue;
-					const FName SetId = UARRelicPresentationLibrary::GetRelicSetId(Item->GetItemDefinition());
-					if (!SetId.IsNone()) Counts.FindOrAdd(SetId)++;
+					// 0.10.0.7 S11: 한 유물이 여러 세트에 속할 수 있다(N148 [갑옷][골드])
+					for (const FName& SetId : UARRelicPresentationLibrary::GetRelicSetIds(Item->GetItemDefinition())) Counts.FindOrAdd(SetId)++;
 				}
 		}
 	}
@@ -1022,6 +1114,10 @@ bool UARRelicCombatHub::IsSetEffectOwner(const UObject* Instance, FName SetId, i
 {
 	const UARLoadoutItemInstance* Me = Cast<UARLoadoutItemInstance>(Instance);
 	if (!Me || !Me->IsRegistered() || GetSetCount(SetId) < Stage) return false;
+	// 0.10.0.7 5부: DA_RelicPresentation에서 지운 단계(독초 3·사냥 4·순환 4)는 복제로 개수가 넘쳐도 돌지 않는다
+	if (const UARRelicPresentationSettings* Settings = UARRelicPresentationLibrary::GetSettings())
+		if (const FARRelicSetInfo* Set = Settings->FindSet(SetId))
+			if (!Set->Stages.ContainsByPredicate([Stage](const FARRelicSetStage& S) { return S.Count == Stage; })) return false;
 	const AARPlayerCharacter* Player = GetPlayer();
 	const UARLoadoutComponent* Loadout = Player ? Player->FindComponentByClass<UARLoadoutComponent>() : nullptr;
 	if (!Loadout) return false;
@@ -1030,7 +1126,7 @@ bool UARRelicCombatHub::IsSetEffectOwner(const UObject* Instance, FName SetId, i
 	for (const TArray<UARLoadoutItemInstance*>* List : { &Loadout->GetPassiveRelics(), &Loadout->GetActiveRelics() })
 		for (const UARLoadoutItemInstance* Item : *List)
 		{
-			if (!IsValid(Item) || !Item->IsRegistered() || UARRelicPresentationLibrary::GetRelicSetId(Item->GetItemDefinition()) != SetId) continue;
+			if (!IsValid(Item) || !Item->IsRegistered() || !UARRelicPresentationLibrary::IsRelicInSet(Item->GetItemDefinition(), SetId)) continue;
 			const FString Name = GetNameSafe(Item->GetItemDefinition());
 			if (!First || Name < FirstName) { First = Item; FirstName = Name; }
 		}
@@ -1146,7 +1242,42 @@ AActor* UARRelicCombatHub::GetRandomEnemy() const
 
 void UARRelicCombatHub::HandleRoomEntered(const FARMapContext& Context, UARMapRoomDefinition* Room)
 {
+	ClearRoomScopedRelicWorld();
 	OnRoomEntered.Broadcast();
+}
+
+void UARRelicCombatHub::ClearRoomScopedRelicWorld()
+{
+	UWorld* W = GetWorld();
+	if (!W) return;
+	const AActor* Player = GetPlayer();
+	int32 Removed = 0;
+	for (TActorIterator<AARRelicFxPlayer> It(W); It; ++It)
+		if (!It->IsActorBeingDestroyed() && (!Player || It->GetFollow() != Player)) { It->StopLoops(); It->Destroy(); ++Removed; }
+	for (TActorIterator<AARRelicProjectile> It(W); It; ++It) if (!It->IsActorBeingDestroyed()) { It->Destroy(); ++Removed; }
+	for (TActorIterator<AARRelicSummon> It(W); It; ++It) if (!It->IsActorBeingDestroyed()) { It->Destroy(); ++Removed; }
+	for (TActorIterator<AARRelicFxActor> It(W); It; ++It) if (!It->IsActorBeingDestroyed()) { It->Destroy(); ++Removed; }
+	// 유물 BP가 직접 만드는 투사체·장판·연출(Relics/*/Runtime의 *_Projectile · *_Area · BP_EmberFanVisual). 플레이어에 붙은 것은 남긴다
+	for (TActorIterator<AActor> It(W); It; ++It)
+	{
+		AActor* A = *It;
+		if (!A || A->IsActorBeingDestroyed() || A == Player || (Player && A->IsAttachedTo(Player))) continue;
+		const FString Path = A->GetClass()->GetPathName();
+		if (!Path.StartsWith(TEXT("/Game/Game/Objects/Items/Relics/"))) continue;
+		const FString Name = A->GetClass()->GetName();
+		if (Name.Contains(TEXT("_Projectile")) || Name.Contains(TEXT("_Area")) || Name.StartsWith(TEXT("BP_EmberFanVisual"))) { A->Destroy(); ++Removed; }
+	}
+	if (UARRelicVfxSubsystem* V = W->GetSubsystem<UARRelicVfxSubsystem>()) V->ClearRoomScoped(); // N117 군기(ClearBanners) 포함
+	// 죽은 적을 가리키는 기록(약한 참조)도 비운다 — 방을 지날수록 쌓이지 않게
+	for (auto It = EnemyStates.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+	for (auto& M : Marks) for (auto It = M.Value.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+	for (auto& M : TargetCooldowns) for (auto It = M.Value.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+	for (auto It = GroggyTimeBase.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+	for (auto It = TargetCounters.CreateIterator(); It; ++It) if (!It.Key().Value.IsValid()) It.RemoveCurrent();
+	Preys.RemoveAll([](const TWeakObjectPtr<AActor>& P) { return !P.IsValid(); });
+	RecentlyDeadPreys.RemoveAll([](const TWeakObjectPtr<AActor>& P) { return !P.IsValid(); });
+	Displaces.Reset(); PendingFreezes.Reset();
+	UE_LOG(LogTemp, Verbose, TEXT("유물 방 범위 정리: 액터 %d개"), Removed);
 }
 
 float UARRelicCombatHub::GetPlayerShieldPercent() const
@@ -1162,13 +1293,13 @@ void UARRelicCombatHub::GainShieldPercent(float Percent, FName RelicId)
 	AARPlayerCharacter* P = GetPlayer();
 	const UARHealthComponent* H = P ? P->FindComponentByClass<UARHealthComponent>() : nullptr;
 	if (!H) return;
-	FARShieldSpec Spec; Spec.Amount = H->GetMaxHealth() * Percent / 100.f; Spec.Duration = -1.f;
+	FARShieldSpec Spec; Spec.Amount = H->GetMaxHealth() * Percent / 100.f; Spec.Duration = 5.f; // 0.11.0.1 E3(Q11): A 유물 보호막 10초 → 5초(0.10.0.7 #62의 10초에서 줄임)
 	Spec.Source.Category = EARModifierSourceCategory::Relic; Spec.Source.SourceId = RelicId;
 	bool bOk = false; float Total = 0.f;
 	TrackRelic(RelicId, 2, Percent);
 	if (Percent > 0) UARResourceBlueprintLibrary::ApplyShield(P, Spec, bOk, Total);  // 시연 gainShield(0)도 고리는 보인다
 	// engine.js gainShield: fxRing(P.x, P.y - 4, 8, 16, '#e6f0ff', .3, 14, 1.1)
-	if (UARRelicVfxSubsystem* V = GetWorld()->GetSubsystem<UARRelicVfxSubsystem>()) V->FxRing(P->GetActorLocation(), 0, -4, 8, 16, TEXT("#e6f0ff"), .3f, 14, 1.1f);
+	if (UARRelicVfxSubsystem* V = GetWorld()->GetSubsystem<UARRelicVfxSubsystem>()) V->FxRing(ARBody::Center(P), 0, -4, 8, 16, TEXT("#e6f0ff"), .3f, 14, 1.1f);
 }
 
 FARCombatDamageResult UARRelicCombatHub::ApplyRelicFlatDamage(AActor* Target, float Amount, EARDamageAttribute Attribute, FName RelicId, EARRelicDamageKind Kind)
@@ -1219,7 +1350,7 @@ bool UARRelicCombatHub::IsPlayerRolling() const
 bool UARRelicCombatHub::IsPlayerInside(FVector Center, float RadiusPixels) const
 {
 	const AARPlayerCharacter* P = GetPlayer();
-	return P && FVector::Dist2D(P->GetActorLocation(), Center) < RadiusPixels * UnitsPerPixel;
+	return P && FVector::Dist2D(ARBody::Center(P), Center) < RadiusPixels * UnitsPerPixel;
 }
 
 float UARRelicCombatHub::GetPlayerMaxHealth() const
@@ -1442,7 +1573,7 @@ int32 UARRelicCombatHub::AddSongNotes(int32 Amount)
 	if (GetSetCount(TEXT("S11")) >= 5 && Notes.Num() >= 6 && !IsChorusActive() && TryCooldown(TEXT("S11.Chorus"), 8))
 	{
 		ChorusUntil = Now() + 5;
-		if (V && P) { V->FxRing(P->GetActorLocation(), 0, 6, 8, 60, TEXT("#f2e6b8"), .5f, 24, .45f); V->Punch(.05f, .15f, .08f, TEXT("#f2e6b8")); }
+		if (V && P) { V->FxRing(ARBody::Center(P), 0, 6, 8, 60, TEXT("#f2e6b8"), .5f, 24, .45f); V->Punch(.05f, .15f, .08f, TEXT("#f2e6b8")); }
 	}
 	if (GetSetCount(TEXT("S11")) >= 2 && Notes.Num() >= Cap && TryCooldown(TEXT("S11.AutoWave"), .25f)) NoteWave();
 	return Notes.Num();
@@ -1583,7 +1714,15 @@ void UARRelicCombatHub::GrantGold(int32 Amount)
 {
 	AARPlayerCharacter* P = GetPlayer();
 	UARStatsComponent* St = P ? P->FindComponentByClass<UARStatsComponent>() : nullptr;
-	if (St && Amount > 0) St->ApplyPermanentFlat(EARStatType::Money, (float)Amount);
+	if (!St || Amount <= 0) return;
+	const float Before = St->GetBaseStat(EARStatType::Money);
+	if (!St->ApplyPermanentFlat(EARStatType::Money, float(Amount)) || St->GetBaseStat(EARStatType::Money) <= Before) return;
+	// An enclosing transaction will announce its committed net amount.
+	const auto* Acquisition = P->FindComponentByClass<UARAcquisitionComponent>();
+	if (!Acquisition || !Acquisition->IsProcessing())
+	{
+		if (auto* Feedback = P->FindComponentByClass<UARPlayerHitFeedbackComponent>()) Feedback->NotifyGoldGained();
+	}
 }
 
 bool UARRelicCombatHub::IsRazorActive() const
@@ -1650,7 +1789,7 @@ void UARRelicCombatHub::HandleSkillsChanged()
 			if (UARRelicVfxSubsystem* V = GetWorld()->GetSubsystem<UARRelicVfxSubsystem>())
 			{
 				AARPlayerCharacter* P = GetPlayer();
-				const TArray<AActor*> Tg = P ? GetNearestEnemies(P->GetActorLocation(), 3, 200, TArray<AActor*>()) : TArray<AActor*>();
+				const TArray<AActor*> Tg = P ? GetNearestEnemies(ARBody::Center(P), 3, 200, TArray<AActor*>()) : TArray<AActor*>();
 				if (Tg.Num()) { const int32 N = BloodBlades; BloodBlades = 0; V->BloodBladeVolley(Tg, N); }
 			}
 		OnPlayerAttack.Broadcast(GetPlayerFacing());
@@ -1811,19 +1950,27 @@ void UARRelicCombatHub::HandleModifyDamage(FARCombatDamageRequest& Request)
 			if (!bForce && CritPrey.Num()) bForce = IsPrey(T);
 			for (const FName& K : CritMarks) if (!bForce && IsTargetMarked(K, T)) bForce = true;
 			if (bForce) Request.bGuaranteedCritical = true;
+			// 0.10.0.7 5부 N189: 다음 적중 확정 치명(유물 추가 피해 제외, 액티브 직접 피해 포함)
+			const bool bHitLike = !bRelic || Request.DamageName.ToString().EndsWith(TEXT("Summon"));
+			if (NextHitCrit.Num() && bHitLike && Request.Delivery == EARDamageDelivery::Direct) { Request.bGuaranteedCritical = true; NextHitCrit.Reset(); }
 		}
+		// 0.10.0.7 5부 N217: 치명타 금지가 이긴다(사용자 Q40)
+		if (NoCritSources.Num()) { Request.bCanCrit = false; Request.bGuaranteedCritical = false; }
+		// 0.10.0.7 5부 N189: 주는 피해 최종 배율
+		for (const TPair<FName, float>& M : FinalDamageMuls) Request.ExtraDamageMultiplier *= M.Value;
 		// 그로기 적 받는 피해(공성 2세트)
 		if (GroggyTakenMul != 1.f && IsGroggy(T)) Request.ExtraDamageMultiplier *= GroggyTakenMul;
 		if (!bRelic && Request.Delivery == EARDamageDelivery::Direct)
 		{
+			const bool bApplyRelicHitEffects = GetWeaponRelicOnHitScale(Request.Source) > 0.0f;
 			// 쐐기(N016): 같은 적이면 +25% × 쌓인 수, 그 뒤 쌓임 갱신(시연 poiseMul → hit 순서)
-			if (bWedge)
+			if (bApplyRelicHitEffects && bWedge)
 			{
 				if (WedgeTarget.Get() == T) Request.ExtraGroggyAmplification += 25.f * WedgeCount;
 				if (WedgeTarget.Get() == T) WedgeCount = FMath::Min(5, WedgeCount + 1); else { WedgeTarget = T; WedgeCount = 1; }
 			}
 			// 납탄(N053): 1.5초 이상 무기 적중이 없다가 친 한 방 피해 ×1.6, 그로기 ×2
-			if (bLeadHit && Now() - LastWeaponHitTime >= 1.5) { Request.ExtraDamageMultiplier *= 1.6f; Request.ExtraGroggyAmplification += 100.f; LeadTargets.Add(T); }
+			if (bApplyRelicHitEffects && bLeadHit && Now() - LastWeaponHitTime >= 1.5) { Request.ExtraDamageMultiplier *= 1.6f; Request.ExtraGroggyAmplification += 100.f; LeadTargets.Add(T); }
 			// 마나 스킬 피해(N107): 마나 스킬을 쓴 뒤 2초 안
 			if (ManaSkillDmgUntil > Now() && Now() - LastManaSkillAt <= 2.0) Request.ExtraDamageMultiplier *= ManaSkillDmgMul;
 		}
@@ -1857,9 +2004,12 @@ void UARRelicCombatHub::HandlePreCC(AActor* Target, EARCrowdControlType Type, fl
 
 void UARRelicCombatHub::HandleSkillCost(const UARLoadoutItemInstance* Item, FName SkillId, FARResourceCost& Cost)
 {
+	// 0.10.0.7 1-C(사용자 결정 12-13): 현재 마나 비율 비용을 먼저 정한다. 비율 비용 스킬(N222)은 무료 마나(N064)를 받지 않고,
+	// 무료 상태는 소모되지 않은 채 다음 고정 비용 스킬을 기다린다. 마나 비용 배율은 비율 비용에도 그대로 곱한다.
+	const bool bFractionCost = UARRelicRuleSubsystem::ApplyCurrentManaFractionCost(Item, SkillId, Cost);
 	if (Cost.Mana <= 0) return;
 	LastManaSkillAt = Now();
-	if (FreeMana.Num())
+	if (FreeMana.Num() && !bFractionCost)
 	{
 		const float Orig = Cost.Mana;
 		Cost.Mana = 0;

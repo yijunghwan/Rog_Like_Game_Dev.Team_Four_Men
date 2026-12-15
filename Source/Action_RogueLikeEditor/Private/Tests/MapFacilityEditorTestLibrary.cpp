@@ -4,6 +4,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Input/Events.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/SViewport.h"
 #include "UnrealClient.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -28,6 +29,18 @@ TSharedPtr<SWidget> FindTagged(const TSharedRef<SWidget>& Widget, FName Tag)
 		if (TSharedPtr<SWidget> Found = FindTagged(Children->GetChildAt(I), Tag)) return Found;
 	}
 	return nullptr;
+}
+
+bool ClickPoint(FVector2D Point)
+{
+	TSet<FKey> Pressed;
+	FSlateApplication& Slate = FSlateApplication::Get();
+	Slate.ProcessMouseMoveEvent(FPointerEvent(0, Point, Point, Pressed, EKeys::Invalid, 0, FModifierKeysState()));
+	Pressed.Add(EKeys::LeftMouseButton);
+	const bool Down = Slate.ProcessMouseButtonDownEvent(nullptr, FPointerEvent(0, Point, Point, Pressed, EKeys::LeftMouseButton, 0, FModifierKeysState()));
+	Pressed.Empty();
+	const bool Up = Slate.ProcessMouseButtonUpEvent(FPointerEvent(0, Point, Point, Pressed, EKeys::LeftMouseButton, 0, FModifierKeysState()));
+	return Down && Up;
 }
 }
 
@@ -59,6 +72,28 @@ bool UMapFacilityEditorTestLibrary::SendKey(FName KeyName, bool bDown)
 	return bDown ? FSlateApplication::Get().ProcessKeyDownEvent(Event) : FSlateApplication::Get().ProcessKeyUpEvent(Event);
 }
 
+bool UMapFacilityEditorTestLibrary::SendText(const FString& Text)
+{
+	if (!FSlateApplication::IsInitialized() || Text.IsEmpty()) return false;
+	FSlateApplication& Slate = FSlateApplication::Get();
+	for (TCHAR Character : Text)
+	{
+		if (!Slate.ProcessKeyCharEvent(FCharacterEvent(Character,FModifierKeysState(),0u,false))) return false;
+	}
+	return true;
+}
+
+bool UMapFacilityEditorTestLibrary::ClickViewportPoint(UObject* WorldContext,FVector2D Fraction)
+{
+	if (!FSlateApplication::IsInitialized()) return false;
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContext,EGetWorldErrorMode::ReturnNull) : nullptr;
+	const UGameViewportClient* Client = World && World->WorldType == EWorldType::PIE ? World->GetGameViewport() : nullptr;
+	const TSharedPtr<SViewport> View = Client ? Client->GetGameViewportWidget() : nullptr;
+	if (!View) return false;
+	const FGeometry& Geometry = View->GetCachedGeometry();
+	return ClickPoint(Geometry.LocalToAbsolute(Fraction * Geometry.GetLocalSize()));
+}
+
 void UMapFacilityEditorTestLibrary::CaptureScreen(const FString& Filename)
 {
 	FScreenshotRequest::RequestScreenshot(Filename, true, false);
@@ -67,15 +102,7 @@ void UMapFacilityEditorTestLibrary::CaptureScreen(const FString& Filename)
 bool UMapFacilityEditorTestLibrary::ClickDesignPoint(UUserWidget* Widget, FVector2D Design)
 {
 	if (!IsValid(Widget) || !FSlateApplication::IsInitialized()) return false;
-	const FVector2D Point = ScreenPoint(Widget, Design);
-	TSet<FKey> Pressed;
-	FSlateApplication& Slate = FSlateApplication::Get();
-	Slate.ProcessMouseMoveEvent(FPointerEvent(0, Point, Point, Pressed, EKeys::Invalid, 0, FModifierKeysState()));
-	Pressed.Add(EKeys::LeftMouseButton);
-	const bool Down = Slate.ProcessMouseButtonDownEvent(nullptr, FPointerEvent(0, Point, Point, Pressed, EKeys::LeftMouseButton, 0, FModifierKeysState()));
-	Pressed.Empty();
-	const bool Up = Slate.ProcessMouseButtonUpEvent(FPointerEvent(0, Point, Point, Pressed, EKeys::LeftMouseButton, 0, FModifierKeysState()));
-	return Down && Up;
+	return ClickPoint(ScreenPoint(Widget, Design));
 }
 
 bool UMapFacilityEditorTestLibrary::ScrollDesignPoint(UUserWidget* Widget, FVector2D Design, float Delta)

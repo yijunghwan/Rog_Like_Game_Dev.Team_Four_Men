@@ -20,6 +20,8 @@ public:
     UFUNCTION(BlueprintCallable,Category="검증|무기") static void EmitPresentationTestHit(AActor* Execution,int32 Kind,EARDamageOutcome Outcome,int32 Damage);
     UFUNCTION(BlueprintCallable,Category="검증|무기") static void EmitDirectedPresentationTestHit(AActor* Execution,int32 Kind,EARDamageOutcome Outcome,int32 Damage,FVector Direction);
     UFUNCTION(BlueprintPure,Category="검증|무기") static TArray<float> ImpactDebugState(UObject* Context);
+    UFUNCTION(BlueprintCallable,Category="검증|무기")
+    static bool QueueAttackImpactForTest(AActor* Player, float Duration, float Rate, float ShakeSeconds, float ShakeCentimeters);
     /** Migration only: delete owned redirectors after every external reference is saved. */
     UFUNCTION(BlueprintCallable,Category="검증|무기") static bool CleanupLegacyCombatAssetRedirectors();
     UFUNCTION(BlueprintCallable,Category="검증|무기") static bool MoveLegacyCombatAssets(const TMap<FString,FString>& Paths);

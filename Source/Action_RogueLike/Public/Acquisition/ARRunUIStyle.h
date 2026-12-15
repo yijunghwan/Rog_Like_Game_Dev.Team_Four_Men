@@ -17,6 +17,15 @@ struct FARRunInlineIcon
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="글줄 대비 크기",ClampMin="0.5",ClampMax="2")) float LineScale=1;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="이미지가 없을 때 표시할 이름")) FText Label;
 };
+/** One glossary term for <용어 id="..."/> (0.10.0.7). Icon: DescriptionIcons["용어.<id>"] (optional). */
+USTRUCT(BlueprintType)
+struct FARRunDescriptionTerm
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="표시 이름",ToolTip="문장에 보이는 이름입니다. 비우면 id를 그대로 씁니다.")) FText Name;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="색 키",ToolTip="'강조 글자색 목록'의 키입니다. 비우거나 없는 키면 '용어' 키 색, 그것도 없으면 둘레 글자색을 씁니다.")) FName ColorKey;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="한 줄 뜻",MultiLine="true",ToolTip="인벤토리 상세 끝 '용어 ·' 줄에 붙는 뜻입니다. 색 문법을 쓸 수 있습니다. 비우면 줄을 붙이지 않습니다.")) FText Meaning;
+};
 USTRUCT(BlueprintType)
 struct FARRunStatDescription
 {
@@ -84,6 +93,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명창", meta=(DisplayName="설명창 안쪽 여백",ClampMin="8",ClampMax="16")) float TooltipPadding=12;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명 문장", meta=(DisplayName="강조 글자색 목록")) TMap<FName,FLinearColor> DescriptionColors;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명 문장", meta=(DisplayName="문장 안 아이콘 목록")) TMap<FName,FARRunInlineIcon> DescriptionIcons;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="설명 문장", meta=(DisplayName="용어 목록",ToolTip="설명에 <용어 id=\"화상\"/>로 씁니다. 키가 id입니다. 아이콘은 '문장 안 아이콘 목록'의 '용어.<id>' 키에서 찾고, 없으면 색 이름만 보입니다. 인벤토리 상세 끝에 쓰인 용어의 뜻 줄이 자동으로 붙습니다. 등록하지 않은 id는 글자 그대로 보입니다.")) TMap<FName,FARRunDescriptionTerm> DescriptionTerms;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="스탯 표시", meta=(DisplayName="스탯 기능 설명")) TMap<EARStatType,FARRunStatDescription> StatDescriptions;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="이미지", meta=(DisplayName="이미지 목록", ToolTip="제작 묶음 catalog.json의 ID입니다. 이미지 교체는 이 에셋에서 합니다.")) TMap<FName,TObjectPtr<UTexture2D>> Images;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="이미지", meta=(DisplayName="부품별 9분할 여백")) TMap<FName,FMargin> SliceMargins;

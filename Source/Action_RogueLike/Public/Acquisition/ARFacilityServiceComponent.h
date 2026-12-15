@@ -35,9 +35,21 @@ public:
 	UFUNCTION(BlueprintCallable,Category="NPC 서비스",meta=(DisplayName="성소 골드 선물 수령")) FARAcquisitionResult Gift();
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="성소 선물 조건 만족")) bool CanGift() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="성소 회복이 필요한가")) bool NeedsHealing() const;
+	/** First use of this shrine is free; later uses (heal/removal) cost Repeat + Step x (uses - 1), optionally capped. */
+	int32 GetShrinePrice() const { return CalculateShrinePrice(Settings,FMath::Max(Record.ShrineUses,Record.bUsed?1:0)); }
+	static int32 CalculateShrinePrice(const FARFacilitySettings& Value,int32 Uses);
+	/** Shop group allocation only (no relic lookup): minimums, shared one-slot sets, then weights. */
+	static bool AllocateOffers(const FARFacilitySettings& Settings,FRandomStream& Random,TArray<FARShopOffer>& Offers,FText& Error);
+	int32 GetShrineGiftGold() const { return 75; }
+	int32 GetShrineRevision() const { return Record.ShrineRevision; }
+	/** Gold paid out by the last successful gamble (random gold) purchase; -1 otherwise. */
+	int32 GetLastPayout() const { return LastPayout; }
+	bool CanAffordShrineService() const;
 	float GetExpectedHealthRecovery() const;
 	UFUNCTION(BlueprintPure,Category="NPC 서비스",meta=(DisplayName="상품 구매 가능 조회")) bool CanBuy(UPARAM(DisplayName="상품 식별자") FGuid OfferId,UPARAM(DisplayName="구매 불가 사유") FText& Reason) const;
 	bool Open(AARPlayerCharacter* Player,EARFacilityType Kind,FText& Error);
+	/** 0.11.0.1 D: 진화 정령과 대화를 시작할 때 1회 체력·마나 가득. 회복했으면 true(이미 했으면 false). Open이 부른다. */
+	bool TryEvolutionTalkHeal(AARPlayerCharacter* Player);
 	void Close();
 	UFUNCTION(BlueprintCallable,Category="NPC 서비스",meta=(DisplayName="변경한 서비스 자료 준비")) void PrepareAssets();
 	EARFacilityType GetKind() const { return Kind; }
@@ -54,8 +66,10 @@ private:
 	UPROPERTY(Transient) TWeakObjectPtr<AARPlayerCharacter> Player;
 	EARFacilityType Kind=EARFacilityType::Shop;
 	bool bProcessing=false,bActive=true,bPublishing=false;
+	int32 LastPayout=-1;
 	FARAcquisitionResult Reject(FName Reason,const TCHAR* Message) const;
 	FARAcquisitionResult Finish(FARAcquisitionResult Result,FName Event);
+	FARAcquisitionResult FinishShrineUse(FARAcquisitionResult Result,FName Event);
 	bool ValidateSession() const;
 	bool InitializeStock(FText& Error);
 	void RollOffer(FARShopOffer& Offer,const TArray<FARShopOffer>& Others,FRandomStream& Random) const;

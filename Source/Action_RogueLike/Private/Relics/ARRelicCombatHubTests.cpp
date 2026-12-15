@@ -87,4 +87,41 @@ bool FARRelicCombatHubRulesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARRelicWeaponOnHitPolicyTest, "AR.Relics.WeaponOnHitPolicy", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FARRelicWeaponOnHitPolicyTest::RunTest(const FString& Parameters)
+{
+	UARRelicCombatHub* Hub = NewObject<UARRelicCombatHub>();
+	auto WeaponScale = [](const TCHAR* Id)
+	{
+		FARSourceInfo Source;
+		Source.Category = EARModifierSourceCategory::Weapon;
+		Source.SourceId = FName(Id);
+		return UARRelicCombatHub::GetWeaponRelicOnHitScale(Source);
+	};
+	TestEqual(TEXT("달무리 excludes relic hit effects"), WeaponScale(TEXT("MerlinStaff.MoonHalo")), 0.0f);
+	TestEqual(TEXT("일반 횃불 excludes relic hit effects"), WeaponScale(TEXT("Excalibur.Torch")), 0.0f);
+	TestEqual(TEXT("완충 횃불 still triggers relic hit effects"), WeaponScale(TEXT("Excalibur.Torch.Full")), 1.0f);
+	TestEqual(TEXT("별 유도탄 halves relic hit damage"), WeaponScale(TEXT("MerlinStaff.StarSeeker")), 0.5f);
+	TestEqual(TEXT("Staff basic retains relic hit damage"), WeaponScale(TEXT("MerlinStaff")), 1.0f);
+
+	FARCombatDamageRequest Relic;
+	Relic.Source.Category = EARModifierSourceCategory::Relic;
+	Relic.ExtraDamageMultiplier = 1.6f;
+	FARCombatDamageRequest Weapon;
+	Weapon.Source.Category = EARModifierSourceCategory::Weapon;
+	Hub->WithOnHitDamageScale(0.5f, [&]()
+	{
+		Hub->ApplyOnHitDamageScale(Relic);
+		Hub->ApplyOnHitDamageScale(Weapon);
+		TestEqual(TEXT("Relic hit damage composes with its own multiplier"), Relic.ExtraDamageMultiplier, 0.8f);
+		TestEqual(TEXT("Weapon damage remains full"), Weapon.ExtraDamageMultiplier, 1.0f);
+		Hub->WithOnHitDamageScale(1.0f, [&]() { Hub->ApplyOnHitDamageScale(Relic); });
+		TestEqual(TEXT("Kill callbacks use full damage"), Relic.ExtraDamageMultiplier, 0.8f);
+		TestEqual(TEXT("Outer hit scope restored"), Hub->GetActiveOnHitDamageScale(), 0.5f);
+	});
+	TestEqual(TEXT("No damage scale leaks to the next attack"), Hub->GetActiveOnHitDamageScale(), 1.0f);
+	return true;
+}
+
 #endif

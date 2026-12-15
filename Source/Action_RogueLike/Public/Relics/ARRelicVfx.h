@@ -83,6 +83,7 @@ struct FARRelicFlyer
 	TFunction<void(FARRelicFlyer&)> OnArrive;
 	/** 있으면 매 프레임 도착점을 다시 구함(HUD 바·플레이어 몸) */
 	TFunction<bool(FVector2D&)> ToFn;
+	float OnHitDamageScale = 1.0f;
 };
 
 struct FARRelicProjectile
@@ -94,6 +95,7 @@ struct FARRelicProjectile
 	bool bPierce = false;
 	TFunction<void(FARRelicPixelBuffer&, const FARRelicProjectile&)> Draw;
 	TFunction<void(AActor*)> OnHit;
+	float OnHitDamageScale = 1.0f;
 };
 
 struct FARRelicZone
@@ -111,6 +113,7 @@ struct FARRelicZone
 	TArray<FVector> Spots;
 	/** 0보다 크면 안의 적 이동 속도를 이 %만큼 낮춘다(시연 slowE: 0.2초씩 계속 갱신) */
 	float SlowPercent = 0.f;
+	float OnHitDamageScale = 1.0f;
 };
 
 struct FARRelicIceCrack
@@ -145,7 +148,7 @@ public:
 	// ---------------------------------------------------------------- 효과음(2026-11-30)
 	/** 유물 소리 표(DA_RelicSounds)의 ID 소리를 재생한다. ID별 최소 간격·동시 재생 상한을 지킨다 */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|효과음", meta=(DisplayName="유물 효과음 재생"))
-	void PlayRelicSound(FName Id);
+	void PlayRelicSound(FName Id, float PitchMultiplier = 1.f); // 0.10.0.7 5부: N187·N188 스택 소리 반음 올림(Q47)
 
 	// ---------------------------------------------------------------- 불
 	/** 점화 불꽃 퍼짐(v9 fireBurst): 번쩍임 → 불꽃 혀 7개가 둥글게 퍼짐 → 불티 */
@@ -295,6 +298,8 @@ public:
 	int32 CountBannersNear() const;
 	UFUNCTION(BlueprintCallable, Category="유물|연출|연타", meta=(DisplayName="군기 모두 치우기"))
 	void ClearBanners() { Banners.Reset(); }
+	/** 0.11.0.1 E1: 방 범위 월드 연출 목록을 비운다(군기·입자·바닥 효과·장판·날아가는 것·줍기·얼음 금·연결선·벽 등). 플레이어 표시·돌진 같은 진행 중 상태는 남긴다 */
+	void ClearRoomScoped();
 	/** 쇠뇌 볼트(vfx_v16 bolt6): 쇠뇌가 그 방향으로 돌아 끝에서 발사, 반동. 적중 = 위력 × 배율(깊이 0) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|연타", meta=(DisplayName="쇠뇌 볼트"))
 	void FireCrossbowBolt(float AngleOffset, AActor* AimAt, float Multiplier, bool bPierce, FName RelicId);
@@ -385,6 +390,8 @@ public:
 	/** 플레이어 색 잔상(engine.js after: 0.3초, 불투명도 .5 → 0) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|처치 연쇄", meta=(DisplayName="플레이어 잔상"))
 	void PlayerAfterimage(const FString& Color);
+	/** 0.10.0.7 5부 Q48: 현재 플레이어 프레임을 칠해 남기는 잔상(소리 없음). N159·N184·N190 */
+	void SpawnRelicGhost(FVector At, FLinearColor Color, float Seconds);
 
 	// ---------------------------------------------------------------- 그로기(12단계)
 	/** 흔들리는 쇠구슬(relics_v7 N058.hit): 0.18초 동안 몸에서 적으로 줄과 쇠구슬이 뻗음 */
@@ -419,6 +426,14 @@ public:
 	void SetHudCounter(UObject* ItemInstance, int32 Count, bool bOn, float Blink = 0.f);
 	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD", meta=(DisplayName="HUD 유물 숫자 지우기", DefaultToSelf="ItemInstance"))
 	void RemoveHudCounter(UObject* ItemInstance);
+	/** 0.10.0.7 5부 N192: HUD 유물 아이콘 + 아래 게이지(0~1). 숫자 없음, 가득이면 금빛 */
+	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD", meta=(DisplayName="HUD 유물 게이지", DefaultToSelf="ItemInstance"))
+	void SetHudGauge(UObject* ItemInstance, float Fraction);
+	/** 0.10.0.7 5부 Q49: 유물 아이콘을 액터 머리 위에 잠깐 띄운다(변환으로 얻은 결과 유물) */
+	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD", meta=(DisplayName="유물 아이콘 띄우기"))
+	void ShowRelicIconPop(const UARItemDefinition* Definition, AActor* Follow, float Seconds = 1.2f);
+	/** 자동 시험용: HUD 아이콘 칸 상태 글 */
+	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD") FString DescribeHudCountersForTest();
 	/** 구슬이 그 유물의 HUD 아이콘으로 날아감(시연 hudIconPos) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|HUD", meta=(DisplayName="HUD 아이콘으로 구슬", DefaultToSelf="ItemInstance"))
 	void LaunchOrbToHudIcon(FVector From, float FromOffsetY, UObject* ItemInstance, const FString& Color, float Size, float Duration, float Height);
@@ -457,7 +472,7 @@ public:
 	/** 접힌 성벽 문장(relics_v7 N104): 앞쪽(30·22px)에 성벽 Seconds초, 26px 안 적 투사체를 막음(파편) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|보호막", meta=(DisplayName="성벽 세우기"))
 	void DeployWall(AActor* AimAt, float Seconds);
-	/** 위네브그르두헤르(vfx_v15 N123) 켜기·끄기: 조각 6개·막기·되쏘기·거대한 방패·흩어짐을 모두 처리 */
+	/** 위네브그르두헤르(N123) 켜기·끄기: 조각 3개·막기·되쏘기·거대한 방패·흩어짐을 모두 처리 */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|보호막", meta=(DisplayName="위네브그르두헤르"))
 	void SetN123Active(bool bOn);
 	/** 롱고미니아드(relics_v7 N121·vfx_v9): 던지기(박힘 4초, 100px 끌어당김) / 회수(경로 위 적 알림) */
@@ -503,7 +518,7 @@ public:
 	void N129OnAttack();
 	/** 피 흘리는 성창(builds.js N131 + vfx_v9·v10) */
 	UFUNCTION(BlueprintCallable, Category="유물|연출|흡혈", meta=(DisplayName="성창"))
-	void SetN131Active(bool bOn) { bN131 = bOn; if (!bOn) { Spears = 0; SpearRise.Reset(); } }
+	void SetN131Active(bool bOn) { bN131 = bOn; if (!bOn) { Spears = 0; SpearRise.Reset(); SpearIn.Reset(); CrackLines.Reset(); } }
 	UFUNCTION(BlueprintCallable, Category="유물|연출|흡혈", meta=(DisplayName="성창 공격"))
 	void N131OnAttack();
 	UFUNCTION(BlueprintCallable, Category="유물|연출|흡혈", meta=(DisplayName="성창 적중"))
@@ -623,6 +638,11 @@ private:
 	TArray<FARRelicFlyer> Flyers;
 	TArray<FARRelicProjectile> Projectiles;
 	TArray<FARRelicZone> Zones;
+	void QueueFlyer(FARRelicFlyer Flyer);
+	void QueueProjectile(FARRelicProjectile Projectile);
+	void QueueZone(FARRelicZone Zone);
+	float GetOnHitDamageScale() const;
+	void RunRelicCallback(float DamageScale, TFunctionRef<void()> Callback);
 	TMap<TWeakObjectPtr<AActor>, TArray<FARRelicIceCrack>> IceCracks;
 	TMap<FName, int32> PlayerMarkers;
 	TArray<FARRelicFxItem> GroundFx;  // 바닥층에 그리는 시간 효과(탄 자국 등)
@@ -647,7 +667,7 @@ private:
 	void SpawnPlayerGhostEx(const FVector& At, double Duration, const FLinearColor& SolidColor, double SolidA0, double SolidA1, const FVector2D& SolidOffset, bool bShade);
 	void RazorNext(AActor* From, int32 N);
 	void RazorEnd(int32 N);
-	struct FDash { FVector Start, To; double T = 0, D = .3, Every = .04, Acc = 0; FLinearColor After; TFunction<void()> OnEnd; };
+	struct FDash { FVector Start, To; double T = 0, D = .3, Every = .04, Acc = 0; FLinearColor After; TFunction<void()> OnEnd; float OnHitDamageScale = 1.0f; };
 	TArray<FDash> Dashes;
 	bool bRazor = false;
 	struct FLink { FName Key; TArray<TWeakObjectPtr<AActor>> Members; TArray<const AActor*> Raw; double Until = 0; bool bDraw = false; };
@@ -675,7 +695,7 @@ private:
 	struct FWall { FVector2D P; double End = 0, Born = 0; };
 	TArray<FWall> Walls;
 	struct FFrag { double Cd = -100, Kick = 0, Flash = -100, Spin = 0; };
-	bool bN123 = false; double WnRot = 0, WnAng = PI / 2, WnGiant = 0, WnAsmAt = -9, WnBurstAt = -9, WnPushAt = -9; int32 WnCharge = 0; FFrag Frags[6];
+	bool bN123 = false; double WnRot = 0, WnAng = PI / 2, WnGiant = 0, WnAsmAt = -9, WnBurstAt = -9; int32 WnCharge = 0; FFrag Frags[3];
 	FVector2D WnFragPos(int32 I, bool& bBack) const;
 	void WnBlock(int32 I);
 	void WnReflect(AActor* Proj, const FVector2D& From);

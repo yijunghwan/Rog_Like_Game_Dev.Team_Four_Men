@@ -10,6 +10,7 @@
 #include "Components/ProgressBar.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "Blueprint/WidgetTree.h"
 #include "EnhancedPlayerInput.h"
 #include "EnhancedActionKeyMapping.h"
 #include "GameFramework/PlayerController.h"
@@ -59,7 +60,23 @@ void UARRunHUDWidget::RefreshDesignerHUD()
   const FString CellId=TEXT("skill:")+S.RegisteredHandle.Id.ToString();const bool Active=Compact&&S.ActiveRelicSlot>0; (R?ResourceOrder:Active?ActiveOrder:MainOrder).Add(CellId);
   auto* V=DesignerCell(CellId,Compact?TEXT("compact.skill"):R?TEXT("hud.resource.skill"):TEXT("hud.skill"),R?TEXT("ResourceSkillStrip"):Active?TEXT("ActiveSkillStrip"):TEXT("SkillStrip"));if(!V)continue;
   FString Input=S.ActiveRelicSlot?(S.ActiveRelicSlot==1?TEXT("E"):TEXT("R")):S.InputTag.GetTagName().ToString();int32 Dot;if(Input.FindLastChar('.',Dot))Input=Input.Mid(Dot+1);if(Input==TEXT("MouseRight"))Input=TEXT("RMB");
-  UTexture2D* SlotIcon=SkillIconOverride.FindRef(S.SkillId);Image(V,TEXT("Icon"),SlotIcon?SlotIcon:S.Icon.LoadSynchronous());Text(V,TEXT("Input"),DesignerHUDText(Input));Text(V,TEXT("Cooldown"),DesignerHUDText(S.CooldownRemaining>0?DesignerHUDSeconds(S.CooldownRemaining):FString()));Show(V,TEXT("CooldownMask"),S.CooldownRemaining>0);Show(V,TEXT("Charges"),false);Show(V,TEXT("Recharge"),false);SkillViews.Add(S.SkillId,V);
+  UTexture2D* SlotIcon=SkillIconOverride.FindRef(S.SkillId);Image(V,TEXT("Icon"),SlotIcon?SlotIcon:S.Icon.LoadSynchronous());Text(V,TEXT("Input"),DesignerHUDText(Input));Text(V,TEXT("Cooldown"),DesignerHUDText(S.CooldownRemaining>0?DesignerHUDSeconds(S.CooldownRemaining):FString()));const float SlotGauge=S.CooldownRemaining>0?-1.f:RelicSlotGauge(S);Show(V,TEXT("CooldownMask"),S.CooldownRemaining>0||(SlotGauge>=0&&SlotGauge<1));Show(V,TEXT("Charges"),false);Show(V,TEXT("Recharge"),false);
+  // 0.10.0.7 5부: 액티브 유물 칸 오른쪽 아래 남은 충전·사용 횟수(S04). 칸 그림(designer cell)에 글자가 없어 처음 한 번 만든다
+  if(S.ActiveRelicSlot>0)
+  {
+   const FString ChargeText=RelicChargeText(S);auto* ChargeLabel=Cast<UTextBlock>(Find(V,TEXT("RelicCharge")));
+   auto* CoolText=Cast<UTextBlock>(Find(V,TEXT("Cooldown")));
+   if(!ChargeLabel&&!ChargeText.IsEmpty()&&V->WidgetTree)if(auto* Root=Cast<UCanvasPanel>(CoolText?CoolText->GetParent():V->GetRootWidget()))
+   {
+    ChargeLabel=V->WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("RelicCharge"));
+    if(auto* Cool=Cast<UTextBlock>(Find(V,TEXT("Cooldown")))){FSlateFontInfo Font=Cool->GetFont();Font.Size=FMath::Max(6,Font.Size-1);ChargeLabel->SetFont(Font);ChargeLabel->SetColorAndOpacity(Cool->GetColorAndOpacity());ChargeLabel->SetShadowOffset(Cool->GetShadowOffset());ChargeLabel->SetShadowColorAndOpacity(Cool->GetShadowColorAndOpacity());}
+    ChargeLabel->SetJustification(ETextJustify::Right);ChargeLabel->SetVisibility(ESlateVisibility::HitTestInvisible);
+    if(auto* ChargeSlot=Root->AddChildToCanvas(ChargeLabel)){ChargeSlot->SetAnchors(FAnchors(1,1));ChargeSlot->SetAlignment({1,1});ChargeSlot->SetPosition({-1,0});ChargeSlot->SetAutoSize(true);ChargeSlot->SetZOrder(20);}
+   }
+   if(ChargeLabel)ChargeLabel->SetText(DesignerHUDText(ChargeText));
+   else if(!ChargeText.IsEmpty())UE_LOG(LogTemp,Warning,TEXT("유물 충전 수 글자를 붙일 캔버스 없음: %s"),CoolText&&CoolText->GetParent()?*CoolText->GetParent()->GetClass()->GetName():TEXT("Cooldown 없음"));
+  }
+ SkillViews.Add(S.SkillId,V);
   const bool Ready=IsSkillReadyForHUD(S);
   if(auto* Icon=Cast<UImage>(Find(V,TEXT("Icon"))))
   {Icon->SetIsEnabled(Ready);Icon->SetColorAndOpacity(Ready?FLinearColor::White:FLinearColor(.55f,.55f,.55f,1));}
@@ -94,7 +111,7 @@ void UARRunHUDWidget::RefreshDesignerHUD()
     if(Next||Glow||SlotIcon)UpdateSkillCardFx(Cast<UCanvasPanel>(Find(this,Active?TEXT("ActiveSkillStrip"):TEXT("SkillStrip"))),CellId,V,{X,0},S.SkillId,SlotIcon?SlotIcon:S.Icon.LoadSynchronous(),Next,Glow,LiveNextSlots);
     X+=Next?35.f:24.f;
    }
-   if(auto* Mask=Cast<UProgressBar>(Find(V,TEXT("CooldownMask")))){Mask->SetBarFillType(EProgressBarFillType::BottomToTop);Mask->SetPercent(S.CooldownTotal>0?S.CooldownRemaining/S.CooldownTotal:0);}
+   if(auto* Mask=Cast<UProgressBar>(Find(V,TEXT("CooldownMask")))){Mask->SetBarFillType(EProgressBarFillType::BottomToTop);Mask->SetPercent(S.CooldownRemaining>0?(S.CooldownTotal>0?S.CooldownRemaining/S.CooldownTotal:0):SlotGauge>=0?1.f-SlotGauge:0); /* 0.10.0.7 5부 후속: N206 스택 게이지(어둡게 덮인 부분이 남은 양) */}
   }
   FString Cost;if(S.ResourceCost.Mana>0)Cost=FString::Printf(TEXT("마나 %.0f"),S.ResourceCost.Mana);if(S.ResourceCost.Stamina>0)Cost+=(Cost.IsEmpty()?FString():TEXT(" · "))+FString::Printf(TEXT("스태미나 %.0f"),S.ResourceCost.Stamina);
   UARRunTooltip::Attach(V,Style,DesignerHUDText(S.DisplayName.ToString()+TEXT("\n")+Cost+TEXT("\n")+S.Description.ToString()));

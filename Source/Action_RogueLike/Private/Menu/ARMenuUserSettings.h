@@ -24,8 +24,9 @@ public:
 	virtual void ValidateSettings() override;
 	virtual void SetToDefaults() override;
 
-	UPROPERTY(Config) float MasterGain = 1.0f;
-	UPROPERTY(Config) float MusicGain = 1.0f;
-	UPROPERTY(Config) float EffectsGain = 1.0f;
+	static constexpr float DefaultGain = .5f;
+	UPROPERTY(Config) float MasterGain = DefaultGain;
+	UPROPERTY(Config) float MusicGain = DefaultGain;
+	UPROPERTY(Config) float EffectsGain = DefaultGain;
 	UPROPERTY(Config) EARMenuAspect Aspect = EARMenuAspect::Fit;
 };

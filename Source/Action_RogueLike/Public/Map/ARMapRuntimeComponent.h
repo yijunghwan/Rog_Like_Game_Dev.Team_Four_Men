@@ -34,6 +34,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category="맵|이벤트", meta=(DisplayName="방 전환 화면 끝", ToolTip="페이드 인이 끝나 조작이 돌아온 순간입니다.")) FARMapRoomEvent OnRoomRevealed;
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="맵 실행 시작")) FARMapRequestResult StartMapRun(UARMapFloorDefinition* Floor,int64 Seed);
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="연결 방 이동 요청", ToolTip="상=0, 하=1, 좌=2, 우=3. 원래 방 인스턴스 ID가 필요합니다.")) FARMapRequestResult RequestAdjacentRoom(FGuid RoomInstanceId,uint8 Direction);
+	bool CanTravelToVisitedRoom(const FARMapContext& From,FIntPoint Coordinate,FARMapFailure& Failure) const;
+	FARMapRequestResult RequestVisitedRoom(const FARMapContext& From,FIntPoint Coordinate);
+	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 런 원본 시드 조회"))
+	bool GetRunSeed(int64& Seed) const;
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="중간 점검방 이동 요청")) FARMapRequestResult RequestCheckpointRoom(FGuid RoomInstanceId);
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="다음 계층 이동 요청")) FARMapRequestResult RequestNextFloor(FGuid RoomInstanceId);
 	UFUNCTION(BlueprintCallable, Category="맵|진행", meta=(DisplayName="이동 요청 취소")) bool CancelMapRequest(FGuid RequestId);
@@ -48,6 +52,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category="맵|등록", meta=(DisplayName="방 귀속 해제·이관", ToolTip="전투 적 집계를 우회할 수 없습니다. 환경·NPC·보상·잔여물만 이관하며 원래 방에는 재생성 금지 기록을 남깁니다."))
 	bool UnregisterRoomActor(const FARMapContext& Context,AActor* Actor,FName LogicalId,AActor* NewOwner,FARMapFailure& Failure);
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 층 번호")) int32 GetFloorNumber() const { return FloorNumber; }
+	/** 0.10.0.7 1-C S12: 현재 방이 전투방이고 아직 클리어하지 않았다(방 입장 알림 시점에도 맞다). */
+	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="클리어 전 전투방인가")) bool IsCurrentRoomUnclearedCombat() const;
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 층 설정")) UARMapFloorDefinition* GetCurrentFloor() const { return CurrentFloor; }
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="좌표의 방 표시 설정 조회")) UARMapRoomDefinition* GetRoomDefinitionAt(FIntPoint Coordinate) const;
 	UFUNCTION(BlueprintPure, Category="맵|조회", meta=(DisplayName="현재 지도 복사 조회")) FARMapLayoutResult GetLayout() const { return CurrentLayout; }
@@ -71,6 +77,7 @@ public:
 	bool RequestEnemyRewardSpawn(const FARMapContext& Context,const FARMapRewardDefinition& Reward,const FTransform& Transform,FARMapFailure& Failure);
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	FARMapRoomRecord* FindCurrentRecord();
+	bool RollClearReward(int32 Floor,FIntPoint Coord,double Chance) const;
 	bool IsCurrent(const FARMapContext& Context) const;
 	bool AllowsEncounterCallbacks() const { return TransitionState == EARMapTransitionState::Idle || TransitionState == EARMapTransitionState::Dispatching; }
 	void NotifyCleared(const FARMapContext& Context);
@@ -125,6 +132,7 @@ private:
 	TMap<FGuid,FDelivery> Deliveries;
 	FARMapRequestResult Reject(FName Code,const TCHAR* Message) const;
 	FARMapRequestResult Accept();
+	FARMapRequestResult StageFloorRoom(FIntPoint Coordinate,UARMapRoomDefinition* Definition,uint8 Direction);
 	void GenerateFloor(UARMapFloorDefinition* Floor,int32 Number);
 	void GenerationFinished(FGuid Id,FARMapLayoutResult Result);
 	void StageRoom();

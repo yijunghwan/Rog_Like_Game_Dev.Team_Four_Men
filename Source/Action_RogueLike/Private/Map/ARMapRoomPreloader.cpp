@@ -21,6 +21,7 @@ void UARMapRoomPreloader::CollectRoomPaths(const UARMapRoomDefinition* Room,TArr
 	AddPath(Out,Room->LayoutClass.ToSoftObjectPath());
 	AddPath(Out,Room->TemplateTileMap.ToSoftObjectPath());
 	AddPath(Out,Room->ClearReward.ActorClass.ToSoftObjectPath());
+	for (const auto& Extra : Room->ExtraClearRewards) AddPath(Out,Extra.ActorClass.ToSoftObjectPath());
 	// MiniMapIcon is not preloaded: the HUD loads it synchronously, and a sync load of a queued package flushes the queue.
 	AddPath(Out,Room->RoomMusic.ToSoftObjectPath());
 	TArray<FARMapSpawnRule> Rules; FARMapFailure Ignored;

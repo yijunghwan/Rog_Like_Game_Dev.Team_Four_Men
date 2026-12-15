@@ -1,4 +1,6 @@
 #include "Acquisition/ARRunHUDWidget.h"
+#include "Relics/ARRelicRules.h"
+#include "Relics/ARRelicBehaviorsB.h"
 #include "Acquisition/ARRunUIComponent.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Acquisition/ARRunTooltip.h"
@@ -155,6 +157,37 @@ void UARRunHUDWidget::NativeTick(const FGeometry& G,float Delta)
 	if (bNarrow!=Narrow) { bNarrow=Narrow; if (!GetWidgetFromName(TEXT("BottomStack"))) ApplyResponsiveLayout(); RefreshDelay=0; }
 	RefreshDelay-=Delta; if (RefreshDelay<=0) { RefreshDelay=GetWidgetFromName(TEXT("CompactBackdrop"))?1.f/30:.1f; RefreshRuntimeData(); }
 }
+float UARRunHUDWidget::RelicSlotGauge(const FARRegisteredSkillUIData& Skill) const
+{
+	if (Skill.ActiveRelicSlot<=0) return -1.f;
+	auto* Player=Cast<AARPlayerCharacter>(GetOwningPlayerPawn());
+	auto* Loadout=Player?Player->GetLoadoutComponent():nullptr;
+	if (!Loadout) return -1.f;
+	for (auto* Item:Loadout->GetActiveRelics())
+		if (const auto* B=Cast<UARRelicBehaviorB>(Item); B && B->GetInstanceId()==Skill.ItemInstanceId) return B->GetSlotGauge();
+	return -1.f;
+}
+
+FString UARRunHUDWidget::RelicChargeText(const FARRegisteredSkillUIData& Skill) const
+{
+	// S04 충전(층마다·시간마다)은 남은 충전, 그 밖에 사용 횟수가 있으면 남은 사용 횟수. 둘 다 없으면 빈칸
+	if (Skill.ActiveRelicSlot<=0) return FString();
+	auto* Player=Cast<AARPlayerCharacter>(GetOwningPlayerPawn());
+	auto* Loadout=Player?Player->GetLoadoutComponent():nullptr;
+	const UARRelicRuleSubsystem* Rules=GetWorld()?GetWorld()->GetSubsystem<UARRelicRuleSubsystem>():nullptr;
+	if (!Loadout || !Rules) return FString();
+	for (auto* Item:Loadout->GetActiveRelics())
+	{
+		if (!IsValid(Item) || Item->GetInstanceId()!=Skill.ItemInstanceId) continue;
+		const auto* Definition=Item->GetItemDefinition();
+		const auto* Rule=Definition?Definition->SkillDefinitions.FindByPredicate([&](const auto& S){return S.SkillId==Skill.SkillId;}):nullptr;
+		if (!Rule) return FString();
+		if (Rule->ChargeMode!=EARSkillChargeMode::None) return FString::FromInt(Rules->GetSkillCharges(Item,Skill.SkillId));
+		if (Rule->MaxUses>0) { const int32 Left=Rules->GetSkillUsesLeft(Item,Skill.SkillId); return FString::FromInt(Left<0?Rule->MaxUses:Left); }
+		return FString();
+	}
+	return FString();
+}
 bool UARRunHUDWidget::IsSkillReadyForHUD(const FARRegisteredSkillUIData& Skill) const
 {
 	auto* Player=Cast<AARPlayerCharacter>(GetOwningPlayerPawn());
@@ -262,7 +295,7 @@ void UARRunHUDWidget::RefreshRuntimeData()
 	{
 		const auto& Skills=bResource?Resource:Main; auto& Cached=bResource?CachedResourceSkills:CachedSkills; auto& Labels=bResource?ResourceSkillLabels:SkillLabels;
 		TArray<FGuid> Keys; for (const auto& S:Skills) Keys.Add(S.RegisteredHandle.Id); const bool Rebuild=bLayoutDirty || Keys!=Cached || CachedWeapon!=Data.EquippedWeapon.InstanceId || (!bResource && IconKey!=CachedSkillIcons);
-		if (Rebuild) { Host->ClearChildren(); Labels.Reset(); Cached=Keys; if (!bResource) SkillMasks.Reset(); }
+		if (Rebuild) { Host->ClearChildren(); Labels.Reset(); Cached=Keys; if (!bResource) { SkillMasks.Reset(); SkillChargeLabels.Reset(); } }
 		for (int32 I=0;I<Skills.Num();++I)
 		{
 			const auto& Skill=Skills[I]; UTextBlock* Cool=Labels.IsValidIndex(I)?Labels[I].Get():nullptr;
@@ -277,6 +310,8 @@ void UARRunHUDWidget::RefreshRuntimeData()
 					HUDFrame(WidgetTree,Cell,{Inset,0},{20,20}); Picture(WidgetTree,Cell,{Inset+2,2},{16,16},SlotIcon?SlotIcon:Skill.Icon.LoadSynchronous());
 					auto* Mask=Solid(WidgetTree,Cell,{Inset+2,2},{16,16},FLinearColor(0,0,0,.72f)); SkillMasks.Add(Mask);
 					Cool=Label(WidgetTree,Style,Cell,{Inset+1,4},{18,12},FText::GetEmpty(),9,ETextJustify::Center); Label(WidgetTree,Style,Cell,{0,24},{SkillWidths[I],12},FText::FromString(Input(Skill)),9,ETextJustify::Center);
+					// 0.10.0.7 5부: 액티브 유물 칸 오른쪽 아래 남은 충전·사용 횟수(S04)
+					SkillChargeLabels.Add(Skill.ActiveRelicSlot>0?Label(WidgetTree,Style,Cell,{Inset+10,11},{11,10},FText::GetEmpty(),8,ETextJustify::Right,NAME_None,true):nullptr);
 				}
 				FString Cost; if (Skill.ResourceCost.Mana>0) Cost=FString::Printf(TEXT("마나 %.0f"),Skill.ResourceCost.Mana);
 				if (Skill.ResourceCost.Stamina>0) Cost+=(Cost.IsEmpty()?FString():TEXT(" · "))+FString::Printf(TEXT("스태미나 %.0f"),Skill.ResourceCost.Stamina);
@@ -284,6 +319,7 @@ void UARRunHUDWidget::RefreshRuntimeData()
 			}
 			if (Cool) Cool->SetText(FText::FromString(Skill.CooldownRemaining>0?Seconds(Skill.CooldownRemaining):FString()));
 			if (!bResource && SkillMasks.IsValidIndex(I) && SkillMasks[I].IsValid()) SkillMasks[I]->SetVisibility(!IsSkillReadyForHUD(Skill)?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+			if (!bResource && SkillChargeLabels.IsValidIndex(I) && SkillChargeLabels[I].IsValid()) SkillChargeLabels[I]->SetText(FText::FromString(RelicChargeText(Skill)));
 		}
 	}
 	CachedWeapon=Data.EquippedWeapon.InstanceId; bLayoutDirty=false; CachedSkillIcons=IconKey;

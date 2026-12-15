@@ -3571,7 +3571,7 @@ bool FARPlayerDashDirectionsTest::RunTest(const FString& Parameters)
 	AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
 	if (!TestNotNull(TEXT("Player spawned"), Player)) return false;
 	Player->DispatchBeginPlay();
-	Player->RollCooldown = 0.0f;
+	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 0.0f);
 	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollStaminaCost, 0.0f);
 	Player->SetAimDirection(-FVector::ForwardVector);
 	for (const FVector2D Input : {FVector2D(0, 1), FVector2D(1, 1), FVector2D(1, 0), FVector2D(1, -1),
@@ -3647,7 +3647,7 @@ bool FARPlayerDashMovementTest::RunTest(const FString& Parameters)
 	AARPlayerCharacter* Player = TestWorld.World->SpawnActor<AARPlayerCharacter>();
 	if (!TestNotNull(TEXT("Player spawned"), Player)) return false;
 	Player->DispatchBeginPlay();
-	Player->RollCooldown = 0.0f;
+	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 0.0f);
 	UCharacterMovementComponent* Movement = Player->GetCharacterMovement();
 	Movement->bRunPhysicsWithNoController = true;
 	Movement->SetMovementMode(MOVE_Flying);
@@ -3730,7 +3730,7 @@ bool FARPlayerDashCooldownTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Dash works again after cooldown"), Player->TryStartRoll());
 	Player->FinishRoll(true);
 	TestTrue(TEXT("Cancelled dash also starts cooldown"), Player->GetRollCooldownRemaining() > 0.0f);
-	Player->RollCooldown = 0.0f;
+	Player->GetStatsComponent()->SetBaseStat(EARStatType::RollCooldown, 0.0f);
 	ARFoundationTests::AdvanceWorld(TestWorld.World, 0.51f);
 	TestTrue(TEXT("Zero cooldown allows another dash"), Player->TryStartRoll(true));
 	Player->FinishRoll(false);
@@ -4049,6 +4049,57 @@ bool FARItemCooldownMemoryTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("Invalid skill fails neutrally"), Loadout->GetRememberedItemSkillCooldown(DA, NAME_None, Ready, Remaining, Total));
 		TestTrue(TEXT("Failure outputs reset"), !Ready && Remaining == 0.0f && Total == 0.0f);
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FARAbsorptionOverkillTest,
+	"AR.Foundation.Combat.AbsorptionOverkill",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+// 0.10.0.7: life steal uses the damage actually removed (shield + health), not overkill FinalDamage.
+bool FARAbsorptionOverkillTest::RunTest(const FString& Parameters)
+{
+	ARFoundationTests::FScopedTestWorld TestWorld;
+	AARPlayerCharacter* Attacker = TestWorld.World->SpawnActor<AARPlayerCharacter>();
+	AARBaseEnemy* Target = TestWorld.World->SpawnActor<AARBaseEnemy>();
+	AARBaseEnemy* Sturdy = TestWorld.World->SpawnActor<AARBaseEnemy>();
+	if (!TestNotNull(TEXT("Attacker spawned"), Attacker) || !TestNotNull(TEXT("Target spawned"), Target) || !TestNotNull(TEXT("Sturdy target spawned"), Sturdy)) return false;
+	ARFoundationTests::BeginCombatActor(Attacker, 100.0f);
+	ARFoundationTests::BeginCombatActor(Target, 1.0f);
+	ARFoundationTests::BeginCombatActor(Sturdy, 1000.0f);
+	UARCombatSubsystem* Combat = TestWorld.World->GetSubsystem<UARCombatSubsystem>();
+	const auto MakeRequest = [](AActor* From, AActor* To, float Damage)
+	{
+		FARCombatDamageRequest Request;
+		Request.Attacker = From;
+		Request.Target = To;
+		Request.BaseDamage = Damage;
+		Request.bCanCrit = false;
+		Request.bApplyEvasion = false;
+		Request.bApplyAmplification = false;
+		Request.bIgnoreDefense = true;
+		Request.bApplyGroggyDamage = false;
+		return Request;
+	};
+	// Wound the attacker to 50 so healing is observable.
+	TestTrue(TEXT("Attacker wounded"), Combat->ApplyCombatDamage(MakeRequest(Sturdy, Attacker, 50.0f)).WasApplied());
+	UARHealthComponent* AttackerHealth = Attacker->GetHealthComponent();
+	TestEqual(TEXT("Attacker at 50"), AttackerHealth->GetCurrentHealth(), 50.0f);
+	Attacker->GetStatsComponent()->SetBaseStat(EARStatType::Absorption, 1000.0f); // 100% life steal
+
+	FARCombatDamageRequest Overkill = MakeRequest(Attacker, Target, 40.0f);
+	Overkill.bApplyAbsorption = true;
+	const FARCombatDamageResult Killing = Combat->ApplyCombatDamage(Overkill);
+	TestTrue(TEXT("Overkill hit applied"), Killing.WasApplied());
+	TestTrue(TEXT("Target killed"), Killing.bKilledTarget);
+	TestEqual(TEXT("Only one health was actually removed"), Killing.ShieldDamage + Killing.HealthDamage, 1);
+	TestEqual(TEXT("Final damage reports the damage actually dealt"), Killing.FinalDamage, 1);
+	TestEqual(TEXT("Absorption heals only the 1 damage actually dealt"), AttackerHealth->GetCurrentHealth(), 51.0f);
+
+	FARCombatDamageRequest Normal = MakeRequest(Attacker, Sturdy, 20.0f);
+	Normal.bApplyAbsorption = true;
+	TestTrue(TEXT("Normal hit applied"), Combat->ApplyCombatDamage(Normal).WasApplied());
+	TestEqual(TEXT("Normal hit absorbs the full damage dealt"), AttackerHealth->GetCurrentHealth(), 71.0f);
 	return true;
 }
 

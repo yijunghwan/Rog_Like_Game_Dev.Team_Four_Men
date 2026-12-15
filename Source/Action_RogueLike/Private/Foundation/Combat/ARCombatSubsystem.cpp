@@ -7,6 +7,7 @@
 #include "Foundation/Components/ARStatsComponent.h"
 #include "Foundation/Core/ARLogChannels.h"
 #include "Foundation/Interfaces/ARCombatTargetInterface.h"
+#include "Relics/ARRelicCombatHub.h"
 
 namespace
 {
@@ -187,6 +188,15 @@ bool UARCombatSubsystem::CanDamageTarget(AActor* Attacker, AActor* Target, EARRe
 
 FARCombatDamageResult UARCombatSubsystem::ApplyCombatDamage(const FARCombatDamageRequest& Request)
 {
+	FARCombatDamageRequest ScopedRequest = Request;
+	if (Request.Source.Category == EARModifierSourceCategory::Relic)
+	{
+		if (const UARRelicCombatHub* RelicHub = GetWorld() ? GetWorld()->GetSubsystem<UARRelicCombatHub>() : nullptr)
+		{
+			// Snapshot the triggering hit's scale before a nested request is queued.
+			RelicHub->ApplyOnHitDamageScale(ScopedRequest);
+		}
+	}
 	if (bProcessingDamage)
 	{
 		FARCombatDamageResult QueuedResult;
@@ -197,14 +207,14 @@ FARCombatDamageResult UARCombatSubsystem::ApplyCombatDamage(const FARCombatDamag
 			UE_LOG(LogARCombat, Error, TEXT("Damage request chain limit reached. Request from %s was rejected."), *GetNameSafe(Request.Attacker));
 			return QueuedResult;
 		}
-		QueuedDamageRequests.Add(Request);
+		QueuedDamageRequests.Add(ScopedRequest);
 		QueuedResult.Outcome = EARDamageOutcome::Queued;
 		QueuedResult.FailureReason = EARRequestResult::Success;
 		return QueuedResult;
 	}
 
 	bProcessingDamage = true;
-	FARCombatDamageResult RootResult = ProcessDamageRequest(Request);
+	FARCombatDamageResult RootResult = ProcessDamageRequest(ScopedRequest);
 	int32 ProcessedQueuedRequests = 0;
 	while (!QueuedDamageRequests.IsEmpty() && ProcessedQueuedRequests < MaxQueuedRequestsPerChain)
 	{
@@ -270,6 +280,13 @@ FARDotHandle UARCombatSubsystem::ApplyDamageOverTime(const FARDamageOverTimeSpec
 	FARActiveDotInstance& Dot = ActiveDots.AddDefaulted_GetRef();
 	Dot.Handle = Handle;
 	Dot.Spec = Spec;
+	if (Dot.Spec.DamageRequest.Source.Category == EARModifierSourceCategory::Relic)
+	{
+		if (const UARRelicCombatHub* RelicHub = GetWorld() ? GetWorld()->GetSubsystem<UARRelicCombatHub>() : nullptr)
+		{
+			RelicHub->ApplyOnHitDamageScale(Dot.Spec.DamageRequest);
+		}
+	}
 	Dot.Spec.DamageRequest.Delivery = EARDamageDelivery::DamageOverTime;
 	Dot.Spec.DamageRequest.bApplyEvasion = false;
 	Dot.Attacker = Spec.DamageRequest.Attacker;
@@ -545,7 +562,7 @@ FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDa
 	Result.bOnHitEffectsTriggered = Request.bApplyOnHitEffects && Request.Delivery == EARDamageDelivery::Direct;
 	// Health callbacks can destroy the target. Capture a weak component reference before them.
 	const TWeakObjectPtr<UARStaggerComponent> TargetStagger = Request.Target->FindComponentByClass<UARStaggerComponent>();
-	TargetHealth->ApplyResolvedDamage(Result);
+	const bool bDamageCommitted = TargetHealth->ApplyResolvedDamage(Result);
 	if (Request.bApplyGroggyDamage && TargetStagger.IsValid() && IsValid(Request.Target.Get()))
 	{
 		TargetStagger->ApplyGroggyFromHealthDamage(Result);
@@ -553,9 +570,20 @@ FARCombatDamageResult UARCombatSubsystem::ProcessDamageRequest(const FARCombatDa
 	OnDamageReceived.Broadcast(Request.Target, Result);
 	if (Result.bOnHitEffectsTriggered)
 	{
-		OnDamageHit.Broadcast(Request.Attacker, Result);
+		if (UARRelicCombatHub* RelicHub = GetWorld() ? GetWorld()->GetSubsystem<UARRelicCombatHub>() : nullptr)
+		{
+			RelicHub->DispatchCombatHit(*this, Request.Attacker, Result);
+		}
+		else
+		{
+			OnDamageHit.Broadcast(Request.Attacker, Result);
+		}
 	}
-	ApplyAbsorption(Request, Result, Offense);
+	// ApplyResolvedDamage rewrote Shield/Health/FinalDamage to what was actually removed; nothing committed, nothing absorbed.
+	if (bDamageCommitted)
+	{
+		ApplyAbsorption(Request, Result, Offense);
+	}
 	return Result;
 }
 
@@ -617,7 +645,9 @@ bool UARCombatSubsystem::TryGetCombatTeam(const AActor* Actor, EARCombatTeam& Ou
 
 void UARCombatSubsystem::ApplyAbsorption(const FARCombatDamageRequest& Request, const FARCombatDamageResult& Result, const FAROffensiveStatSnapshot& Offense)
 {
-	if (!Request.bApplyAbsorption || Result.FinalDamage <= 0 || Offense.Absorption <= 0.0f || !IsValid(Request.Attacker))
+	// 0.10.0.7: absorb only what was actually removed (shield + health), never overkill or a rejected commit.
+	const int32 DealtDamage = FMath::Max(0, Result.ShieldDamage) + FMath::Max(0, Result.HealthDamage);
+	if (!Request.bApplyAbsorption || DealtDamage <= 0 || Offense.Absorption <= 0.0f || !IsValid(Request.Attacker))
 	{
 		return;
 	}
@@ -627,7 +657,7 @@ void UARCombatSubsystem::ApplyAbsorption(const FARCombatDamageRequest& Request, 
 		return;
 	}
 	double& Remainder = AbsorptionRemainders.FindOrAdd(Request.Attacker);
-	Remainder += static_cast<double>(Result.FinalDamage) * static_cast<double>(Offense.Absorption) / 1000.0;
+	Remainder += static_cast<double>(DealtDamage) * static_cast<double>(Offense.Absorption) / 1000.0;
 	const int32 WholeHealing = FMath::FloorToInt(Remainder);
 	if (WholeHealing > 0)
 	{

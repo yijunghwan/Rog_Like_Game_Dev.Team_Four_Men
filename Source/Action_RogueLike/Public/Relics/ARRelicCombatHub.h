@@ -8,6 +8,7 @@
 #include "ARRelicCombatHub.generated.h"
 
 class AARPlayerCharacter;
+class UARCombatSubsystem;
 
 /**
  * 유물 재설계 v6 구현 2단계: 유물 전용 공용 장치와 전투 허브.
@@ -30,6 +31,15 @@ enum class EARRelicDamageKind : uint8
 	Tick UMETA(DisplayName="지속 피해"),
 	/** 일반 피해: 적중으로 세지 않지만 그로기는 준다(시연 damage(): 화로 폭발·혜성 등) */
 	Plain UMETA(DisplayName="일반 피해(적중 아님)")
+};
+
+/** 0.10.0.7 5부: 유물 피해의 계수 기준(서류 "AP의 N%" · "SP의 N%" · "적응형의 N%") */
+UENUM(BlueprintType)
+enum class EARRelicDamageScale : uint8
+{
+	Adaptive UMETA(DisplayName="적응형(AP·SP 중 큰 값)"),
+	AttackPower UMETA(DisplayName="AP"),
+	SpellPower UMETA(DisplayName="SP")
 };
 
 /** 불씨를 더한 결과 */
@@ -89,6 +99,9 @@ struct ACTION_ROGUELIKE_API FARRelicEnemyState
 	UPROPERTY(BlueprintReadOnly, Category="유물|상태", meta=(DisplayName="빙결 남은 시간")) float FrozenLeft = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category="유물|상태", meta=(DisplayName="빙결 금")) int32 Cracks = 0;
 	UPROPERTY(BlueprintReadOnly, Category="유물|상태", meta=(DisplayName="독")) int32 Poison = 0;
+	/** 0.10.0.7 5부 후속(#62): 시간이 정해진 독(N015 맹독 향로) 스택과 남은 시간. 끝나면 그 스택만 빠진다 */
+	int32 TimedPoison = 0;
+	float TimedPoisonLeft = 0.f;
 
 	float BurnTickLeft = 0.f;
 	FARStatusEffectHandle FreezeStun;
@@ -211,6 +224,9 @@ public:
 	/** 유물 피해. 배율 = 공격력·주문력 중 큰 쪽의 계수(시연 POW 배수: 60% → 0.6, 옛 유물 규칙과 같음). 추가 타격·소환 적중은 플레이어 적중 이벤트로 돌아온다 */
 	UFUNCTION(BlueprintCallable, Category="유물|피해", meta=(DisplayName="유물 피해 주기"))
 	FARCombatDamageResult ApplyRelicDamage(AActor* Target, float Multiplier, EARDamageAttribute Attribute, FName RelicId, EARRelicDamageKind Kind = EARRelicDamageKind::Extra, bool bCanCrit = true, bool bGuaranteedCritical = false);
+	/** 0.10.0.7 5부: 계수 기준을 고르는 유물 피해(N151 AP 80% · N152 SP 50%/AP 50% · N180 AP 300%). 나머지는 유물 피해 주기와 같다 */
+	UFUNCTION(BlueprintCallable, Category="유물|피해", meta=(DisplayName="유물 피해 주기(계수 기준)"))
+	FARCombatDamageResult ApplyRelicDamageScaled(AActor* Target, float Multiplier, EARRelicDamageScale Scale, EARDamageAttribute Attribute, FName RelicId, EARRelicDamageKind Kind = EARRelicDamageKind::Extra, bool bCanCrit = true);
 	/** 반경 안 적 모두에게 유물 피해(시연 aoeHit). 맞은 수를 돌려준다 */
 	UFUNCTION(BlueprintCallable, Category="유물|피해", meta=(DisplayName="유물 범위 피해", AutoCreateRefTerm="Exclude"))
 	int32 ApplyRelicAreaDamage(FVector Center, float RadiusPixels, float Multiplier, EARDamageAttribute Attribute, FName RelicId, const TArray<AActor*>& Exclude, EARRelicDamageKind Kind = EARRelicDamageKind::Extra);
@@ -292,7 +308,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category="유물|기반|냉기", meta=(DisplayName="범위 냉기 더하기"))
 	int32 AddChillInArea(FVector Center, float RadiusPixels, int32 Amount, int32 Threshold, float FreezeSeconds, AActor* Exclude);
 	UFUNCTION(BlueprintCallable, Category="유물|기반|독", meta=(DisplayName="범위 독 더하기"))
-	int32 AddPoisonInArea(FVector Center, float RadiusPixels, int32 Amount, int32 MaxStacks, AActor* Exclude);
+	int32 AddPoisonInArea(FVector Center, float RadiusPixels, int32 Amount, int32 MaxStacks, AActor* Exclude, float ExpireSeconds = 0.f);
+	/** 지속 시간이 있는 독 더하기(0이면 계속). 더할 때마다 남은 시간을 새로 채운다 */
+	int32 AddPoisonTimed(AActor* Target, int32 Amount, int32 MaxStacks, float ExpireSeconds);
 	/**
 	 * 원소 2배 구역(폭풍 샘의 은그릇, 시연 inBowl): 안의 적은 불씨·냉기·독이 2배로 쌓이고 전하 시간도 2배.
 	 * 반지름 0 이하 = 방 전체. 초 0 이하 = 지울 때까지. 구역 번호
@@ -528,6 +546,16 @@ public:
 	/** 마나 스킬 피해 배율(N107 도가니): 마나 스킬을 쓴 뒤 그 스킬의 피해(쓴 뒤 2초 안 플레이어 비유물 피해) */
 	UFUNCTION(BlueprintCallable, Category="유물|기술", meta=(DisplayName="마나 스킬 피해 배율"))
 	void SetManaSkillDamageMultiplier(float Multiplier, float Seconds) { ManaSkillDmgMul = Multiplier; ManaSkillDmgUntil = Now() + Seconds; }
+	// ---------------------------------------------------------------- 0.10.0.7 5부(B 유물) 피해 플래그
+	/** N189 로그: 플레이어가 적에게 주는 모든 피해의 최종 배율(출처마다 하나, 1이면 뗀다) */
+	void SetPlayerFinalDamageMultiplier(FName SourceId, float Multiplier) { if (FMath::IsNearlyEqual(Multiplier, 1.f)) FinalDamageMuls.Remove(SourceId); else FinalDamageMuls.Add(SourceId, Multiplier); }
+	/** N217 flip-flop: 출처가 하나라도 있으면 플레이어 피해는 치명타가 나지 않는다(확정 치명보다 우선, 사용자 Q40) */
+	void SetPlayerNoCrit(FName SourceId, bool bOn) { Toggle(NoCritSources, SourceId, bOn); }
+	bool IsPlayerNoCrit() const { return NoCritSources.Num() > 0; }
+	/** N189: 다음 플레이어 적중(무기·스킬·액티브 직접 피해, 유물 추가 피해 제외)을 확정 치명으로. 한 번 쓰이면 꺼진다 */
+	void SetNextHitGuaranteedCrit(FName SourceId, bool bOn) { Toggle(NextHitCrit, SourceId, bOn); }
+	bool HasNextHitGuaranteedCrit(FName SourceId) const { return NextHitCrit.Contains(SourceId); }
+
 	/** 피격 무효(N094): 마지막 피격 뒤 QuietSeconds가 지났으면 다음 피격을 무효로 하고 "피격 무효" 방송 */
 	UFUNCTION(BlueprintCallable, Category="유물|보호막", meta=(DisplayName="정적 무효"))
 	void SetQuietNullify(bool bOn, float QuietSeconds) { bQuietNullify = bOn; QuietNeed = QuietSeconds; }
@@ -705,6 +733,8 @@ public:
 	/** 시험용: 상태 규칙만 시간 dt만큼 진행(피해·기절 없이) */
 	void AdvanceStatesForTest(float DeltaTime) { SimTime += DeltaTime; AdvanceEnemyStates(DeltaTime, false); AdvancePlayerSide(DeltaTime); }
 	FARRelicEnemyState& StateForTest(AActor* Target) { return EnemyStates.FindOrAdd(Target); }
+	/** 시험용: 스킬 비용 훅 한 번 */
+	void SkillCostForTest(const class UARLoadoutItemInstance* Item, FName SkillId, struct FARResourceCost& Cost) { HandleSkillCost(Item, SkillId, Cost); }
 	/** 연출이 매 프레임 읽는 적 상태 */
 	const TMap<TWeakObjectPtr<AActor>, FARRelicEnemyState>& GetEnemyStatesNative() const { return EnemyStates; }
 	/** 사냥감 목록(연출용) */
@@ -712,7 +742,14 @@ public:
 	const TArray<FARRelicWisp>& GetWispsNative() const { return Wisps; }
 	bool IsEnemyActor(const AActor* Actor) const { return IsEnemy(Actor); }
 
+	static float GetWeaponRelicOnHitScale(const FARSourceInfo& Source);
+	void DispatchCombatHit(UARCombatSubsystem& Combat, AActor* Subject, const FARCombatDamageResult& Result);
+	float GetActiveOnHitDamageScale() const { return ActiveOnHitDamageScale; }
+	void WithOnHitDamageScale(float Scale, TFunctionRef<void()> Callback);
+	void ApplyOnHitDamageScale(FARCombatDamageRequest& Request) const;
+
 private:
+	float ActiveOnHitDamageScale = 1.0f;
 	UFUNCTION() void HandleDamageHit(AActor* Subject, const FARCombatDamageResult& Result);
 	UFUNCTION() void HandleDamageReceived(AActor* Subject, const FARCombatDamageResult& Result);
 	UFUNCTION() void HandleDamageEvaded(AActor* Subject, const FARCombatDamageResult& Result);
@@ -720,6 +757,9 @@ private:
 	UFUNCTION() void HandleShieldBroken(AActor* Target, float PreviousShield, EARResourceChangeReason Reason);
 	UFUNCTION() void HandleRoomCleared(const struct FARMapContext& Context, class UARMapRoomDefinition* Room);
 	UFUNCTION() void HandleRoomEntered(const struct FARMapContext& Context, class UARMapRoomDefinition* Room);
+	/** 0.11.0.1 E1: 방을 넘어가면 유물이 월드에 만든 것(연출·투사체·소환물·짧은 그림·VFX 서브시스템의 방 범위 목록·N117 군기)을 모두 지운다.
+	 *  남기는 것: 플레이어를 따라가는 연출(오라·스윗 스팟 고리), N179 우왕이 본체 */
+	void ClearRoomScopedRelicWorld();
 	UFUNCTION() void HandleHealthRestored(AActor* Target, float Applied, const FARSourceInfo& Source, EARHealthRestoreCause Cause);
 
 	void BindPlayer();
@@ -776,6 +816,8 @@ private:
 	void UpdateGroggyWatch();
 	FDelegateHandle ModifyHandle, PreApplyHandle, CCHandle, CostHandle;
 	TSet<FName> CritFullHp, CritPrey, CritMarks, FreeMana;
+	TMap<FName, float> FinalDamageMuls; // 0.10.0.7 5부
+	TSet<FName> NoCritSources, NextHitCrit; // 0.10.0.7 5부
 	TMap<FName, TPair<float, double>> ManaCostMul;
 	double StealthUntil = -100, ManaSkillDmgUntil = -100, LastPlayerHurt = -100, LastManaSkillAt = -100;
 	float ManaSkillDmgMul = 1.f, GroggyTakenMul = 1.f, GroggyTimeMul = 1.f, QuietNeed = 5.f;
@@ -783,6 +825,7 @@ private:
 	TWeakObjectPtr<AActor> WedgeTarget; int32 WedgeCount = 0;
 	int32 CCBlockCharges = 0;
 	bool bNextIgnoreDefense = false;
+	EARRelicDamageScale NextScale = EARRelicDamageScale::Adaptive; // 0.10.0.7 5부 ApplyRelicDamageScaled
 	TMap<FName, FVector> TestRelicStats;  // 시험용: 유물별 피해·회복·보호막(%)
 	void TrackRelic(FName RelicId, int32 Axis, float V) { if (V > 0 && !RelicId.IsNone()) TestRelicStats.FindOrAdd(RelicId)[Axis] += V; }
 	TSet<TWeakObjectPtr<AActor>> LeadTargets, GroggySeen;

@@ -11,9 +11,9 @@ void UARMenuUserSettings::SetToDefaults()
 {
 	Super::SetToDefaults();
 	SetFrameRateLimit(60.0f);
-	MasterGain = 1.0f;
-	MusicGain = 1.0f;
-	EffectsGain = 1.0f;
+	MasterGain = DefaultGain;
+	MusicGain = DefaultGain;
+	EffectsGain = DefaultGain;
 	Aspect = EARMenuAspect::Fit;
 }
 
@@ -23,7 +23,7 @@ void UARMenuUserSettings::ValidateSettings()
 
 	for (float* Gain : { &MasterGain, &MusicGain, &EffectsGain })
 	{
-		*Gain = FMath::IsFinite(*Gain) ? FMath::Clamp(*Gain, 0.0f, 1.0f) : 1.0f;
+		*Gain = FMath::IsFinite(*Gain) ? FMath::Clamp(*Gain, 0.0f, 1.0f) : DefaultGain;
 	}
 	if (Aspect > EARMenuAspect::Ratio4x3)
 	{

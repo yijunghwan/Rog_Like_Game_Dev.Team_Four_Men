@@ -6,6 +6,7 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "Blueprint/UserWidget.h"
+#include "Relics/ARRelicRuleTypes.h"
 #include "ARRelicPresentation.generated.h"
 
 class UARItemDefinition;
@@ -31,6 +32,8 @@ struct ACTION_ROGUELIKE_API FARRelicSetStage
 	GENERATED_BODY()
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="필요 개수", ClampMin="1")) int32 Count = 2;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="효과 설명", MultiLine="true")) FText Summary;
+	/** 0.10.0.7 1-C S11: 이 단계에서 C++가 실행할 규칙(비우면 기존처럼 유물 BP가 처리). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="세트 규칙")) TArray<FARRelicSetStageRule> Rules;
 };
 
 USTRUCT(BlueprintType)
@@ -53,8 +56,8 @@ class ACTION_ROGUELIKE_API UARRelicPresentationSettings : public UPrimaryDataAss
 	GENERATED_BODY()
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="세트", meta=(DisplayName="세트 목록")) TArray<FARRelicSetInfo> Sets;
-	/** Index 0..3 = T1..T4. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="티어", meta=(DisplayName="티어 색 (T1~T4)")) TArray<FLinearColor> TierColors;
+	/** Index 0..3 = T1..T4, 4 = T5, 5 = 저주, 6 = 조건부(0.10.0.7 S19). 비면 기본 색. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="티어", meta=(DisplayName="티어 색 (T1~T4, T5, 저주, 조건부)")) TArray<FLinearColor> TierColors;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="그림", meta=(DisplayName="점 (고리용)")) TObjectPtr<UPaperSprite> DotSprite;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="그림", meta=(DisplayName="반짝임")) TObjectPtr<UPaperSprite> SparkSprite;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="그림", meta=(DisplayName="빛 웅덩이")) TObjectPtr<UPaperSprite> PoolSprite;
@@ -79,6 +82,16 @@ public:
 	/** "S10" from the DA Additional Tag "Set.S10"; None when the relic has no set. */
 	UFUNCTION(BlueprintPure, Category="AR|유물 연출", meta=(DisplayName="유물 세트 ID")) static FName GetRelicSetId(const UARItemDefinition* Definition);
 	UFUNCTION(BlueprintPure, Category="AR|유물 연출", meta=(DisplayName="보유한 세트 구성 수")) static int32 CountOwnedSetMembers(const AARPlayerCharacter* Player, FName SetId);
+	/** S11: 유물의 모든 세트 ID("Set.S13", "Set.S14" 둘 다 있으면 둘 다). 첫 번째 = 유물 세트 ID. */
+	UFUNCTION(BlueprintPure, Category="AR|유물 연출", meta=(DisplayName="유물 세트 ID 전부")) static TArray<FName> GetRelicSetIds(const UARItemDefinition* Definition);
+	UFUNCTION(BlueprintPure, Category="AR|유물 연출", meta=(DisplayName="유물이 세트에 속함")) static bool IsRelicInSet(const UARItemDefinition* Definition, FName SetId);
+	/** S19: 티어 종류. 저주·조건부 태그가 숫자 티어보다 먼저다. */
+	UFUNCTION(BlueprintPure, Category="AR|유물 연출", meta=(DisplayName="유물 티어 종류")) static EARRelicTierKind GetRelicTierKind(const UARItemDefinition* Definition);
+	/** 색·표시용 티어 번호: 1~5 = T1~T5, 6 = 저주, 7 = 조건부, 0 = 없음. 보상 비교에는 "유물 티어"(숫자)를 쓴다. */
+	UFUNCTION(BlueprintPure, Category="AR|유물 연출", meta=(DisplayName="유물 표시 티어")) static int32 GetRelicDisplayTier(const UARItemDefinition* Definition);
+	static TArray<FName> ParseSetIds(const TArray<FString>& Tags);
+	static EARRelicTierKind ParseTierKind(const TArray<FString>& Tags);
+	static int32 TierKindToDisplayTier(EARRelicTierKind Kind);
 	UFUNCTION(BlueprintPure, Category="AR|유물 연출", meta=(DisplayName="유물 연출 설정")) static UARRelicPresentationSettings* GetSettings();
 
 	static int32 ParseTier(const TArray<FString>& Tags);
@@ -117,6 +130,9 @@ public:
 	void SetupSprite(UPaperSprite* Sprite, UMaterialInterface* Material, FLinearColor Tint, const FVector& FromWorld, AActor* InFollow, FVector2D FromPixels, FVector2D ToPixels, float MoveSeconds, float Duration, float FlickerPeriod, int32 Sort);
 	void SetupRing(UPaperSprite* Dot, UMaterialInterface* Material, FLinearColor Tint, const FVector& Center, AActor* InFollow, FVector2D CenterPixels, int32 Count, float RadiusFrom, float RadiusTo, float Flat, int32 Skip, float Duration, float Delay, int32 Sort);
 
+	/** 유물 아이콘처럼 1px 선이 많은 그림: 아이콘 1px = 화면 정수 px, 위치를 화면 픽셀 격자에 맞춘다(카메라 확대가 정수배가 아니어서 픽셀이 뭉개지던 것) */
+	void SetPixelCrisp(bool bOn) { bCrisp = bOn; Place(); }
+
 private:
 	void Place();
 	FQuat Facing(FVector& Right, FVector& Up) const;
@@ -128,6 +144,9 @@ private:
 	float Elapsed = 0, Delay = 0, Duration = 1, MoveSeconds = .35f, Flicker = 0, R0 = 0, R1 = 0, Flat = 1;
 	int32 Skip = 0;
 	bool bRing = false;
+	bool bCrisp = false;
+	/** bCrisp: 화면 픽셀 격자에 맞춘 위치와 정수배 크기 */
+	FVector CrispPlace(const FVector& At, const FVector& Right, const FVector& Up, float& OutScale) const;
 };
 
 
@@ -159,7 +178,7 @@ class ACTION_ROGUELIKE_API UARRelicFlyIcon : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	void Launch(UTexture2D* Icon, const FVector2D& FromPixel, const FVector2D& FromSize, const FVector2D& ToPixel, const FVector2D& ToSize);
+	void Launch(UTexture2D* Icon, const FVector2D& FromPixel, const FVector2D& FromSize, const FVector2D& ToPixel, const FVector2D& ToSize, bool bLocalLift);
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& Geometry, float DeltaTime) override;
@@ -167,6 +186,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<class UImage> Picture;
 	FVector2D From = FVector2D::ZeroVector, FromSz = FVector2D(32, 32), To = FVector2D::ZeroVector, ToSz = FVector2D(32, 32);
 	float Elapsed = 0;
+	bool bLift = false;
 };
 
 /** Watches the local player's relics: chest light, acquisition ceremony and set stage-up. */
@@ -183,8 +203,9 @@ public:
 	virtual bool IsTickableWhenPaused() const override { return true; }
 	/** A reward card's set name: hovering it opens the set window. Returns false when no set window is configured. */
 	bool RegisterSetHost(UWidget* Host, FName SetId, const UARItemDefinition* CardRelic, UARRunUIStyle* Style, bool bReachesStage, const FString& Verb = TEXT("이 카드를 고르면"));
-	/** Shop purchase: the icon flies from the detail icon to the next owned-passive slot (absolute UI rects). */
-	void FlyIcon(UTexture2D* Icon, const FVector2D& FromAbs, const FVector2D& FromSize, const FVector2D& ToAbs, const FVector2D& ToSize);
+	void UnregisterSetHost(UWidget* Host);
+	/** Purchase icon, using absolute UI rects. Without a destination, lift the icon in place. */
+	UARRelicFlyIcon* FlyIcon(UTexture2D* Icon, const FVector2D& FromAbs, const FVector2D& FromSize, const FVector2D& ToAbs, const FVector2D& ToSize, bool bLocalLift = false);
 	/** Run UI scale (640x360 design -> current viewport), shared by the banner and the set window. */
 	float UIScale() const;
 

@@ -1,4 +1,5 @@
 #include "Relics/ARRelicPresentation.h"
+#include "Acquisition/ARRunDescription.h"
 #include "Acquisition/ARRunUIWidget.h"
 #include "Acquisition/ARRunDesignerView.h"
 #include "Acquisition/ARRunUIComponent.h"
@@ -7,6 +8,9 @@
 #include "Acquisition/ARRunRichText.h"
 #include "Acquisition/ARRunTooltip.h"
 #include "ARRunUIPrimitives.h"
+#include "Components/Image.h"
+#include "Components/ScaleBox.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Components/Button.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
@@ -16,6 +20,16 @@
 namespace ARFacilityViewPrivate
 {
 FName OfferKey(const TCHAR* Prefix,FGuid Id) { return FName(*(FString(Prefix)+Id.ToString())); }
+FText ShopStatus(const FARShopOffer& Offer,bool bBuyable,const FText& Reason)
+{
+	if (Offer.bSold) return NSLOCTEXT("ARRunUI","ShopSold","품절");
+	if (Offer.bEmpty) return NSLOCTEXT("ARRunUI","ShopEmpty","후보 없음");
+	if (bBuyable) return NSLOCTEXT("ARRunUI","ShopBuyable","구매 가능");
+	if (Reason.ToString()==TEXT("골드가 부족합니다")) return NSLOCTEXT("ARRunUI","ShopLowGold","골드 부족");
+	if (Reason.ToString().Contains(TEXT("슬롯이 가득"))) return NSLOCTEXT("ARRunUI","ShopFull","슬롯 부족");
+	if (Reason.ToString()==TEXT("이미 보유한 유물")) return NSLOCTEXT("ARRunUI","ShopOwned","보유 중");
+	return NSLOCTEXT("ARRunUI","ShopBlocked","구매 불가");
+}
 void Visible(UWidget* Widget,bool Show)
 {
 	const auto Next=Show?ESlateVisibility::Visible:ESlateVisibility::Collapsed;
@@ -37,10 +51,84 @@ FString UARRunUIWidget::FacilityStructureKey() const
 	for (const auto& Item:Loadout->GetLoadoutInventory()) Key+=TEXT("|")+Item.InstanceId.ToString()+TEXT(":")+GetPathNameSafe(Item.Definition);
 	for (const auto& Id:Connection->GetPassiveOrder()) Key+=TEXT("|")+Id.ToString();
 	if (Facility->GetKind()==EARFacilityType::Shop)
+	{
+		const int32 LastPage=FMath::Max(0,Connection->GetPassiveOrder().Num()-1)/ShopPassiveSlotsPerPage;
+		Key+=FString::Printf(TEXT("|page:%d"),FMath::Clamp(ShopPassivePage,0,LastPage));
 		for (const auto& Offer:Facility->GetRecord().Offers) Key+=TEXT("|")+Offer.Id.ToString()+TEXT(":")+Offer.GroupId.ToString();
+	}
 	if (Facility->GetKind()==EARFacilityType::Evolution)
 		for (const auto& Candidate:Loadout->GetWeaponEvolutionPreview().Candidates) Key+=TEXT("|")+Candidate.ToSoftObjectPath().ToString();
 	return Key;
+}
+
+void UARRunUIWidget::ArrangeShopOffer(UCanvasPanel* Content,UTextBlock* Name,UTextBlock* Price,FGuid Id)
+{
+	if (!Content || !Name || !Price) return;
+	// 0.10.0.7 3x3 cell (74x51): icon top-left, price and status to its right, name below over two lines.
+	for (UWidget* Child:Content->GetAllChildren())
+		if (Child && (Child->IsA<UImage>() || Child->IsA<UScaleBox>()))  // designer cells wrap the icon in a ScaleBox
+			if (auto* IconSlot=Cast<UCanvasPanelSlot>(Child->Slot))
+			{
+				IconSlot->SetPosition({3,1});
+				IconSlot->SetSize({ShopOfferIconSize,ShopOfferIconSize});
+				break;
+			}
+	if (auto* NameSlot=Cast<UCanvasPanelSlot>(Name->Slot))
+	{
+		NameSlot->SetPosition({3,25});
+		NameSlot->SetSize({ShopOfferWidth-6,25});
+	}
+	Name->SetJustification(ETextJustify::Left);
+	Name->SetAutoWrapText(true);
+	Name->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+	if (auto* PriceSlot=Cast<UCanvasPanelSlot>(Price->Slot))
+	{
+		PriceSlot->SetPosition({28,2});
+		PriceSlot->SetSize({ShopOfferWidth-29,12});
+	}
+	Price->SetJustification(ETextJustify::Left);
+	Price->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+	auto* Status=ARRunPixelUI::Label(WidgetTree,Style,Content,{28,13},{ShopOfferWidth-29,12},FText::GetEmpty(),
+		Style?Style->SmallSize:9,ETextJustify::Left);
+	Status->SetTextOverflowPolicy(ETextOverflowPolicy::Clip);  // "구매 가능" fits the 3x3 cell without an ellipsis
+	Status->SetVisibility(ESlateVisibility::HitTestInvisible);
+	FacilityValues.Add(ARFacilityViewPrivate::OfferKey(TEXT("OfferStatus_"),Id),Status);
+}
+
+TArray<FGuid> UARRunUIWidget::VisibleShopPassives()
+{
+	const auto Order=Connection->GetPassiveOrder();
+	ShopPassivePageCount=FMath::Max(1,FMath::DivideAndRoundUp(Order.Num(),ShopPassiveSlotsPerPage));
+	ShopPassivePage=FMath::Clamp(ShopPassivePage,0,ShopPassivePageCount-1);
+	const int32 Start=ShopPassivePage*ShopPassiveSlotsPerPage;
+	TArray<FGuid> Page;
+	for (int32 Index=Start;Index<FMath::Min(Start+ShopPassiveSlotsPerPage,Order.Num());++Index) Page.Add(Order[Index]);
+	return Page;
+}
+
+void UARRunUIWidget::AddShopPageButtons(UCanvasPanel* Canvas,FVector2D Position)
+{
+	if (!Canvas || ShopPassivePageCount<=1) return;
+	auto MakeArrow=[&](const TCHAR* Label,FVector2D At,int32 Step,bool bEnabled)
+	{
+		auto* Arrow=ActionAt(Canvas,At,{18,16},FText::FromString(Label),EARRunUIAction::ShopPassivePage,{},Step,bEnabled);
+		if (Style)
+		{
+			FButtonStyle Appearance;
+			Appearance.SetNormal(Style->Brush(TEXT("button.normal"),true));
+			Appearance.SetHovered(Style->Brush(TEXT("button.hover"),true));
+			Appearance.SetPressed(Style->Brush(TEXT("button.pressed"),true));
+			Appearance.SetDisabled(Style->Brush(TEXT("button.disabled"),true));
+			Appearance.SetNormalPadding(FMargin(0));
+			Appearance.SetPressedPadding(FMargin(0));
+			Arrow->SetStyle(Appearance);
+		}
+	};
+	MakeArrow(TEXT("‹"),Position,-1,ShopPassivePage>0);
+	ARRunPixelUI::Label(WidgetTree,Style,Canvas,Position+FVector2D(20,2),{28,13},
+		FText::AsCultureInvariant(FString::Printf(TEXT("%d/%d"),ShopPassivePage+1,ShopPassivePageCount)),
+		Style?Style->SmallSize:9,ETextJustify::Center);
+	MakeArrow(TEXT("›"),Position+FVector2D(50,0),1,ShopPassivePage+1<ShopPassivePageCount);
 }
 
 void UARRunUIWidget::PrepareLayout()
@@ -126,7 +214,16 @@ bool UARRunUIWidget::RefreshFacilityValues()
 		if (Target)
 		{
 			SetFacilityText(TEXT("RemovalCopy"),FText::FromString(Target->Definition->DisplayName.ToString()+TEXT(" · 파괴 후 되돌릴 수 없습니다")));
-			SetFacilityAction(TEXT("RemovalConfirm"),FText::FromString(TEXT("이 유물 제거 · 결제 확정")),!Record.bUsed,Target->InstanceId);
+			if (Facility->GetKind()==EARFacilityType::Shrine)
+			{
+				const int32 Price=Facility->GetShrinePrice();
+				const FText Label=FText::FromString(Price==0 ? FString(TEXT("이 유물 제거 · 무료")) : FString::Printf(TEXT("이 유물 제거 · %d 골드"),Price));
+				SetFacilityAction(TEXT("RemovalConfirm"),Label,Facility->CanAffordShrineService(),Target->InstanceId,Record.ShrineRevision);
+			}
+			else
+			{
+				SetFacilityAction(TEXT("RemovalConfirm"),FText::FromString(TEXT("이 유물 제거 · 결제 확정")),!Record.bUsed,Target->InstanceId);
+			}
 		}
 		return true;
 	}
@@ -138,15 +235,25 @@ bool UARRunUIWidget::RefreshFacilityValues()
 			const auto* Group=Settings.Groups.FindByPredicate([&](const auto& G){return G.Id==Offer.GroupId;}); if (!Group) continue;
 			const FText Name=Offer.Reward.Relic?Offer.Reward.Relic->DisplayName:Group->Name;
 			SetFacilityText(OfferKey(TEXT("OfferName_"),Offer.Id),Offer.bEmpty?FText::FromString(TEXT("빈 칸")):Name);
-			SetFacilityText(OfferKey(TEXT("OfferPrice_"),Offer.Id),FText::FromString(Offer.bSold?TEXT("품절"):Offer.bEmpty?TEXT("후보 없음"):FString::Printf(TEXT("%d 골드"),Offer.Price)));
+			FText Reason;
+			const bool bBuyable=Facility->CanBuy(Offer.Id,Reason);
+			SetFacilityText(OfferKey(TEXT("OfferPrice_"),Offer.Id),Offer.bEmpty?FText::GetEmpty():FText::Format(NSLOCTEXT("ARRunUI","ShopPrice","{0}G"),FText::AsNumber(Offer.Price)));
+			const FName StatusKey=OfferKey(TEXT("OfferStatus_"),Offer.Id);
+			SetFacilityText(StatusKey,ShopStatus(Offer,bBuyable,Reason));
+			if (auto* Label=Cast<UTextBlock>(FacilityValues.FindRef(StatusKey).Get()); Label && Style)
+				Label->SetColorAndOpacity(bBuyable?Style->AccentColor:Style->TextColor);
 			SetFacilityImage(OfferKey(TEXT("OfferIcon_"),Offer.Id),Offer.Reward.Relic?Offer.Reward.Relic->Icon.LoadSynchronous():Group->Icon.LoadSynchronous());
-			if (auto* Content=FacilityValues.FindRef(OfferKey(TEXT("OfferContent_"),Offer.Id)).Get()) Content->SetRenderOpacity(Offer.bSold || Offer.bEmpty?.45f:1.f);
+			const float Opacity=Offer.bSold?.48f:1.f;
+			for (const TCHAR* Key:{TEXT("OfferIcon_"),TEXT("OfferName_")})
+				if (auto* Widget=FacilityValues.FindRef(OfferKey(Key,Offer.Id)).Get()) Widget->SetRenderOpacity(Opacity);
 			if (auto* Button=Cast<UButton>(FacilityValues.FindRef(OfferKey(TEXT("OfferButton_"),Offer.Id)).Get()))
 			{
 				if(UsesDesigner())ARRunDesigner::Show(Button->GetTypedOuter<UUserWidget>(),TEXT("Selection"),Offer.Id==SelectedOffer);else if (Style) { auto Appearance=Button->GetStyle(); Appearance.SetNormal(Style->Brush(Offer.Id==SelectedOffer?TEXT("panel.tooltip"):TEXT("panel.main"),true)); Button->SetStyle(Appearance); }
 				for (const auto& Binding:Bindings) if (Binding && Binding->Button==Button) { Binding->Revision=Offer.Revision; break; }
 				const FName TooltipKey=OfferKey(TEXT("OfferTip_"),Offer.Id);
-				const FText Hover=FText::FromString(Name.ToString()+TEXT("\n")+(Offer.Reward.Relic?Offer.Reward.Relic->ShortDescription:Group->Description).ToString());
+				const FText Hover=FText::Format(NSLOCTEXT("ARRunUI","ShopOfferTooltip","{0}\n{1}\n{2}"),
+					Name,Offer.Reward.Relic?FText::FromString(ARRunDescription::WithoutTermIcons(Offer.Reward.Relic->ShortDescription.ToString(),Style)):Group->Description,
+					bBuyable?FText::Format(NSLOCTEXT("ARRunUI","ShopFullPrice","{0} 골드"),FText::AsNumber(Offer.Price)):Reason);
                 const auto* Old=FacilityTexts.Find(TooltipKey);
                 if (!Old || !Old->EqualTo(Hover)) { UARRunTooltip::Attach(Button,Style,Hover); FacilityTexts.Add(TooltipKey,Hover); }
 				// RelicRework: tier colour on the offer cell (edges + name); tier itself is never written as text.
@@ -192,12 +299,22 @@ bool UARRunUIWidget::RefreshFacilityValues()
 		const float Healed=Facility->GetExpectedHealthRecovery();
 		const FString Formula=Settings.HealMode==EARHealthRestoreMode::Fixed?TEXT("고정 체력 회복"):Settings.HealMode==EARHealthRestoreMode::MaximumPercent?FString::Printf(TEXT("최대 체력의 %.0f%%"),Settings.HealAmount):FString::Printf(TEXT("잃은 체력의 %.0f%%"),Settings.HealAmount);
 		SetFacilityText(TEXT("HealCopy"),FText::FromString(FString::Printf(TEXT("체력 %.0f 회복\n%s\n마나·스태미나 완충"),Healed,*Formula)));
-		SetFacilityAction(TEXT("Heal"),FText::FromString(Record.bUsed?TEXT("성소 이용 완료"):!Facility->NeedsHealing()?TEXT("회복이 필요하지 않습니다"):FString::Printf(TEXT("회복 · %d 골드"),Settings.HealPrice)),!Record.bUsed && Facility->NeedsHealing());
-		SetFacilityAction(TEXT("Remove"),FText::FromString(Record.bUsed?TEXT("성소 이용 완료"):Player->GetLoadoutComponent()->GetPassiveRelicCount()==0?TEXT("제거할 유물이 없습니다"):FString::Printf(TEXT("대상 선택 · %d 골드"),Settings.RemovalPrice)),!Record.bUsed && Player->GetLoadoutComponent()->GetPassiveRelicCount()>0);
-		Visible(FacilityValues.FindRef(TEXT("Gift")).Get(),Facility->CanGift());
-		Visible(FacilityValues.FindRef(TEXT("ShrineHint")).Get(),!Facility->CanGift());
-		SetFacilityAction(TEXT("Gift"),FText::FromString(FString::Printf(TEXT("축복의 선물 · %d 골드 받기"),Settings.GiftGold)),!Record.bUsed);
-		SetFacilityText(TEXT("ShrineHint"),FText::FromString(Record.bUsed?TEXT("이번 성소의 축복을 이미 받았습니다"):TEXT("회복 또는 제거 중 하나만 이용할 수 있습니다")));
+		const int32 Price=Facility->GetShrinePrice();
+		const FString Cost=Price==0 ? FString(TEXT("무료")) : FString::Printf(TEXT("%d 골드"),Price);
+		const bool bAffordable=Facility->CanAffordShrineService();
+		const bool bNeedsHealing=Facility->NeedsHealing();
+		const bool bHasPassive=Player->GetLoadoutComponent()->GetPassiveRelicCount()>0;
+		const bool bCanGift=Facility->CanGift();
+		const FString HealLabel=bNeedsHealing ? FString::Printf(TEXT("회복 · %s"),*Cost) : FString(TEXT("회복이 필요하지 않습니다"));
+		const FString RemoveLabel=bHasPassive ? FString::Printf(TEXT("대상 선택 · %s"),*Cost) : FString(TEXT("제거할 유물이 없습니다"));
+		SetFacilityAction(TEXT("Heal"),FText::FromString(HealLabel),bNeedsHealing && bAffordable,{},Record.ShrineRevision);
+		SetFacilityAction(TEXT("Remove"),FText::FromString(RemoveLabel),bHasPassive && bAffordable);
+		Visible(FacilityValues.FindRef(TEXT("Gift")).Get(),bCanGift);
+		Visible(FacilityValues.FindRef(TEXT("ShrineHint")).Get(),!bCanGift);
+		SetFacilityAction(TEXT("Gift"),FText::FromString(FString::Printf(TEXT("축복의 선물 · %d 골드 받기"),Facility->GetShrineGiftGold())),bCanGift,{},Record.ShrineRevision);
+		const TCHAR* Hint=Price==0 ? TEXT("이 성소의 첫 이용은 무료입니다") :
+			bAffordable ? TEXT("회복 또는 유물 제거를 다시 이용할 수 있습니다") : TEXT("다시 이용하기에 골드가 부족합니다");
+		SetFacilityText(TEXT("ShrineHint"),FText::FromString(Hint));
 	}
 	return true;
 }
