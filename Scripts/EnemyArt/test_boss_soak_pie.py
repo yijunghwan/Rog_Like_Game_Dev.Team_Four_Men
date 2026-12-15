@@ -1281,12 +1281,100 @@ def finish(ok, err=None):
     u.log_warning('[Soak] finish ok=%s err=%s log=%d visits=%d stack=%s' % (ok, (err or '')[:300], len(state.get('log', [])), len(state.get('visits', [])),
                   ' / '.join(traceback.format_stack(limit=6)).replace(chr(10), ' ')[:900]))   # 2026-12-06 diagnose early ends
     (OUT / 'report.json').write_text(json.dumps({'success': ok, 'hb': state.get('hb', {}), 'timeline': state.get('timeline', {}), 'move': state.get('move', {}), 'leap': state.get('leap', {}), 'move_err': state.get('move_err'), 'burst': state.get('burst', {}), 'dmg_total': state.get('dmg_total', {}), 'player_base_max': state.get('player_base_max'), 'error': err, 'visits': state['visits'], 'log': state['log'],
-                                                 'projectiles': state['proj'], 'fx': state.get('fx', {}), 'frames': state.get('frames', {}), 'enemy_z': state.get('enemy_z', {}), 'swords': state.get('swords', {}), 'anim': state.get('anim', {}), 'anim_err': state.get('anim_err'), 'tele': state.get('tele', {}), 'tele_noart': state.get('tele_noart', []), 'drops': state.get('drops', []), 'whirl': state.get('whirl', []), 'dmglog': state.get('dmglog', []), 'dmglog_err': state.get('dmglog_err'), 'wolfchk': {k: v for k, v in state.get('wolfchk', {}).items() if k != 'seen'}, 'wolfchk_err': state.get('wolfchk_err'), 'beamfb': state.get('beamfb', {}), 'bfb_err': state.get('bfb_err'), 'water': state.get('water', []), 'water_err': state.get('water_err'), 'tele_err': state.get('tele_err')},
+                                                 'projectiles': state['proj'], 'fx': state.get('fx', {}), 'frames': state.get('frames', {}), 'perf': state.get('perf', {}), 'perf_err': state.get('perf_err'), 'rainpos': state.get('rainpos', {}), 'rainpos_err': state.get('rainpos_err'), 'enemy_z': state.get('enemy_z', {}), 'swords': state.get('swords', {}), 'anim': state.get('anim', {}), 'anim_err': state.get('anim_err'), 'tele': state.get('tele', {}), 'tele_noart': state.get('tele_noart', []), 'drops': state.get('drops', []), 'whirl': state.get('whirl', []), 'dmglog': state.get('dmglog', []), 'dmglog_err': state.get('dmglog_err'), 'wolfchk': {k: v for k, v in state.get('wolfchk', {}).items() if k != 'seen'}, 'wolfchk_err': state.get('wolfchk_err'), 'beamfb': state.get('beamfb', {}), 'bfb_err': state.get('bfb_err'), 'water': state.get('water', []), 'water_err': state.get('water_err'), 'tele_err': state.get('tele_err')},
                                                 ensure_ascii=False, indent=2), encoding='utf-8')
     LEVEL.editor_request_end_play()
 
 
+GPU_PROFILE = os.environ.get('GPU_PROFILE') == '1'   # 2026-12-15: ProfileGPU on slow frames (core room GPU-bound check)
+PERF_CLASSES = os.environ.get('PERF_CLASSES') == '1'   # 2026-12-15 lag check: peak live actors per class + slow frames' census
+
+
+def perf_classes(dt):
+    """Every 30 frames (and on every frame > 50 ms) count live actors per class; keep the per-room peak and the census of slow frames."""
+    pc = state.setdefault('perf', {}).setdefault(state['cur_room'], {'peak': {}, 'slow': [], 'k': 0, 'total_peak': 0})
+    pc['k'] += 1
+    if pc['k'] % 30 and dt <= 0.05:
+        return
+    cnt = {}
+    for a in u.GameplayStatics.get_all_actors_of_class(state['world'], u.Actor):
+        n = a.get_class().get_name()
+        cnt[n] = cnt.get(n, 0) + 1
+    tot = sum(cnt.values())
+    pc['total_peak'] = max(pc['total_peak'], tot)
+    for n, c in cnt.items():
+        pc['peak'][n] = max(pc['peak'].get(n, 0), c)
+    if GPU_PROFILE and dt > 0.1 and state.get('gpu_n', 0) < 4 and time.monotonic() - state.get('gpu_t', 0) > 3:
+        state['gpu_n'] = state.get('gpu_n', 0) + 1
+        state['gpu_t'] = time.monotonic()
+        u.log_warning('[Soak] PROFILEGPU %d at %.2f' % (state['gpu_n'], time.monotonic() - state.get('t0', 0)))
+        u.SystemLibrary.execute_console_command(state['world'], 'ProfileGPU')
+    if dt > 0.05 and len(pc['slow']) < 60:
+        boss = [a for a in u.GameplayStatics.get_all_actors_of_class(state['world'], u.load_class(None, '/Game/Game/Objects/Characters/Enemies/Blueprints/Base/BP_BossBase.BP_BossBase_C'))]
+        pc['slow'].append({'t': round(time.monotonic() - state.get('t0', 0), 2), 'ms': round(dt * 1000, 1), 'total': tot,
+                           'aid': _aid(boss[0]) if boss else '', 'top': sorted(cnt.items(), key=lambda x: -x[1])[:8]})
+
+
+RAIN_POS = os.environ.get('RAIN_POS') == '1'   # 2026-12-15: are Arthur's planted swords inside the room (relic N205 teleports onto them)?
+
+
+def rain_pos():
+    """Every 20 frames: each planted rain sword vs the room (GetRoomCenter + RoomHalfX/Y) and whether a player capsule
+    placed on the sword overlaps world-static walls or has no floor under it."""
+    rp = state.setdefault('rainpos', {'n': 0, 'samples': 0, 'out_half': 0, 'wall': 0, 'nofloor': 0, 'max_over_x': -1e9, 'max_over_y': -1e9, 'ex': []})
+    rp['n'] += 1
+    if rp['n'] % 20:
+        return
+    w = state['world']
+    rc = state.setdefault('rpc', u.load_class(None, '/Game/Game/Objects/Characters/Enemies/Blueprints/Final/BP_ArthurRainSword.BP_ArthurRainSword_C'))
+    ac = state.setdefault('apc', u.load_class(None, '/Game/Game/Objects/Characters/Enemies/Blueprints/Final/BP_Boss_Arthur.BP_Boss_Arthur_C'))
+    bosses = u.GameplayStatics.get_all_actors_of_class(w, ac)
+    if not bosses:
+        return
+    boss = bosses[0]
+    if 'rp_center' not in state:
+        c = boss.call_method('GetRoomCenter', (boss.get_actor_location(),))
+        state['rp_center'] = c[0] if isinstance(c, tuple) else c
+        state['rp_half'] = (boss.get_editor_property('RoomHalfX'), boss.get_editor_property('RoomHalfY'))
+        rp['center'] = [round(state['rp_center'].x), round(state['rp_center'].y)]
+        rp['half'] = list(state['rp_half'])
+    c, (hx, hy) = state['rp_center'], state['rp_half']
+    pl = state['player']
+    cap = pl.get_component_by_class(u.CapsuleComponent)
+    r, hh = cap.get_scaled_capsule_radius(), cap.get_scaled_capsule_half_height()
+    z = pl.get_actor_location().z
+    for a in u.GameplayStatics.get_all_actors_of_class(w, rc):
+        if a.get_health_component().is_dead():
+            continue
+        loc = a.get_actor_location()
+        st = ('col' if a.get_actor_enable_collision() else 'nocol') + ('/hid' if a.get_editor_property('bHidden') else '')
+        rp.setdefault('states', {})[st] = rp.setdefault('states', {}).get(st, 0) + 1
+        rp.setdefault('xs', []).append(round(loc.x - c.x)) if len(rp.get('xs', [])) < 400 else None
+        rp.setdefault('ys', []).append(round(loc.y - c.y)) if len(rp.get('ys', [])) < 400 else None
+        dx, dy = abs(loc.x - c.x) - hx, abs(loc.y - c.y) - hy
+        rp['samples'] += 1
+        rp['max_over_x'] = max(rp['max_over_x'], round(dx, 1))
+        rp['max_over_y'] = max(rp['max_over_y'], round(dy, 1))
+        p = u.Vector(loc.x, loc.y, z)
+        hits = u.SystemLibrary.capsule_overlap_actors(w, p, r, hh, [u.ObjectTypeQuery.OBJECT_TYPE_QUERY1], None, [pl, a])
+        walls = [h.get_name() for h in (hits or []) if h.get_class().get_name() not in ('BP_ArthurRainSword_C',)]
+        fl = u.SystemLibrary.line_trace_single(w, p, p - u.Vector(0, 0, 400), u.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [pl, a],
+                                               u.DrawDebugTrace.NONE, True)
+        floor = bool(fl) and (fl.to_tuple()[0] if hasattr(fl, 'to_tuple') else True)
+        out = dx > -r or dy > -r
+        rp['out_half'] += out
+        rp['wall'] += bool(walls)
+        rp['nofloor'] += not floor
+        if (out or walls or not floor) and len(rp['ex']) < 25:
+            rp['ex'].append({'name': a.get_name(), 'st': st, 'dx': round(dx), 'dy': round(dy), 'z': round(loc.z - z), 'walls': walls[:3], 'floor': floor})
+
+
 def tick(dt):
+    if RAIN_POS and state.get('phase') == 'running' and state.get('world') and state.get('cur_room'):
+        try:
+            rain_pos()
+        except Exception as ex:
+            state.setdefault('rainpos_err', traceback.format_exc()[-600:])
     if state.get('phase') == 'running' and state.get('cur_room'):
         fr = state.setdefault('frames', {}).setdefault(state['cur_room'], {'n': 0, 'sum': 0.0, 'max': 0.0, 'over33': 0, 'over50': 0, 'over100': 0, 'actors': 0})
         fr['n'] += 1
@@ -1300,6 +1388,11 @@ def tick(dt):
                 fr['actors'] = max(fr['actors'], len(u.GameplayStatics.get_all_actors_of_class(state['world'], u.Actor)))
             except Exception:
                 pass
+    if PERF_CLASSES and state.get('phase') == 'running' and state.get('world') and state.get('cur_room'):
+        try:
+            perf_classes(dt)
+        except Exception as ex:
+            state.setdefault('perf_err', str(ex))
     if WATER and state.get('phase') == 'running' and state.get('world') and state.get('cur_room'):
         try:
             water_check()
