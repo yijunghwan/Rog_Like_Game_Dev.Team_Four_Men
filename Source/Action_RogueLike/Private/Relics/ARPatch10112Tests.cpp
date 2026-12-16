@@ -166,6 +166,7 @@ bool FARPatch10112MapGateTest::RunTest(const FString&)
 	TestFalse(TEXT("점검방 밖이면 막지 않음"), AARMapTravelNPC::IsBlockedByEvolution(true, false, L));
 	TestFalse(TEXT("중간 점검방 이동 NPC는 막지 않음"), AARMapTravelNPC::IsBlockedByEvolution(false, true, L));
 	TestFalse(TEXT("안내 문구 있음"), AARMapTravelNPC::GetEvolutionBlockedMessage().IsEmpty());
+	TestFalse(TEXT("1.0.3.1 이 방 진화 정령에서 진화함 → 다음 단계가 남아도 열림"), AARMapTravelNPC::IsBlockedByEvolution(true, true, L, true));
 
 	const FARWeaponEvolutionResult Evolved = L->RequestWeaponEvolution();
 	TestTrue(TEXT("진화"), Evolved.Status.IsSuccess() && L->GetEquippedWeapon() && L->GetEquippedWeapon()->GetItemDefinition() == Stage2);

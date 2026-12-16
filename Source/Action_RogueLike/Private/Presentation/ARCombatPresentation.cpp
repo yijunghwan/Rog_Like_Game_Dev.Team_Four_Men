@@ -6,6 +6,7 @@
 #include "Foundation/Combat/ARCombatSubsystem.h"
 #include "Foundation/Components/ARHealthComponent.h"
 #include "Foundation/Components/ARStatsComponent.h"
+#include "Foundation/Blueprint/ARStatsBlueprintLibrary.h"
 #include "Foundation/Interfaces/ARCombatTargetInterface.h"
 #include "Acquisition/ARAcquisitionComponent.h"
 #include "Map/ARMapRuntimeComponent.h"
@@ -48,6 +49,18 @@ namespace ARPresentation
     {
         const auto* P=IsValid(Object)?FindFProperty<FObjectPropertyBase>(Object->GetClass(),Field):nullptr;
         return P?Cast<AActor>(P->GetObjectPropertyValue_InContainer(Object)):nullptr;
+    }
+    // 1.0.3.1.1: 무기 판정과 같은 사거리 배율(BP_Excalibur_W::GetRangeScale = 최종 사거리 / BaseRange).
+    // 실행 액터의 Runtime에 BaseRange가 없으면 100(기본 사거리). 사거리 스탯이 없으면 1.
+    float RangeScale(const UObject* Execution,AActor* Player)
+    {
+        if (!IsValid(Player)) return 1.f;
+        const float Range=UARStatsBlueprintLibrary::GetFinalStat(Player,EARStatType::Range);
+        if (!(Range>0.f)) return 1.f;
+        const UObject* Runtime=nullptr;
+        if (const auto* P=IsValid(Execution)?FindFProperty<FObjectPropertyBase>(Execution->GetClass(),TEXT("Runtime")):nullptr) Runtime=P->GetObjectPropertyValue_InContainer(Execution);
+        const double Base=Number(Runtime,TEXT("BaseRange"));
+        return Range/float(Base>0.?Base:100.);
     }
     FVector Vector(const UObject* Object,FName Field,FVector Fallback)
     {
@@ -449,7 +462,13 @@ void UARCombatPresentationLibrary::PlayAttackPhase(AActor* Owner,int32 PatternKi
         const FVector Position=Vfx->Anchor==TEXT("Player")?ARBody::Center(Player):ARPresentation::Vector(Owner,Vfx->Anchor,ARBody::Center(Player));
         FVector Aim=ARPresentation::Vector(Owner,TEXT("Aim"),FVector::ForwardVector);
         if (Vfx->bScreenAligned) if (auto* Camera=UGameplayStatics::GetPlayerCameraManager(Owner,0)) Aim=Camera->GetCameraRotation().Quaternion().GetRightVector();
-        if (auto* Effect=Owner->GetWorld()->SpawnActor<AARCombatSpriteEffect>(Position+FVector(0,0,5),FRotator::ZeroRotator)) Effect->StartPhase(*Vfx,Owner,Player,Aim);
+        if (auto* Effect=Owner->GetWorld()->SpawnActor<AARCombatSpriteEffect>(Position+FVector(0,0,5),FRotator::ZeroRotator))
+        {
+            // 1.0.3.1.1: AAA1S 꽂기·격발(판정 125·250 × 사거리 배율)과 2S 완충 격발(FullPrepare, 판정 400 × 사거리 배율 + 후방)
+            // 그림은 판정과 같이 커진다. 왕의 일격·원탁·2S 일반 격발은 그대로.
+            if (PatternKind==14 || (PatternKind==21 && Phase==TEXT("FullPrepare"))) Effect->SetRangeScale(ARPresentation::RangeScale(Owner,Player));
+            Effect->StartPhase(*Vfx,Owner,Player,Aim);
+        }
     }
 }
 void UARCombatPresentationLibrary::ShowAttackHit(AActor* Owner,const FARCombatDamageResult& Result,int32 PatternKind,FVector Direction)
@@ -505,7 +524,7 @@ void AARCombatSpriteEffect::StartWind(const FARPresentationWind& Wind,AActor* Ex
     GenerationSeconds=FMath::Max(.001f,Wind.GenerationSeconds);GenerationRate=FMath::IsFinite(Rate)?FMath::Clamp(Rate,.01f,20.f):1;
     const float TotalDuration=FMath::Max(Wind.Animation->GetTotalDuration(),Wind.FrontAnimation?Wind.FrontAnimation->GetTotalDuration():0.f);
     Lifetime=GenerationSeconds/GenerationRate+FMath::Max(0.f,TotalDuration-GenerationSeconds);
-    SetActorScale3D(FVector(FMath::Max(.01f,Wind.WorldScale)));
+    SetActorScale3D(FVector(FMath::Max(.01f,Wind.WorldScale*RangeScale)));
     const FVector Up=UGameplayStatics::GetPlayerCameraManager(this,0)?UGameplayStatics::GetPlayerCameraManager(this,0)->GetCameraRotation().Quaternion().GetUpVector():FVector::ForwardVector;
     if (Wind.FrontAnimation)
     {
@@ -608,6 +627,10 @@ void UARLegacyWindOverrideComponent::HideFor(float Seconds,const TArray<FName>& 
 }
 void UARLegacyWindOverrideComponent::Refresh()
 {
+    // 1.0.3.1: 연속 공격 때 무효 항목 누적 → 프레임 증가. 2초 안에 다시 공격하면 Until이 계속 늘어 Restore()가
+    // 돌지 않으므로, 사라진 검풍(무효 약참조)을 여기서 짝(Hidden·Previous / HiddenActors·PreviousActors)째 지운다.
+    for (int32 I=Hidden.Num()-1;I>=0;--I) if (!Hidden[I].IsValid()) { Hidden.RemoveAtSwap(I);Previous.RemoveAtSwap(I); }
+    for (int32 I=HiddenActors.Num()-1;I>=0;--I) if (!HiddenActors[I].IsValid()) { HiddenActors.RemoveAtSwap(I);PreviousActors.RemoveAtSwap(I); }
     auto Collect=[this](UObject* Object)
     {
         auto* Component=Cast<USceneComponent>(Object);
@@ -656,6 +679,7 @@ void UARCombatPresentationLibrary::StartAttackWind(AActor* Execution,AActor* Pla
     auto* Effect=Execution->GetWorld()->SpawnActor<AARCombatSpriteEffect>(Location,FRotator::ZeroRotator);
     if (!Effect) return;
     Execution->Tags.AddUnique(Scheduled);
+    Effect->SetRangeScale(ARPresentation::RangeScale(Execution,Player)); // 1.0.3.1.1: 검풍도 판정처럼 사거리 배율로
     if (bPrepareOnly) Effect->QueueWind(*Wind,Execution,Player,Visual,Direction);
     else
     {

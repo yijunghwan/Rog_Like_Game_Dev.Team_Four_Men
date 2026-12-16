@@ -127,6 +127,8 @@ public:
     void FollowPlayer(AActor* Player) { FollowingPlayer=Player; }
     void StartPhase(const FARPresentationPhase& Phase,AActor* Execution,AActor* Player,FVector Direction);
     void StartMagicMotes(AActor* Sword);
+    /** 1.0.3.1.1: 검풍·단계 그림 배율 = DA 월드 배율 × 이 값(무기 판정과 같은 사거리 배율). StartWind 전에 정한다. */
+    void SetRangeScale(float Scale) { RangeScale=FMath::IsFinite(Scale)?FMath::Max(.01f,Scale):1.f; }
     uint64 GetNumberReadyFrame() const { return NumberReadyFrame; }
     bool IsDamageNumber() const { return bNumber; }
 private:
@@ -138,6 +140,7 @@ private:
     FVector PreviousSwordLocation=FVector::ZeroVector;
     int32 MoteSequence=0;
     bool bMagicMotes=false;
+    float RangeScale=1;
     UFUNCTION() void RoomEntered(const FARMapContext& Context,UARMapRoomDefinition* Room);
     TWeakObjectPtr<UARMapRuntimeComponent> RoomRuntime;
     UPaperSpriteComponent* AddGlyph(UPaperSprite* Sprite,float Offset);

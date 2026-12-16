@@ -4,10 +4,12 @@
 #include "Map/ARMapActorContract.h"
 #include "Foundation/Characters/ARPlayerCharacter.h"
 #include "Foundation/Components/ARLoadoutComponent.h"
+#include "Acquisition/ARFacilityServiceComponent.h"
+#include "UObject/UObjectHash.h"
 
-bool AARMapTravelNPC::IsBlockedByEvolution(bool bInNextFloor,bool bInCheckpointRoom,const UARLoadoutComponent* Loadout)
+bool AARMapTravelNPC::IsBlockedByEvolution(bool bInNextFloor,bool bInCheckpointRoom,const UARLoadoutComponent* Loadout,bool bEvolvedInRoom)
 {
-	if (!bInNextFloor || !bInCheckpointRoom || !Loadout) return false;
+	if (!bInNextFloor || !bInCheckpointRoom || !Loadout || bEvolvedInRoom) return false;
 	const FARWeaponEvolutionResult Preview = Loadout->GetWeaponEvolutionPreview();
 	return Preview.Status.IsSuccess() && Preview.Candidates.Num() > 0;
 }
@@ -19,9 +21,29 @@ bool AARMapTravelNPC::IsBlockedForPlayer(const AARPlayerCharacter* Interactor) c
 {
 	const AActor* Room = GetOwner(); const AActor* Manager = IsValid(Room) ? Room->GetOwner() : nullptr;
 	const auto* Runtime = IsValid(Manager) ? Manager->FindComponentByClass<UARMapRuntimeComponent>() : nullptr;
-	return Runtime && Interactor && IsBlockedByEvolution(bNextFloor,Runtime->GetContext().RoomKey.bCheckpoint,Interactor->GetLoadoutComponent());
+	if (!Runtime || !Interactor || !bNextFloor || !Runtime->GetContext().RoomKey.bCheckpoint) return false;
+	return IsBlockedByEvolution(bNextFloor,true,Interactor->GetLoadoutComponent(),HasEvolvedInThisRoom());
 }
-
+bool AARMapTravelNPC::HasEvolvedInThisRoom() const
+{
+	// 1.0.3.1: 진화 정령은 방문당 1회만 진화한다. 봉인된 칼리번 → 칼리번처럼 다음 단계가 또 남아도, 이 방에서 진화했으면 게이트를 연다.
+	// 표시 문구가 매 프레임 묻기 때문에 클래스 해시로만 찾고, 한 번 진화를 보면 기억한다(진화 기록은 되돌아가지 않음).
+	if (bEvolvedSeen) return true;
+	const auto* Mine = FindComponentByClass<UARMapActorContextComponent>();
+	const UWorld* World = GetWorld();
+	if (!Mine || !World) return false;
+	bool bFound = false;
+	ForEachObjectOfClass(UARFacilityServiceComponent::StaticClass(), [&](UObject* Object)
+	{
+		const auto* Facility = Cast<UARFacilityServiceComponent>(Object);
+		if (bFound || !IsValid(Facility) || Facility->GetWorld() != World || !Facility->GetRecord().bEvolved) return;
+		const AActor* FacilityActor = Facility->GetOwner();
+		const auto* Theirs = IsValid(FacilityActor) ? FacilityActor->FindComponentByClass<UARMapActorContextComponent>() : nullptr;
+		bFound = Theirs && Theirs->Context.RoomInstanceId == Mine->Context.RoomInstanceId;
+	});
+	bEvolvedSeen = bFound;
+	return bFound;
+}
 FText AARMapTravelNPC::GetInteractionPrompt_Implementation(AARPlayerCharacter* Interactor) const
 {
 	if (IsBlockedForPlayer(Interactor)) return GetEvolutionBlockedMessage(); // 상호작용 표시 자리에 안내

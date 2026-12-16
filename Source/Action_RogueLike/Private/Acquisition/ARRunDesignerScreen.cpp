@@ -221,6 +221,24 @@ void UARRunUIWidget::RefreshDesignerInventory()
    StatsBlock=TEXT("<강조>제공 스탯</>");
    for(const auto& S:Detail.ProvidedStats){FString Line=S.DisplayText.ToString();if(const auto* Name=Style->StatNames.Find(S.StatType))Line=Line.Replace(*S.StatName.ToString(),*Name->ToString());StatsBlock+=TEXT("\n")+Line;}
   }
+  // 1.0.3.1(사용자): 재활용 같은 무작위 능력치 유물은 이 유물로 지금까지 적립된 능력치와 발동 횟수를 제공 스탯 아래에 보인다
+  if(const auto* Rules=GetWorld()?GetWorld()->GetSubsystem<UARRelicRuleSubsystem>():nullptr)
+  {
+   TArray<UARRelicRuleSubsystem::FEarnedLine> Earned;int32 Triggers=0;
+   if(Rules->GetEarnedStats(SelectedItem,Earned,Triggers))
+   {
+    FString Block=FString::Printf(TEXT("<강조>현재 적립</> (발동 %d회)"),Triggers);
+    if(Earned.IsEmpty()) Block+=TEXT("\n아직 없음");
+    for(const auto& E:Earned)
+    {
+     const FText* Name=Style->StatNames.Find(E.StatType);
+     const bool bWhole=FMath::IsNearlyEqual(E.Value,FMath::RoundToFloat(E.Value));
+     const FString Num=bWhole?FString::Printf(TEXT("%+d"),FMath::RoundToInt(E.Value)):FString::Printf(TEXT("%+.1f"),E.Value);
+     Block+=FString::Printf(TEXT("\n%s <수치>%s%s</>"),Name?*Name->ToString():*UEnum::GetDisplayValueAsText(E.StatType).ToString(),*Num,E.Operation==EARStatModifierOperation::Flat?TEXT(""):TEXT("%"));
+    }
+    StatsBlock+=(StatsBlock.IsEmpty()?TEXT(""):TEXT("\n\n"))+Block;
+   }
+  }
   const TCHAR* Tag=UARItemDefinition::ProvidedStatsTag();
   FString InfoText=(Detail.DetailedDescription.IsEmpty()?Detail.ShortDescription:Detail.DetailedDescription).ToString(),PassiveText=Detail.PassiveDescription.ToString();
   const bool bInfoTag=InfoText.Contains(Tag),bPassiveTag=!bInfoTag&&PassiveText.Contains(Tag);

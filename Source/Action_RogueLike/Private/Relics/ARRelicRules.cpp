@@ -40,6 +40,8 @@
 #include "Map/ARMapActorContract.h"
 #include "Map/ARMapRoomHostComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "Foundation/Player/ARPlayerController.h"
+#include "Foundation/Components/ARUIManagerComponent.h"
 #include "Relics/ARRelicCombatHub.h"
 #include "Relics/ARRelicPresentation.h"
 
@@ -363,6 +365,7 @@ void UARRelicRuleSubsystem::HandleRoomClearedState()
 	AdvanceCounter(EARRelicCounterTrigger::CombatRoomsCleared);
 	ClearKeyedStatsWithPrefix(TEXT("Room/"));
 	for (auto It = Accumulated.CreateIterator(); It; ++It) if (It.Key().ToString().StartsWith(TEXT("Room/"))) It.RemoveCurrent();
+	for (auto& E : Earned) if (E.Value.bRoom) { E.Value.Lines.Reset(); E.Value.Triggers = 0; }  // 1.0.3.1 적립 장부도 방 범위는 비움
 	SetShellStacks(0);
 }
 
@@ -558,7 +561,10 @@ void UARRelicRuleSubsystem::FinishRemoval()
 		AARPlayerCharacter* Player = GetPlayer();
 		if (APlayerController* PC = Player ? Cast<APlayerController>(Player->GetController()) : nullptr)
 		{
-			PC->SetInputMode(FInputModeGameOnly()); PC->SetShowMouseCursor(false);
+			// 1.0.3.1: 이 게임은 조준용 커서를 늘 켠다. 예전엔 여기서 커서를 숨겨, 유물 버리기 화면 뒤 커서가 사라졌다.
+			const UARUIManagerComponent* UI = Player->GetUIManagerComponent();
+			if (AARPlayerController* ARPC = Cast<AARPlayerController>(PC)) ARPC->SetGameplayUIInputMode(UI && UI->IsScreenOpen());
+			else { PC->SetInputMode(FInputModeGameOnly()); PC->SetShowMouseCursor(true); }
 		}
 	}
 	if (bOwnsPause) { UGameplayStatics::SetGamePaused(this, false); bOwnsPause = false; }
@@ -754,12 +760,22 @@ void UARRelicRuleSubsystem::RollRandomStats(UARLoadoutItemInstance* Instance)
 	const FARRelicRandomStatRule& Rule = Instance->GetItemDefinition()->RelicRules.RandomStats;
 	if (Rule.Pool.IsEmpty()) return;
 	const FString IKey = InstanceKey(Instance);
+	FEarned& Book = Earned.FindOrAdd(Instance->GetInstanceId());
+	Book.bRoom = Rule.Lifetime == EARRelicStatLifetime::UntilRoomCleared; ++Book.Triggers;
+	auto Note = [&Book](EARStatType Stat, EARStatModifierOperation Op, float Value)
+	{
+		FEarnedLine* L = Book.Lines.FindByPredicate([&](const FEarnedLine& E) { return E.StatType == Stat && E.Operation == Op; });
+		if (!L) { L = &Book.Lines.AddDefaulted_GetRef(); L->StatType = Stat; L->Operation = Op; }
+		L->Value += Value;
+	};
 	TArray<int32> Choices; for (int32 I = 0; I < Rule.Pool.Num(); ++I) Choices.Add(I);
 	for (int32 N = 0; N < Rule.PickCount && Choices.Num(); ++N)
 	{
 		const int32 Pick = Choices[FMath::RandRange(0, Choices.Num() - 1)];
 		Choices.Remove(Pick);  // 한 번에 고르는 것끼리는 겹치지 않음
 		const FARRelicStatLine& Line = Rule.Pool[Pick];
+		Note(Line.StatType, Line.Operation, Line.Value);
+		for (EARStatType Also : Line.AlsoStats) Note(Also, Line.Operation, Line.Value);
 		switch (Rule.Lifetime)
 		{
 		case EARRelicStatLifetime::Run:
@@ -774,6 +790,20 @@ void UARRelicRuleSubsystem::RollRandomStats(UARLoadoutItemInstance* Instance)
 			break;
 		}
 	}
+}
+
+bool UARRelicRuleSubsystem::GetEarnedStats(FGuid InstanceId, TArray<FEarnedLine>& OutLines, int32& OutTriggers) const
+{
+	OutLines.Reset(); OutTriggers = 0;
+	const UARLoadoutItemInstance* Found = nullptr;
+	ForEachRelic([&](UARLoadoutItemInstance* I, const FARRelicRuleData& R) { if (!Found && I->GetInstanceId() == InstanceId && !R.RandomStats.Pool.IsEmpty() && R.RandomStats.Trigger != EARRelicRandomStatTrigger::None) Found = I; });
+	if (!Found) return false;
+	if (const FEarned* Book = Earned.Find(InstanceId))
+	{
+		OutLines = Book->Lines; OutTriggers = Book->Triggers;
+		OutLines.Sort([](const FEarnedLine& A, const FEarnedLine& B) { return (int32)A.StatType != (int32)B.StatType ? (int32)A.StatType < (int32)B.StatType : (int32)A.Operation < (int32)B.Operation; });
+	}
+	return true;
 }
 
 void UARRelicRuleSubsystem::TriggerRandomStats(EARRelicRandomStatTrigger Trigger)
@@ -1128,7 +1158,8 @@ bool UARRelicRuleSubsystem::IsTargetInDistanceRange(AActor* Target, float MinCm,
 	const AARPlayerCharacter* Player = GetPlayer();
 	if (!Player || !IsValid(Target)) return false;
 	const float Widen = GetDistanceWiden();
-	const float D = FVector::Dist2D(ARBody::Center(Player), ARBody::Center(Target)) / ARRelicRules::UnitsPerCm;
+	// 1.0.3.1: 적은 몸 중심 부품이 없어 ARBody::Center가 발(액터 위치)이었다 → 보이는 거리(고리·적중 연출은 그림 중심)와 판정이 위·아래로 어긋남. 적은 그림 중심으로 잰다
+	const float D = FVector::Dist2D(ARBody::Center(Player), UARRelicVfxSubsystem::GetVisualCenter(Target)) / ARRelicRules::UnitsPerCm;
 	return D >= FMath::Max(0.f, MinCm - Widen) && D <= MaxCm + Widen;
 }
 
@@ -1137,7 +1168,7 @@ void UARRelicRuleSubsystem::HandlePlayerHit(const FARRelicHitInfo& Hit)
 	if (!Hit.RelicId.IsNone() || !IsValid(Hit.Target)) return;  // 유물 피해로는 다시 발동하지 않는다
 	const AARPlayerCharacter* Player = GetPlayer();
 	if (!Player) return;
-	const float D = FVector::Dist2D(ARBody::Center(Player), ARBody::Center(Hit.Target));
+	const float D = FVector::Dist2D(ARBody::Center(Player), UARRelicVfxSubsystem::GetVisualCenter(Hit.Target)) / ARRelicRules::UnitsPerCm;  // 1.0.3.1: 적 그림 중심(위 함수와 같음)
 	const float Widen = GetDistanceWiden();
 	UARRelicCombatHub* Hub = GetHub();
 	ForEachRelic([&](UARLoadoutItemInstance* I, const FARRelicRuleData& R)

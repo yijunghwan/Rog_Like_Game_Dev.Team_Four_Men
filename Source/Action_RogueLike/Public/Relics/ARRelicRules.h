@@ -123,6 +123,9 @@ public:
 	/** 이 유물을 가진 동안만 남는 누적 스탯(N223). 같은 스탯·연산은 더해진다 */
 	UFUNCTION(BlueprintCallable, Category="유물 규칙|스탯", meta=(DisplayName="유물 소유 누적 스탯", DefaultToSelf="Instance"))
 	void AddRelicOwnedStat(UARLoadoutItemInstance* Instance, EARStatType StatType, EARStatModifierOperation Operation, float Value);
+	/** 1.0.3.1: 무작위 능력치 유물(N139 재활용 · N198 · N223)이 이 인스턴스로 지금까지 적립한 능력치(스탯 순)와 발동 횟수. 그런 유물이 아니면 false */
+	struct FEarnedLine { EARStatType StatType = EARStatType::AttackPower; EARStatModifierOperation Operation = EARStatModifierOperation::Flat; float Value = 0.f; };
+	bool GetEarnedStats(FGuid InstanceId, TArray<FEarnedLine>& OutLines, int32& OutTriggers) const;
 	/** DA 무작위 능력치 규칙대로 지금 한 번 굴린다(발동 조건 없이) */
 	UFUNCTION(BlueprintCallable, Category="유물 규칙|스탯", meta=(DisplayName="무작위 능력치 굴리기", DefaultToSelf="Instance"))
 	void RollRandomStats(UARLoadoutItemInstance* Instance);
@@ -245,6 +248,9 @@ private:
 	struct FKeyedStat { TArray<struct FARStatModifierHandle> Handles; float Value = 0.f; };
 	TMap<FName, FKeyedStat> KeyedStats;
 	TMap<FName, float> Accumulated;
+	/** 1.0.3.1: 무작위 능력치 적립 장부(표시용). 방 클리어까지 유지되는 유물은 방 클리어 때 비운다 */
+	struct FEarned { TArray<FEarnedLine> Lines; int32 Triggers = 0; bool bRoom = false; };
+	TMap<FGuid, FEarned> Earned;
 	TSet<FName> RunOnce;
 	TMap<FString, int32> Counters;
 	TMap<FString, double> NextAllowed;

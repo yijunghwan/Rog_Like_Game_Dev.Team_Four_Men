@@ -934,8 +934,21 @@ void UARRelicB_N201::OnHit(const FARRelicHitInfo& Hit)
 	UARRelicCombatHub* H = Hub();
 	if (!IsCountedHit(Hit) || !H) return;
 	if (H->AddTargetCounter(Key(TEXT("Hits")), Hit.Target, 1) % 44 != 0) return;
-	if (UARRelicRuleSubsystem* R = Rules()) R->ApplyVoidDamage(Hit.Target, 4444.f, RelicId()); // 보호막 무시
-	Play(TEXT("void"), Hit.Target);
+	// 1.0.3.1(사용자): 연출을 충분히 보여 주고 死가 베이는 순간(시안 void 8번 프레임, 원래 0.833초)에 4,444 피해. 연출은 0.8배 속도(1.25배 느리게)
+	constexpr float Rate = .8f; constexpr int32 SlashFrame = 8;
+	if (AARRelicFxPlayer* Fx = Play(TEXT("void"), Hit.Target)) Fx->SetPlayRate(Rate);
+	float At = AARRelicFxPlayer::KeyFrameStartSeconds(FxDef(), TEXT("void"), SlashFrame);
+	At = (At > 0.f ? At : 20.f / 24.f) / Rate;
+	TWeakObjectPtr<AActor> Target(Hit.Target); TWeakObjectPtr<UARRelicB_N201> Self(this);
+	if (UWorld* W = GetWorld())
+	{
+		FTimerHandle T;
+		W->GetTimerManager().SetTimer(T, FTimerDelegate::CreateWeakLambda(this, [Self, Target]()
+		{
+			if (!Self.IsValid() || !Target.IsValid()) return;
+			if (UARRelicRuleSubsystem* R = Self->Rules()) R->ApplyVoidDamage(Target.Get(), 4444.f, Self->RelicId()); // 보호막 무시
+		}), At, false);
+	}
 }
 
 void UARRelicB_N202::OnRemoved(EARItemRemovalReason R)
@@ -1920,12 +1933,26 @@ void AARRelicWanderer::Fall(AActor* HitEnemy)
 		SetBody(TEXT("jwa_drop"), false); // 좌왕이 떨어짐 → 끝나면 jwa_idle(Tick)
 		if (UARRelicVfxSubsystem* V = GetWorld()->GetSubsystem<UARRelicVfxSubsystem>()) V->PlayRelicSound(TEXT("N179-c"));
 		DazedFx = O->NotifyFell(this);
+		PickupFx = O->NotifyPickupReady(this); // 1.0.3.1: 줍기 전에 발밑 고리
 	}
+}
+
+void AARRelicWanderer::ClearDazedFx()
+{
+	if (AARRelicFxPlayer* F = DazedFx.Get()) { F->StopLoops(); F->Destroy(); }
+	if (AARRelicFxPlayer* F = PickupFx.Get()) { F->StopLoops(); F->Destroy(); }
+	DazedFx.Reset(); PickupFx.Reset();
+}
+
+void AARRelicWanderer::EndPlay(const EEndPlayReason::Type Reason)
+{
+	ClearDazedFx();
+	Super::EndPlay(Reason);
 }
 
 void AARRelicWanderer::ReturnToPlayer()
 {
-	if (AARRelicFxPlayer* F = DazedFx.Get()) { F->StopLoops(); F->Destroy(); }
+	ClearDazedFx();
 	State = EState::Idle; NextAuto = 5.f; Velocity = FVector::ZeroVector;
 	TeleportToPlayer();
 	Face(FVector(-1, 0, 0), false, false);
@@ -2003,7 +2030,7 @@ void AARRelicWanderer::Tick(float DeltaSeconds)
 		if (!Body->IsPlaying() && Facing == FName(TEXT("jwa_drop"))) SetBody(TEXT("jwa_idle"), true);
 		if (FVector::Dist2D(P->GetActorLocation(), GetActorLocation()) <= 50.f)
 		{
-			if (AARRelicFxPlayer* F = DazedFx.Get()) { F->StopLoops(); F->Destroy(); }
+			ClearDazedFx();
 			O->NotifyPickedUp(GetActorLocation());
 			State = EState::Cooldown; Timer = 4.f; // 주우면 4초 뒤 다시 돌진
 		}
@@ -2054,11 +2081,12 @@ void UARRelicB_N179::NotifyDashHit(AActor* Enemy)
 }
 
 AARRelicFxPlayer* UARRelicB_N179::NotifyFell(AActor* InBody) { return Play(TEXT("dazed"), InBody); }
+AARRelicFxPlayer* UARRelicB_N179::NotifyPickupReady(AActor* InBody) { return Play(TEXT("pickup"), InBody); }
 
 void UARRelicB_N179::NotifyPickedUp(const FVector& At)
 {
 	if (UARRelicSupportSubsystem* S = Support()) S->GainShieldPercentTimed(15.f, 4.f, RelicId());
-	Play(TEXT("pickup"), nullptr, At);
+	// 1.0.3.1: 노란 고리(pickup)는 줍기 전에 좌왕이 발밑에 켜 두고, 주우면 끈다(예전엔 주운 뒤 여기서 틀었다)
 	UARRelicRuleSubsystem* R = Rules();
 	UARRelicCombatHub* H = Hub();
 	if (!R || !H || !R->TryOncePerRoom(Key(TEXT("Reward")))) return; // 보상은 방마다 1회

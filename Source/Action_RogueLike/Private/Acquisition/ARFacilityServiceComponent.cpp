@@ -305,7 +305,7 @@ FARAcquisitionResult UARFacilityServiceComponent::Evolve(UARItemDefinition* Cand
 	if (!ValidateSession() || Kind!=EARFacilityType::Evolution || Record.bUsed) return Reject(TEXT("Unavailable"),TEXT("이 진화 NPC는 이미 이용했거나 현재 사용할 수 없습니다."));
 	TGuardValue<bool> Guard(bProcessing,true); TStrongObjectPtr<UARFacilityServiceComponent> Keep(this); TStrongObjectPtr<AARPlayerCharacter> P(Player.Get());
 	auto R=Player->GetAcquisitionComponent()->ExecuteEvolution(Candidate,FGuid::NewGuid());
-	if (R.IsSuccess()) Record.bUsed=true; return Finish(R,TEXT("진화성공"));
+	if (R.IsSuccess()) { Record.bUsed=true; Record.bEvolved=true; } return Finish(R,TEXT("진화성공"));
 }
 bool UARFacilityServiceComponent::CanGift() const
 {

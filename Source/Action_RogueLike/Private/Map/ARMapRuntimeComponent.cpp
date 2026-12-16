@@ -323,8 +323,8 @@ void UARMapRuntimeComponent::StageRoom()
 	if (auto* Encounter = Host->GetOwner()->FindComponentByClass<UARMapEncounterComponent>())
 	{
 		if (!Encounter->PrepareEncounter(this,Host,Failure)) { Encounter->SetFault(Failure); }
-		// 1.0.2: 본편 시작방엔 아직 무기가 없다(1.0.1.1.4 예정) → 시작방 무기 잠금은 1자 레벨 층(DA_Floor_Linear_*)에서만.
-		UpdateStartWeaponLock(Player,Encounter,CurrentFloor && PendingRecord.Definition == CurrentFloor->StartRoom && CurrentFloor->GetName().StartsWith(TEXT("DA_Floor_Linear")));
+		// 1.0.3.1: 본편 시작방도 층별 무기만 놓이므로 시작방 무기 잠금을 본편·1자 레벨 모두에 건다(사용자 "본편도 켜기").
+		UpdateStartWeaponLock(Player,Encounter,CurrentFloor && PendingRecord.Definition == CurrentFloor->StartRoom);
 	}
 	else ReleaseStartWeaponLock();
 	Host->SetRoomActive(true);

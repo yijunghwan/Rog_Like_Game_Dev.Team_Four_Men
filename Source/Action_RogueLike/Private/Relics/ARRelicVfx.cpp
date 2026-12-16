@@ -5,6 +5,8 @@
 #include "PaperFlipbook.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Relics/ARRelicCombatHub.h"
+#include "Foundation/Blueprint/ARCombatBlueprintLibrary.h"
+#include "Foundation/Combat/ARStaggerTypes.h"
 #include "Foundation/Core/ARBodyCenter.h"
 #include "Relics/ARRelicPixelSprites.h"
 #include "Relics/ARRelicPunchShake.h"
@@ -2985,7 +2987,17 @@ void UARRelicVfxSubsystem::RazorEnd(int32 N)
 	if (Hb)
 	{
 		const FVector Pw = World(P, 0);
-		for (AActor* E : Hb->GetEnemiesWithin(Pw, 64, TArray<AActor*>())) Hb->KnockEnemy(E, Pw, 40);
+		// 1.0.3.1(사용자): 칼날 파동은 경직 피해 30을 넣고, 경직이 걸린 적만 밀쳐낸다(슈퍼아머·경직 면역·경직 저항 30 이상이면 밀리지 않음)
+		APawn* Pl = UGameplayStatics::GetPlayerPawn(this, 0);
+		const UARStatsComponent* PlStats = Pl ? Pl->FindComponentByClass<UARStatsComponent>() : nullptr;
+		for (AActor* E : Hb->GetEnemiesWithin(Pw, 64, TArray<AActor*>()))
+		{
+			FARStaggerRequest Req;
+			Req.HitContext.HitId = FGuid::NewGuid(); Req.HitContext.Attacker = Pl; Req.HitContext.Target = E; Req.HitContext.bValidHit = true;
+			Req.HitContext.StaggerPowerSnapshot = PlStats ? PlStats->GetFinalStat(EARStatType::StaggerPower) : 0.f;
+			Req.Template.BaseStaggerDamage = 30.f; Req.Template.EffectName = TEXT("N132"); Req.Template.Source.Category = EARModifierSourceCategory::Relic; Req.Template.Source.SourceId = TEXT("N132");
+			if (UARCombatBlueprintLibrary::ApplyStaggerAndGroggyDamage(Req).bStaggered) Hb->KnockEnemy(E, Pw, 40);
+		}
 		Hb->SetPlayerInvulnerable(TEXT("RelicRazorEnd"), .5f);
 	}
 	Punch(.06f, .2f);

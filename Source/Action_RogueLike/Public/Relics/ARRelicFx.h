@@ -109,6 +109,10 @@ public:
 	/** 1.0.1.1.2(Q12): 모든 플립북의 재생 위치를 한 바퀴의 Fraction(0~1) 지점 프레임으로 옮긴다(껍질 N개를 1/N씩 어긋나게) */
 	void SetPlaybackPhase(float Fraction);
 	bool IsWaiting() const { return bWaiting; }
+	/** 1.0.3.1: 모든 플립북 재생 속도(1 = 원래, 0.8 = 1.25배 느리게). 1회 파트의 끝 시각도 맞춘다 */
+	void SetPlayRate(float Rate);
+	/** 1.0.3.1: 파트의 KeyFrame번째 프레임이 시작되는 시각(초, 재생 속도 1 기준). 없으면 -1 */
+	static float KeyFrameStartSeconds(const UARRelicFxDefinition* Definition, FName Part, int32 KeyFrame);
 	/** 파트·묶음의 가장 긴 플립북 길이(초) */
 	static float GroupDuration(const UARRelicFxDefinition* Definition, FName KeyOrGroup);
 	int32 GetComponentCount() const { return Pieces.Num(); }

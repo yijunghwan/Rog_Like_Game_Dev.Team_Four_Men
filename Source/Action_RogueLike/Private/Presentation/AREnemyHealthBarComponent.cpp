@@ -79,7 +79,14 @@ void UAREnemyHealthBarComponent::CompletePhaseChange()
 
 UAREnemyHealthBarProfile* UAREnemyHealthBarComponent::GetDisplayProfile() const
 {
-    return bPhaseComplete && PhaseProfile ? PhaseProfile.Get() : HealthBarProfile.Get();
+    if (bPhaseComplete && PhaseProfile) return PhaseProfile.Get();
+    // 1.0.3.1: 보스 BP가 '체력바 페이즈 분해/재조립'을 부르지 않아도, 체력이 첫 프로필 구간(아서 50~100%) 밑이면 다음 페이즈 프로필로 그린다.
+    // 예전엔 아서 2페이즈 내내 첫 프로필 기준으로 채움이 0이라 체력바 틀만 보였다.
+    if (PhaseProfile && !bPhaseChanging && HealthBarProfile && HealthBarProfile->HealthDisplayMinPercent > 0.0f)
+        if (const auto* Health = GetOwner() ? GetOwner()->FindComponentByClass<UARHealthComponent>() : nullptr)
+            if (Health->GetMaxHealth() > 0.0f && 100.0f * Health->GetCurrentHealth() / Health->GetMaxHealth() < HealthBarProfile->HealthDisplayMinPercent)
+                return PhaseProfile.Get();
+    return HealthBarProfile.Get();
 }
 
 void UAREnemyHealthBarComponent::OnStatusChanged(AActor* Actor, const FARStatusEffectView& Status)

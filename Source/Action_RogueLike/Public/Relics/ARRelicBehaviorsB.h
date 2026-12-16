@@ -376,6 +376,10 @@ private:
 	float Timer = 0.f;
 	FName Facing;
 	TWeakObjectPtr<AARRelicFxPlayer> DazedFx;
+	/** 1.0.3.1: 떨어진 좌왕이 발밑 '줍기 가능' 노란 고리(pickup 묶음). 줍거나 돌아가면 끈다 */
+	TWeakObjectPtr<AARRelicFxPlayer> PickupFx;
+	void ClearDazedFx();
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	void StartDash(const FVector& Direction);
 	void Fall(AActor* HitEnemy);
 	/** 몸 그림: 돌진 wang_dash_방향, 움직임 wang_walk_방향, 섬 wang_idle */
@@ -400,6 +404,8 @@ public:
 	void NotifyPickedUp(const FVector& At);
 	void NotifyDashHit(AActor* Enemy);
 	AARRelicFxPlayer* NotifyFell(AActor* Body);
+	/** 1.0.3.1: 떨어졌을 때 줍기 가능 고리(pickup 묶음)를 좌왕이에 붙여 켠다 */
+	AARRelicFxPlayer* NotifyPickupReady(AActor* Body);
 	UPaperFlipbook* BodyFlipbook(FName Key) const;
 protected:
 	virtual void OnRegistered() override;

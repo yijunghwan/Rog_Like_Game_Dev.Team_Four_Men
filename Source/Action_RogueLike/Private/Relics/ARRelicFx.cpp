@@ -266,6 +266,33 @@ void AARRelicFxPlayer::Tick(float DeltaSeconds)
 	Place();
 }
 
+void AARRelicFxPlayer::SetPlayRate(float Rate)
+{
+	Rate = FMath::Max(Rate, .05f);
+	for (FPiece& P : Pieces)
+	{
+		if (!P.Comp) continue;
+		const float Old = FMath::Max(P.Comp->GetPlayRate(), .05f);
+		P.Comp->SetPlayRate(Rate);
+		if (P.EndsAt < TNumericLimits<double>::Max()) P.EndsAt = Elapsed + (P.EndsAt - Elapsed) * Old / Rate;
+	}
+}
+
+float AARRelicFxPlayer::KeyFrameStartSeconds(const UARRelicFxDefinition* Definition, FName PartKey, int32 KeyFrame)
+{
+	if (!Definition) return -1.f;
+	for (const FARRelicFxPart& Part : Definition->Parts)
+	{
+		if (Part.Key != PartKey || !Part.Flipbook) continue;
+		const UPaperFlipbook* F = Part.Flipbook;
+		if (KeyFrame < 0 || KeyFrame >= F->GetNumKeyFrames() || F->GetFramesPerSecond() <= 0.f) return -1.f;
+		int32 Run = 0;
+		for (int32 I = 0; I < KeyFrame; ++I) Run += F->GetKeyFrameChecked(I).FrameRun;
+		return Run / F->GetFramesPerSecond();
+	}
+	return -1.f;
+}
+
 void AARRelicFxPlayer::EndPlay(const EEndPlayReason::Type Reason)
 {
 	for (UAudioComponent* A : LoopSounds) if (A) A->Stop();

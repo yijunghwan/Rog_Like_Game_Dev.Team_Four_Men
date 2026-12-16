@@ -87,6 +87,8 @@ struct ACTION_ROGUELIKE_API FARFacilityRecord
 	UPROPERTY() TArray<FName> SpokenRules;
 	/** 0.11.0.1 D: 진화 정령과 대화를 시작해 체력·마나를 채웠다(정령마다 1회 = 층마다 1회) */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,meta=(DisplayName="대화 회복 완료")) bool bTalkHealed=false;
+	/** 1.0.3.1: 이 진화 정령에서 무기를 진화했다(진화소 다음 층 게이트가 본다) */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,meta=(DisplayName="진화 완료")) bool bEvolved=false;
 };
 UCLASS()
 class ACTION_ROGUELIKE_API UARFacilityState : public UARMapActorState

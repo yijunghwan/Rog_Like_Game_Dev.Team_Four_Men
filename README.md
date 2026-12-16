@@ -2,7 +2,7 @@
 
 보스 테스트맵: `/Game/Game/Tests/Maps/L_BossCrossTest` · [실행·수정 안내](Docs/Map/BOSS_CROSS_TEST_KO.md). 기존 전투 시험 맵 `L_CombatPresentation`에는 바닥 높이로 인한 이동 불가 문제가 남아 있으며, 상세 진단은 [작업 기록](Docs/History/작업_기록_검증.md)을 확인한다.
 
-현재 작업 버전 **0.11.0** · [버전 파일](VERSION) · [0.11.0 통합 패치노트](Docs/History/PATCH_NOTES_0_11_0_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [남은 작업](Docs/Plans/YJH/POST_0_6_0_WORK_KO.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
+현재 작업 버전 **1.0.4** · [버전 파일](VERSION) · [1.0.4 패치노트](Docs/History/PATCH_NOTES_1_0_4_KO.md) · [변경 기록](Docs/History/CHANGELOG.md) · [남은 작업](Docs/Plans/YJH/WORK_TRACKER_KO.md) · [팀 개발 규칙](TEAM_DEVELOPMENT_RULES.md)
 
 0.9.0은 유물 132종·세트 12개 재설계(v6), 멀린의 지팡이, 기둥방 보강과 로컬 0.8.0.1~0.8.0.6을 통합합니다. 메인메뉴 BGM, 검술 개편·N133 잿불 부채, 허수아비 DPS도 포함합니다. [0.8.0 이후 전체 변경과 검증 범위](Docs/History/PATCH_NOTES_0_9_0_KO.md)
 
